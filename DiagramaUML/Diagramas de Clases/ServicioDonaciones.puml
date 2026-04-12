@@ -1,0 +1,57 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+enum GENERO{
+MASCULINO
+FEMENINO
+BINARIO
+}
+
+enum TIPOASOCIACION{
+GUBERNAMENTAL
+ONG
+EMPRESA
+INSTITUCION
+}
+
+abstract class Donante{
++ registrarDonante()
+}
+abstract class MedioContacto {
+  - valor : String
+}
+
+class Persona{
+- nombre : String
+- apellido : String
+- Edad : int
+- numeroDocumento : string
+- genero : GENERO
+- direccion : string
+- medioDeContanto : MedioContacto[]
+}
+
+class PersonaJuridica{
+- razonSocial : String
+- tipo : TIPOASOCIACION
+- rubro : String
+- medioDeContanto : MedioContacto[]
+}
+
+class Representante{
+}
+class Email
+class Telefono
+class WhatsApp
+
+
+Donante <|-- Persona
+Donante <|-- PersonaJuridica
+Donante -> MedioContacto
+
+PersonaJuridica o-- Representante
+MedioContacto <|-- Email
+MedioContacto <|-- Telefono
+MedioContacto <|-- WhatsApp
+
+@enduml
