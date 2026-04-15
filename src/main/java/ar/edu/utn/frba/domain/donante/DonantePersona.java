@@ -9,4 +9,6 @@ public class DonantePersona extends Donante {
     private String numeroDocumento;
     private Genero genero;
 
+    public DonantePersona(){
+    }
 }

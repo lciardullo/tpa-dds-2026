@@ -15,5 +15,5 @@ public class Donacion {
         this.bienesDonados = new ArrayList<>();
     }
 
-    public
+    public void agregarBien(bienDonado ... bienDonado){}
 }
