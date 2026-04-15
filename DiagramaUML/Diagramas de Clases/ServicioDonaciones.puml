@@ -118,6 +118,7 @@ class EntidadBeneficiaria{
     - direccion : Direccion
     - telefono : Telefono
     - mails: Email[]
+    - necesidades : Necesidad[]
     + registrarNecesidad(Necesidad)
 }
 
@@ -152,7 +153,7 @@ ImportadorCSV ..> GestorUsuarios
 
 
 GestorUsuarios ..> Usuario
-EntidadBeneficiaria ..> Necesidad
+EntidadBeneficiaria --> Necesidad
 Necesidad --> SubCategoria
 
 DonantePersona --> Direccion
