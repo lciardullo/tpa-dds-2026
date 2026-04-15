@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.donacion;
+package ar.edu.utn.frba.domain.donacion;
 
 import lombok.Setter;
 

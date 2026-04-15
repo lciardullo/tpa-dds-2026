@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.direccion;
+package ar.edu.utn.frba.domain.direccion;
 
 import lombok.Getter;
 import lombok.Setter;

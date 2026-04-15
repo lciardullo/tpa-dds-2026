@@ -1,6 +1,6 @@
-package ar.edu.utn.frba.administrador;
+package ar.edu.utn.frba.domain.administrador;
 
-import ar.edu.utn.frba.donante.Donante;
+import ar.edu.utn.frba.domain.donante.Donante;
 
 public class Administrador {
     private String nombre;

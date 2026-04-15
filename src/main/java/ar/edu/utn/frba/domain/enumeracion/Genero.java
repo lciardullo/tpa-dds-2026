@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.enumeracion;
+package ar.edu.utn.frba.domain.enumeracion;
 
 public enum Genero {
     MASCULINO,

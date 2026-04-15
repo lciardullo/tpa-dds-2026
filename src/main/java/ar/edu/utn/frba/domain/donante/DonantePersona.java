@@ -1,8 +1,6 @@
-package ar.edu.utn.frba.donante;
+package ar.edu.utn.frba.domain.donante;
 
-import ar.edu.utn.frba.donante.Donante;
-import ar.edu.utn.frba.enumeracion.Genero;
-import ar.edu.utn.frba.usuario.Usuario;
+import ar.edu.utn.frba.domain.enumeracion.Genero;
 
 public class DonantePersona extends Donante {
     private String nombre;

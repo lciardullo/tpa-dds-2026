@@ -1,8 +1,8 @@
-package ar.edu.utn.frba.donante;
+package ar.edu.utn.frba.domain.donante;
 
-import ar.edu.utn.frba.donacion.Donacion;
-import ar.edu.utn.frba.medioContacto.MedioContacto;
-import ar.edu.utn.frba.usuario.Usuario;
+import ar.edu.utn.frba.domain.donacion.Donacion;
+import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
+import ar.edu.utn.frba.domain.usuario.Usuario;
 
 import java.util.ArrayList;
 import java.util.Collections;
