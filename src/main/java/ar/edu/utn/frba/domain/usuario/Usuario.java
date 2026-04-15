@@ -1,15 +1,15 @@
 package ar.edu.utn.frba.domain.usuario;
 
 public class Usuario {
-    private String email;
-    private boolean activo;
 
-    public Usuario(String email){
+    private String email;
+    private Boolean activo;
+
+    public Usuario(String email, Boolean activo) {
         this.email = email;
-        this.activo = true;
+        this.activo = activo;
     }
 
-    public void darBajaUsuario(){
-        this.activo = false;
+    public void darBajaUsuario() {
     }
 }

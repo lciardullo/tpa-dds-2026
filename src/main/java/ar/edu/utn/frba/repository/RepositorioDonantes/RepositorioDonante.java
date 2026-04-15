@@ -5,15 +5,10 @@ import ar.edu.utn.frba.domain.donante.Donante;
 import java.util.ArrayList;
 import java.util.List;
 
-public class RepositorioDonantes {
+public class RepositorioDonante {
 
     private List<Donante> donantes = new ArrayList<>();
 
-    public RepositorioDonantes() {
-        DonantePersona d1 = new DonantePersona();
-        DonantePersona d2 = new DonantePersona();
-
-        donantes.add(d1);
-        donantes.add(d2);
+    public RepositorioDonante() {
     }
 }

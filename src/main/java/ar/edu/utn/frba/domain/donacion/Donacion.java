@@ -1,19 +1,20 @@
 package ar.edu.utn.frba.domain.donacion;
 
-import lombok.Setter;
+import ar.edu.utn.frba.domain.bien.BienDonado;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class Donacion {
-    @Setter
-    private String descripcion;
-    private List<> bienesDonados;
 
-    public Donacion(){
-        this.descripcion = null;
+    private String descripcion;
+    private List<BienDonado> bienesDonados;
+
+    public Donacion(String descripcion) {
+        this.descripcion = descripcion;
         this.bienesDonados = new ArrayList<>();
     }
 
-    public void agregarBien(bienDonado ... bienDonado){}
+    public void agregarBien(BienDonado bienDonado) {
+    }
 }
