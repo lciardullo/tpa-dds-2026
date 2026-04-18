@@ -1,5 +1,8 @@
 package ar.edu.utn.frba.domain.direccion;
 
+import lombok.Getter;
+
+@Getter
 public class Direccion {
 
     private String calle;

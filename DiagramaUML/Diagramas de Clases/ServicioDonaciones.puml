@@ -12,7 +12,6 @@ enum TIPODONANTE{
     PERSONA
 }
 
-
 enum TIPOASOCIACION{
     GUBERNAMENTAL
     ONG
@@ -30,9 +29,11 @@ enum UnidadMedida{
 }
 
 class Donante{
+- id : String
 - tipoDonante : TIPODONANTE
 - medioPreferido : MedioContacto
 }
+
 abstract class MedioContacto {
     - valor : String
 }
@@ -41,8 +42,8 @@ class Donacion{
     - descripcion : String
     - bienesDonados : BienDonado[]
     + agregarBien(BienDonado) : void
-
 }
+
 class DonantePersona{
     - nombre : String
     - apellido : String
@@ -53,7 +54,6 @@ class DonantePersona{
     - medioPreferido : MedioContacto
     - usuario : Usuario
     - mediosContacto : MedioContacto[]
-
 }
 
 class DonantePersonaJuridica{
@@ -67,6 +67,7 @@ class DonantePersonaJuridica{
 class Representante{
     - nombre : String
 }
+
 class Email
 class Telefono
 class WhatsApp
@@ -134,9 +135,15 @@ class ArchivoCSV {
 
 ImportadorCSV ..> ArchivoCSV
 
+class ServicioDonantes{
+    - donantes : Map<String, Donante>
+    + registrarDonante(d : Donante)
+    + obtenerDonante(id : String) : Donante
+    + listarDonantes() : List<Donante>
+    + eliminarDonante(id : String)
+}
 
 Donante-> Donacion
-
 
 EntidadBeneficiaria --> Necesidad
 Necesidad --> SubCategoria
@@ -146,22 +153,22 @@ DonantePersona --> Direccion
 
 Donante --> DonantePersonaJuridica
 
-
 Donante -> MedioContacto
 
 DonantePersonaJuridica o-- Representante
+
 MedioContacto <|-- Email
 MedioContacto <|-- Telefono
 MedioContacto <|-- WhatsApp
 
-
 Donacion o--> BienDonado
 Donacion --> DonacionSegmentada
-
 
 BienDonado --> SubCategoria
 DonacionSegmentada --> SubCategoria
 
 Categoria o--> SubCategoria
+
+ServicioDonantes --> Donante
 
 @enduml
