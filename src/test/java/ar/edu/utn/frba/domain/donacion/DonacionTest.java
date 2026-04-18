@@ -1,7 +1,5 @@
 package ar.edu.utn.frba.domain.donacion;
 
-import ar.edu.utn.frba.domain.Donacion;
-import ar.edu.utn.frba.domain.DonacionSegmentada;
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
 import ar.edu.utn.frba.domain.enumeracion.Estado;

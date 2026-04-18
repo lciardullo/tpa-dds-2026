@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.domain;
+package ar.edu.utn.frba.domain.donacion;
 
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import java.util.ArrayList;
