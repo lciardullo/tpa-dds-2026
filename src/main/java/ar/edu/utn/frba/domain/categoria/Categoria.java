@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.domain.categoria;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class Categoria {
@@ -8,9 +7,9 @@ public class Categoria {
     private String nombre;
     private List<SubCategoria> subCategoria;
 
-    public Categoria(String nombre) {
+    public Categoria(String nombre, List<SubCategoria> subCategoria) {
         this.nombre = nombre;
-        this.subCategoria = new ArrayList<>();
+        this.subCategoria = subCategoria;
     }
 
     public void agregarSubCategoria(SubCategoria subCategoria) {

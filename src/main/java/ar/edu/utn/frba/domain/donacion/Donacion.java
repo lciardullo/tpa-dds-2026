@@ -2,7 +2,6 @@ package ar.edu.utn.frba.domain.donacion;
 
 import ar.edu.utn.frba.domain.bien.BienDonado;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class Donacion {
@@ -10,9 +9,9 @@ public class Donacion {
     private String descripcion;
     private List<BienDonado> bienesDonados;
 
-    public Donacion(String descripcion) {
+    public Donacion(String descripcion, List<BienDonado> bienesDonados) {
         this.descripcion = descripcion;
-        this.bienesDonados = new ArrayList<>();
+        this.bienesDonados = bienesDonados;
     }
 
     public void agregarBien(BienDonado bienDonado) {

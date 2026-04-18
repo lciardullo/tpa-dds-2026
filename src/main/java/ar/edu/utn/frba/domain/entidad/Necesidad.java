@@ -2,7 +2,6 @@ package ar.edu.utn.frba.domain.entidad;
 
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class Necesidad {
@@ -11,8 +10,8 @@ public class Necesidad {
     private String descripcion;
     private Boolean esExtraordinaria;
 
-    public Necesidad(String descripcion, Boolean esExtraordinaria) {
-        this.bienes = new ArrayList<>();
+    public Necesidad(List<SubCategoria> bienes, String descripcion, Boolean esExtraordinaria) {
+        this.bienes = bienes;
         this.descripcion = descripcion;
         this.esExtraordinaria = esExtraordinaria;
     }

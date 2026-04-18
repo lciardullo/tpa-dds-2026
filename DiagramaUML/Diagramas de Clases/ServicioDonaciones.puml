@@ -7,6 +7,12 @@ enum GENERO{
     BINARIO
 }
 
+enum TIPODONANTE{
+    JURIDICA
+    PERSONA
+}
+
+
 enum TIPOASOCIACION{
     GUBERNAMENTAL
     ONG
@@ -22,26 +28,13 @@ enum UnidadMedida{
     KG
     LITRO
 }
-abstract class Donante{
-    - usuario : Usuario
-    - mediosContacto : MedioContacto[]
-    - donaciones = Donacion[]
-    + agregarDonacion(Donacion) : void
+
+class Donante{
+- tipoDonante : TIPODONANTE
+- medioPreferido : MedioContacto
 }
 abstract class MedioContacto {
     - valor : String
-}
-
-class Usuario{
-    - email : String
-    - activo : Boolean
-}
-
-class Administrador{
-    + verificarDonante(Donante) : Void
-    + registrarDonante(Donante): Void
-    + enviarMailBienvenida(Donante) : Void
-    + completarFormulario(Donanante, Donacion) : void
 }
 
 class Donacion{
@@ -58,13 +51,17 @@ class DonantePersona{
     - genero : GENERO
     - direccion : Direccion
     - medioPreferido : MedioContacto
-    + cambiarMedioPreferido(MedioContacto) : Void
+    - usuario : Usuario
+    - mediosContacto : MedioContacto[]
+
 }
 
 class DonantePersonaJuridica{
     - razonSocial : String
     - tipo : TIPOASOCIACION
     - rubro : String
+    - usuario : Usuario
+    - mediosContacto : MedioContacto[]
 }
 
 class Representante{
@@ -88,7 +85,6 @@ class BienDonado{
     - fechaVencimiento: Date
     - estadoArticulo : ESTADO
     - unidad : UnidadMedida
-    + asociarFoto(fotoUrl)
     + esPercedero()
 }
 
@@ -119,7 +115,7 @@ class EntidadBeneficiaria{
     - telefono : Telefono
     - mails: Email[]
     - necesidades : Necesidad[]
-    + registrarNecesidad(Necesidad)
+    + agregarNecesidad(Necesidad)
 }
 
 class Necesidad{
@@ -136,41 +132,29 @@ class ArchivoCSV {
   - nombre : String
 }
 
-class GestorDonantes {
-  +buscarPorEmail(email)
-  +crearDonante(datos)
-  +actualizarDonante(donante, datos)
-}
-
-class GestorUsuarios {
-  +crearUsuario(donante)
-  +enviarCredenciales(usuario)
-}
-
 ImportadorCSV ..> ArchivoCSV
-ImportadorCSV ..> GestorDonantes
-ImportadorCSV ..> GestorUsuarios
 
 
-GestorUsuarios ..> Usuario
+Donante-> Donacion
+
+
 EntidadBeneficiaria --> Necesidad
 Necesidad --> SubCategoria
 
+Donante --> DonantePersona
 DonantePersona --> Direccion
 
-Donante <|-- DonantePersona
-Donante <|-- DonantePersonaJuridica
+Donante --> DonantePersonaJuridica
+
+
 Donante -> MedioContacto
-Donante -> Donacion
-Administrador ..> Donacion
 
 DonantePersonaJuridica o-- Representante
 MedioContacto <|-- Email
 MedioContacto <|-- Telefono
 MedioContacto <|-- WhatsApp
 
-Administrador ..> Donante
-Donante -> Usuario
+
 Donacion o--> BienDonado
 Donacion --> DonacionSegmentada
 

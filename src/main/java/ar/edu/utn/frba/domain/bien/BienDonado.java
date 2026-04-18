@@ -27,10 +27,6 @@ public class BienDonado {
         this.subCategoria = subCategoria;
     }
 
-    public void asociarFoto(String fotoUrl) {
-    }
-
-    public Boolean esPerecedero() {
-        return null;
+    public void esPercedero() {
     }
 }

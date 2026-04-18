@@ -10,19 +10,19 @@ import java.time.LocalDate;
 public class DonacionSegmentada {
 
     private String descripcion;
-    private BigDecimal cantidadDecimal;
+    private BigDecimal cantidad;
     private LocalDate fechaVencimiento;
     private Estado estadoArticulo;
-    private int cantidad;
+    private int cantidadEntera;
     private UnidadMedida unidad;
     private SubCategoria subCategoria;
 
-    public DonacionSegmentada(String descripcion, BigDecimal cantidadDecimal, LocalDate fechaVencimiento, Estado estadoArticulo, int cantidad, UnidadMedida unidad, SubCategoria subCategoria) {
+    public DonacionSegmentada(String descripcion, BigDecimal cantidad, LocalDate fechaVencimiento, Estado estadoArticulo, int cantidadEntera, UnidadMedida unidad, SubCategoria subCategoria) {
         this.descripcion = descripcion;
-        this.cantidadDecimal = cantidadDecimal;
+        this.cantidad = cantidad;
         this.fechaVencimiento = fechaVencimiento;
         this.estadoArticulo = estadoArticulo;
-        this.cantidad = cantidad;
+        this.cantidadEntera = cantidadEntera;
         this.unidad = unidad;
         this.subCategoria = subCategoria;
     }
