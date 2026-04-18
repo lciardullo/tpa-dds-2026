@@ -17,6 +17,26 @@ public class BienDonado {
     private UnidadMedida unidad;
     private SubCategoria subCategoria;
 
+    public BigDecimal getCantidad() {
+        return cantidad;
+    }
+
+    public LocalDate getFechaVencimiento() {
+        return fechaVencimiento;
+    }
+
+    public Estado getEstadoArticulo() {
+        return estadoArticulo;
+    }
+
+    public SubCategoria getSubCategoria() {
+        return subCategoria;
+    }
+
+    public UnidadMedida getUnidad() {
+        return unidad;
+    }
+
     public BienDonado(String descripcion, BigDecimal cantidad, String fotoUrl, LocalDate fechaVencimiento, Estado estadoArticulo, UnidadMedida unidad, SubCategoria subCategoria) {
         this.descripcion = descripcion;
         this.cantidad = cantidad;
@@ -27,6 +47,7 @@ public class BienDonado {
         this.subCategoria = subCategoria;
     }
 
-    public void esPercedero() {
+    public Boolean esPerecedero() {
+        return this.subCategoria.getEsPerecedero();
     }
 }

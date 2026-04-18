@@ -11,4 +11,16 @@ public class SubCategoria {
         this.requiereEstado = requiereEstado;
         this.esPerecedero = esPerecedero;
     }
+    public String getNombre() {
+        return nombre;
+    }
+
+    public Boolean getRequiereEstado() {
+        return requiereEstado;
+    }
+
+    public Boolean getEsPerecedero() {
+        return esPerecedero;
+    }
 }
+
