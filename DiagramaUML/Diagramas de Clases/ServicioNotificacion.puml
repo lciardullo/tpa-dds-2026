@@ -1,0 +1,28 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+
+
+class Notificacion {
+    - tipoMedio : MEDIONOTIFICACION
+    - message : String
+    - destinatario : Destinatario
+    - leido : Boolean
+    + marcarComoLeido() : Void
+ }
+
+class Destinatario{
+    - nombre : String
+    - mail : String
+    - telefono : String
+}
+
+enum MEDIONOTIFICACION {
+    MAIL
+    SMS
+    WHATSAPP
+}
+
+Notificacion --> Destinatario
+
+@enduml
