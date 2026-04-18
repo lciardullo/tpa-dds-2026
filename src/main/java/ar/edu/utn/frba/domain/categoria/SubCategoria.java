@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.domain.categoria;
 
 public class SubCategoria {
-
     private String nombre;
     private Boolean requiereEstado;
     private Boolean esPerecedero;
@@ -11,6 +10,7 @@ public class SubCategoria {
         this.requiereEstado = requiereEstado;
         this.esPerecedero = esPerecedero;
     }
+<<<<<<< Updated upstream
     public String getNombre() {
         return nombre;
     }
@@ -24,3 +24,10 @@ public class SubCategoria {
     }
 }
 
+=======
+
+    public String getNombre() { return nombre; }
+    public Boolean getRequiereEstado() { return requiereEstado; }
+    public Boolean getEsPerecedero() { return esPerecedero; }
+}
+>>>>>>> Stashed changes

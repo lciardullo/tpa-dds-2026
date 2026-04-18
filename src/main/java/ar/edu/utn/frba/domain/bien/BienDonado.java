@@ -3,12 +3,10 @@ package ar.edu.utn.frba.domain.bien;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
 import ar.edu.utn.frba.domain.enumeracion.Estado;
 import ar.edu.utn.frba.domain.enumeracion.UnidadMedida;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class BienDonado {
-
     private String descripcion;
     private BigDecimal cantidad;
     private String fotoUrl;
@@ -47,7 +45,17 @@ public class BienDonado {
         this.subCategoria = subCategoria;
     }
 
+<<<<<<< Updated upstream
     public Boolean esPerecedero() {
         return this.subCategoria.getEsPerecedero();
     }
 }
+=======
+    public Boolean esPerecedero() { return this.subCategoria.getEsPerecedero(); }
+    public BigDecimal getCantidad() { return cantidad; }
+    public LocalDate getFechaVencimiento() { return fechaVencimiento; }
+    public Estado getEstadoArticulo() { return estadoArticulo; }
+    public SubCategoria getSubCategoria() { return subCategoria; }
+    public UnidadMedida getUnidad() { return unidad; }
+}
+>>>>>>> Stashed changes
