@@ -1,5 +1,8 @@
 package ar.edu.utn.frba.domain.notificacion;
 
+import lombok.Getter;
+
+@Getter
 public class Destinatario {
 
     private String nombre;

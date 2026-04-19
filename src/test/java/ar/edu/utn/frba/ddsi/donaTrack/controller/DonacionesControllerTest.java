@@ -17,10 +17,10 @@ class DonacionesControllerTest {
   private MockMvc mockMvc;
 
   @Test
-  void getRaizRetornaMensajeDelServicio() throws Exception {
+  void getRaizRetornaOk() throws Exception {
     mockMvc.perform(get("/"))
         .andExpect(status().isOk())
-        .andExpect(content().string("Hola desde el servicio de Donaciones."));
+        .andExpect(content().string("ok"));
   }
 
   @Test
