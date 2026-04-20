@@ -12,7 +12,6 @@ enum TIPODONANTE{
     PERSONA
 }
 
-
 enum TIPOASOCIACION{
     GUBERNAMENTAL
     ONG
@@ -24,9 +23,17 @@ enum ESTADO{
     USADO
     NUEVO
 }
+
 enum UnidadMedida{
     KG
     LITRO
+}
+
+enum Frecuencia{
+    DIARIO,
+    SEMANAL,
+    MENSUAL,
+    ANUAL
 }
 
 class Donante{
@@ -80,9 +87,9 @@ class Direccion {
 
 class BienDonado{
     - descripcion : String
-    - cantidad : Decimal
+    - cantidad : Double
     - fotoUrl : String
-    - fechaVencimiento: Date
+    - fechaVencimiento: LocalDate
     - estadoArticulo : ESTADO
     - unidad : UnidadMedida
     + esPercedero()
@@ -113,15 +120,29 @@ class EntidadBeneficiaria{
     - razonSocial : String
     - direccion : Direccion
     - telefono : Telefono
-    - mails: Email[]
-    - necesidades : Necesidad[]
-    + agregarNecesidad(Necesidad)
+    - mails : List<Email>
+    - necesidades : List<Necesidad>
+    + agregarEmails(mails : Emails ...) : void
+    + agregarNecesidades(necesidades : Necesidad ...) : void
+    + confirmarRecepcion(donacion : BienDonado, fotos List<String>) : void
 }
 
-class Necesidad{
-    - bienes : SubCategoria[]
+abstract class Necesidad{
+    - subCategoria : SubCategoria
     - descripcion : String
-    - esExtraordinaria : Boolean
+    - cantRequerida : Double
+    - cantRecibida : Double
+    + registrarCantidadRecibida(bienDonado : BienDonado) : void
+    + estaSatisfecha() : Boolean
+}
+
+class NecesidadExtraordinaria{
+
+}
+
+class NecesidadRecurrente{
+    - frecuencia : Frecuencia
+    + reiniciarCiclo() : void
 }
 
 class ImportadorCSV {
@@ -140,7 +161,7 @@ ImportadorCSV ..> ArchivoCSV
 Donante-> Donacion
 
 
-EntidadBeneficiaria --> Necesidad
+EntidadBeneficiaria --> "*" Necesidad
 Necesidad --> SubCategoria
 
 Donante --> DonantePersona
@@ -156,6 +177,10 @@ MedioContacto <|-- Email
 MedioContacto <|-- Telefono
 MedioContacto <|-- WhatsApp
 
+Necesidad <|-- NecesidadExtraordinaria
+Necesidad <|-- NecesidadRecurrente
+
+NecesidadRecurrente --> Frecuencia
 
 Donacion o--> BienDonado
 Donacion --> DonacionSegmentada
