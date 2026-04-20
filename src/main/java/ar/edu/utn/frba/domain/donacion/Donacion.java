@@ -15,7 +15,6 @@ public class Donacion {
 
     public void agregarBien(BienDonado unBien) {
         this.bienesDonados.add(unBien);
-<<<<<<< Updated upstream
     }
 
 
@@ -42,27 +41,3 @@ public class Donacion {
         return donacionesFinales;
     }
 }
-
-
-=======
-    }
-
-    public List<DonacionSegmentada> segmentarDonaciones() {
-        List<DonacionSegmentada> donacionesFinales = new ArrayList<>();
-        for (BienDonado bien : this.bienesDonados) {
-            boolean fueAgrupado = false;
-            for (DonacionSegmentada donacion : donacionesFinales) {
-                if (donacion.puedeAgruparA(bien)) {
-                    donacion.sumarCantidad(bien.getCantidad());
-                    fueAgrupado = true;
-                    break;
-                }
-            }
-            if (!fueAgrupado) {
-                donacionesFinales.add(new DonacionSegmentada(bien));
-            }
-        }
-        return donacionesFinales;
-    }
-}
->>>>>>> Stashed changes

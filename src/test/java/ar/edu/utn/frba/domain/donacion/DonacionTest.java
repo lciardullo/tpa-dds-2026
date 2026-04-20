@@ -23,7 +23,7 @@ public class DonacionTest {
 
         // Creamos los bienes (simulando lo que ingresa el usuario)
         // Dos fideos con la MISMA fecha de vencimiento
-        BienDonado fideos1 = new BienDonado("Fideos Marolio", new BigDecimal("5"), null,
+        BienDonado fideos1 = new BienDonado("Fideos Maroli", new BigDecimal("5"), null,
                 LocalDate.of(2026, 12, 1), null, UnidadMedida.KG, catFideos);
         BienDonado fideos2 = new BienDonado("Fideos Lucchetti", new BigDecimal("3"), null,
                 LocalDate.of(2026, 12, 1), null, UnidadMedida.KG, catFideos);

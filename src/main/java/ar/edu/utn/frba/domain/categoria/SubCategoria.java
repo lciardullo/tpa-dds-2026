@@ -1,5 +1,8 @@
 package ar.edu.utn.frba.domain.categoria;
 
+import lombok.Getter;
+
+@Getter
 public class SubCategoria {
     private String nombre;
     private Boolean requiereEstado;
@@ -10,24 +13,6 @@ public class SubCategoria {
         this.requiereEstado = requiereEstado;
         this.esPerecedero = esPerecedero;
     }
-<<<<<<< Updated upstream
-    public String getNombre() {
-        return nombre;
-    }
 
-    public Boolean getRequiereEstado() {
-        return requiereEstado;
-    }
-
-    public Boolean getEsPerecedero() {
-        return esPerecedero;
-    }
 }
 
-=======
-
-    public String getNombre() { return nombre; }
-    public Boolean getRequiereEstado() { return requiereEstado; }
-    public Boolean getEsPerecedero() { return esPerecedero; }
-}
->>>>>>> Stashed changes
