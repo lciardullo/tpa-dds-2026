@@ -125,9 +125,11 @@ class Necesidad{
 }
 
 class ImportadorCSV {
-  +importar(archivo)
+  + importar(archivo)
+  + procesarPlanilla(archivo))
 }
 
+ImportadorCSV ..> Donante
 class ArchivoCSV {
   - nombre : String
 }
