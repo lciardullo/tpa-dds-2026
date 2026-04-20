@@ -1,17 +1,20 @@
 package ar.edu.utn.frba.domain.entidad;
 
+import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
+import lombok.Getter;
 import lombok.Setter;
 
 @Setter
 public abstract class Necesidad {
     private SubCategoria subcategoria;
     private String descripcion;
-    private Integer cantRequerida;
-    private Integer cantRecibida;
+    private Double cantRequerida;
+    @Getter
+    private Double cantRecibida;
 
-    public void registrarCantRecibida(Integer cantidad) {
-        this.cantRecibida += cantidad;
+    public void registrarCantRecibida(BienDonado bienDonado) {
+        this.cantRecibida += bienDonado.getCantidad();
     }
 
     public Boolean estaSatisfecha() {
