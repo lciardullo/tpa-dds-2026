@@ -1,7 +1,11 @@
-package ar.edu.utn.frba.domain.entidad;
+package ar.edu.utn.frba.ddsi.donaTrack.domain;
 
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
 import ar.edu.utn.frba.domain.direccion.Direccion;
+import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
+import ar.edu.utn.frba.domain.entidad.Necesidad;
+import ar.edu.utn.frba.domain.entidad.NecesidadExtraordinaria;
+import ar.edu.utn.frba.domain.entidad.NecesidadRecurrente;
 import ar.edu.utn.frba.domain.enumeracion.Frecuencia;
 import ar.edu.utn.frba.domain.medioContacto.Email;
 import ar.edu.utn.frba.domain.medioContacto.Telefono;

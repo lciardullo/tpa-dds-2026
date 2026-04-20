@@ -1,7 +1,8 @@
-package ar.edu.utn.frba.domain.entidad;
+package ar.edu.utn.frba.ddsi.donaTrack.domain;
 
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
+import ar.edu.utn.frba.domain.entidad.NecesidadRecurrente;
 import ar.edu.utn.frba.domain.enumeracion.Estado;
 import ar.edu.utn.frba.domain.enumeracion.Frecuencia;
 import ar.edu.utn.frba.domain.enumeracion.UnidadMedida;

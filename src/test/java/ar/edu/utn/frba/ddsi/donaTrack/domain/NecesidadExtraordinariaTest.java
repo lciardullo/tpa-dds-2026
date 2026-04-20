@@ -1,7 +1,8 @@
-package ar.edu.utn.frba.domain.entidad;
+package ar.edu.utn.frba.ddsi.donaTrack.domain;
 
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
+import ar.edu.utn.frba.domain.entidad.NecesidadExtraordinaria;
 import ar.edu.utn.frba.domain.enumeracion.Estado;
 import ar.edu.utn.frba.domain.enumeracion.UnidadMedida;
 import org.junit.jupiter.api.Assertions;
@@ -9,8 +10,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 class NecesidadExtraordinariaTest {
     private final SubCategoria unaSubCategoria = new SubCategoria("", false, false);
