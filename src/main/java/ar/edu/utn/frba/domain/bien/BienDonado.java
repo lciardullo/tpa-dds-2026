@@ -9,14 +9,18 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class BienDonado {
-
     private String descripcion;
     @Getter
-    private Double cantidad;
+
+    private BigDecimal cantidad;
     private String fotoUrl;
+    @Getter
     private LocalDate fechaVencimiento;
+    @Getter
     private Estado estadoArticulo;
+    @Getter
     private UnidadMedida unidad;
+    @Getter
     private SubCategoria subCategoria;
 
     public BienDonado(String descripcion, Double cantidad, String fotoUrl, LocalDate fechaVencimiento, Estado estadoArticulo, UnidadMedida unidad, SubCategoria subCategoria) {
@@ -29,6 +33,8 @@ public class BienDonado {
         this.subCategoria = subCategoria;
     }
 
-    public void esPercedero() {
+    public Boolean esPerecedero() {
+        return this.subCategoria.getEsPerecedero();
     }
 }
+

@@ -1,7 +1,9 @@
 package ar.edu.utn.frba.domain.categoria;
 
-public class SubCategoria {
+import lombok.Getter;
 
+@Getter
+public class SubCategoria {
     private String nombre;
     private Boolean requiereEstado;
     private Boolean esPerecedero;
@@ -11,4 +13,6 @@ public class SubCategoria {
         this.requiereEstado = requiereEstado;
         this.esPerecedero = esPerecedero;
     }
+
 }
+
