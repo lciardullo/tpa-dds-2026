@@ -87,9 +87,9 @@ class Direccion {
 
 class BienDonado{
     - descripcion : String
-    - cantidad : Decimal
+    - cantidad : Double
     - fotoUrl : String
-    - fechaVencimiento: Date
+    - fechaVencimiento: LocalDate
     - estadoArticulo : ESTADO
     - unidad : UnidadMedida
     + esPercedero()
@@ -120,18 +120,19 @@ class EntidadBeneficiaria{
     - razonSocial : String
     - direccion : Direccion
     - telefono : Telefono
-    - mails: List<Email>
+    - mails : List<Email>
     - necesidades : List<Necesidad>
-    + agregarNecesidades(necesidades: Necesidad ...) : void
+    + agregarEmails(mails : Emails ...) : void
+    + agregarNecesidades(necesidades : Necesidad ...) : void
     + confirmarRecepcion(donacion : BienDonado, fotos List<String>) : void
 }
 
 abstract class Necesidad{
     - subCategoria : SubCategoria
     - descripcion : String
-    - cantRequerida : Integer
-    - cantRecibida : Integer
-    + registrarCantidadRecibida(cantidad : Integer) : void
+    - cantRequerida : Double
+    - cantRecibida : Double
+    + registrarCantidadRecibida(bienDonado : BienDonado) : void
     + estaSatisfecha() : Boolean
 }
 
