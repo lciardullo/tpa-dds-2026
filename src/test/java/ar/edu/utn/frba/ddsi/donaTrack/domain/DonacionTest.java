@@ -1,7 +1,9 @@
-package ar.edu.utn.frba.domain.donacion;
+package ar.edu.utn.frba.ddsi.donaTrack.domain;
 
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
+import ar.edu.utn.frba.domain.donacion.Donacion;
+import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.domain.enumeracion.Estado;
 import ar.edu.utn.frba.domain.enumeracion.UnidadMedida; // Asegurate de tener este enum creado
 import org.junit.jupiter.api.Assertions;

@@ -14,7 +14,7 @@ public abstract class Necesidad {
     private Double cantRecibida;
 
     public void registrarCantRecibida(BienDonado bienDonado) {
-        this.cantRecibida += bienDonado.getCantidad();
+        this.cantRecibida += bienDonado.getCantidad().doubleValue();
     }
 
     public Boolean estaSatisfecha() {
