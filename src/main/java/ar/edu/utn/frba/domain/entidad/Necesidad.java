@@ -1,18 +1,20 @@
 package ar.edu.utn.frba.domain.entidad;
 
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
+import lombok.Setter;
 
-import java.util.List;
-
-public class Necesidad {
-
-    private List<SubCategoria> bienes;
+@Setter
+public abstract class Necesidad {
+    private SubCategoria subcategoria;
     private String descripcion;
-    private Boolean esExtraordinaria;
+    private Integer cantRequerida;
+    private Integer cantRecibida;
 
-    public Necesidad(List<SubCategoria> bienes, String descripcion, Boolean esExtraordinaria) {
-        this.bienes = bienes;
-        this.descripcion = descripcion;
-        this.esExtraordinaria = esExtraordinaria;
+    public void registrarCantRecibida(Integer cantidad) {
+        this.cantRecibida += cantidad;
+    }
+
+    public Boolean estaSatisfecha() {
+        return this.cantRecibida >= this.cantRequerida;
     }
 }
