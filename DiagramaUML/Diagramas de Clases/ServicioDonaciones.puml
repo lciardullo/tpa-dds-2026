@@ -12,6 +12,7 @@ enum TIPODONANTE{
     PERSONA
 }
 
+
 enum TIPOASOCIACION{
     GUBERNAMENTAL
     ONG
@@ -23,17 +24,9 @@ enum ESTADO{
     USADO
     NUEVO
 }
-
 enum UnidadMedida{
     KG
     LITRO
-}
-
-enum Frecuencia{
-    DIARIO,
-    SEMANAL,
-    MENSUAL,
-    ANUAL
 }
 
 class Donante{
@@ -87,9 +80,9 @@ class Direccion {
 
 class BienDonado{
     - descripcion : String
-    - cantidad : Double
+    - cantidad : Decimal
     - fotoUrl : String
-    - fechaVencimiento: LocalDate
+    - fechaVencimiento: Date
     - estadoArticulo : ESTADO
     - unidad : UnidadMedida
     + esPercedero()
@@ -120,37 +113,21 @@ class EntidadBeneficiaria{
     - razonSocial : String
     - direccion : Direccion
     - telefono : Telefono
-    - mails : List<Email>
-    - necesidades : List<Necesidad>
-    + agregarEmails(mails : Emails ...) : void
-    + agregarNecesidades(necesidades : Necesidad ...) : void
-    + confirmarRecepcion(donacion : BienDonado, fotos List<String>) : void
+    - mails: Email[]
+    - necesidades : Necesidad[]
+    + agregarNecesidad(Necesidad)
 }
 
-abstract class Necesidad{
-    - subCategoria : SubCategoria
+class Necesidad{
+    - bienes : SubCategoria[]
     - descripcion : String
-    - cantRequerida : Double
-    - cantRecibida : Double
-    + registrarCantidadRecibida(bienDonado : BienDonado) : void
-    + estaSatisfecha() : Boolean
-}
-
-class NecesidadExtraordinaria{
-
-}
-
-class NecesidadRecurrente{
-    - frecuencia : Frecuencia
-    + reiniciarCiclo() : void
+    - esExtraordinaria : Boolean
 }
 
 class ImportadorCSV {
-  + importar(archivo)
-  + procesarPlanilla(archivo))
+  +importar(archivo)
 }
 
-ImportadorCSV ..> Donante
 class ArchivoCSV {
   - nombre : String
 }
@@ -161,7 +138,7 @@ ImportadorCSV ..> ArchivoCSV
 Donante-> Donacion
 
 
-EntidadBeneficiaria --> "*" Necesidad
+EntidadBeneficiaria --> Necesidad
 Necesidad --> SubCategoria
 
 Donante --> DonantePersona
@@ -177,10 +154,6 @@ MedioContacto <|-- Email
 MedioContacto <|-- Telefono
 MedioContacto <|-- WhatsApp
 
-Necesidad <|-- NecesidadExtraordinaria
-Necesidad <|-- NecesidadRecurrente
-
-NecesidadRecurrente --> Frecuencia
 
 Donacion o--> BienDonado
 Donacion --> DonacionSegmentada

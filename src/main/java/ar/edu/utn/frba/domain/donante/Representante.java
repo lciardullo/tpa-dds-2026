@@ -1,5 +1,8 @@
 package ar.edu.utn.frba.domain.donante;
 
+import lombok.Getter;
+
+@Getter
 public class Representante {
 
     private String nombre;
