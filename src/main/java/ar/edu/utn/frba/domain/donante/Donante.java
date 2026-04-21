@@ -23,8 +23,3 @@ public abstract class Donante {
         this.medioPreferido = nuevoMedio;
     }
 }
-//=======
-public interface Donante {
-
-}
-//>>>>>>> origin/requerimiento-4

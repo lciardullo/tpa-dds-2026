@@ -50,9 +50,8 @@ public class DonanteCSVMapper {
                 documento,
                 null,
                 null,
-                medioPreferido,
                 null,
-                mediosContacto
+                null
         );
     }
 
@@ -64,12 +63,11 @@ public class DonanteCSVMapper {
         Representante representante = null;
 
         return new DonantePersonaJuridica(
+                null,
                 razonSocial,
                 null,
                 null,
-                null,
-                mediosContacto,
-                representante
+                null
         );
     }
 

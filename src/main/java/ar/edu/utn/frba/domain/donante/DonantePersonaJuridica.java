@@ -12,20 +12,11 @@ import java.util.List;
 //<<<<<<< HEAD
 @Getter
 public class DonantePersonaJuridica extends Donante {
-//=======
-public class DonantePersonaJuridica implements Donante {
-//>>>>>>> origin/requerimiento-4
 
     private String razonSocial;
     private TipoAsociacion tipo;
     private String rubro;
     private Usuario usuario;
-//<<<<<<< HEAD
-//=======
-    private List<MedioContacto> mediosContacto;
-    private Representante representante;
-    private TipoDonante tipoDonante;
-//>>>>>>> origin/requerimiento-4
 
     private List<MedioContacto> mediosContacto = new ArrayList<>();
     private List<Representante> representantes = new ArrayList<>();

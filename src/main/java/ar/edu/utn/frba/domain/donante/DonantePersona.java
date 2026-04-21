@@ -10,12 +10,10 @@ import lombok.Getter;
 import java.util.ArrayList;
 import java.util.List;
 
-//<<<<<<< HEAD
+
 @Getter
-//public class DonantePersona extends Donante {
-//=======
-public class DonantePersona implements Donante {
-//>>>>>>> origin/requerimiento-4
+public class DonantePersona extends Donante {
+
 
     private String nombre;
     private String apellido;
@@ -24,11 +22,6 @@ public class DonantePersona implements Donante {
     private Genero genero;
     private Direccion direccion;
     private Usuario usuario;
-//<<<<<<< HEAD
-//=======
-    private List<MedioContacto> mediosContacto;
-    private TipoDonante tipoDonante;
-//>>>>>>> origin/requerimiento-4
 
     private List<MedioContacto> mediosContacto = new ArrayList<>();
 
