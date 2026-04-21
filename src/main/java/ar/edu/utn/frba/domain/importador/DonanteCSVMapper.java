@@ -25,16 +25,11 @@ public class DonanteCSVMapper {
         MedioContacto telefonoContacto = new Telefono(telefono);
         List<MedioContacto> medios = List.of(emailContacto, telefonoContacto);
 
-        switch (tipoPersona) {
-            case "HUMANA":
-                return mapearHumana(documento, nombreORazonSocial, emailContacto, medios);
-
-            case "JURIDICA":
-                return mapearJuridica(nombreORazonSocial, emailContacto, medios);
-
-            default:
-                throw new IllegalArgumentException("TipoPersona inválido: " + tipoPersona);
-        }
+        return switch (tipoPersona) {
+            case "HUMANA" -> mapearHumana(documento, nombreORazonSocial, emailContacto, medios);
+            case "JURIDICA" -> mapearJuridica(nombreORazonSocial, emailContacto, medios);
+            default -> throw new IllegalArgumentException("TipoPersona inválido: " + tipoPersona);
+        };
     }
 
     private DonantePersona mapearHumana(

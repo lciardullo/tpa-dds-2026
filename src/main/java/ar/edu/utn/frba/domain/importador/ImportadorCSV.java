@@ -26,6 +26,8 @@ public class ImportadorCSV {
 
         for (int i = 1; i < filas.size(); i++) { //arranco de 1 para saltar el header ? agregar opcion para archivos sin header ?
             Donante donante = mapper.mapear(filas.get(i));
+            //TODO Aca hay que agregar al repository de TURNOS
+
             importados++;
         }
 
