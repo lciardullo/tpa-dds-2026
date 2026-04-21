@@ -1,4 +1,6 @@
-package ar.edu.utn.frba.domain.donante;
+package ar.edu.utn.frba.service;
+
+import ar.edu.utn.frba.domain.donante.Donante;
 
 import java.util.*;
 

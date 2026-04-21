@@ -2,7 +2,7 @@ package ar.edu.utn.frba.ddsi.donaTrack.domain;
 
 import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.donante.DonantePersona;
-import ar.edu.utn.frba.domain.donante.ServicioDonantes;
+import ar.edu.utn.frba.service.ServicioDonantes;
 import ar.edu.utn.frba.domain.medioContacto.Email;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import org.junit.jupiter.api.DisplayName;

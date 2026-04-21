@@ -3,6 +3,7 @@ package ar.edu.utn.frba.ddsi.donaTrack.domain;
 import ar.edu.utn.frba.domain.enumeracion.MEDIONOTIFICACION;
 import ar.edu.utn.frba.domain.notificacion.Destinatario;
 import ar.edu.utn.frba.domain.notificacion.Notificacion;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -12,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 public class DominioNotificacionServiceTest {
 
   @Test
+  @DisplayName("TEST: Crear Notificacion y guardar sus datos")
   void crearNotificacionGuardaSusDatos() {
     Destinatario destinatario = new Destinatario(
         "Lucas",
@@ -32,6 +34,7 @@ public class DominioNotificacionServiceTest {
   }
 
   @Test
+  @DisplayName("TEST: Modifica el estado de leido a True")
   void marcarComoLeidoCambiaElEstadoDeLaNotificacion() {
     Destinatario destinatario = new Destinatario(
         "Lucas",
@@ -50,6 +53,7 @@ public class DominioNotificacionServiceTest {
   }
 
   @Test
+  @DisplayName("TEST: Verifico excepcion cuando no hay mail")
   void enviarMailSinMailDelDestinatarioLanzaExcepcion() {
     NotificacionServiceTestDouble notificacionService = new NotificacionServiceTestDouble();
     Destinatario destinatario = new Destinatario(
@@ -72,6 +76,7 @@ public class DominioNotificacionServiceTest {
   }
 
   @Test
+  @DisplayName("TEST: Verifico excepcion cuando no hay telefono(SMS)")
   void enviarSmsSinTelefonoDelDestinatarioLanzaExcepcion() {
     NotificacionServiceTestDouble notificacionService = new NotificacionServiceTestDouble();
     Destinatario destinatario = new Destinatario(
@@ -94,6 +99,7 @@ public class DominioNotificacionServiceTest {
   }
 
   @Test
+  @DisplayName("TEST: Verifico excepcion cuando no hay telefono(WP)")
   void enviarWhatsAppSinTelefonoDelDestinatarioLanzaExcepcion() {
     NotificacionServiceTestDouble notificacionService = new NotificacionServiceTestDouble();
     Destinatario destinatario = new Destinatario(
