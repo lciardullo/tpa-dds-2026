@@ -11,11 +11,11 @@ public class Notificacion {
     private Destinatario destinatario;
     private Boolean leido;
 
-    public Notificacion(MEDIONOTIFICACION tipoMedio, String message, Destinatario destinatario, Boolean leido) {
+    public Notificacion(MEDIONOTIFICACION tipoMedio, String message, Destinatario destinatario) {
         this.tipoMedio = tipoMedio;
         this.message = message;
         this.destinatario = destinatario;
-        this.leido = leido;
+        this.leido = false;
     }
 
     public void marcarComoLeido() {

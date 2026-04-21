@@ -22,8 +22,7 @@ public class DominioNotificacionServiceTest {
     Notificacion notificacion = new Notificacion(
         MEDIONOTIFICACION.EMAIL,
         "Tu donacion fue recibida",
-        destinatario,
-        false
+        destinatario
     );
 
     assertEquals(MEDIONOTIFICACION.EMAIL, notificacion.getTipoMedio());
@@ -42,8 +41,7 @@ public class DominioNotificacionServiceTest {
     Notificacion notificacion = new Notificacion(
         MEDIONOTIFICACION.WHATSAPP,
         "Tenes una nueva actualizacion",
-        destinatario,
-        false
+        destinatario
     );
 
     notificacion.marcarComoLeido();
@@ -62,8 +60,7 @@ public class DominioNotificacionServiceTest {
     Notificacion notificacion = new Notificacion(
         MEDIONOTIFICACION.EMAIL,
         "Tenes una nueva notificacion",
-        destinatario,
-        false
+        destinatario
     );
 
     IllegalStateException exception = assertThrows(
@@ -85,8 +82,7 @@ public class DominioNotificacionServiceTest {
     Notificacion notificacion = new Notificacion(
         MEDIONOTIFICACION.SMS,
         "Tenes una nueva notificacion",
-        destinatario,
-        false
+        destinatario
     );
 
     IllegalStateException exception = assertThrows(
@@ -108,8 +104,7 @@ public class DominioNotificacionServiceTest {
     Notificacion notificacion = new Notificacion(
         MEDIONOTIFICACION.WHATSAPP,
         "Tenes una nueva notificacion",
-        destinatario,
-        false
+        destinatario
     );
 
     IllegalStateException exception = assertThrows(
