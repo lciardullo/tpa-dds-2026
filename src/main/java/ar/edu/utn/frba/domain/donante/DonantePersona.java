@@ -2,12 +2,13 @@ package ar.edu.utn.frba.domain.donante;
 
 import ar.edu.utn.frba.domain.direccion.Direccion;
 import ar.edu.utn.frba.domain.enumeracion.Genero;
+import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.domain.usuario.Usuario;
 
 import java.util.List;
 
-public class DonantePersona {
+public class DonantePersona implements Donante {
 
     private String nombre;
     private String apellido;
@@ -18,6 +19,7 @@ public class DonantePersona {
     private MedioContacto medioPreferido;
     private Usuario usuario;
     private List<MedioContacto> mediosContacto;
+    private TipoDonante tipoDonante;
 
     public DonantePersona(String nombre, String apellido, int edad, String numeroDocumento, Genero genero, Direccion direccion, MedioContacto medioPreferido, Usuario usuario, List<MedioContacto> mediosContacto) {
         this.nombre = nombre;
