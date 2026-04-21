@@ -2,6 +2,7 @@ package ar.edu.utn.frba.domain.donante;
 
 import ar.edu.utn.frba.domain.direccion.Direccion;
 import ar.edu.utn.frba.domain.enumeracion.Genero;
+import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.domain.usuario.Usuario;
 import lombok.Getter;
@@ -9,8 +10,12 @@ import lombok.Getter;
 import java.util.ArrayList;
 import java.util.List;
 
+//<<<<<<< HEAD
 @Getter
-public class DonantePersona extends Donante {
+//public class DonantePersona extends Donante {
+//=======
+public class DonantePersona implements Donante {
+//>>>>>>> origin/requerimiento-4
 
     private String nombre;
     private String apellido;
@@ -19,6 +24,11 @@ public class DonantePersona extends Donante {
     private Genero genero;
     private Direccion direccion;
     private Usuario usuario;
+//<<<<<<< HEAD
+//=======
+    private List<MedioContacto> mediosContacto;
+    private TipoDonante tipoDonante;
+//>>>>>>> origin/requerimiento-4
 
     private List<MedioContacto> mediosContacto = new ArrayList<>();
 

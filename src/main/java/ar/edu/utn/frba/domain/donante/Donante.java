@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.domain.donante;
 
+//<<<<<<< HEAD
 import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import lombok.Getter;
@@ -22,3 +23,8 @@ public abstract class Donante {
         this.medioPreferido = nuevoMedio;
     }
 }
+//=======
+public interface Donante {
+
+}
+//>>>>>>> origin/requerimiento-4
