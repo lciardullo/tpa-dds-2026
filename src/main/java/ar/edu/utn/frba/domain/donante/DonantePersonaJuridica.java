@@ -9,7 +9,6 @@ import lombok.Getter;
 import java.util.ArrayList;
 import java.util.List;
 
-//<<<<<<< HEAD
 @Getter
 public class DonantePersonaJuridica extends Donante {
 
