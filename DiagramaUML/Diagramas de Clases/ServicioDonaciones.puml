@@ -29,13 +29,6 @@ enum UnidadMedida{
     LITRO
 }
 
-enum Frecuencia{
-    DIARIO,
-    SEMANAL,
-    MENSUAL,
-    ANUAL
-}
-
 class Donante{
 - tipoDonante : TIPODONANTE
 - medioPreferido : MedioContacto
@@ -120,29 +113,15 @@ class EntidadBeneficiaria{
     - razonSocial : String
     - direccion : Direccion
     - telefono : Telefono
-    - mails : List<Email>
-    - necesidades : List<Necesidad>
-    + agregarEmails(mails : Emails ...) : void
-    + agregarNecesidades(necesidades : Necesidad ...) : void
-    + confirmarRecepcion(donacion : BienDonado, fotos List<String>) : void
+    - mails: Email[]
+    - necesidades : Necesidad[]
+    + agregarNecesidad(Necesidad)
 }
 
-abstract class Necesidad{
-    - subCategoria : SubCategoria
+class Necesidad{
+    - bienes : SubCategoria[]
     - descripcion : String
-    - cantRequerida : Double
-    - cantRecibida : Double
-    + registrarCantidadRecibida(bienDonado : BienDonado) : void
-    + estaSatisfecha() : Boolean
-}
-
-class NecesidadExtraordinaria{
-
-}
-
-class NecesidadRecurrente{
-    - frecuencia : Frecuencia
-    + reiniciarCiclo() : void
+    - esExtraordinaria : Boolean
 }
 
 class ImportadorCSV {
@@ -159,12 +138,8 @@ ImportadorCSV ..> ArchivoCSV
 Donante-> Donacion
 
 
-EntidadBeneficiaria --> "*" Necesidad
-Necesidad <|-- NecesidadExtraordinaria
-Necesidad <|-- NecesidadRecurrente
+EntidadBeneficiaria --> Necesidad
 Necesidad --> SubCategoria
-
-NecesidadRecurrente --> Frecuencia
 
 Donante --> DonantePersona
 DonantePersona --> Direccion
