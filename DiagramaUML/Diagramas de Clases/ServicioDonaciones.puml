@@ -95,7 +95,34 @@ class DonacionSegmentada {
     - estadoArticulo : ESTADO
     - cantidad : int
     - unidad : UnidadMedida
+    - historialDeEstados : HistorialDeEstado[]
+    + cambiarDeEstado(nuevoEstado: EstadoDonacion, justificacion: String) : void
+    + getEstadoActual() : EstadoDonacion
 }
+
+class HistorialDeEstado {
+  - fechaHora : LocalDateTime
+  - estadoDonacion : EstadoDonacion
+  - justificacion : String
+}
+
+interface EstadoDonacion{
+    + asignar(donacion: DonacionSegmentada) : void
+    + planificarRuta(donacion: DonacionSegmentada) : void
+    + ponerEnTraslado(donacion: DonacionSegmentada) : void
+    + marcarEntregada(donacion: DonacionSegmentada) : void
+    + fallarEntrega(donacion: DonacionSegmentada, justificacion: String) : void
+    + marcarVencida(donacion: DonacionSegmentada) : void
+    + volverADeposito(donacion: DonacionSegmentada) : void
+}
+class EnDeposito
+class Asignada
+class ListaParaEntregar
+class EnTraslado
+class Entregada
+class EntregaFallida
+class Vencida
+
 
 class Categoria{
     - nombre : String
@@ -108,6 +135,8 @@ class SubCategoria{
     - requiereEstado : Boolean
     - esPerecedero  : Boolean
 }
+
+
 
 class EntidadBeneficiaria{
     - razonSocial : String
@@ -163,5 +192,16 @@ BienDonado --> SubCategoria
 DonacionSegmentada --> SubCategoria
 
 Categoria o--> SubCategoria
+
+DonacionSegmentada *--> "*" HistorialDeEstado
+HistorialDeEstado --> EstadoDonacion
+
+EstadoDonacion <|.. EnDeposito
+EstadoDonacion <|.. Asignada
+EstadoDonacion <|.. ListaParaEntregar
+EstadoDonacion <|.. EnTraslado
+EstadoDonacion <|.. Entregada
+EstadoDonacion <|.. EntregaFallida
+EstadoDonacion <|.. Vencida
 
 @enduml
