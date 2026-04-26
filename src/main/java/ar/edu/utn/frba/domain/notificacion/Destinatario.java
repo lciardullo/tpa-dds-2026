@@ -1,17 +1,17 @@
 package ar.edu.utn.frba.domain.notificacion;
 
 import lombok.Getter;
+import lombok.Setter;
 
 @Getter
+@Setter
 public class Destinatario {
 
+    private String idExterno;
     private String nombre;
-    private String mail;
-    private String telefono;
 
-    public Destinatario(String nombre, String mail, String telefono) {
+    public Destinatario(String idExterno, String nombre) {
+        this.idExterno = idExterno;
         this.nombre = nombre;
-        this.mail = mail;
-        this.telefono = telefono;
     }
 }

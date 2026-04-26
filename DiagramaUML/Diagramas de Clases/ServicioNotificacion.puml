@@ -1,28 +1,78 @@
 @startuml
-'https://plantuml.com/class-diagram
+' https://plantuml.com/class-diagram
 
+skinparam shadowing false
+skinparam classAttributeIconSize 0
 
-
-class Notificacion {
-    - tipoMedio : MEDIONOTIFICACION
-    - message : String
-    - destinatario : Destinatario
-    - leido : Boolean
-    + marcarComoLeido() : Void
- }
-
-class Destinatario{
-    - nombre : String
-    - mail : String
-    - telefono : String
+class Notificador {
+    - notiSender : NotiSender
+    + notificar(notificacion : Notificacion) : void
+    + crearNotificacion(destinatario : Destinatario, mensaje : String, medio : MedioContacto) : Notificacion
 }
 
-enum MEDIONOTIFICACION {
-    MAIL
-    SMS
+class NotiSender {
+    - estrategiasNotificacion : Map<TipoMedio, IEstrategiaNotificacion>
+    + enviarNotificacion(notificacion : Notificacion) : void
+}
+
+interface IEstrategiaNotificacion {
+    + enviar(notificacion : Notificacion) : void
+}
+
+class EstrategiaNotificacionWhatsApp {
+    + enviar(notificacion : Notificacion) : void
+}
+
+class EstrategiaNotificacionSMS {
+    + enviar(notificacion : Notificacion) : void
+}
+
+class EstrategiaNotificacionMail {
+    + enviar(notificacion : Notificacion) : void
+}
+
+class MedioContacto {
+    - tipo : TipoMedio
+    - valor : String
+}
+
+enum TipoMedio {
+    EMAIL
+    TELEFONO
     WHATSAPP
 }
 
+class Notificacion {
+    - id : String
+    - destinatario : Destinatario
+    - medio : MedioContacto
+    - mensaje : String
+    - fechaCreacion : LocalDateTime
+    - fechaHoraLeida : LocalDateTime
+    - leida : Boolean
+    + marcarComoLeida() : void
+    + marcarComoEnviada() : void
+}
+
+class Destinatario {
+    - idExterno : String
+    - nombre : String
+}
+
+Notificador --> NotiSender
+Notificador ..> MedioContacto
+Notificador ..> Notificacion
+Notificador ..> Destinatario
+
+NotiSender ..> IEstrategiaNotificacion
+NotiSender ..> Notificacion
+
+IEstrategiaNotificacion <|.. EstrategiaNotificacionWhatsApp
+IEstrategiaNotificacion <|.. EstrategiaNotificacionSMS
+IEstrategiaNotificacion <|.. EstrategiaNotificacionMail
+
 Notificacion --> Destinatario
+Notificacion --> MedioContacto
+MedioContacto --> TipoMedio
 
 @enduml
