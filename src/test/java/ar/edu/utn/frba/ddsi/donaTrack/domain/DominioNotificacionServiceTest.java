@@ -113,7 +113,7 @@ public class DominioNotificacionServiceTest {
         NotificationServiceSpy service = new NotificationServiceSpy();
         MedioContacto medio = new MedioContacto(TipoMedio.WHATSAPP, "1123456789");
 
-        service.notificarPersonaDonanteCambioCategiria("5", "Ana", medio);
+        service.notificarPersonaDonanteCambioCategoria("5", "Ana", medio);
 
         assertEquals("5", service.idExterno);
         assertEquals("Ana", service.nombre);
@@ -128,7 +128,7 @@ public class DominioNotificacionServiceTest {
         private MedioContacto medioContacto;
 
         @Override
-        public void CrearNotificacion(String idExterno, String nombre, String mensaje, MedioContacto medioContacto) {
+        public void crearNotificacion(String idExterno, String nombre, String mensaje, MedioContacto medioContacto) {
             this.idExterno = idExterno;
             this.nombre = nombre;
             this.mensaje = mensaje;
