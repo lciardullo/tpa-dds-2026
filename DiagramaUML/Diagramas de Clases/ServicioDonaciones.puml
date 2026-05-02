@@ -1,0 +1,167 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+enum GENERO{
+    MASCULINO
+    FEMENINO
+    BINARIO
+}
+
+enum TIPODONANTE{
+    JURIDICA
+    PERSONA
+}
+
+
+enum TIPOASOCIACION{
+    GUBERNAMENTAL
+    ONG
+    EMPRESA
+    INSTITUCION
+}
+
+enum ESTADO{
+    USADO
+    NUEVO
+}
+enum UnidadMedida{
+    KG
+    LITRO
+}
+
+class Donante{
+- tipoDonante : TIPODONANTE
+- medioPreferido : MedioContacto
+}
+abstract class MedioContacto {
+    - valor : String
+}
+
+class Donacion{
+    - descripcion : String
+    - bienesDonados : BienDonado[]
+    + agregarBien(BienDonado) : void
+
+}
+class DonantePersona{
+    - nombre : String
+    - apellido : String
+    - edad : int
+    - numeroDocumento : string
+    - genero : GENERO
+    - direccion : Direccion
+    - medioPreferido : MedioContacto
+    - usuario : Usuario
+    - mediosContacto : MedioContacto[]
+
+}
+
+class DonantePersonaJuridica{
+    - razonSocial : String
+    - tipo : TIPOASOCIACION
+    - rubro : String
+    - usuario : Usuario
+    - mediosContacto : MedioContacto[]
+}
+
+class Representante{
+    - nombre : String
+}
+class Email
+class Telefono
+class WhatsApp
+
+class Direccion {
+    - calle : String
+    - numero : String
+    - ciudad : String
+    - provincia : String
+}
+
+class BienDonado{
+    - descripcion : String
+    - cantidad : Decimal
+    - fotoUrl : String
+    - fechaVencimiento: Date
+    - estadoArticulo : ESTADO
+    - unidad : UnidadMedida
+    + esPercedero()
+}
+
+class DonacionSegmentada {
+    - descripcion : String
+    - cantidad : Decimal
+    - fechaVencimiento: Date
+    - estadoArticulo : ESTADO
+    - cantidad : int
+    - unidad : UnidadMedida
+}
+
+class Categoria{
+    - nombre : String
+    - subCategoria : SubCategoria[]
+    + agregarSubCategoria (SubCategoria) : Void
+}
+
+class SubCategoria{
+    - nombre : String
+    - requiereEstado : Boolean
+    - esPerecedero  : Boolean
+}
+
+class EntidadBeneficiaria{
+    - razonSocial : String
+    - direccion : Direccion
+    - telefono : Telefono
+    - mails: Email[]
+    - necesidades : Necesidad[]
+    + agregarNecesidad(Necesidad)
+}
+
+class Necesidad{
+    - bienes : SubCategoria[]
+    - descripcion : String
+    - esExtraordinaria : Boolean
+}
+
+class ImportadorCSV {
+  +importar(archivo)
+}
+
+class ArchivoCSV {
+  - nombre : String
+}
+
+ImportadorCSV ..> ArchivoCSV
+
+
+Donante-> Donacion
+
+
+EntidadBeneficiaria --> Necesidad
+Necesidad --> SubCategoria
+
+Donante --> DonantePersona
+DonantePersona --> Direccion
+
+Donante --> DonantePersonaJuridica
+
+
+Donante -> MedioContacto
+
+DonantePersonaJuridica o-- Representante
+MedioContacto <|-- Email
+MedioContacto <|-- Telefono
+MedioContacto <|-- WhatsApp
+
+
+Donacion o--> BienDonado
+Donacion --> DonacionSegmentada
+
+
+BienDonado --> SubCategoria
+DonacionSegmentada --> SubCategoria
+
+Categoria o--> SubCategoria
+
+@enduml
