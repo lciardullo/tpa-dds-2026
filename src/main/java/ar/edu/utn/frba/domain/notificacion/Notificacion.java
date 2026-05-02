@@ -1,24 +1,39 @@
 package ar.edu.utn.frba.domain.notificacion;
 
-import ar.edu.utn.frba.domain.enumeracion.MEDIONOTIFICACION;
+import java.util.Date;
+
 import lombok.Getter;
+import lombok.Setter;
 
 @Getter
+@Setter
 public class Notificacion {
 
-    private MEDIONOTIFICACION tipoMedio;
-    private String message;
+    private String id;
     private Destinatario destinatario;
-    private Boolean leido;
+    private MedioContacto medio;
+    private String mensaje;
+    private Date fechaCreacion;
+    private Date fechaHoraLeida;
+    private Boolean leida;
 
-    public Notificacion(MEDIONOTIFICACION tipoMedio, String message, Destinatario destinatario) {
-        this.tipoMedio = tipoMedio;
-        this.message = message;
+    public Notificacion(
+        Destinatario destinatario,
+        String mensaje,
+        MedioContacto medio
+    ) {
+        this.id = id;
         this.destinatario = destinatario;
-        this.leido = false;
+        this.medio = medio;
+        this.mensaje = mensaje;
+        this.fechaCreacion = new Date();
+        this.fechaHoraLeida = null;
+        this.leida = false;
     }
 
-    public void marcarComoLeido() {
-        this.leido = true;
+    public void marcarComoLeida() {
+    }
+
+    public void marcarComoEnviada() {
     }
 }
