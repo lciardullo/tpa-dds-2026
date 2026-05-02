@@ -2,29 +2,33 @@ package ar.edu.utn.frba.service.notificationService.imp;
 
 import ar.edu.utn.frba.domain.notificacion.*;
 import ar.edu.utn.frba.service.notificationService.Interface.NotificationService;
+import org.springframework.stereotype.Service;
+
 import java.text.MessageFormat;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
+@Service
 public class NotificationServiceImp implements NotificationService {
 
-    private final Notificador notificador;
+    private final NotiSender notiSender;
     private final ResourceBundle messages;
 
     public NotificationServiceImp() {
-        NotiSender notiSender = new NotiSender();
-        this.notificador = new Notificador(notiSender);
+        this.notiSender = new NotiSender();
         this.messages = ResourceBundle.getBundle("messages", Locale.of("es"));
     }
 
     @Override
-    public void crearNotificacion(String idExterno, String nombre, String mensaje, MedioContacto medioContacto) {
+    public Notificacion crearNotificacion(String idExterno, String nombre, String mensaje, MedioContacto medioContacto) {
         Destinatario destinatario = new Destinatario(idExterno, nombre);
 
-        Notificacion notificacion =
-                notificador.crearNotificacion(destinatario, mensaje, medioContacto);
+        return new Notificacion(destinatario, mensaje, medioContacto);
+    }
 
-        notificador.notificar(notificacion);
+    @Override
+    public void enviarNotificacion(Notificacion notificacion) {
+        notiSender.enviarNotificacion(notificacion);
     }
 
     @Override
@@ -33,7 +37,8 @@ public class NotificationServiceImp implements NotificationService {
                 "notificacion.mensaje.donante.veinteDiasSinInteraccion",
                 nombre
         );
-        crearNotificacion(idExterno, nombre, mensaje, medioContacto);
+        Notificacion notificacion = crearNotificacion(idExterno, nombre, mensaje, medioContacto);
+        enviarNotificacion(notificacion);
     }
 
     @Override
@@ -42,7 +47,8 @@ public class NotificationServiceImp implements NotificationService {
                 "notificacion.mensaje.entidadBeneficiaria.asignoDonacion",
                 nombre
         );
-        crearNotificacion(idExterno, nombre, mensaje, medioContacto);
+        Notificacion notificacion = crearNotificacion(idExterno, nombre, mensaje, medioContacto);
+        enviarNotificacion(notificacion);
     }
 
     @Override
@@ -52,7 +58,8 @@ public class NotificationServiceImp implements NotificationService {
                 nombre
         );
 
-        crearNotificacion(idExterno, nombre, mensaje, medioContacto);
+        Notificacion notificacion = crearNotificacion(idExterno, nombre, mensaje, medioContacto);
+        enviarNotificacion(notificacion);
     }
 
     @Override
@@ -61,7 +68,8 @@ public class NotificationServiceImp implements NotificationService {
                 "notificacion.mensaje.donante.cumplioMision",
                 nombre
         );
-        crearNotificacion(idExterno, nombre, mensaje, medioContacto);
+        Notificacion notificacion = crearNotificacion(idExterno, nombre, mensaje, medioContacto);
+        enviarNotificacion(notificacion);
     }
 
     @Override
@@ -71,7 +79,8 @@ public class NotificationServiceImp implements NotificationService {
                 nombre
         );
 
-        crearNotificacion(idExterno, nombre, mensaje, medioContacto);
+        Notificacion notificacion = crearNotificacion(idExterno, nombre, mensaje, medioContacto);
+        enviarNotificacion(notificacion);
     }
 
     private String obtenerMensaje(String clave, String nombre) {

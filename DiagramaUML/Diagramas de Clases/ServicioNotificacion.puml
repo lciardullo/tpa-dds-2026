@@ -4,11 +4,6 @@
 skinparam shadowing false
 skinparam classAttributeIconSize 0
 
-class Notificador {
-    - notiSender : NotiSender
-    + notificar(notificacion : Notificacion) : void
-    + crearNotificacion(destinatario : Destinatario, mensaje : String, medio : MedioContacto) : Notificacion
-}
 
 class NotiSender {
     - estrategiasNotificacion : Map<TipoMedio, IEstrategiaNotificacion>
@@ -58,11 +53,6 @@ class Destinatario {
     - idExterno : String
     - nombre : String
 }
-
-Notificador --> NotiSender
-Notificador ..> MedioContacto
-Notificador ..> Notificacion
-Notificador ..> Destinatario
 
 NotiSender ..> IEstrategiaNotificacion
 NotiSender ..> Notificacion
