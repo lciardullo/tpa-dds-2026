@@ -5,18 +5,18 @@ import ar.edu.utn.frba.domain.donante.Donante;
 import java.io.IOException;
 import java.util.List;
 
-public class ImportadorCSV {
+public class ImportadorDonantes {
 
-    private final CsvReader csvReader;
-    private final DonanteCSVMapper mapper;
+    private final LectorArchivo lectorArchivo;
+    private final DonanteMapper mapper;
 
-    public ImportadorCSV(CsvReader csvReader, DonanteCSVMapper mapper) {
-        this.csvReader = csvReader;
+    public ImportadorDonantes(LectorArchivo lectorArchivo, DonanteMapper mapper) {
+        this.lectorArchivo = lectorArchivo;
         this.mapper = mapper;
     }
 
     public int importar(String path) throws IOException {
-        List<String[]> filas = csvReader.leerFilas(path);
+        List<String[]> filas = lectorArchivo.leerFilas(path);
 
         if (filas == null || filas.isEmpty()) {
             return 0;

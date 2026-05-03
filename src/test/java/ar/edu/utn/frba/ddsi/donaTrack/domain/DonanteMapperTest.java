@@ -3,14 +3,14 @@ package ar.edu.utn.frba.ddsi.donaTrack.domain;
 import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.donante.DonantePersona;
 import ar.edu.utn.frba.domain.donante.DonantePersonaJuridica;
-import ar.edu.utn.frba.domain.importador.DonanteCSVMapper;
+import ar.edu.utn.frba.domain.importador.DonanteMapper;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class DonanteCSVMapperTest {
+class DonanteMapperTest {
 
-    private final DonanteCSVMapper mapper = new DonanteCSVMapper();
+    private final DonanteMapper mapper = new DonanteMapper();
 
     @Test
     void deberiaMapearHumana() {

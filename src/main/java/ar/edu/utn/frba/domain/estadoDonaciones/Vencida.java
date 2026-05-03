@@ -9,6 +9,11 @@ public class Vencida implements EstadoDonacion {
     }
 
     @Override
+    public void planificarRuta(DonacionSegmentada donacion) {
+        throw new IllegalStateException("No se puede planificar la ruta de un bien vencido.");
+    }
+
+    @Override
     public void ponerEnTraslado(DonacionSegmentada donacion) {
         throw new IllegalStateException("No se puede trasladar un bien vencido.");
     }

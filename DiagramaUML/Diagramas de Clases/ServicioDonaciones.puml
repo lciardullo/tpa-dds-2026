@@ -153,17 +153,6 @@ class Necesidad{
     - esExtraordinaria : Boolean
 }
 
-class ImportadorCSV {
-  +importar(archivo)
-}
-
-class ArchivoCSV {
-  - nombre : String
-}
-
-ImportadorCSV ..> ArchivoCSV
-
-
 Donante-> Donacion
 
 

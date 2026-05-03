@@ -9,7 +9,7 @@ import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.domain.medioContacto.Telefono;
 
 
-public class DonanteCSVMapper {
+public class DonanteMapper {
 
     public Donante mapear(String[] fila) {
         validarFila(fila);

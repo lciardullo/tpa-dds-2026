@@ -6,7 +6,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.List;
 
-public class OpenCSVReader implements CsvReader {
+public class OpenCSVReader implements LectorArchivo {
 
     @Override
     public List<String[]> leerFilas(String path) throws IOException {
