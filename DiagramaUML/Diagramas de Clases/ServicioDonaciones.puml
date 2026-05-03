@@ -20,13 +20,14 @@ enum TIPOASOCIACION{
     INSTITUCION
 }
 
-enum ESTADO{
-    USADO
+enum Estado{
     NUEVO
+    USADO
 }
 enum UnidadMedida{
     KG
     LITRO
+    UNIDADES
 }
 
 enum Frecuencia{
@@ -36,47 +37,53 @@ enum Frecuencia{
     ANUAL
 }
 
+enum TipoMedio {
+    EMAIL
+    TELEFONO
+    WHATSAPP
+}
+
 class Donante{
 - tipoDonante : TIPODONANTE
-- medioPreferido : MedioContacto
-}
-abstract class MedioContacto {
-    - valor : String
+- medioPreferido : TipoMedio
+- mediosContacto : list<MedioContacto>
+- Usuario : usuario
+- Direccion : Direccion
++ elegirMedioPreferido(TipoMedio) : Void
 }
 
 class Donacion{
     - descripcion : String
-    - bienesDonados : BienDonado[]
+    - donante : Donante
+    - bienes : List<BienDonado>
     + agregarBien(BienDonado) : void
 
 }
+
+class Segmentador{
+    + segmentarDonacion(donacion : Donacion) : List<DonacionSegmentada>
+}
+
 class DonantePersona{
     - nombre : String
     - apellido : String
-    - edad : int
+    - edad : Date
     - numeroDocumento : string
     - genero : GENERO
-    - direccion : Direccion
-    - medioPreferido : MedioContacto
-    - usuario : Usuario
-    - mediosContacto : MedioContacto[]
-
 }
 
 class DonantePersonaJuridica{
     - razonSocial : String
     - tipo : TIPOASOCIACION
-    - rubro : String
-    - usuario : Usuario
-    - mediosContacto : MedioContacto[]
+    - rubro : Rubro
 }
 
+class Rubro{
+    nombreRubro : String
+}
 class Representante{
     - nombre : String
 }
-class Email
-class Telefono
-class WhatsApp
 
 class Direccion {
     - calle : String
@@ -87,22 +94,21 @@ class Direccion {
 
 class BienDonado{
     - descripcion : String
-    - cantidad : Decimal
-    - fotoUrl : String
-    - fechaVencimiento: Date
-    - estadoArticulo : ESTADO
+    - fechaVencimiento: LocalDate
+    - estado : Estado
+    - foto : String
+    - cantidad : Double
     - unidad : UnidadMedida
-    + esPercedero()
+    - subCategoria : SubCategoria
+    - donante : Donante
+    + getCantidad() : Double
 }
 
 class DonacionSegmentada {
-    - descripcion : String
-    - cantidad : Decimal
-    - fechaVencimiento: Date
-    - estadoArticulo : ESTADO
-    - cantidad : int
-    - unidad : UnidadMedida
+    - subCategoria : SubCategoria
+    - bienes : List<BienDonado>
     - historialDeEstados : HistorialDeEstado[]
+    + obtenerCantidadTotal() : Double
     + cambiarDeEstado(nuevoEstado: EstadoDonacion, justificacion: String) : void
     + getEstadoActual() : EstadoDonacion
 }
@@ -133,16 +139,22 @@ class Vencida
 
 class Categoria{
     - nombre : String
-    - subCategoria : SubCategoria[]
-    + agregarSubCategoria (SubCategoria) : Void
+    - requiereVencimiento : Boolean
+    - requiereEstado : Boolean
+    + esPerecedero() : Boolean
 }
 
 class SubCategoria{
     - nombre : String
-    - requiereEstado : Boolean
-    - esPerecedero  : Boolean
+    - categoria : Categoria
+    + setNombre(nombre : String) : void
+    + getCategoria() : Categoria
 }
 
+class MedioContacto {
+    - tipo : TipoMedio
+    - valor : String
+}
 
 
 class EntidadBeneficiaria{
@@ -174,9 +186,9 @@ class NecesidadRecurrente{
     + reiniciarCiclo() : void
 }
 
-Donante-> Donacion
+Donacion --> Donante
 
-
+DonantePersonaJuridica o--> Rubro
 EntidadBeneficiaria --> "*" Necesidad
 Necesidad <|-- NecesidadExtraordinaria
 Necesidad <|-- NecesidadRecurrente
@@ -185,27 +197,29 @@ Necesidad --> SubCategoria
 NecesidadRecurrente --> Frecuencia
 
 Donante --> DonantePersona
-DonantePersona --> Direccion
+Donante --> Direccion
 
 Donante --> DonantePersonaJuridica
-
 
 Donante -> MedioContacto
 
 DonantePersonaJuridica o-- Representante
-MedioContacto <|-- Email
-MedioContacto <|-- Telefono
-MedioContacto <|-- WhatsApp
 
 
-Donacion o--> BienDonado
-Donacion --> DonacionSegmentada
+
+Donacion o--> "*" BienDonado
+Segmentador ..> Donacion
+Segmentador ..> "*" DonacionSegmentada
 
 
 BienDonado --> SubCategoria
+BienDonado --> UnidadMedida
+BienDonado --> Estado
+BienDonado --> Donante
 DonacionSegmentada --> SubCategoria
+DonacionSegmentada o--> "*" BienDonado
 
-Categoria o--> SubCategoria
+SubCategoria --> Categoria
 
 DonacionSegmentada *--> "*" HistorialDeEstado
 HistorialDeEstado --> EstadoDonacion
@@ -218,4 +232,9 @@ EstadoDonacion <|.. Entregada
 EstadoDonacion <|.. EntregaFallida
 EstadoDonacion <|.. Vencida
 
+MedioContacto --> TipoMedio
+DonantePersonaJuridica --> TIPOASOCIACION
+Donante --> TIPODONANTE
+DonantePersona --> GENERO
+Donante --> TipoMedio
 @enduml
