@@ -32,8 +32,6 @@ public class Notificacion {
     }
 
     public void marcarComoLeida() {
-    }
-
-    public void marcarComoEnviada() {
+        this.leida = true;
     }
 }

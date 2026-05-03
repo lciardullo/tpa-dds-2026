@@ -6,5 +6,7 @@ public class EstrategiaNotificacionWhatsApp implements IEstrategiaNotificacion {
     public void enviarNotificacion(Notificacion notificacion) {
         String mail = notificacion.getMedio().getValor();
         String mensaje = notificacion.getMensaje();
+
+        System.out.println(mensaje);
     }
 }
