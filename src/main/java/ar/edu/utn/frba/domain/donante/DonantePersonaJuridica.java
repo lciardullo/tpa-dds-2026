@@ -17,12 +17,10 @@ public class DonantePersonaJuridica {
 
     public DonantePersonaJuridica(
             TipoAsociacion tipo,
-            String razonSocial,
-            Rubro rubro
+            String razonSocial
     ) {
         this.tipo = tipo;
         this.razonSocial = razonSocial;
-        this.rubro = rubro;
     }
 
     public void agregarRepresentante(Representante representante) {

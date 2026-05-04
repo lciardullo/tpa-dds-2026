@@ -7,6 +7,8 @@ import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
 import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 
+import java.util.Date;
+
 public class DonanteMapper {
 
     public Donante mapear(String[] fila) {
@@ -39,7 +41,7 @@ public class DonanteMapper {
         DonantePersona persona = new DonantePersona(
                 partes[0],
                 partes[1],
-                0,
+                new Date(),
                 documento,
                 null
         );
@@ -57,8 +59,7 @@ public class DonanteMapper {
     ) {
         DonantePersonaJuridica personaJuridica = new DonantePersonaJuridica(
                 null,
-                razonSocial,
-                null
+                razonSocial
         );
 
         Donante donante = new Donante(TipoDonante.JURIDICA, email);

@@ -37,6 +37,18 @@ public class Donante {
         this.medioPreferido = email;
     }
 
+    public static Donante crearPersona(DonantePersona datosPersona, MedioContacto email) {
+        Donante donante = new Donante(TipoDonante.PERSONA, email);
+        donante.donantePersona = datosPersona;
+        return donante;
+    }
+
+    public static Donante crearJuridica(DonantePersonaJuridica datosJuridicos, MedioContacto email) {
+        Donante donante = new Donante(TipoDonante.JURIDICA, email);
+        donante.donantePersonaJuridica = datosJuridicos;
+        return donante;
+    }
+
     public void elegirMedioPreferido(MedioContacto tipoMedio) {
         this.medioPreferido = tipoMedio;
     }

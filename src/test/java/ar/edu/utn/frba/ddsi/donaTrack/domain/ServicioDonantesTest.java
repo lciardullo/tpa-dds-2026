@@ -9,6 +9,8 @@ import ar.edu.utn.frba.service.ServicioDonantes;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.Date;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class ServicioDonantesTest {
@@ -101,7 +103,7 @@ class ServicioDonantesTest {
         DonantePersona persona = new DonantePersona(
                 "Ana",
                 "Navarro",
-                0,
+                new Date(),
                 "28456905",
                 null
         );
