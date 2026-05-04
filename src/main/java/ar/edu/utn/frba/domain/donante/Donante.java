@@ -1,24 +1,51 @@
 package ar.edu.utn.frba.domain.donante;
 
+import ar.edu.utn.frba.domain.direccion.Direccion;
 import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
+import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
+import ar.edu.utn.frba.domain.usuario.Usuario;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Getter
 @Setter
-public abstract class Donante {
+public class Donante {
 
     private String id;
     private TipoDonante tipoDonante;
-    private MedioContacto medioPreferido;
 
-    protected Donante(TipoDonante tipoDonante, MedioContacto medioPreferido) {
+    private MedioContacto medioPreferido;
+    private List<MedioContacto> mediosContacto = new ArrayList<>();
+
+    private Usuario usuario;
+    private Direccion direccion;
+
+    private DonantePersona donantePersona;
+    private DonantePersonaJuridica donantePersonaJuridica;
+
+    public Donante(TipoDonante tipoDonante, MedioContacto email) {
+        if (email == null || email.getTipo() != TipoMedio.EMAIL) {
+            throw new IllegalArgumentException("El donante debe tener un email obligatorio");
+        }
+
         this.tipoDonante = tipoDonante;
-        this.medioPreferido = medioPreferido;
+        this.mediosContacto.add(email);
+        this.medioPreferido = email;
     }
 
-    public void cambiarMedioPreferido(MedioContacto nuevoMedio) {
-        this.medioPreferido = nuevoMedio;
+    public void elegirMedioPreferido(MedioContacto tipoMedio) {
+        this.medioPreferido = tipoMedio;
+    }
+
+    public void agregarMedioContacto(MedioContacto medio) {
+        this.mediosContacto.add(medio);
+    }
+
+    public void cambiarDireccion(Direccion nuevaDireccion) {
+        this.direccion = nuevaDireccion;
     }
 }

@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.service.notificationService.Interface;
 
-import ar.edu.utn.frba.domain.notificacion.MedioContacto;
+import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.domain.notificacion.Notificacion;
 
 public interface NotificationService {

@@ -3,6 +3,8 @@ package ar.edu.utn.frba.ddsi.donaTrack.domain;
 import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.donante.DonantePersona;
 import ar.edu.utn.frba.domain.donante.DonantePersonaJuridica;
+import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
+import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.importador.DonanteMapper;
 import org.junit.jupiter.api.Test;
 
@@ -25,7 +27,14 @@ class DonanteMapperTest {
 
         Donante resultado = mapper.mapear(fila);
 
-        assertInstanceOf(DonantePersona.class, resultado);
+        assertEquals(TipoDonante.PERSONA, resultado.getTipoDonante());
+        assertEquals(TipoMedio.EMAIL, resultado.getMedioPreferido().getTipo());
+        assertEquals("ananavarro3658@yahoo.com", resultado.getMedioPreferido().getValor());
+        assertEquals(2, resultado.getMediosContacto().size());
+        assertInstanceOf(DonantePersona.class, resultado.getDonantePersona());
+        assertNull(resultado.getDonantePersonaJuridica());
+        assertEquals("Ana", resultado.getDonantePersona().getNombre());
+        assertEquals("Navarro", resultado.getDonantePersona().getApellido());
     }
 
     @Test
@@ -41,6 +50,12 @@ class DonanteMapperTest {
 
         Donante resultado = mapper.mapear(fila);
 
-        assertInstanceOf(DonantePersonaJuridica.class, resultado);
+        assertEquals(TipoDonante.JURIDICA, resultado.getTipoDonante());
+        assertEquals(TipoMedio.EMAIL, resultado.getMedioPreferido().getTipo());
+        assertEquals("empresa@mail.com", resultado.getMedioPreferido().getValor());
+        assertEquals(2, resultado.getMediosContacto().size());
+        assertInstanceOf(DonantePersonaJuridica.class, resultado.getDonantePersonaJuridica());
+        assertNull(resultado.getDonantePersona());
+        assertEquals("ACME SA", resultado.getDonantePersonaJuridica().getRazonSocial());
     }
 }

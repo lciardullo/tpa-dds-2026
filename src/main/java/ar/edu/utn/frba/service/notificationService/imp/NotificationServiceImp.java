@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.service.notificationService.imp;
 
+import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.domain.notificacion.*;
 import ar.edu.utn.frba.service.notificationService.Interface.NotificationService;
 import org.springframework.stereotype.Service;

@@ -1,13 +1,11 @@
 package ar.edu.utn.frba.domain.importador;
-import java.util.List;
+
 import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.donante.DonantePersona;
 import ar.edu.utn.frba.domain.donante.DonantePersonaJuridica;
-import ar.edu.utn.frba.domain.donante.Representante;
-import ar.edu.utn.frba.domain.medioContacto.Email;
+import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
+import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
-import ar.edu.utn.frba.domain.medioContacto.Telefono;
-
 
 public class DonanteMapper {
 
@@ -15,67 +13,65 @@ public class DonanteMapper {
         validarFila(fila);
 
         String tipoPersona = fila[0].trim().toUpperCase();
-        String tipoDoc = fila[1].trim();
         String documento = fila[2].trim();
         String nombreORazonSocial = fila[3].trim();
         String email = fila[4].trim();
         String telefono = fila[5].trim();
 
-        MedioContacto emailContacto = new Email(email);
-        MedioContacto telefonoContacto = new Telefono(telefono);
-        List<MedioContacto> medios = List.of(emailContacto, telefonoContacto);
+        MedioContacto emailContacto = new MedioContacto(TipoMedio.EMAIL, email);
+        MedioContacto telefonoContacto = new MedioContacto(TipoMedio.TELEFONO, telefono);
 
         return switch (tipoPersona) {
-            case "HUMANA" -> mapearHumana(documento, nombreORazonSocial, emailContacto, medios);
-            case "JURIDICA" -> mapearJuridica(nombreORazonSocial, emailContacto, medios);
-            default -> throw new IllegalArgumentException("TipoPersona inválido: " + tipoPersona);
+            case "HUMANA" -> mapearHumana(documento, nombreORazonSocial, emailContacto, telefonoContacto);
+            case "JURIDICA" -> mapearJuridica(nombreORazonSocial, emailContacto, telefonoContacto);
+            default -> throw new IllegalArgumentException("TipoPersona invalido: " + tipoPersona);
         };
     }
 
-    private DonantePersona mapearHumana(
+    private Donante mapearHumana(
             String documento,
             String nombreCompleto,
-            MedioContacto medioPreferido,
-            List<MedioContacto> mediosContacto
+            MedioContacto email,
+            MedioContacto telefono
     ) {
         String[] partes = separarNombreYApellido(nombreCompleto);
 
-        String nombre = partes[0];
-        String apellido = partes[1];
-
-        return new DonantePersona(
-                nombre,
-                apellido,
+        DonantePersona persona = new DonantePersona(
+                partes[0],
+                partes[1],
                 0,
                 documento,
-                null,
-                null,
-                null,
                 null
         );
+
+        Donante donante = new Donante(TipoDonante.PERSONA, email);
+        donante.agregarMedioContacto(telefono);
+        donante.setDonantePersona(persona);
+        return donante;
     }
 
-    private DonantePersonaJuridica mapearJuridica(
+    private Donante mapearJuridica(
             String razonSocial,
-            MedioContacto medioPreferido,
-            List<MedioContacto> mediosContacto
+            MedioContacto email,
+            MedioContacto telefono
     ) {
-        Representante representante = null;
-
-        return new DonantePersonaJuridica(
+        DonantePersonaJuridica personaJuridica = new DonantePersonaJuridica(
                 null,
                 razonSocial,
-                null,
-                null,
                 null
         );
+
+        Donante donante = new Donante(TipoDonante.JURIDICA, email);
+        donante.agregarMedioContacto(telefono);
+        donante.setDonantePersonaJuridica(personaJuridica);
+        return donante;
     }
 
     private String[] separarNombreYApellido(String nombreCompleto) {
         String texto = nombreCompleto.trim();
 
         if (texto.isEmpty()) {
-            throw new IllegalArgumentException("Nombre/Razón Social vacío");
+            throw new IllegalArgumentException("Nombre/Razon Social vacio");
         }
 
         String[] partes = texto.split("\\s+", 2);
@@ -88,12 +84,12 @@ public class DonanteMapper {
 
     private void validarFila(String[] fila) {
         if (fila == null || fila.length < 6) {
-            throw new IllegalArgumentException("Fila inválida: faltan columnas");
+            throw new IllegalArgumentException("Fila invalida: faltan columnas");
         }
 
         for (int i = 0; i < 6; i++) {
             if (fila[i] == null || fila[i].trim().isEmpty()) {
-                throw new IllegalArgumentException("Fila inválida: columna vacía en posición " + i);
+                throw new IllegalArgumentException("Fila invalida: columna vacia en posicion " + i);
             }
         }
     }

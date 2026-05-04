@@ -2,7 +2,7 @@ package ar.edu.utn.frba.ddsi.donaTrack.domain;
 
 import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.notificacion.Destinatario;
-import ar.edu.utn.frba.domain.notificacion.MedioContacto;
+import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.domain.notificacion.NotiSender;
 import ar.edu.utn.frba.domain.notificacion.Notificacion;
 import ar.edu.utn.frba.service.notificationService.imp.NotificationServiceImp;

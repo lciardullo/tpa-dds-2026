@@ -7,8 +7,8 @@ import ar.edu.utn.frba.domain.entidad.Necesidad;
 import ar.edu.utn.frba.domain.entidad.NecesidadExtraordinaria;
 import ar.edu.utn.frba.domain.entidad.NecesidadRecurrente;
 import ar.edu.utn.frba.domain.enumeracion.Frecuencia;
-import ar.edu.utn.frba.domain.medioContacto.Email;
-import ar.edu.utn.frba.domain.medioContacto.Telefono;
+import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
+import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -23,9 +23,9 @@ class EntidadBeneficiariaTest {
     private final Necesidad unaNecesidadRecurrente = new NecesidadRecurrente(unaSubCategoria, "", 0.0, Frecuencia.SEMANAL);
 
     private final Direccion unaDireccion = new Direccion("", "", "", "");
-    private final Telefono unTelefono = new Telefono("");
-    private final Email unEmail = new Email("");
-    private final Email otraEmail = new Email("");
+    private final MedioContacto unTelefono = new MedioContacto(TipoMedio.TELEFONO, "");
+    private final MedioContacto unEmail = new MedioContacto(TipoMedio.EMAIL, "");
+    private final MedioContacto otraEmail = new MedioContacto(TipoMedio.EMAIL, "");
 
     @Test
     @DisplayName("TEST: Es posible agregar un mail a una entidad")

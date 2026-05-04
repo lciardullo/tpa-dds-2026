@@ -2,6 +2,7 @@ package ar.edu.utn.frba.domain.notificacion;
 
 import java.util.Date;
 
+import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import lombok.Getter;
 import lombok.Setter;
 

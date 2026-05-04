@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.dtos.notification;
 
-import ar.edu.utn.frba.domain.notificacion.MedioContacto;
+import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 
 public record NotificationCreateRequest (
     String idExterno,

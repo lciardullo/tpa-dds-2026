@@ -2,9 +2,10 @@ package ar.edu.utn.frba.ddsi.donaTrack.domain;
 
 import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.donante.DonantePersona;
-import ar.edu.utn.frba.service.ServicioDonantes;
-import ar.edu.utn.frba.domain.medioContacto.Email;
+import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
+import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
+import ar.edu.utn.frba.service.ServicioDonantes;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -12,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ServicioDonantesTest {
 
-    private final MedioContacto email = new Email("donante@mail.com");
+    private final MedioContacto email = new MedioContacto(TipoMedio.EMAIL, "donante@mail.com");
 
     @Test
     @DisplayName("TEST: Es posible registrar y obtener un donante")
@@ -86,8 +87,8 @@ class ServicioDonantesTest {
     @DisplayName("TEST: No se puede registrar un donante sin medio preferido")
     void noPermiteRegistrarDonanteSinMedioPreferido() {
         ServicioDonantes servicio = new ServicioDonantes();
-        Donante donante = crearDonantePersona("1", null);
-        donante.setId("1");
+        Donante donante = crearDonantePersona("1");
+        donante.setMedioPreferido(null);
 
         RuntimeException excepcion = assertThrows(
                 RuntimeException.class,
@@ -97,23 +98,17 @@ class ServicioDonantesTest {
     }
 
     private Donante crearDonantePersona(String id) {
-        return crearDonantePersona(id, email);
-    }
-
-    private Donante crearDonantePersona(String id, MedioContacto medioPreferido) {
         DonantePersona persona = new DonantePersona(
                 "Ana",
                 "Navarro",
                 0,
                 "28456905",
-                null,
-                null,
-                null,
-                medioPreferido
+                null
         );
-        persona.agregarMedioContacto(medioPreferido);
 
-        persona.setId(id);
-        return persona;
+        Donante donante = new Donante(TipoDonante.PERSONA, email);
+        donante.setId(id);
+        donante.setDonantePersona(persona);
+        return donante;
     }
 }
