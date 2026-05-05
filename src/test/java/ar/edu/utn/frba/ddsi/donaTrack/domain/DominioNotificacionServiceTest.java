@@ -1,43 +1,26 @@
 package ar.edu.utn.frba.ddsi.donaTrack.domain;
 
 import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
-import ar.edu.utn.frba.domain.notificacion.Destinatario;
+import ar.edu.utn.frba.domain.enumeracion.TipoNotificacion;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
-import ar.edu.utn.frba.domain.notificacion.NotiSender;
-import ar.edu.utn.frba.domain.notificacion.Notificacion;
+import ar.edu.utn.frba.domain.notificacion.*;
+import ar.edu.utn.frba.dtos.notification.NotificationCreateRequest;
 import ar.edu.utn.frba.service.notificationService.imp.NotificationServiceImp;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class DominioNotificacionServiceTest {
+
     NotificationServiceSpy service;
 
-    @Test
-    @DisplayName("TEST: Crear notificacion guarda sus datos iniciales")
-    void crearNotificacionGuardaSusDatosIniciales() {
-        Destinatario destinatario = new Destinatario("1", "Lucas");
-        MedioContacto medio = new MedioContacto(TipoMedio.EMAIL, "lucas@utn.com");
-
-        Notificacion notificacion = new Notificacion(
-            destinatario,
-            "Tu donacion fue recibida",
-            medio
-        );
-
-        assertSame(destinatario, notificacion.getDestinatario());
-        assertSame(medio, notificacion.getMedio());
-        assertEquals("Tu donacion fue recibida", notificacion.getMensaje());
-        assertFalse(notificacion.getLeida());
-        assertNotNull(notificacion.getFechaCreacion());
-        assertNull(notificacion.getFechaHoraLeida());
+    @BeforeEach
+    void setUp() {
+        service = new NotificationServiceSpy();
     }
+
 
     @Test
     @DisplayName("TEST: NotiSender inicializa las estrategias para todos los medios")
@@ -50,103 +33,137 @@ public class DominioNotificacionServiceTest {
     }
 
     @Test
-    @DisplayName("TEST: Servicio resuelve mensaje de donante sin interaccion")
-    void servicioResuelveMensajeDeDonanteSinInteraccion() {
+    @DisplayName("TEST: Servicio notifica donante sin interaccion")
+    void servicioNotificaDonanteSinInteraccion() {
         MedioContacto medio = new MedioContacto(TipoMedio.EMAIL, "lucas@utn.com");
 
-        service.notificarPersonaDonanteVeinteDiasSinInteraccion("1", "Lucas", medio);
+        NotificationCreateRequest request = new NotificationCreateRequest(
+                "1",
+                "Lucas",
+                medio,
+                TipoNotificacion.DONANTE_SIN_INTERACCION
+        );
 
-        assertEquals("1", service.idExterno);
-        assertEquals("Lucas", service.nombre);
-        assertEquals("Hola Lucas, pasaron 20 dias desde tu ultima interaccion.", service.mensaje);
-        assertSame(medio, service.medioContacto);
+        Notificacion notificacion = service.crearNotificacion(request);
+        service.enviarNotificacion(notificacion);
+
         assertNotNull(service.notificacionEnviada);
+        assertEquals("1", service.notificacionEnviada.getDestinatario().getIdExterno());
+        assertEquals("Lucas", service.notificacionEnviada.getDestinatario().getNombre());
+        assertSame(medio, service.notificacionEnviada.getMedio());
+        assertEquals(
+                "Hola Lucas, pasaron 20 dias desde tu ultima interaccion.",
+                service.notificacionEnviada.getMensaje()
+        );
     }
 
     @Test
-    @DisplayName("TEST: Servicio resuelve mensaje de entidad beneficiaria con donacion asignada")
-    void servicioResuelveMensajeDeEntidadBeneficiariaConDonacionAsignada() {
+    @DisplayName("TEST: Servicio notifica entidad beneficiaria con donacion asignada")
+    void servicioNotificaEntidadBeneficiariaConDonacionAsignada() {
         MedioContacto medio = new MedioContacto(TipoMedio.EMAIL, "entidad@utn.com");
 
-        service.notificarEntidadBeneficiariaSeAsignaDonacion("2", "Fundacion", medio);
+        NotificationCreateRequest request = new NotificationCreateRequest(
+                "2",
+                "Fundacion",
+                medio,
+                TipoNotificacion.ENTIDAD_DONACION_ASIGNADA
+        );
 
-        assertEquals("2", service.idExterno);
-        assertEquals("Fundacion", service.nombre);
-        assertEquals("Hola Fundacion, se te asigno una donacion.", service.mensaje);
-        assertSame(medio, service.medioContacto);
+        Notificacion notificacion = service.crearNotificacion(request);
+        service.enviarNotificacion(notificacion);
+
         assertNotNull(service.notificacionEnviada);
+        assertEquals("2", service.notificacionEnviada.getDestinatario().getIdExterno());
+        assertEquals("Fundacion", service.notificacionEnviada.getDestinatario().getNombre());
+        assertSame(medio, service.notificacionEnviada.getMedio());
+        assertEquals(
+                "Hola Fundacion, se te asigno una donacion.",
+                service.notificacionEnviada.getMensaje()
+        );
     }
 
     @Test
-    @DisplayName("TEST: Servicio resuelve mensaje de donante con donacion asignada")
-    void servicioResuelveMensajeDeDonanteConDonacionAsignada() {
+    @DisplayName("TEST: Servicio notifica donante con donacion asignada")
+    void servicioNotificaDonanteConDonacionAsignada() {
         MedioContacto medio = new MedioContacto(TipoMedio.TELEFONO, "1123456789");
 
-        service.notificarPersonaDonanteAsignoDonacion("3", "Maria", medio);
+        NotificationCreateRequest request = new NotificationCreateRequest(
+                "3",
+                "Maria",
+                medio,
+                TipoNotificacion.DONANTE_DONACION_ASIGNADA
+        );
 
-        assertEquals("3", service.idExterno);
-        assertEquals("Maria", service.nombre);
-        assertEquals("Hola Maria, se te asigno una donacion.", service.mensaje);
-        assertSame(medio, service.medioContacto);
+        Notificacion notificacion = service.crearNotificacion(request);
+        service.enviarNotificacion(notificacion);
+
         assertNotNull(service.notificacionEnviada);
+        assertEquals("3", service.notificacionEnviada.getDestinatario().getIdExterno());
+        assertEquals("Maria", service.notificacionEnviada.getDestinatario().getNombre());
+        assertSame(medio, service.notificacionEnviada.getMedio());
+        assertEquals(
+                "Hola Maria, se te asigno una donacion.",
+                service.notificacionEnviada.getMensaje()
+        );
     }
 
     @Test
-    @DisplayName("TEST: Servicio resuelve mensaje de donante que cumplio mision")
-    void servicioResuelveMensajeDeDonanteQueCumplioMision() {
+    @DisplayName("TEST: Servicio notifica donante que cumplio mision")
+    void servicioNotificaDonanteQueCumplioMision() {
         MedioContacto medio = new MedioContacto(TipoMedio.WHATSAPP, "1123456789");
 
-        service.notificarPersonaDonanteCumpliMision("4", "Pedro", medio);
+        NotificationCreateRequest request = new NotificationCreateRequest(
+                "4",
+                "Pedro",
+                medio,
+                TipoNotificacion.DONANTE_MISION_CUMPLIDA
+        );
 
-        assertEquals("4", service.idExterno);
-        assertEquals("Pedro", service.nombre);
-        assertEquals("Hola Pedro, cumpliste una nueva mision.", service.mensaje);
-        assertSame(medio, service.medioContacto);
+        Notificacion notificacion = service.crearNotificacion(request);
+        service.enviarNotificacion(notificacion);
+
         assertNotNull(service.notificacionEnviada);
+        assertEquals("4", service.notificacionEnviada.getDestinatario().getIdExterno());
+        assertEquals("Pedro", service.notificacionEnviada.getDestinatario().getNombre());
+        assertSame(medio, service.notificacionEnviada.getMedio());
+        assertEquals(
+                "Hola Pedro, cumpliste una nueva mision.",
+                service.notificacionEnviada.getMensaje()
+        );
     }
 
     @Test
-    @DisplayName("TEST: Servicio resuelve mensaje de donante que cambia de categoria")
-    void servicioResuelveMensajeDeDonanteQueCambiaDeCategoria() {
+    @DisplayName("TEST: Servicio notifica donante que cambia de categoria")
+    void servicioNotificaDonanteQueCambiaDeCategoria() {
         MedioContacto medio = new MedioContacto(TipoMedio.WHATSAPP, "1123456789");
 
-        service.notificarPersonaDonanteCambioCategoria("5", "Ana", medio);
+        NotificationCreateRequest request = new NotificationCreateRequest(
+                "5",
+                "Ana",
+                medio,
+                TipoNotificacion.DONANTE_CAMBIO_CATEGORIA
+        );
 
-        assertEquals("5", service.idExterno);
-        assertEquals("Ana", service.nombre);
-        assertEquals("Hola Ana, cambiaste de categoria.", service.mensaje);
-        assertSame(medio, service.medioContacto);
+        Notificacion notificacion = service.crearNotificacion(request);
+        service.enviarNotificacion(notificacion);
+
         assertNotNull(service.notificacionEnviada);
+        assertEquals("5", service.notificacionEnviada.getDestinatario().getIdExterno());
+        assertEquals("Ana", service.notificacionEnviada.getDestinatario().getNombre());
+        assertSame(medio, service.notificacionEnviada.getMedio());
+        assertEquals(
+                "Hola Ana, cambiaste de categoria.",
+                service.notificacionEnviada.getMensaje()
+        );
     }
 
     private static class NotificationServiceSpy extends NotificationServiceImp {
-        private String idExterno;
-        private String nombre;
-        private String mensaje;
-        private MedioContacto medioContacto;
+
         private Notificacion notificacionEnviada;
-
-        public NotificationServiceSpy() {
-            super();
-        }
-
-        @Override
-        public Notificacion crearNotificacion(String idExterno, String nombre, String mensaje, MedioContacto medioContacto) {
-            this.idExterno = idExterno;
-            this.nombre = nombre;
-            this.mensaje = mensaje;
-            this.medioContacto = medioContacto;
-
-            return new Notificacion(new Destinatario(idExterno, nombre), mensaje, medioContacto);
-        }
 
         @Override
         public void enviarNotificacion(Notificacion notificacion) {
             this.notificacionEnviada = notificacion;
         }
-    }
-    @BeforeEach
-    void setUp() {
-        service = new NotificationServiceSpy();
     }
 }
