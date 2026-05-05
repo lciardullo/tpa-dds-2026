@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.controller;
 
-import ar.edu.utn.frba.dtos.notification.NotificationCreateRequest;
-import ar.edu.utn.frba.service.notificationService.Interface.NotificationService;
+import ar.edu.utn.frba.dtos.notificacion.NotificationCreateRequest;
+import ar.edu.utn.frba.service.notificacionService.Interface.NotificacionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -13,15 +13,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/notificaciones")
 public class NotificacionController {
 
-    private final NotificationService notificationService;
+    private final NotificacionService notificacionService;
 
-    public NotificacionController(NotificationService notificationService) {
-        this.notificationService = notificationService;
+    public NotificacionController(NotificacionService notificacionService) {
+        this.notificacionService = notificacionService;
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public void crearNotificacion(@RequestBody NotificationCreateRequest request) {
-        notificationService.crearNotificacion(request);
+        notificacionService.crearNotificacion(request);
     }
 }

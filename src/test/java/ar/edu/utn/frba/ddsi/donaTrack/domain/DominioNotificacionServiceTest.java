@@ -4,8 +4,8 @@ import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.enumeracion.TipoNotificacion;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.domain.notificacion.*;
-import ar.edu.utn.frba.dtos.notification.NotificationCreateRequest;
-import ar.edu.utn.frba.service.notificationService.imp.NotificationServiceImp;
+import ar.edu.utn.frba.dtos.notificacion.NotificationCreateRequest;
+import ar.edu.utn.frba.service.notificacionService.imp.NotificacionServiceImp;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -14,11 +14,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class DominioNotificacionServiceTest {
 
-    NotificationServiceSpy service;
+    NotificacionServiceSpy service;
 
     @BeforeEach
     void setUp() {
-        service = new NotificationServiceSpy();
+        service = new NotificacionServiceSpy();
     }
 
 
@@ -157,7 +157,7 @@ public class DominioNotificacionServiceTest {
         );
     }
 
-    private static class NotificationServiceSpy extends NotificationServiceImp {
+    private static class NotificacionServiceSpy extends NotificacionServiceImp {
 
         private Notificacion notificacionEnviada;
 

@@ -1,9 +1,9 @@
-package ar.edu.utn.frba.service.notificationService.imp;
+package ar.edu.utn.frba.service.notificacionService.imp;
 
 import ar.edu.utn.frba.domain.enumeracion.TipoNotificacion;
 import ar.edu.utn.frba.domain.notificacion.*;
-import ar.edu.utn.frba.dtos.notification.NotificationCreateRequest;
-import ar.edu.utn.frba.service.notificationService.Interface.NotificationService;
+import ar.edu.utn.frba.dtos.notificacion.NotificationCreateRequest;
+import ar.edu.utn.frba.service.notificacionService.Interface.NotificacionService;
 import org.springframework.stereotype.Service;
 
 import java.text.MessageFormat;
@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.ResourceBundle;
 
 @Service
-public class NotificationServiceImp implements NotificationService {
+public class NotificacionServiceImp implements NotificacionService {
 
     private final NotiSender notiSender;
     private final ResourceBundle messages;
@@ -25,7 +25,7 @@ public class NotificationServiceImp implements NotificationService {
             TipoNotificacion.DONANTE_CAMBIO_CATEGORIA, "notificacion.mensaje.donante.cambioCategoria"
     );
 
-    public NotificationServiceImp() {
+    public NotificacionServiceImp() {
         this.notiSender = new NotiSender();
         this.messages = ResourceBundle.getBundle("messages", Locale.of("es"));
     }
