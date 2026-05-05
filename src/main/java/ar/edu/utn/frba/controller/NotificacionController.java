@@ -19,53 +19,9 @@ public class NotificacionController {
         this.notificationService = notificationService;
     }
 
-    @PostMapping("/donantes/sin-interaccion")
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public void notificarPersonaDonanteVeinteDiasSinInteraccion(@RequestBody NotificationCreateRequest request) {
-        notificationService.notificarPersonaDonanteVeinteDiasSinInteraccion(
-                request.idExterno(),
-                request.nombre(),
-                request.medioContacto()
-        );
-    }
-
-    @PostMapping("/entidades/donacion-asignada")
-    @ResponseStatus(HttpStatus.CREATED)
-    public void notificarEntidadBeneficiariaSeAsignaDonacion(@RequestBody NotificationCreateRequest request) {
-        notificationService.notificarEntidadBeneficiariaSeAsignaDonacion(
-                request.idExterno(),
-                request.nombre(),
-                request.medioContacto()
-        );
-    }
-
-    @PostMapping("/donantes/donacion-asignada")
-    @ResponseStatus(HttpStatus.CREATED)
-    public void notificarPersonaDonanteAsignoDonacion(@RequestBody NotificationCreateRequest request) {
-        notificationService.notificarPersonaDonanteAsignoDonacion(
-                request.idExterno(),
-                request.nombre(),
-                request.medioContacto()
-        );
-    }
-
-    @PostMapping("/donantes/mision-cumplida")
-    @ResponseStatus(HttpStatus.CREATED)
-    public void notificarPersonaDonanteCumpliMision(@RequestBody NotificationCreateRequest request) {
-        notificationService.notificarPersonaDonanteCumpliMision(
-                request.idExterno(),
-                request.nombre(),
-                request.medioContacto()
-        );
-    }
-
-    @PostMapping("/donantes/cambio-categoria")
-    @ResponseStatus(HttpStatus.CREATED)
-    public void notificarPersonaDonanteCambioCategoria(@RequestBody NotificationCreateRequest request) {
-        notificationService.notificarPersonaDonanteCambioCategoria(
-                request.idExterno(),
-                request.nombre(),
-                request.medioContacto()
-        );
+    public void crearNotificacion(@RequestBody NotificationCreateRequest request) {
+        notificationService.crearNotificacion(request);
     }
 }
