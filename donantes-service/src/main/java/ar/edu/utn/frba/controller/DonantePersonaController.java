@@ -1,0 +1,44 @@
+package ar.edu.utn.frba.controller;
+
+import ar.edu.utn.frba.domain.donante.Donante;
+import ar.edu.utn.frba.dtos.donacion.DonacionCreateRequest;
+import ar.edu.utn.frba.dtos.donante.DonantePersonaCreateRequest;
+import ar.edu.utn.frba.dtos.donante.DonantePersonaResponse;
+import ar.edu.utn.frba.service.donanteService.Interface.DonantePersonaService;
+import ar.edu.utn.frba.service.donanteService.Interface.DonanteService;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/donantes/personas")
+public class DonantePersonaController {
+
+    private final DonantePersonaService donantePersonaService;
+
+    public DonantePersonaController(DonantePersonaService donantePersonaService) {
+        this.donantePersonaService = donantePersonaService;
+    }
+
+    @GetMapping
+    public List<DonantePersonaResponse> getAll() {
+        return donantePersonaService.findAll();
+    }
+
+    @GetMapping({"/{id}"})
+    public DonantePersonaResponse getById(@PathVariable Long id) {
+        return donantePersonaService.findById(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public void create(@RequestBody DonantePersonaCreateRequest donante) {
+        donantePersonaService.CrearDonante(donante);
+    }
+
+    @DeleteMapping({"/{id}"})
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable long id) {
+        donantePersonaService.deleteById(id);
+    }
+}

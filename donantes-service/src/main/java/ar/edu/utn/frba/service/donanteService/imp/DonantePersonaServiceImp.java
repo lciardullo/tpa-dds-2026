@@ -1,0 +1,66 @@
+package ar.edu.utn.frba.service.donanteService.imp;
+
+import ar.edu.utn.frba.domain.donante.Donante;
+import ar.edu.utn.frba.domain.donante.DonantePersona;
+import ar.edu.utn.frba.dtos.donante.DonantePersonaCreateRequest;
+import ar.edu.utn.frba.dtos.donante.DonantePersonaResponse;
+import ar.edu.utn.frba.dtos.donante.DonantePersonaUpdateRequest;
+import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.repositories.donante.Interface.DonanteRepository;
+import ar.edu.utn.frba.service.donanteService.Interface.DonantePersonaService;
+import org.springframework.stereotype.Service;
+
+import java.util.*;
+
+@Service
+public class DonantePersonaServiceImp implements DonantePersonaService {
+
+    private final DonanteRepository donanteRepository;
+
+    public DonantePersonaServiceImp(DonanteRepository donanteRepository){
+        this.donanteRepository = donanteRepository;
+    }
+
+    @Override
+    public DonantePersonaResponse crearDonante(DonantePersonaCreateRequest request) {
+        DonantePersona datosPersona = new DonantePersona(request.nombre(), request.apellido(), request.edad(), request.dni(), request.genero());
+        Donante donantePersona = Donante.crearPersona(datosPersona, request.email());
+        donanteRepository.save(donantePersona);
+        return toResponse(donantePersona);
+    }
+
+    @Override
+    public DonantePersonaResponse findById(Long id) {
+        return toResponse(getDonanteOrThrow(id));
+    }
+
+    @Override
+    public DonantePersonaResponse update(DonantePersonaUpdateRequest request) {
+        return null;
+    }
+
+    @Override
+    public List<DonantePersonaResponse> findAll() {
+        return donanteRepository.findAll().stream().map(this::toResponse).toList();
+    }
+
+    @Override
+    public void deleteById(Long id) {
+    }
+
+    private Donante getDonanteOrThrow(Long donanteId) {
+        return donanteRepository.findById(donanteId)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró producto con id " + donanteId));
+    }
+
+    public DonantePersonaResponse toResponse(Donante donantePersona){
+        DonantePersona datosPersona = donantePersona.getDonantePersona();
+        return new DonantePersonaResponse(
+                datosPersona.getNombre(),
+                datosPersona.getApellido(),
+                datosPersona.getEdad(),
+                datosPersona.getNumeroDocumento(),
+                donantePersona.getMedioPreferido()
+        );
+    }
+}

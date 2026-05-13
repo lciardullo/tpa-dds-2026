@@ -5,7 +5,7 @@ import ar.edu.utn.frba.domain.donante.DonantePersona;
 import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
 import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
-import ar.edu.utn.frba.service.donanteService.imp.DonanteServiceImp;
+import ar.edu.utn.frba.service.donanteService.imp.DonantePersonaServiceImp;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -20,7 +20,7 @@ class ServicioDonantesTest {
     @Test
     @DisplayName("TEST: Es posible registrar y obtener un donante")
     void registrarYObtenerDonante() {
-        DonanteServiceImp servicio = new DonanteServiceImp();
+        DonantePersonaServiceImp servicio = new DonantePersonaServiceImp();
         Donante donante = crearDonantePersona("1");
 
         servicio.registrarDonante(donante);
@@ -31,7 +31,7 @@ class ServicioDonantesTest {
     @Test
     @DisplayName("TEST: Es posible listar los donantes registrados")
     void listarDonantesRegistrados() {
-        DonanteServiceImp servicio = new DonanteServiceImp();
+        DonantePersonaServiceImp servicio = new DonantePersonaServiceImp();
         Donante primerDonante = crearDonantePersona("1");
         Donante segundoDonante = crearDonantePersona("2");
 
@@ -46,7 +46,7 @@ class ServicioDonantesTest {
     @Test
     @DisplayName("TEST: Es posible eliminar un donante registrado")
     void eliminarDonanteRegistrado() {
-        DonanteServiceImp servicio = new DonanteServiceImp();
+        DonantePersonaServiceImp servicio = new DonantePersonaServiceImp();
         Donante donante = crearDonantePersona("1");
         servicio.registrarDonante(donante);
 
@@ -59,7 +59,7 @@ class ServicioDonantesTest {
     @Test
     @DisplayName("TEST: No se puede registrar dos veces el mismo donante")
     void noPermiteRegistrarDonanteDuplicado() {
-        DonanteServiceImp servicio = new DonanteServiceImp();
+        DonantePersonaServiceImp servicio = new DonantePersonaServiceImp();
         Donante donante = crearDonantePersona("1");
         Donante donanteDuplicado = crearDonantePersona("1");
 
@@ -75,7 +75,7 @@ class ServicioDonantesTest {
     @Test
     @DisplayName("TEST: No se puede registrar un donante sin ID")
     void noPermiteRegistrarDonanteSinId() {
-        DonanteServiceImp servicio = new DonanteServiceImp();
+        DonantePersonaServiceImp servicio = new DonantePersonaServiceImp();
         Donante donante = crearDonantePersona("");
 
         RuntimeException excepcion = assertThrows(
@@ -88,7 +88,7 @@ class ServicioDonantesTest {
     @Test
     @DisplayName("TEST: No se puede registrar un donante sin medio preferido")
     void noPermiteRegistrarDonanteSinMedioPreferido() {
-        DonanteServiceImp servicio = new DonanteServiceImp();
+        DonantePersonaServiceImp servicio = new DonantePersonaServiceImp();
         Donante donante = crearDonantePersona("1");
         donante.setMedioPreferido(null);
 

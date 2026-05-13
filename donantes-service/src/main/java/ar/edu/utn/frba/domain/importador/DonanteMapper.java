@@ -46,7 +46,7 @@ public class DonanteMapper {
                 null
         );
 
-        Donante donante = new Donante(TipoDonante.PERSONA, email);
+        Donante donante = new Donante( email);
         donante.agregarMedioContacto(telefono);
         donante.setDonantePersona(persona);
         return donante;
@@ -62,7 +62,7 @@ public class DonanteMapper {
                 razonSocial
         );
 
-        Donante donante = new Donante(TipoDonante.JURIDICA, email);
+        Donante donante = new Donante(email);
         donante.agregarMedioContacto(telefono);
         donante.setDonantePersonaJuridica(personaJuridica);
         return donante;

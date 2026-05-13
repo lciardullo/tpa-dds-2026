@@ -15,8 +15,7 @@ import java.util.List;
 @Setter
 public class Donante {
 
-    private String id;
-    private TipoDonante tipoDonante;
+    private Long id;
 
     private MedioContacto medioPreferido;
     private List<MedioContacto> mediosContacto = new ArrayList<>();
@@ -27,24 +26,23 @@ public class Donante {
     private DonantePersona donantePersona;
     private DonantePersonaJuridica donantePersonaJuridica;
 
-    public Donante(TipoDonante tipoDonante, MedioContacto email) {
+    public Donante(MedioContacto email) {
         if (email == null || email.getTipo() != TipoMedio.EMAIL) {
             throw new IllegalArgumentException("El donante debe tener un email obligatorio");
         }
 
-        this.tipoDonante = tipoDonante;
         this.mediosContacto.add(email);
         this.medioPreferido = email;
     }
 
     public static Donante crearPersona(DonantePersona datosPersona, MedioContacto email) {
-        Donante donante = new Donante(TipoDonante.PERSONA, email);
+        Donante donante = new Donante(email);
         donante.donantePersona = datosPersona;
         return donante;
     }
 
     public static Donante crearJuridica(DonantePersonaJuridica datosJuridicos, MedioContacto email) {
-        Donante donante = new Donante(TipoDonante.JURIDICA, email);
+        Donante donante = new Donante(email);
         donante.donantePersonaJuridica = datosJuridicos;
         return donante;
     }
