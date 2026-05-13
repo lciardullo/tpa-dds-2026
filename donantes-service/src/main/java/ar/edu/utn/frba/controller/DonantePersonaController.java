@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.controller;
 
-import ar.edu.utn.frba.domain.donante.Donante;
-import ar.edu.utn.frba.dtos.donacion.DonacionCreateRequest;
+
 import ar.edu.utn.frba.dtos.donante.DonantePersonaCreateRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaResponse;
 import ar.edu.utn.frba.service.donanteService.Interface.DonantePersonaService;
