@@ -1,5 +1,8 @@
 package ar.edu.utn.frba.dtos.donante;
 
+import ar.edu.utn.frba.dtos.commonDto.DireccionResponse;
+import ar.edu.utn.frba.dtos.commonDto.MedioContactoResponse;
+
 import java.util.Date;
 
 public record DonantePersonaResponse(

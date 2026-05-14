@@ -8,18 +8,14 @@ import lombok.Getter;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+@Getter
 public class BienDonado {
     private String descripcion;
-    @Getter
     private BigDecimal cantidad;
     private String fotoUrl;
-    @Getter
     private LocalDate fechaVencimiento;
-    @Getter
     private Estado estadoArticulo;
-    @Getter
     private UnidadMedida unidad;
-    @Getter
     private SubCategoria subCategoria;
 
     public BienDonado(String descripcion, BigDecimal cantidad, String fotoUrl, LocalDate fechaVencimiento, Estado estadoArticulo, UnidadMedida unidad, SubCategoria subCategoria) {

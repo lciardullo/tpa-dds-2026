@@ -1,6 +1,6 @@
-package ar.edu.utn.frba.dtos.donante;
+package ar.edu.utn.frba.dtos.commonDto;
 
-public record DireccionRequest(
+public record DireccionResponse(
         String calle,
         String numero,
         String ciudad,

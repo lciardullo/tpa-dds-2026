@@ -6,7 +6,7 @@ public class EnDeposito implements EstadoDonacion {
 
     @Override
     public void asignar(DonacionSegmentada donacion){
-        donacion.cambiarDeEstado(new Asignada(), null);
+//        donacion.cambiarDeEstado(new Asignada(), null);
     }
 
     @Override

@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.dtos.entidadBeneficiaria;
 
-import ar.edu.utn.frba.dtos.donante.DireccionRequest;
+import ar.edu.utn.frba.dtos.commonDto.EmailRequest;
+import ar.edu.utn.frba.dtos.commonDto.TelefonoRequest;
+import ar.edu.utn.frba.dtos.commonDto.DireccionRequest;
 
 import java.util.List;
 

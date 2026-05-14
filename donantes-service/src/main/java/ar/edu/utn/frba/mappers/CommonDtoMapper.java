@@ -3,14 +3,14 @@ package ar.edu.utn.frba.mappers;
 import ar.edu.utn.frba.domain.direccion.Direccion;
 import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
-import ar.edu.utn.frba.dtos.donante.DireccionRequest;
-import ar.edu.utn.frba.dtos.donante.DireccionResponse;
-import ar.edu.utn.frba.dtos.donante.MedioContactoRequest;
-import ar.edu.utn.frba.dtos.donante.MedioContactoResponse;
-import ar.edu.utn.frba.dtos.entidadBeneficiaria.EmailRequest;
-import ar.edu.utn.frba.dtos.entidadBeneficiaria.EmailResponse;
-import ar.edu.utn.frba.dtos.entidadBeneficiaria.TelefonoRequest;
-import ar.edu.utn.frba.dtos.entidadBeneficiaria.TelefonoResponse;
+import ar.edu.utn.frba.dtos.commonDto.DireccionRequest;
+import ar.edu.utn.frba.dtos.commonDto.DireccionResponse;
+import ar.edu.utn.frba.dtos.commonDto.MedioContactoRequest;
+import ar.edu.utn.frba.dtos.commonDto.MedioContactoResponse;
+import ar.edu.utn.frba.dtos.commonDto.EmailRequest;
+import ar.edu.utn.frba.dtos.commonDto.EmailResponse;
+import ar.edu.utn.frba.dtos.commonDto.TelefonoRequest;
+import ar.edu.utn.frba.dtos.commonDto.TelefonoResponse;
 
 public final class CommonDtoMapper {
 

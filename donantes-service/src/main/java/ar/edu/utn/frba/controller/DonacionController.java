@@ -2,6 +2,7 @@ package ar.edu.utn.frba.controller;
 
 import ar.edu.utn.frba.dtos.donacion.DonacionCreateRequest;
 import ar.edu.utn.frba.dtos.donacion.DonacionResponse;
+import ar.edu.utn.frba.dtos.donacion.DonacionSegmentadaResponse;
 import ar.edu.utn.frba.dtos.donacion.DonacionUpdateRequest;
 import ar.edu.utn.frba.service.donacionService.Interface.DonacionService;
 import org.springframework.http.HttpStatus;
@@ -31,13 +32,19 @@ public class DonacionController {
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  public DonacionResponse create(@RequestBody DonacionCreateRequest request) {
+  public List<DonacionSegmentadaResponse> create(@RequestBody DonacionCreateRequest request) {
     return donacionService.create(request);
   }
 
   @PutMapping
   public DonacionResponse update(@RequestBody DonacionUpdateRequest request) {
     return donacionService.update(request);
+  }
+
+  @DeleteMapping({"/{id}"})
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void delete(@PathVariable long id) {
+    donacionService.deleteById(id);
   }
 
   @GetMapping({"/donaciones"})

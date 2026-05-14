@@ -1,4 +1,10 @@
 package ar.edu.utn.frba.dtos.donacion;
 
-public record DonacionResponse() {
+import java.util.List;
+
+public record DonacionResponse(
+        Long id,
+        String descripcion,
+        List<BienDonadoResponse> bienesDonados
+) {
 }
