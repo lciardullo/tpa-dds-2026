@@ -2,32 +2,37 @@ package ar.edu.utn.frba.domain.entidad;
 
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.direccion.Direccion;
+import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+@Getter
+@Setter
 public class EntidadBeneficiaria {
+    private Long id;
     private String razonSocial;
     private Direccion direccion;
     private MedioContacto telefono;
-    @Getter
     private List<MedioContacto> mails;
-    @Getter
     private List<Necesidad> necesidades;
 
     public EntidadBeneficiaria(String razonSocial, Direccion direccion, MedioContacto telefono) {
         this.razonSocial = razonSocial;
         this.direccion = direccion;
-        this.telefono = telefono;
-
         this.mails = new ArrayList<>();
         this.necesidades = new ArrayList<>();
+        setTelefono(telefono);
     }
 
     public void agregarEmails(MedioContacto ... mails) {
+        for (MedioContacto mail : mails) {
+            validarEmail(mail);
+        }
         Collections.addAll(this.mails, mails);
     }
 
@@ -37,5 +42,11 @@ public class EntidadBeneficiaria {
 
     public void confirmarRecepcion(BienDonado donacion, List<String> fotos) {
         // TODO
+    }
+
+    private void validarEmail(MedioContacto mail) {
+        if (mail == null || mail.getTipo() != TipoMedio.EMAIL) {
+            throw new IllegalArgumentException("Los mails deben ser medios de contacto EMAIL");
+        }
     }
 }

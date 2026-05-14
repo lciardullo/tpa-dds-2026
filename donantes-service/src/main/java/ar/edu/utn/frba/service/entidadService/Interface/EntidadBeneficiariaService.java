@@ -1,0 +1,19 @@
+package ar.edu.utn.frba.service.entidadService.Interface;
+
+import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaCreateRequest;
+import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
+import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
+
+import java.util.List;
+
+public interface EntidadBeneficiariaService {
+    EntidadBeneficiariaResponse crearEntidad(EntidadBeneficiariaCreateRequest entidadBeneficiaria);
+
+    List<EntidadBeneficiariaResponse> findAll();
+
+    EntidadBeneficiariaResponse findById(Long id);
+
+    EntidadBeneficiariaResponse update(EntidadBeneficiariaUpdateRequest request);
+
+    void deleteById(Long id);
+}

@@ -1,16 +1,10 @@
 package ar.edu.utn.frba.service.donanteService.imp;
 
-import ar.edu.utn.frba.domain.direccion.Direccion;
 import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.donante.DonantePersona;
-import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
-import ar.edu.utn.frba.dtos.donante.DireccionRequest;
-import ar.edu.utn.frba.dtos.donante.DireccionResponse;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaCreateRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaResponse;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaUpdateRequest;
-import ar.edu.utn.frba.dtos.donante.MedioContactoRequest;
-import ar.edu.utn.frba.dtos.donante.MedioContactoResponse;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.repositories.donante.Interface.DonantePersonaRepository;
@@ -18,6 +12,11 @@ import ar.edu.utn.frba.service.donanteService.Interface.DonantePersonaService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+
+import static ar.edu.utn.frba.mappers.CommonDtoMapper.toDireccion;
+import static ar.edu.utn.frba.mappers.CommonDtoMapper.toDireccionResponse;
+import static ar.edu.utn.frba.mappers.CommonDtoMapper.toMedioContacto;
+import static ar.edu.utn.frba.mappers.CommonDtoMapper.toMedioContactoResponse;
 
 @Service
 public class DonantePersonaServiceImp implements DonantePersonaService {
@@ -81,38 +80,5 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
 
     private void validateUpdateRequest(DonantePersonaUpdateRequest request) {
         if (request == null) throw new BusinessException("El body del donante es obligatorio");
-    }
-
-    private Direccion toDireccion(DireccionRequest request) {
-        if (request == null) {
-            return null;
-        }
-        return new Direccion(request.calle(), request.numero(), request.ciudad(), request.provincia());
-    }
-
-    private DireccionResponse toDireccionResponse(Direccion direccion) {
-        if (direccion == null) {
-            return null;
-        }
-        return new DireccionResponse(
-                direccion.getCalle(),
-                direccion.getNumero(),
-                direccion.getCiudad(),
-                direccion.getProvincia()
-        );
-    }
-
-    private MedioContacto toMedioContacto(MedioContactoRequest request) {
-        if (request == null) {
-            return null;
-        }
-        return new MedioContacto(request.tipo(), request.valor());
-    }
-
-    private MedioContactoResponse toMedioContactoResponse(MedioContacto medioContacto) {
-        if (medioContacto == null) {
-            return null;
-        }
-        return new MedioContactoResponse(medioContacto.getTipo(), medioContacto.getValor());
     }
 }
