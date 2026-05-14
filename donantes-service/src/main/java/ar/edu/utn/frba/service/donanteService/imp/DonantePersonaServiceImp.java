@@ -5,6 +5,7 @@ import ar.edu.utn.frba.domain.donante.DonantePersona;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaCreateRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaResponse;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaUpdateRequest;
+import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.repositories.donante.Interface.DonantePersonaRepository;
 import ar.edu.utn.frba.service.donanteService.Interface.DonantePersonaService;
@@ -38,7 +39,11 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
 
     @Override
     public DonantePersonaResponse update(DonantePersonaUpdateRequest request) {
-        return null;
+        validateUpdateRequest(request);
+        DonantePersona donantePersona = getDonanteOrThrow(request.id());
+
+        donantePersonaRepository.save(donantePersona);
+        return toResponse(donantePersona);
     }
 
     @Override
@@ -48,6 +53,8 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
 
     @Override
     public void deleteById(Long id) {
+        DonantePersona donantePersona = getDonanteOrThrow(id);
+        donantePersonaRepository.delete(donantePersona);
     }
 
     private DonantePersona getDonanteOrThrow(Long donanteId) {
@@ -63,5 +70,12 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
                 donantePersona.getNumeroDocumento(),
                 donantePersona.getDonante().getMedioPreferido()
         );
+    }
+
+    private void validateUpdateRequest(DonantePersonaUpdateRequest request) {
+        if (request == null) throw new BusinessException("El body del producto es obligatorio");
+//        if (request.id() == null) throw new BusinessException("El id del producto es obligatorio");
+//        if (request.comercioId() == null) throw new BusinessException("El comercioId es obligatorio");
+//        if (request.tipoProductoId() == null) throw new BusinessException("El tipoProductoId es obligatorio");
     }
 }

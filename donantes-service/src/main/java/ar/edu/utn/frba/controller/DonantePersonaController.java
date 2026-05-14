@@ -3,6 +3,7 @@ package ar.edu.utn.frba.controller;
 
 import ar.edu.utn.frba.dtos.donante.DonantePersonaCreateRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaResponse;
+import ar.edu.utn.frba.dtos.donante.DonantePersonaUpdateRequest;
 import ar.edu.utn.frba.service.donanteService.Interface.DonantePersonaService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -32,6 +33,11 @@ public class DonantePersonaController {
     @ResponseStatus(HttpStatus.CREATED)
     public void create(@RequestBody DonantePersonaCreateRequest donante) {
         donantePersonaService.crearDonante(donante);
+    }
+
+    @PutMapping
+    public DonantePersonaResponse update(@RequestBody DonantePersonaUpdateRequest request) {
+        return donantePersonaService.update(request);
     }
 
     @DeleteMapping({"/{id}"})
