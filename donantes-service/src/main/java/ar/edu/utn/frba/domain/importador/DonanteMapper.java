@@ -61,8 +61,7 @@ public class DonanteMapper {
 
         DonantePersonaJuridica personaJuridica = new DonantePersonaJuridica(
                 null,
-                razonSocial,
-                donante
+                razonSocial
         );
 
         return donante;
