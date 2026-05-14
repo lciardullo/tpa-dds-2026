@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.domain.donante;
 
 import ar.edu.utn.frba.domain.direccion.Direccion;
-import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
 import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.domain.usuario.Usuario;
@@ -23,9 +22,6 @@ public class Donante {
     private Usuario usuario;
     private Direccion direccion;
 
-    private DonantePersona donantePersona;
-    private DonantePersonaJuridica donantePersonaJuridica;
-
     public Donante(MedioContacto email) {
         if (email == null || email.getTipo() != TipoMedio.EMAIL) {
             throw new IllegalArgumentException("El donante debe tener un email obligatorio");
@@ -33,18 +29,6 @@ public class Donante {
 
         this.mediosContacto.add(email);
         this.medioPreferido = email;
-    }
-
-    public static Donante crearPersona(DonantePersona datosPersona, MedioContacto email) {
-        Donante donante = new Donante(email);
-        donante.donantePersona = datosPersona;
-        return donante;
-    }
-
-    public static Donante crearJuridica(DonantePersonaJuridica datosJuridicos, MedioContacto email) {
-        Donante donante = new Donante(email);
-        donante.donantePersonaJuridica = datosJuridicos;
-        return donante;
     }
 
     public void elegirMedioPreferido(MedioContacto tipoMedio) {

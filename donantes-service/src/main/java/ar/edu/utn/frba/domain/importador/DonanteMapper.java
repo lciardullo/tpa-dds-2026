@@ -3,7 +3,6 @@ package ar.edu.utn.frba.domain.importador;
 import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.donante.DonantePersona;
 import ar.edu.utn.frba.domain.donante.DonantePersonaJuridica;
-import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
 import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 
@@ -38,6 +37,9 @@ public class DonanteMapper {
     ) {
         String[] partes = separarNombreYApellido(nombreCompleto);
 
+        Donante donante = new Donante(email);
+        donante.agregarMedioContacto(telefono);
+
         DonantePersona persona = new DonantePersona(
                 partes[0],
                 partes[1],
@@ -46,9 +48,6 @@ public class DonanteMapper {
                 null
         );
 
-        Donante donante = new Donante( email);
-        donante.agregarMedioContacto(telefono);
-        donante.setDonantePersona(persona);
         return donante;
     }
 
@@ -57,14 +56,15 @@ public class DonanteMapper {
             MedioContacto email,
             MedioContacto telefono
     ) {
-        DonantePersonaJuridica personaJuridica = new DonantePersonaJuridica(
-                null,
-                razonSocial
-        );
-
         Donante donante = new Donante(email);
         donante.agregarMedioContacto(telefono);
-        donante.setDonantePersonaJuridica(personaJuridica);
+
+        DonantePersonaJuridica personaJuridica = new DonantePersonaJuridica(
+                null,
+                razonSocial,
+                donante
+        );
+
         return donante;
     }
 

@@ -2,10 +2,12 @@ package ar.edu.utn.frba.domain.donante;
 
 import ar.edu.utn.frba.domain.enumeracion.Genero;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.util.Date;
 
 @Getter
+@Setter
 public class DonantePersona {
 
     private String nombre;
@@ -13,6 +15,7 @@ public class DonantePersona {
     private Date edad;
     private String numeroDocumento;
     private Genero genero;
+    private Donante donante;
 
     public DonantePersona(
             String nombre,

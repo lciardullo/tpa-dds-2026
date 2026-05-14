@@ -7,12 +7,6 @@ enum GENERO{
     BINARIO
 }
 
-enum TIPODONANTE{
-    JURIDICA
-    PERSONA
-}
-
-
 enum TIPOASOCIACION{
     GUBERNAMENTAL
     ONG
@@ -70,12 +64,14 @@ class DonantePersona{
     - edad : Date
     - numeroDocumento : string
     - genero : GENERO
+    - Donante : donante
 }
 
 class DonantePersonaJuridica{
     - razonSocial : String
     - tipo : TIPOASOCIACION
     - rubro : Rubro
+    - Donante : donante
 }
 
 class Rubro{
@@ -196,10 +192,10 @@ Necesidad --> SubCategoria
 
 NecesidadRecurrente --> Frecuencia
 
-Donante --> DonantePersona
+Donante <-- DonantePersona
 Donante --> Direccion
 
-Donante --> DonantePersonaJuridica
+Donante <-- DonantePersonaJuridica
 
 Donante -> MedioContacto
 
@@ -234,7 +230,6 @@ EstadoDonacion <|.. Vencida
 
 MedioContacto --> TipoMedio
 DonantePersonaJuridica --> TIPOASOCIACION
-Donante --> TIPODONANTE
 DonantePersona --> GENERO
 Donante --> TipoMedio
 @enduml
