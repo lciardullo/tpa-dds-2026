@@ -3,17 +3,13 @@ package ar.edu.utn.frba.domain.notificacion;
 import ar.edu.utn.frba.domain.adapter.imp.SmsAdapter;
 import ar.edu.utn.frba.domain.adapter.imp.WhatsappAdapter;
 import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
-import lombok.Getter;
-import lombok.Setter;
 
 import java.util.HashMap;
 import java.util.Map;
 
-@Getter
-@Setter
 public class NotiSender {
 
-    private Map<TipoMedio, IEstrategiaNotificacion> estrategiasNotificacion;
+    private final Map<TipoMedio, IEstrategiaNotificacion> estrategiasNotificacion;
 
     public NotiSender() {
         this.estrategiasNotificacion = new HashMap<>();
@@ -26,6 +22,9 @@ public class NotiSender {
     public void enviarNotificacion(Notificacion notificacion){
         TipoMedio tipo = notificacion.getMedio().getTipo();
         IEstrategiaNotificacion estrategia = estrategiasNotificacion.get(tipo);
+        if (estrategia == null) {
+            throw new IllegalArgumentException("No hay estrategia de notificacion para el medio " + tipo);
+        }
         estrategia.enviarNotificacion(notificacion);
     }
 }

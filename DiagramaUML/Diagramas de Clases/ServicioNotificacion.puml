@@ -15,7 +15,9 @@ interface IEstrategiaNotificacion {
 }
 
 class WhatsappAdapter {
-    + enviar(notificacion : Notificacion) : void
+    + init() : void;
+    + createMessage(Notificacion notificacion) : MessageCreator ;
+    + enviarNotificacion(Notificacion notificacion) : void;
 }
 
 class EstrategiaNotificacionTelefono {
@@ -24,7 +26,9 @@ class EstrategiaNotificacionTelefono {
 }
 
 class SmsAdapter {
-    + enviar(notificacion : Notificacion) : void
+    + init() : void;
+    + createMessage(Notificacion notificacion) : MessageCreator ;
+    + enviarNotificacion(Notificacion notificacion) : void;
 }
 
 class EstrategiaNotificacionMail {
@@ -37,7 +41,9 @@ class MedioContacto {
 }
 
 interface NotificationTelefonoAdapter{
-    + enviarNotificacion(notificacion : Notificacion))
+    + init() : void;
+    + createMessage(Notificacion notificacion) : MessageCreator ;
+    + enviarNotificacion(Notificacion notificacion) : void;
 }
 enum TipoMedio {
     EMAIL

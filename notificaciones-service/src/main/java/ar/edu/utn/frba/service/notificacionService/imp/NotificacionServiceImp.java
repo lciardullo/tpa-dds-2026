@@ -59,4 +59,3 @@ public class NotificacionServiceImp implements NotificacionService {
         return MessageFormat.format(messages.getString(clave), nombre);
     }
 }
-
