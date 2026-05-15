@@ -14,11 +14,16 @@ interface IEstrategiaNotificacion {
     + enviar(notificacion : Notificacion) : void
 }
 
-class EstrategiaNotificacionWhatsApp {
+class WhatsappAdapter {
     + enviar(notificacion : Notificacion) : void
 }
 
-class EstrategiaNotificacionSMS {
+class EstrategiaNotificacionTelefono {
+    - NotificationTelefonoAdapter : notificationTelefonoAdapter
+    + enviar(notificacion : Notificacion) : void
+}
+
+class SmsAdapter {
     + enviar(notificacion : Notificacion) : void
 }
 
@@ -31,6 +36,9 @@ class MedioContacto {
     - valor : String
 }
 
+interface NotificationTelefonoAdapter{
+    + enviarNotificacion(notificacion : Notificacion))
+}
 enum TipoMedio {
     EMAIL
     TELEFONO
@@ -54,13 +62,15 @@ class Destinatario {
     - nombre : String
 }
 
-NotiSender ..> IEstrategiaNotificacion
+NotiSender --> IEstrategiaNotificacion
 NotiSender ..> Notificacion
 
-IEstrategiaNotificacion <|.. EstrategiaNotificacionWhatsApp
-IEstrategiaNotificacion <|.. EstrategiaNotificacionSMS
 IEstrategiaNotificacion <|.. EstrategiaNotificacionMail
+IEstrategiaNotificacion <|.. EstrategiaNotificacionTelefono
 
+EstrategiaNotificacionTelefono --> NotificationTelefonoAdapter
+SmsAdapter <|.. NotificationTelefonoAdapter
+WhatsappAdapter <|.. NotificationTelefonoAdapter
 Notificacion --> Destinatario
 Notificacion --> MedioContacto
 MedioContacto --> TipoMedio
