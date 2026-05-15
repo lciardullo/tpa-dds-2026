@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.domain.notificacion;
 
+import ar.edu.utn.frba.domain.adapter.imp.MailAdapter;
 import ar.edu.utn.frba.domain.adapter.imp.SmsAdapter;
 import ar.edu.utn.frba.domain.adapter.imp.WhatsappAdapter;
 import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
@@ -14,7 +15,7 @@ public class NotiSender {
     public NotiSender() {
         this.estrategiasNotificacion = new HashMap<>();
 
-        estrategiasNotificacion.put(TipoMedio.EMAIL, new EstrategiaNotificacionMail());
+        estrategiasNotificacion.put(TipoMedio.EMAIL, new EstrategiaNotificacionMail(new MailAdapter()));
         estrategiasNotificacion.put(TipoMedio.WHATSAPP, new EstrategiaNotificacionTelefono(new WhatsappAdapter()));
         estrategiasNotificacion.put(TipoMedio.TELEFONO, new EstrategiaNotificacionTelefono(new SmsAdapter()));
     }

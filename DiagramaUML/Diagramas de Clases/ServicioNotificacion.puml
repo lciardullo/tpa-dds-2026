@@ -32,6 +32,7 @@ class SmsAdapter {
 }
 
 class EstrategiaNotificacionMail {
+    - NotificationMailAdapter : notificationmailAdapter
     + enviar(notificacion : Notificacion) : void
 }
 
@@ -45,6 +46,20 @@ interface NotificationTelefonoAdapter{
     + createMessage(Notificacion notificacion) : MessageCreator ;
     + enviarNotificacion(Notificacion notificacion) : void;
 }
+
+interface NotificationMailAdapter{
+    + init() : void;
+    + createMessage(Notificacion notificacion) : MessageCreator ;
+    + enviarNotificacion(Notificacion notificacion) : void;
+}
+
+class MailAdapter {
+    + init() : void;
+    + createMessage(Notificacion notificacion) : MessageCreator ;
+    + enviarNotificacion(Notificacion notificacion) : void;
+}
+
+
 enum TipoMedio {
     EMAIL
     TELEFONO
@@ -77,6 +92,11 @@ IEstrategiaNotificacion <|.. EstrategiaNotificacionTelefono
 EstrategiaNotificacionTelefono --> NotificationTelefonoAdapter
 SmsAdapter <|.. NotificationTelefonoAdapter
 WhatsappAdapter <|.. NotificationTelefonoAdapter
+MailAdapter <|.. NotificationMailAdapter
+
+EstrategiaNotificacionMail --> NotificationMailAdapter
+
+
 Notificacion --> Destinatario
 Notificacion --> MedioContacto
 MedioContacto --> TipoMedio

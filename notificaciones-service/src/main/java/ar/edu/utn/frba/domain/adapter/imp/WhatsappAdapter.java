@@ -1,12 +1,13 @@
 package ar.edu.utn.frba.domain.adapter.imp;
 
 import ar.edu.utn.frba.domain.adapter.NotificacionTelefonoAdapter;
+import ar.edu.utn.frba.domain.adapter.helper.TwilioHelper;
 import ar.edu.utn.frba.domain.notificacion.Notificacion;
 import com.twilio.rest.api.v2010.account.MessageCreator;
 
 public class WhatsappAdapter implements NotificacionTelefonoAdapter {
 
-    private final TwilioSender twilioSender = new TwilioSender();
+    private final TwilioHelper twilioSender = new TwilioHelper();
 
     @Override
     public void init() {
