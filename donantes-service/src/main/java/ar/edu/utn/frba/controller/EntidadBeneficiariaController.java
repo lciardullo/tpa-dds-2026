@@ -40,10 +40,15 @@ public class EntidadBeneficiariaController {
         return entidadBeneficiariaService.update(request);
     }
 
+    @PostMapping("/{entidadId}/donaciones-segmentadas/{donacionSegmentadaId}")
+    public EntidadBeneficiariaResponse asignarDonacion(@PathVariable Long entidadId,
+                                                       @PathVariable Long donacionSegmentadaId) {
+        return entidadBeneficiariaService.asignarDonacion(entidadId, donacionSegmentadaId);
+    }
+
     @DeleteMapping({"/{id}"})
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable long id) {
         entidadBeneficiariaService.deleteById(id);
     }
 }
-

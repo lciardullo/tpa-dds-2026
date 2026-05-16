@@ -80,6 +80,11 @@ public class DonacionServiceImp implements DonacionService {
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro donacion con id " + id));
     }
 
+    private DonacionSegmentada getDonacionSegmentadaOrThrow(Long id) {
+        return donacionRepository.findSegmentadasByDonacionId(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontro donacion con id " + id));
+    }
+
     private DonacionResponse toResponse(Donacion donacion) {
         return new DonacionResponse(
                 donacion.getId(),

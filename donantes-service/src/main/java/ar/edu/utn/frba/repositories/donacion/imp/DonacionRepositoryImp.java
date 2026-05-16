@@ -41,10 +41,10 @@ public class DonacionRepositoryImp implements DonacionRepository {
     }
 
     @Override
-    public List<DonacionSegmentada> findSegmentadasByDonacionId(Long donacionId) {
+    public Optional<DonacionSegmentada> findSegmentadasByDonacionId(Long id) {
         return donacionesSegmentadas.stream()
-                .filter(donacionSegmentada -> donacionSegmentada.getIdDonacion().equals(donacionId))
-                .toList();
+                .filter(donacionSegmentada -> donacionSegmentada.getId().equals(id))
+                .findFirst();
     }
 
     @Override

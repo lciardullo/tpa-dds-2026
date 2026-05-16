@@ -4,3 +4,10 @@ spring:
   messages:
     basename: messages
     encoding: UTF-8
+
+server:
+  port: 8083
+
+services:
+  notificaciones:
+    base-url: ${NOTIFICACIONES_SERVICE_URL:http://localhost:8080}

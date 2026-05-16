@@ -101,8 +101,7 @@ class BienDonado{
 }
 
 class DonacionSegmentada {
-    - subCategoria : SubCategoria
-    - bienes : List<BienDonado>
+    - bien : BienDonado
     - historialDeEstados : HistorialDeEstado[]
     + obtenerCantidadTotal() : Double
     + cambiarDeEstado(nuevoEstado: EstadoDonacion, justificacion: String) : void

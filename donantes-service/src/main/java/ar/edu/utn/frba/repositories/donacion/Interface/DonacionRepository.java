@@ -14,7 +14,7 @@ public interface DonacionRepository {
 
     Donacion save(Donacion donacion);
 
-    List<DonacionSegmentada> findSegmentadasByDonacionId(Long donacionId);
+    Optional<DonacionSegmentada> findSegmentadasByDonacionId(Long donacionId);
 
     List<DonacionSegmentada> saveSegmentadas(Long donacionId, List<DonacionSegmentada> donacionesSegmentadas);
 

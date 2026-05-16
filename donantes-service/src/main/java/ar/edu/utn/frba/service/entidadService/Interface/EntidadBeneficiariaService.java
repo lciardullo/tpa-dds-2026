@@ -15,5 +15,7 @@ public interface EntidadBeneficiariaService {
 
     EntidadBeneficiariaResponse update(EntidadBeneficiariaUpdateRequest request);
 
+    EntidadBeneficiariaResponse asignarDonacion(Long entidadBeneficiariaId, Long donacionSegmentadaId);
+
     void deleteById(Long id);
 }
