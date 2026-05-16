@@ -158,6 +158,7 @@ class EntidadBeneficiaria{
     - direccion : Direccion
     - telefono : Telefono
     - mails : List<Email>
+    - donacionesAsignadas : List<DonacionSegmentada>
     - necesidades : List<Necesidad>
     + agregarEmails(mails : Emails ...) : void
     + agregarNecesidades(necesidades : Necesidad ...) : void
@@ -186,6 +187,7 @@ Donacion --> Donante
 
 DonantePersonaJuridica o--> Rubro
 EntidadBeneficiaria --> "*" Necesidad
+EntidadBeneficiaria --> DonacionSegmentada
 Necesidad <|-- NecesidadExtraordinaria
 Necesidad <|-- NecesidadRecurrente
 Necesidad --> SubCategoria
