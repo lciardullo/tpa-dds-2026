@@ -104,8 +104,14 @@ class DonacionSegmentada {
     - bien : BienDonado
     - historialDeEstados : HistorialDeEstado[]
     + obtenerCantidadTotal() : Double
-    + cambiarDeEstado(nuevoEstado: EstadoDonacion, justificacion: String) : void
+    + transicionarA(EstadoDonacion nuevoEstado, String justificacion) : void
     + getEstadoActual() : EstadoDonacion
+    + asignar() : void
+    + planificarRuta(): void
+    + ponerEnTraslado() : void
+    + marcarEntregada() : void
+    + fallarEntrega(String justificacion): void
+    + marcarVencida() : void
 }
 
 class HistorialDeEstado {
@@ -181,6 +187,29 @@ class NecesidadRecurrente{
     - frecuencia : Frecuencia
     + reiniciarCiclo() : void
 }
+
+
+interface AlgoritmoAsignacion {
+  + obtenerCandidatos(donacion: DonacionSegmentada, entidades: List<EntidadBeneficiaria>): List<ResultadoAsignacion>
+}
+
+class AlgoritmoCompatibilidadSemantica {
++ obtenerCandidatos(donacion: DonacionSegmentada, entidades: List<EntidadBeneficiaria>): List<ResultadoAsignacion>
+}
+
+class AlgoritmoPrioridadSubAtendidos {
++ obtenerCandidatos(donacion: DonacionSegmentada, entidades: List<EntidadBeneficiaria>): List<ResultadoAsignacion>
+}
+
+class ResultadoAsignacion {
+  -entidad: EntidadBeneficiaria
+  -puntuacion: BigDecimal
+  -razon: String
+}
+
+AlgoritmoCompatibilidadSemantica ..|> AlgoritmoAsignacion
+AlgoritmoPrioridadSubAtendidos ..|> AlgoritmoAsignacion
+AlgoritmoAsignacion --> ResultadoAsignacion
 
 Donacion --> Donante
 
