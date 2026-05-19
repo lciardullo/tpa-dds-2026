@@ -46,15 +46,40 @@ public class DonacionSegmentada {
 //        this.cantidad = this.cantidad.add(cantidadExtra);
 //    }
 //
-    public void cambiarDeEstado(EstadoDonacion nuevoEstado, String justificacion){
+    public void transicionarA(EstadoDonacion nuevoEstado, String justificacion) {
         HistorialDeEstado nuevoRegistro = new HistorialDeEstado(nuevoEstado, justificacion);
         this.historialDeEstados.add(nuevoRegistro);
     }
-//
-//    public EstadoDonacion getEstadoActual() {
-//        if (this.historialDeEstados.isEmpty()) {
-//            return null;
-//        }
-//        return this.historialDeEstados.get(this.historialDeEstados.size() - 1).getEstadoDonacion();
-//    }
+
+    public EstadoDonacion getEstadoActual() {
+        if (this.historialDeEstados.isEmpty()) {
+            return null;
+        }
+        return this.historialDeEstados.get(this.historialDeEstados.size() - 1).getEstadoDonacion();
+   }
+
+    public void asignar() {
+        this.getEstadoActual().asignar(this);
+    }
+
+    public void planificarRuta() {
+        this.getEstadoActual().planificarRuta(this);
+    }
+
+    public void ponerEnTraslado() {
+        this.getEstadoActual().ponerEnTraslado(this);
+    }
+
+    public void marcarEntregada() {
+        this.getEstadoActual().marcarEntregada(this);
+    }
+
+    public void fallarEntrega(String justificacion) {
+        this.getEstadoActual().fallarEntrega(this, justificacion);
+    }
+
+    public void marcarVencida() {
+        this.getEstadoActual().marcarVencida(this);
+    }
+
 }
