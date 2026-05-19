@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.domain.donacion;
 
 import ar.edu.utn.frba.domain.bien.BienDonado;
+import ar.edu.utn.frba.domain.categoria.SubCategoria;
 import ar.edu.utn.frba.domain.estadoDonaciones.EstadoDonacion;
 import ar.edu.utn.frba.domain.historialDeEstado.HistorialDeEstado;
 import lombok.Getter;
@@ -16,6 +17,7 @@ public class DonacionSegmentada {
     private Long idDonacion;
     private BienDonado bienDonado;
     private List<HistorialDeEstado> historialDeEstados;
+    private SubCategoria subCategoria;
 
     public DonacionSegmentada(BienDonado bienInicial) {
         this.historialDeEstados = new ArrayList<>();
