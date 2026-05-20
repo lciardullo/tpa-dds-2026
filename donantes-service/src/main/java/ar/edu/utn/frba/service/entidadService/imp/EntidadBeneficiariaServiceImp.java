@@ -3,6 +3,7 @@ package ar.edu.utn.frba.service.entidadService.imp;
 import ar.edu.utn.frba.client.notificacion.NotificacionClient;
 import ar.edu.utn.frba.client.notificacion.NotificationCreateRequest;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
+import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaCreateRequest;
@@ -12,6 +13,7 @@ import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.mappers.CommonDtoMapper;
 import ar.edu.utn.frba.repositories.donacion.Interface.DonacionRepository;
+import ar.edu.utn.frba.repositories.donante.Interface.DonanteRepository;
 import ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.service.entidadService.Interface.EntidadBeneficiariaService;
 import org.springframework.stereotype.Service;
@@ -28,13 +30,16 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
 
     private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
     private final DonacionRepository donacionRepository;
+    private final DonanteRepository donanteRepository;
     private final NotificacionClient notificacionClient;
 
     public EntidadBeneficiariaServiceImp(EntidadBeneficiariaRepository entidadBeneficiariaRepository,
                                          DonacionRepository donacionRepository,
+                                         DonanteRepository donanteRepository,
                                          NotificacionClient notificacionClient) {
         this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
         this.donacionRepository = donacionRepository;
+        this.donanteRepository = donanteRepository;
         this.notificacionClient = notificacionClient;
     }
 
@@ -85,6 +90,7 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
     public EntidadBeneficiariaResponse asignarDonacion(Long entidadBeneficiariaId, Long donacionSegmentadaId) {
         EntidadBeneficiaria entidadBeneficiaria = getEntidadOrThrow(entidadBeneficiariaId);
         DonacionSegmentada donacionSegmentada = getDonacionSegmentadaOrThrow(donacionSegmentadaId);
+        Donante donante = getDonanteOrThrow(donacionSegmentada.getIdDonante());
 
 //        boolean yaAsignada = entidadBeneficiaria.getDonacionesAsignadas().stream()
 //                .anyMatch(donacion -> donacion.getId().equals(donacionSegmentadaId));
@@ -95,6 +101,7 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
 
         entidadBeneficiaria.agregarDonacionAsignada(donacionSegmentada);
         notificacionClient.crearNotificacion(toNotificationRequest(entidadBeneficiaria));
+        notificacionClient.crearNotificacion(toNotificationDonanteRequest(donante));
         entidadBeneficiariaRepository.save(entidadBeneficiaria);
         return toResponse(entidadBeneficiaria);
     }
@@ -109,6 +116,11 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro donacion segmentada con id " + id));
     }
 
+    private Donante getDonanteOrThrow(Long id) {
+        return donanteRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontro el donante con id " + id));
+    }
+
     private NotificationCreateRequest toNotificationRequest(EntidadBeneficiaria entidadBeneficiaria) {
         MedioContacto medioContacto = getMedioContactoNotificacion(entidadBeneficiaria);
 
@@ -117,6 +129,17 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
                 entidadBeneficiaria.getRazonSocial(),
                 medioContacto,
                 "ENTIDAD_DONACION_ASIGNADA"
+        );
+    }
+
+    private NotificationCreateRequest toNotificationDonanteRequest(Donante donante) {
+        MedioContacto medioContacto = getMedioContactoNotificacion(donante);
+
+        return new NotificationCreateRequest(
+                donante.getId().toString(),
+                donante.getNombre(),
+                medioContacto,
+                "DONANTE_DONACION_ASIGNADA"
         );
     }
 
@@ -130,6 +153,14 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
         }
 
         throw new BusinessException("La entidad beneficiaria no tiene un medio de contacto para notificaciones");
+    }
+
+    private MedioContacto getMedioContactoNotificacion(Donante donante) {
+        if (donante.getMedioPreferido() != null) {
+            return donante.getMedioPreferido();
+        }
+
+        throw new BusinessException("El donante no tiene un medio de contacto para notificaciones");
     }
 
     private EntidadBeneficiariaResponse toResponse(EntidadBeneficiaria entidadBeneficiaria) {

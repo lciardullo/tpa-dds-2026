@@ -10,7 +10,7 @@ public class Segmentador {
     public static List<DonacionSegmentada> segmentarDonacion(Donacion donacion) {
         List<DonacionSegmentada> donaciones = new ArrayList<>();
         for (BienDonado bien : donacion.getBienesDonados()) {
-            donaciones.add(new DonacionSegmentada(bien));
+            donaciones.add(new DonacionSegmentada(bien, donacion.getIdDonante()));
         }
         return donaciones;
     }

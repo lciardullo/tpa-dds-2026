@@ -37,9 +37,6 @@ public class DonanteMapper {
     ) {
         String[] partes = separarNombreYApellido(nombreCompleto);
 
-        Donante donante = new Donante(email);
-        donante.agregarMedioContacto(telefono);
-
         DonantePersona persona = new DonantePersona(
                 partes[0],
                 partes[1],
@@ -47,6 +44,9 @@ public class DonanteMapper {
                 documento,
                 null
         );
+        Donante donante = new Donante(persona.getNombre(), email);
+        donante.agregarMedioContacto(telefono);
+
 
         return donante;
     }
@@ -56,13 +56,13 @@ public class DonanteMapper {
             MedioContacto email,
             MedioContacto telefono
     ) {
-        Donante donante = new Donante(email);
-        donante.agregarMedioContacto(telefono);
-
         DonantePersonaJuridica personaJuridica = new DonantePersonaJuridica(
                 null,
                 razonSocial
         );
+        Donante donante = new Donante(personaJuridica.getRazonSocial(), email);
+        donante.agregarMedioContacto(telefono);
+
 
         return donante;
     }

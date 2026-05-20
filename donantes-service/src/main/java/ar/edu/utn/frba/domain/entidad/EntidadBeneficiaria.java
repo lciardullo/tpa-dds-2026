@@ -28,7 +28,7 @@ public class EntidadBeneficiaria {
         this.direccion = direccion;
         this.mails = new ArrayList<>();
         this.necesidades = new ArrayList<>();
-        setTelefono(telefono);
+        this.telefono = telefono;
         donacionesAsignadas = new ArrayList<>();
     }
 

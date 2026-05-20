@@ -14,6 +14,7 @@ import ar.edu.utn.frba.dtos.donante.RubroResponse;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.repositories.donante.Interface.DonantePersonaJuridicaRepository;
+import ar.edu.utn.frba.repositories.donante.Interface.DonanteRepository;
 import ar.edu.utn.frba.service.donanteService.Interface.DonantePersonaJuridicaService;
 import org.springframework.stereotype.Service;
 
@@ -28,9 +29,11 @@ import static ar.edu.utn.frba.mappers.CommonDtoMapper.toMedioContactoResponse;
 public class DonantePersonaJuridicaServiceImp implements DonantePersonaJuridicaService {
 
     private final DonantePersonaJuridicaRepository donantePersonaJuridicaRepository;
+    private final DonanteRepository donanteRepository;
 
-    public DonantePersonaJuridicaServiceImp(DonantePersonaJuridicaRepository donantePersonaJuridicaRepository) {
+    public DonantePersonaJuridicaServiceImp(DonantePersonaJuridicaRepository donantePersonaJuridicaRepository, DonanteRepository donanteRepository) {
         this.donantePersonaJuridicaRepository = donantePersonaJuridicaRepository;
+        this.donanteRepository = donanteRepository;
     }
 
     @Override
@@ -43,10 +46,11 @@ public class DonantePersonaJuridicaServiceImp implements DonantePersonaJuridicaS
                     .forEach(donantePersonaJuridica::agregarRepresentante);
         }
 
-        Donante donante = new Donante(toMedioContacto(request.email()));
+        Donante donante = new Donante(donantePersonaJuridica.getRazonSocial(), toMedioContacto(request.email()));
         donante.setDireccion(toDireccion(request.direccion()));
         donantePersonaJuridica.setDonante(donante);
         donantePersonaJuridicaRepository.save(donantePersonaJuridica);
+        donanteRepository.save(donante);
         return toResponse(donantePersonaJuridica);
     }
 

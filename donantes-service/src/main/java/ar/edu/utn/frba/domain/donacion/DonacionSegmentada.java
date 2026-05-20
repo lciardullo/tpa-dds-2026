@@ -14,12 +14,14 @@ import java.util.List;
 public class DonacionSegmentada {
     private Long id;
     private Long idDonacion;
+    private Long idDonante;
     private BienDonado bienDonado;
     private List<HistorialDeEstado> historialDeEstados;
 
-    public DonacionSegmentada(BienDonado bienInicial) {
+    public DonacionSegmentada(BienDonado bienInicial, long iddonante) {
         this.historialDeEstados = new ArrayList<>();
         this.bienDonado = bienInicial;
+        this.idDonante = iddonante;
     }
 
 //    public boolean puedeAgruparA(BienDonado unBien) {
