@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 @Getter
@@ -18,12 +19,14 @@ public class DonacionSegmentada {
     private Long idDonante;
     private BienDonado bienDonado;
     private List<HistorialDeEstado> historialDeEstados;
+    private Date fechaAsignacion;
 
 
     public DonacionSegmentada(BienDonado bienInicial, long iddonante) {
         this.historialDeEstados = new ArrayList<>();
         this.bienDonado = bienInicial;
         this.idDonante = iddonante;
+        this.fechaAsignacion= null;
     }
 
 //    public boolean puedeAgruparA(BienDonado unBien) {

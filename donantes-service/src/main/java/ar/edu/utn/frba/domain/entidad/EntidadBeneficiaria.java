@@ -8,8 +8,11 @@ import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 
 @Getter
@@ -32,14 +35,14 @@ public class EntidadBeneficiaria {
         donacionesAsignadas = new ArrayList<>();
     }
 
-    public void agregarEmails(MedioContacto ... mails) {
+    public void agregarEmails(MedioContacto... mails) {
         for (MedioContacto mail : mails) {
             validarEmail(mail);
         }
         Collections.addAll(this.mails, mails);
     }
 
-    public void agregarNecesidades(Necesidad ... necesidades) {
+    public void agregarNecesidades(Necesidad... necesidades) {
         Collections.addAll(this.necesidades, necesidades);
     }
 
@@ -56,4 +59,22 @@ public class EntidadBeneficiaria {
     public void agregarDonacionAsignada(DonacionSegmentada donacion) {
         donacionesAsignadas.add(donacion);
     }
+
+
+    public long contarDonacionesDelUltimoTrimestre() {
+        LocalDate limiteTrimestre = LocalDate.now().minusMonths(3);
+
+        return this.getDonacionesAsignadas().stream()
+                .filter(d -> {
+            Date dateDeLaDonacion = d.getFechaAsignacion();
+            LocalDate fechaAsignadaLocal= dateDeLaDonacion.toInstant()
+                    .atZone(ZoneId.systemDefault())
+                    .toLocalDate();
+
+            return fechaAsignadaLocal.isAfter(limiteTrimestre);
+        }).count();
+
+    }
+
 }
+

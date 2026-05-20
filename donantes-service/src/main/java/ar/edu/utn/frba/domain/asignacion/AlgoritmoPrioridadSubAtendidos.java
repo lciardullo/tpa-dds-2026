@@ -16,14 +16,14 @@ public class AlgoritmoPrioridadSubAtendidos implements AlgoritmoDeAsignacion{
     @Override
     public List<ResultadoAsignacion> obtenerCandidatos(DonacionSegmentada donacion, List<EntidadBeneficiaria> entidades) {
         List<ResultadoAsignacion> resultados = new ArrayList<>();
-        LocalDate haceTresMeses = LocalDate.now().minusMonths(3);
 
         for (EntidadBeneficiaria entidad : entidades) {
 
-            //ver como resolver esto
-            long donacionesRecibidas= 1;
 
-            BigDecimal puntuacion = BigDecimal.valueOf(Math.max(0, 100 - donacionesRecibidas * 5));
+            long donacionesRecibidasEnElTrimestre = entidad.contarDonacionesDelUltimoTrimestre();
+
+
+            BigDecimal puntuacion = BigDecimal.valueOf(Math.max(0, 100 - donacionesRecibidasEnElTrimestre * 5));
 
             resultados.add(new ResultadoAsignacion(entidad,puntuacion));
         }

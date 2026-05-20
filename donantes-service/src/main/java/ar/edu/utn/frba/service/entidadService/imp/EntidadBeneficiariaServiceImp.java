@@ -18,6 +18,9 @@ import ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.EntidadBenefic
 import ar.edu.utn.frba.service.entidadService.Interface.EntidadBeneficiariaService;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 import static ar.edu.utn.frba.mappers.CommonDtoMapper.toDireccion;
@@ -98,7 +101,7 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
 //        if (yaAsignada) {
 //            throw new BusinessException("La donacion segmentada con id " + donacionSegmentadaId + " ya esta asignada a la entidad beneficiaria");
 //        }
-
+        donacionSegmentada.setFechaAsignacion(new Date());
         entidadBeneficiaria.agregarDonacionAsignada(donacionSegmentada);
         notificacionClient.crearNotificacion(toNotificationRequest(entidadBeneficiaria));
         notificacionClient.crearNotificacion(toNotificationDonanteRequest(donante));
