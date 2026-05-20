@@ -18,7 +18,7 @@ public class DonacionSegmentada {
     private Long idDonante;
     private BienDonado bienDonado;
     private List<HistorialDeEstado> historialDeEstados;
-    private SubCategoria subCategoria;
+
 
     public DonacionSegmentada(BienDonado bienInicial, long iddonante) {
         this.historialDeEstados = new ArrayList<>();
@@ -57,7 +57,7 @@ public class DonacionSegmentada {
         if (this.historialDeEstados.isEmpty()) {
             return null;
         }
-        return this.historialDeEstados.get(this.historialDeEstados.size() - 1).getEstadoDonacion();
+        return this.historialDeEstados.getLast().getEstadoDonacion();
    }
 
     public void asignar() {

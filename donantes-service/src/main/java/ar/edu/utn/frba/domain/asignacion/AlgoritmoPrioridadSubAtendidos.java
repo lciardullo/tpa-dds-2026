@@ -20,7 +20,6 @@ public class AlgoritmoPrioridadSubAtendidos implements AlgoritmoDeAsignacion{
 
         for (EntidadBeneficiaria entidad : entidades) {
 
-           // long donacionesRecibidas = DonacionRepository.findByEntidadAndFechaAfter(entidad, haceTresMeses).size();
             //ver como resolver esto
             long donacionesRecibidas= 1;
 
