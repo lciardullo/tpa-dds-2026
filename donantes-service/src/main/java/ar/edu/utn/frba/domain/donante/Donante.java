@@ -17,16 +17,17 @@ public class Donante {
     private Long id;
 
     private MedioContacto medioPreferido;
+    private String nombre;
     private List<MedioContacto> mediosContacto = new ArrayList<>();
 
     private Usuario usuario;
     private Direccion direccion;
 
-    public Donante(MedioContacto email) {
+    public Donante(String nombre ,MedioContacto email) {
         if (email == null || email.getTipo() != TipoMedio.EMAIL) {
             throw new IllegalArgumentException("El donante debe tener un email obligatorio");
         }
-
+        this.nombre = nombre;
         this.mediosContacto.add(email);
         this.medioPreferido = email;
     }

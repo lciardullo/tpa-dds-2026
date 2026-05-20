@@ -11,10 +11,12 @@ import java.util.List;
 @Setter
 public class Donacion {
     private Long id;
+    private Long idDonante;
     private String descripcion;
     private List<BienDonado> bienesDonados;
 
-    public Donacion(String descripcion) {
+    public Donacion(long idDonante, String descripcion) {
+        this.idDonante = idDonante;
         this.descripcion = descripcion;
         this.bienesDonados = new ArrayList<>();
     }

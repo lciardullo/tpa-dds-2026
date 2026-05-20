@@ -7,6 +7,7 @@ import lombok.Setter;
 
 @Setter
 public abstract class Necesidad {
+    @Getter
     private SubCategoria subcategoria;
     private String descripcion;
     private Double cantRequerida;

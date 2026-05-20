@@ -45,7 +45,7 @@ public class DonacionServiceImp implements DonacionService {
     public List<DonacionSegmentadaResponse>  create(DonacionCreateRequest request) {
         validateCreateRequest(request);
 
-        Donacion donacion = new Donacion(request.descripcion());
+        Donacion donacion = new Donacion(request.idDonante(), request.descripcion());
         toBienesDonados(request.bienesDonados()).forEach(donacion::agregarBien);
         donacionRepository.save(donacion);
         List<DonacionSegmentada> segmentadas = donacionRepository.saveSegmentadas(
