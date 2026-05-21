@@ -3,8 +3,7 @@ package ar.edu.utn.frba.domain.asignacion;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
-import ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.EntidadBeneficiariaRepository;
-import ar.edu.utn.frba.repositories.entidadBeneficiaria.imp.EntidadBeneficiariaRepositoryImp;
+import ar.edu.utn.frba.domain.entidad.Necesidad;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -20,11 +19,15 @@ public class AlgoritmoCompatibilidadSemantica implements AlgoritmoDeAsignacion{
         List<ResultadoAsignacion> resultados = new ArrayList<>();
 
         for (EntidadBeneficiaria entidad : entidades) {
-            long necesidadesCoincidentes = entidad.getNecesidades().stream()
-                    .filter(necesidad -> necesidad.getSubcategoria().equals(subCategoriabien))
+            List<Necesidad> necesidades = new ArrayList<>();
+            necesidades.addAll(entidad.getNecesidadesRecurrentes());
+            necesidades.addAll(entidad.getNecesidadesExtraordinarias());
+
+            long necesidadesCoincidentes = necesidades.stream()
+                    .filter(necesidad -> necesidad.getSubCategoria().equals(subCategoriabien))
                     .count();
 
-            long totalNecesidades = entidad.getNecesidades().size();
+            long totalNecesidades = necesidades.size();
 
 
             BigDecimal puntuacion;

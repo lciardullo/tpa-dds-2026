@@ -3,11 +3,13 @@ package ar.edu.utn.frba.repositories.entidadBeneficiaria.imp;
 import ar.edu.utn.frba.domain.entidad.NecesidadExtraordinaria;
 import ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.NecesidadExtraoridinariaRepository;
 import ar.edu.utn.frba.utils.GeneradorIdSecuencial;
+import org.springframework.stereotype.Repository;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+@Repository
 public class NecesidadExtraordinariaRepositoryImp implements NecesidadExtraoridinariaRepository {
     private final List<NecesidadExtraordinaria> necesidadExtraordinarias = new ArrayList<>();
     private final GeneradorIdSecuencial generadorId = new GeneradorIdSecuencial();

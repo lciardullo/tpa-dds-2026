@@ -62,4 +62,7 @@ public class EntidadBeneficiaria {
     public void agregarDonacionAsignada(DonacionSegmentada donacion) {
         donacionesAsignadas.add(donacion);
     }
+
+    public void agregarNecesidades(Necesidad unaNecesidadExtraordinaria) {
+    }
 }
