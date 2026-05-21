@@ -33,7 +33,25 @@ public class PerfilIncentivosDonante {
     private List<InsigniaObtenida> insigniasObtenidas;
 
     public void actualizarAnalitica(DonacionProcesada donacion) {
-        throw new UnsupportedOperationException("Metodo sin implementar");
+
+        this.totalDonacionesHistoricas++;
+
+        if (this.impactoAcumulado == null) {
+            this.impactoAcumulado = BigDecimal.ZERO;
+        }
+
+        this.impactoAcumulado =
+                this.impactoAcumulado.add(
+                        donacion.getValorEstimado()
+                );
+
+        this.progresosMisiones.forEach(
+                progreso -> progresso
+                        .getMision()
+                        .actualizarProgreso(progreso, donacion)
+        );
+
+        this.ultimaActualizacion = LocalDateTime.now();
     }
 
     public void actualizarCategoria() {

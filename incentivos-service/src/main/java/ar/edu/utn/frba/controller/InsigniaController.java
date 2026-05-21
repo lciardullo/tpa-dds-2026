@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.controller;
 
-import ar.edu.utn.frba.service.insigniaService.Interface.InsigniaService;
+import ar.edu.utn.frba.service.insignia.Interface.InsigniaService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
