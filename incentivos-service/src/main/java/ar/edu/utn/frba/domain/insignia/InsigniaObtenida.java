@@ -13,11 +13,13 @@ public class InsigniaObtenida {
     private Boolean visible;
     private LocalDateTime obtenidaEn;
 
+    private Insignia insignia;
+
     public void hacerVisible() {
-        throw new UnsupportedOperationException("Metodo sin implementar");
+        this.visible = true;
     }
 
     public void ocultar() {
-        throw new UnsupportedOperationException("Metodo sin implementar");
+        this.visible = false;
     }
 }
