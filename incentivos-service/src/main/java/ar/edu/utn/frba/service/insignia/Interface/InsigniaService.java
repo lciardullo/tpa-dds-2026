@@ -6,6 +6,7 @@ import java.util.List;
 
 public interface InsigniaService {
 
-    List<InsigniaResponse> findById(Long id);
+    List<InsigniaResponse>
+    findByDonanteId(Long donanteId);
 
 }

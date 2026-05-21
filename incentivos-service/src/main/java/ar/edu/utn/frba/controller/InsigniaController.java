@@ -15,10 +15,10 @@ public class InsigniaController {
         this.insigniaService = insigniaService;
     }
 
-    public List<InsigniaResponse> getById(
-            Long id
-    ) {
+    public List<InsigniaResponse>
+    getByDonanteId(Long donanteId) {
 
-        return insigniaService.findById(id);
+        return insigniaService
+                .findByDonanteId(donanteId);
     }
 }
