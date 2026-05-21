@@ -11,6 +11,6 @@ public class Asignada implements EstadoDonacion {
 
     @Override
     public void marcarVencida(DonacionSegmentada donacion) {
-        donacion.transicionarA(new Vencida(), null); [
+        donacion.transicionarA(new Vencida(), null);
     }
 }

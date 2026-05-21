@@ -11,6 +11,7 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.ArrayList;
 
 @Getter
 @Setter
@@ -21,20 +22,40 @@ public class PerfilIncentivosDonante {
     private String nombreUsuario;
     private TipoDonante tipoDonante;
     private CategoriaDonante categoriaActual;
+
     private int totalDonacionesHistoricas;
     private int totalOrganizacionesAyudadas;
     private int totalMisionesCumplidas;
+
     private BigDecimal impactoAcumulado;
+
     private LocalDateTime ultimaActualizacion;
 
-    private List<DonacionProcesada> donaciones;
-    private List<MetricaPeriodoDonante> metricasPeriodo;
-    private List<ComparacionMensualDonante> comparacionesMensuales;
-    private List<IndicadorImpacto> indicadoresImpacto;
-    private List<ProgresoMision> progresosMisiones;
-    private List<InsigniaObtenida> insigniasObtenidas;
+    private List<DonacionProcesada> donaciones
+            = new ArrayList<>();
 
-    public void actualizarAnalitica(DonacionProcesada donacion) {
+    private List<MetricaPeriodoDonante> metricasPeriodo
+            = new ArrayList<>();
+
+    private List<ComparacionMensualDonante>
+            comparacionesMensuales
+            = new ArrayList<>();
+
+    private List<IndicadorImpacto>
+            indicadoresImpacto
+            = new ArrayList<>();
+
+    private List<ProgresoMision>
+            progresosMisiones
+            = new ArrayList<>();
+
+    private List<InsigniaObtenida>
+            insigniasObtenidas
+            = new ArrayList<>();
+
+    public void actualizarAnalitica(
+            DonacionProcesada donacion
+    ) {
 
         this.totalDonacionesHistoricas++;
 
@@ -47,63 +68,90 @@ public class PerfilIncentivosDonante {
                         donacion.getValorEstimado()
                 );
 
-        this.progresosMisiones.forEach(
-                progreso -> progreso
-                        .getMision()
-                        .actualizarProgreso(progreso, donacion)
-        );
+        if (this.progresosMisiones != null) {
+
+            this.progresosMisiones.forEach(
+                    progreso -> progreso
+                            .getMision()
+                            .actualizarProgreso(
+                                    progreso,
+                                    donacion
+                            )
+            );
+        }
 
         this.verificarMisionesCompletadas();
+
         this.actualizarCategoria();
-        this.ultimaActualizacion = LocalDateTime.now();
+
+        this.ultimaActualizacion =
+                LocalDateTime.now();
     }
 
     public void verificarMisionesCompletadas() {
 
-        this.progresosMisiones.forEach(progreso -> {
+        if (this.progresosMisiones == null
+                || this.insigniasObtenidas == null) {
+            return;
+        }
 
-            if (progreso.getEstado()
-                    == EstadoProgresoMision.COMPLETADA) {
+        this.progresosMisiones.forEach(
+                progreso -> {
 
-                boolean yaTiene =
-                        this.insigniasObtenidas.stream()
-                                .anyMatch(insignia ->
-                                        insignia.getInsignia()
-                                                .equals(
-                                                        progreso.getMision()
+                    if (progreso.getEstado()
+                            == EstadoProgresoMision.COMPLETADA) {
+
+                        boolean yaTiene =
+                                this.insigniasObtenidas
+                                        .stream()
+                                        .anyMatch(
+                                                insignia ->
+                                                        insignia
                                                                 .getInsignia()
-                                                )
-                                );
+                                                                .equals(
+                                                                        progreso
+                                                                                .getMision()
+                                                                                .getInsignia()
+                                                                )
+                                        );
 
-                if (!yaTiene) {
+                        if (!yaTiene) {
 
-                    InsigniaObtenida nueva =
-                            new InsigniaObtenida();
+                            InsigniaObtenida nueva =
+                                    new InsigniaObtenida();
 
-                    nueva.setInsignia(
-                            progreso.getMision()
-                                    .getInsignia()
-                    );
+                            nueva.setInsignia(
+                                    progreso
+                                            .getMision()
+                                            .getInsignia()
+                            );
 
-                    nueva.setObtenidaEn(
-                            LocalDateTime.now()
-                    );
+                            nueva.setObtenidaEn(
+                                    LocalDateTime.now()
+                            );
 
-                    nueva.setVisible(true);
+                            nueva.setVisible(true);
 
-                    this.insigniasObtenidas.add(nueva);
+                            this.insigniasObtenidas
+                                    .add(nueva);
+                        }
+                    }
                 }
-            }
-        });
+        );
     }
 
     public void actualizarCategoria() {
 
+        if (this.progresosMisiones == null) {
+            return;
+        }
+
         long misionesCompletadas =
                 this.progresosMisiones.stream()
-                        .filter(progreso ->
-                                progreso.getEstado()
-                                        == EstadoProgresoMision.COMPLETADA
+                        .filter(
+                                progreso ->
+                                        progreso.getEstado()
+                                                == EstadoProgresoMision.COMPLETADA
                         )
                         .count();
 
@@ -128,6 +176,18 @@ public class PerfilIncentivosDonante {
     }
 
     public ProgresoMision obtenerMisionActual() {
-        throw new UnsupportedOperationException("Metodo sin implementar");
+
+        if (this.progresosMisiones == null) {
+            return null;
+        }
+
+        return this.progresosMisiones.stream()
+                .filter(
+                        progreso ->
+                                progreso.getEstado()
+                                        != EstadoProgresoMision.COMPLETADA
+                )
+                .findFirst()
+                .orElse(null);
     }
 }
