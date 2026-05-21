@@ -20,5 +20,7 @@ public interface EntidadBeneficiariaService {
 
     EntidadBeneficiaria getEntidadOrThrow(Long id);
 
+    EntidadBeneficiariaResponse save(EntidadBeneficiaria entidadBeneficiaria);
+
     void deleteById(Long id);
 }

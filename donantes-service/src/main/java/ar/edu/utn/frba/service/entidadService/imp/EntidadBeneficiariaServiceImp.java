@@ -57,7 +57,7 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
                     .forEach(entidadBeneficiaria::agregarEmails);
         }
 
-        entidadBeneficiariaRepository.save(entidadBeneficiaria);
+        this.save(entidadBeneficiaria);
         return toResponse(entidadBeneficiaria);
     }
 
@@ -76,8 +76,13 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
         validateUpdateRequest(request);
         EntidadBeneficiaria entidadBeneficiaria = getEntidadOrThrow(request.id());
 
-        entidadBeneficiariaRepository.save(entidadBeneficiaria);
+        this.save(entidadBeneficiaria);
         return toResponse(entidadBeneficiaria);
+    }
+
+    @Override
+    public EntidadBeneficiariaResponse save(EntidadBeneficiaria entidadBeneficiaria){
+        return toResponse(entidadBeneficiariaRepository.save(entidadBeneficiaria));
     }
 
     @Override

@@ -1,10 +1,8 @@
 package ar.edu.utn.frba.controller;
 
-import ar.edu.utn.frba.domain.entidad.NecesidadRecurrente;
+import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteCreateResponse;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteResponse;
-import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaCreateRequest;
-import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
-import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
+import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteUpdateRequest;
 import ar.edu.utn.frba.service.entidadService.Interface.NecesidadRecurrenteService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -21,9 +19,9 @@ public class NecesidadRecurrenteController {
         this.necesidadRecurrenteService = necesidadRecurrenteService;
     }
 
-    @GetMapping({"/{idEntidad}"})
-    public List<NecesidadRecurrenteResponse> getAll(@PathVariable Long idEntidad) {
-        return necesidadRecurrenteService.findAll(idEntidad);
+    @GetMapping
+    public List<NecesidadRecurrenteResponse> getAll() {
+        return necesidadRecurrenteService.findAll();
     }
 
     @GetMapping({"/{id}"})
@@ -33,19 +31,13 @@ public class NecesidadRecurrenteController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public void create(@RequestBody EntidadBeneficiariaCreateRequest entidadBeneficiaria) {
-        necesidadRecurrenteService.crearEntidad(entidadBeneficiaria);
+    public void create(@RequestBody NecesidadRecurrenteCreateResponse necesidadRecurrente) {
+        necesidadRecurrenteService.crearNecesidadRecurrente(necesidadRecurrente);
     }
 
     @PutMapping
-    public NecesidadRecurrenteResponse update(@RequestBody EntidadBeneficiariaUpdateRequest request) {
+    public NecesidadRecurrenteResponse update(@RequestBody NecesidadRecurrenteUpdateRequest request) {
         return necesidadRecurrenteService.update(request);
-    }
-
-    @PostMapping("/{entidadId}/donaciones-segmentadas/{donacionSegmentadaId}")
-    public NecesidadRecurrenteResponse asignarDonacion(@PathVariable Long entidadId,
-                                                       @PathVariable Long donacionSegmentadaId) {
-        return necesidadRecurrenteService.asignarDonacion(entidadId, donacionSegmentadaId);
     }
 
     @DeleteMapping({"/{id}"})

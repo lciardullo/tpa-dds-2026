@@ -9,7 +9,7 @@ import java.util.List;
 public interface NecesidadRecurrenteService {
     NecesidadRecurrenteResponse crearNecesidadRecurrente(NecesidadRecurrenteCreateResponse necesidadRecurrente);
 
-    List<NecesidadRecurrenteResponse> findAll(Long idEntidadBeneficiaria);
+    List<NecesidadRecurrenteResponse> findAll();
 
     NecesidadRecurrenteResponse findById(Long id);
 
