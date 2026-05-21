@@ -8,10 +8,7 @@ public class NecesidadRecurrente extends Necesidad {
     private final Frecuencia frecuencia;
 
     public NecesidadRecurrente(SubCategoria subCategoria, String descripcion, Double cantRequerida, Frecuencia frecuencia) {
-        super.setSubcategoria(subCategoria);
-        super.setDescripcion(descripcion);
-        super.setCantRequerida(cantRequerida);
-        super.setCantRecibida(0.0);
+        super(subCategoria, descripcion, cantRequerida);
         this.frecuencia = frecuencia;
     }
 

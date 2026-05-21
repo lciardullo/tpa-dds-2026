@@ -6,13 +6,23 @@ import lombok.Getter;
 import lombok.Setter;
 
 @Setter
+@Getter
 public abstract class Necesidad {
-    @Getter
-    private SubCategoria subcategoria;
+    private Long id;
+    private SubCategoria subCategoria;
     private String descripcion;
     private Double cantRequerida;
-    @Getter
     private Double cantRecibida;
+
+    protected Necesidad(SubCategoria subCategoria,
+                        String descripcion,
+                        Double cantRequerida) {
+
+        this.subCategoria = subCategoria;
+        this.descripcion = descripcion;
+        this.cantRequerida = cantRequerida;
+        this.cantRecibida = 0.0;
+    }
 
     public void registrarCantRecibida(BienDonado bienDonado) {
         this.cantRecibida += bienDonado.getCantidad().doubleValue();

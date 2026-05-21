@@ -106,7 +106,8 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
         return toResponse(entidadBeneficiaria);
     }
 
-    private EntidadBeneficiaria getEntidadOrThrow(Long id) {
+    @Override
+    public EntidadBeneficiaria getEntidadOrThrow(Long id) {
         return entidadBeneficiariaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro entidad beneficiaria con id " + id));
     }

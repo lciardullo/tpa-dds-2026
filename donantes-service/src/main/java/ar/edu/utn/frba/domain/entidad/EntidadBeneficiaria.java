@@ -20,14 +20,16 @@ public class EntidadBeneficiaria {
     private Direccion direccion;
     private MedioContacto telefono;
     private List<MedioContacto> mails;
-    private List<Necesidad> necesidades;
+    private List<NecesidadRecurrente> necesidadesRecurrentes;
+    private List<NecesidadExtraordinaria> necesidadesExtraordinarias;
     private List<DonacionSegmentada> donacionesAsignadas;
 
     public EntidadBeneficiaria(String razonSocial, Direccion direccion, MedioContacto telefono) {
         this.razonSocial = razonSocial;
         this.direccion = direccion;
         this.mails = new ArrayList<>();
-        this.necesidades = new ArrayList<>();
+        this.necesidadesRecurrentes = new ArrayList<>();
+        this.necesidadesExtraordinarias = new ArrayList<>();
         this.telefono = telefono;
         donacionesAsignadas = new ArrayList<>();
     }
@@ -39,8 +41,12 @@ public class EntidadBeneficiaria {
         Collections.addAll(this.mails, mails);
     }
 
-    public void agregarNecesidades(Necesidad ... necesidades) {
-        Collections.addAll(this.necesidades, necesidades);
+    public void agregarNecesidadesRecurrentes(NecesidadRecurrente ... necesidadesRecurrentes) {
+        Collections.addAll(this.necesidadesRecurrentes, necesidadesRecurrentes);
+    }
+
+    public void agregarNecesidadesExtraordinarias(NecesidadExtraordinaria ... necesidadesExtraordinarias) {
+        Collections.addAll(this.necesidadesExtraordinarias, necesidadesExtraordinarias);
     }
 
     public void confirmarRecepcion(BienDonado donacion, List<String> fotos) {
