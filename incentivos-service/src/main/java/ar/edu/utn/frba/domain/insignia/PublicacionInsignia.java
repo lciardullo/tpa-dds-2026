@@ -19,14 +19,18 @@ public class PublicacionInsignia {
     private LocalDateTime publicadaEn;
 
     public void marcarProcesando() {
-        throw new UnsupportedOperationException("Metodo sin implementar");
+
+        this.estado = EstadoPublicacion.PROCESANDO;
     }
 
     public void marcarPublicada() {
-        throw new UnsupportedOperationException("Metodo sin implementar");
+
+        this.estado = EstadoPublicacion.PUBLICADA;
+        this.publicadaEn = LocalDateTime.now();
     }
 
     public void marcarFallida() {
-        throw new UnsupportedOperationException("Metodo sin implementar");
+
+        this.estado = EstadoPublicacion.FALLIDA;
     }
 }

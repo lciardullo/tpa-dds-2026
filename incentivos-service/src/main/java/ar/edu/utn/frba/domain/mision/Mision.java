@@ -2,24 +2,27 @@ package ar.edu.utn.frba.domain.mision;
 
 import ar.edu.utn.frba.domain.DonacionProcesada;
 import ar.edu.utn.frba.domain.enumeracion.CategoriaDonante;
-import ar.edu.utn.frba.domain.enumeracion.TipoMision;
+import ar.edu.utn.frba.domain.insignia.Insignia;
 import lombok.Getter;
-import lombok.Setter;
 
 @Getter
-@Setter
-public class Mision {
+public abstract class Mision {
 
-    private Long id;
-    private String nombre;
-    private String descripcion;
-    private CategoriaDonante categoria;
-    private TipoMision tipo;
-    private int orden;
-    private int objetivo;
-    private Boolean activa;
+    protected Long id;
+    protected String nombre;
+    protected String descripcion;
+    protected CategoriaDonante categoria;
+    protected int orden;
+    protected int objetivo;
+    protected Boolean activa;
+    private Insignia insignia;
 
-    public void evaluarProgreso(DonacionProcesada donacion) {
-        throw new UnsupportedOperationException("Metodo sin implementar");
+    public abstract void actualizarProgreso(
+            ProgresoMision progreso,
+            DonacionProcesada donacion
+    );
+
+    public boolean fueCumplida(ProgresoMision progreso) {
+        return progreso.getValorActual() >= objetivo;
     }
 }

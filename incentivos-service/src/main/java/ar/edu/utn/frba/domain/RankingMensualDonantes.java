@@ -16,6 +16,13 @@ public class RankingMensualDonantes {
     private List<PosicionRankingMensual> posiciones;
 
     public List<PosicionRankingMensual> obtenerTopTres() {
-        throw new UnsupportedOperationException("Metodo sin implementar");
+
+        if (this.posiciones == null) {
+            return List.of();
+        }
+
+        return this.posiciones.stream()
+                .limit(3)
+                .toList();
     }
 }

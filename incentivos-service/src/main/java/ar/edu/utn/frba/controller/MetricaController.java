@@ -1,0 +1,28 @@
+package ar.edu.utn.frba.controller;
+
+import ar.edu.utn.frba.dto.response.MetricasResponse;
+import ar.edu.utn.frba.service.metrica.MetricaService;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/metricas")
+public class MetricaController {
+
+    private final MetricaService metricaService;
+
+    public MetricaController(
+            MetricaService metricaService
+    ) {
+        this.metricaService = metricaService;
+    }
+
+    @GetMapping("/{donanteId}")
+    public MetricasResponse
+    getMetricasByDonanteId(
+            @PathVariable Long donanteId
+    ) {
+
+        return metricaService
+                .findMetricasByDonanteId(donanteId);
+    }
+}

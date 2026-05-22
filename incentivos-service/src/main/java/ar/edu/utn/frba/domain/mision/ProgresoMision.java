@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.domain.mision;
 
-import ar.edu.utn.frba.domain.DonacionProcesada;
 import ar.edu.utn.frba.domain.enumeracion.EstadoProgresoMision;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,23 +14,28 @@ public class ProgresoMision {
     private int valorActual;
     private int objetivo;
     private EstadoProgresoMision estado;
+
     private LocalDateTime iniciadaEn;
     private LocalDateTime completadaEn;
     private LocalDateTime ultimaActualizacion;
 
-    public void actualizarConDonacion(DonacionProcesada donacion) {
-        throw new UnsupportedOperationException("Metodo sin implementar");
+    private Mision mision;
+
+    public void incrementar() {
+        this.valorActual++;
+        this.ultimaActualizacion = LocalDateTime.now();
     }
 
     public void completar() {
-        throw new UnsupportedOperationException("Metodo sin implementar");
+        this.estado = EstadoProgresoMision.COMPLETADA;
+        this.completadaEn = LocalDateTime.now();
     }
 
     public void resetear() {
-        throw new UnsupportedOperationException("Metodo sin implementar");
+        this.valorActual = 0;
     }
 
     public int calcularRestante() {
-        throw new UnsupportedOperationException("Metodo sin implementar");
+        return objetivo - valorActual;
     }
 }
