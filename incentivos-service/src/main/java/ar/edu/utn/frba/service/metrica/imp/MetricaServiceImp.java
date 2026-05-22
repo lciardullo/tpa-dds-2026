@@ -4,7 +4,9 @@ import ar.edu.utn.frba.domain.PerfilIncentivosDonante;
 import ar.edu.utn.frba.dto.response.MetricasResponse;
 import ar.edu.utn.frba.repository.PerfilIncentivosRepository;
 import ar.edu.utn.frba.service.metrica.MetricaService;
+import org.springframework.stereotype.Service;
 
+@Service
 public class MetricaServiceImp
         implements MetricaService {
 

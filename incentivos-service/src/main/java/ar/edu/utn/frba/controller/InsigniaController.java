@@ -2,9 +2,12 @@ package ar.edu.utn.frba.controller;
 
 import ar.edu.utn.frba.dto.response.InsigniaResponse;
 import ar.edu.utn.frba.service.insignia.Interface.InsigniaService;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@RestController
+@RequestMapping("/insignias")
 public class InsigniaController {
 
     private final InsigniaService insigniaService;
@@ -15,8 +18,11 @@ public class InsigniaController {
         this.insigniaService = insigniaService;
     }
 
+    @GetMapping("/{donanteId}")
     public List<InsigniaResponse>
-    getByDonanteId(Long donanteId) {
+    getByDonanteId(
+            @PathVariable Long donanteId
+    ) {
 
         return insigniaService
                 .findByDonanteId(donanteId);

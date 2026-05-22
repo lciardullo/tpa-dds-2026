@@ -5,10 +5,13 @@ import ar.edu.utn.frba.domain.insignia.InsigniaObtenida;
 import ar.edu.utn.frba.dto.response.InsigniaResponse;
 import ar.edu.utn.frba.repository.PerfilIncentivosRepository;
 import ar.edu.utn.frba.service.insignia.Interface.InsigniaService;
+import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 
+
+@Service
 public class InsigniaServiceImp
         implements InsigniaService {
 

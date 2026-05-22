@@ -5,10 +5,12 @@ import ar.edu.utn.frba.domain.mision.ProgresoMision;
 import ar.edu.utn.frba.dto.response.MisionResponse;
 import ar.edu.utn.frba.repository.PerfilIncentivosRepository;
 import ar.edu.utn.frba.service.mision.MisionService;
+import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Service
 public class MisionServiceImp
         implements MisionService {
 
