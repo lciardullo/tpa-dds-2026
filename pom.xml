@@ -11,6 +11,7 @@
 
     <modules>
         <module>donantes-service</module>
+        <module>incentivos-service</module>
         <module>notificaciones-service</module>
     </modules>
 
