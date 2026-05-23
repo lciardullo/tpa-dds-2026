@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.client.notificacion;
 
-import ar.edu.utn.frba.client.notificacion.NotificationCreateRequest;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;

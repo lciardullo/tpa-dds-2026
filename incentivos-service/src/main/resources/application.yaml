@@ -1,3 +1,10 @@
 spring:
   application:
     name: incentivos-service
+
+server:
+  port: 8084
+
+services:
+  notificaciones:
+    base-url: ${NOTIFICACIONES_SERVICE_URL:http://localhost:8080}
