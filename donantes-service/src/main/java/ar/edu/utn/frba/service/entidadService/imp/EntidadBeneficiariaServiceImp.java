@@ -60,7 +60,7 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
                     .forEach(entidadBeneficiaria::agregarEmails);
         }
 
-        entidadBeneficiariaRepository.save(entidadBeneficiaria);
+        this.save(entidadBeneficiaria);
         return toResponse(entidadBeneficiaria);
     }
 
@@ -79,8 +79,13 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
         validateUpdateRequest(request);
         EntidadBeneficiaria entidadBeneficiaria = getEntidadOrThrow(request.id());
 
-        entidadBeneficiariaRepository.save(entidadBeneficiaria);
+        this.save(entidadBeneficiaria);
         return toResponse(entidadBeneficiaria);
+    }
+
+    @Override
+    public EntidadBeneficiariaResponse save(EntidadBeneficiaria entidadBeneficiaria){
+        return toResponse(entidadBeneficiariaRepository.save(entidadBeneficiaria));
     }
 
     @Override
@@ -109,7 +114,8 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
         return toResponse(entidadBeneficiaria);
     }
 
-    private EntidadBeneficiaria getEntidadOrThrow(Long id) {
+    @Override
+    public EntidadBeneficiaria getEntidadOrThrow(Long id) {
         return entidadBeneficiariaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro entidad beneficiaria con id " + id));
     }

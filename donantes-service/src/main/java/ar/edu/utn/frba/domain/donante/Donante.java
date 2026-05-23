@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 @Getter
@@ -22,6 +23,7 @@ public class Donante {
 
     private Usuario usuario;
     private Direccion direccion;
+    private Date UltimaInteraccion;
 
     public Donante(String nombre ,MedioContacto email) {
         if (email == null || email.getTipo() != TipoMedio.EMAIL) {
@@ -30,6 +32,7 @@ public class Donante {
         this.nombre = nombre;
         this.mediosContacto.add(email);
         this.medioPreferido = email;
+        this.UltimaInteraccion = new Date();
     }
 
     public void elegirMedioPreferido(MedioContacto tipoMedio) {

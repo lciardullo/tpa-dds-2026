@@ -64,7 +64,7 @@ public final class CommonDtoMapper {
         return new EmailResponse(email.getValor());
     }
 
-    public static MedioContacto toTelefono(MedioContactoRequest request) {
+    public static MedioContacto toTelefono(TelefonoRequest request) {
         if (request == null) {
             return null;
         }

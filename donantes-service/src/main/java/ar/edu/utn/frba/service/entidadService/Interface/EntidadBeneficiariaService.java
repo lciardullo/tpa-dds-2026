@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.service.entidadService.Interface;
 
+import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
 import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaCreateRequest;
 import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
@@ -16,6 +17,10 @@ public interface EntidadBeneficiariaService {
     EntidadBeneficiariaResponse update(EntidadBeneficiariaUpdateRequest request);
 
     EntidadBeneficiariaResponse asignarDonacion(Long entidadBeneficiariaId, Long donacionSegmentadaId);
+
+    EntidadBeneficiaria getEntidadOrThrow(Long id);
+
+    EntidadBeneficiariaResponse save(EntidadBeneficiaria entidadBeneficiaria);
 
     void deleteById(Long id);
 }

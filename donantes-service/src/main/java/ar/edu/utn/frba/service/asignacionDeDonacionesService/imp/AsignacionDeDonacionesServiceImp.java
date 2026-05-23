@@ -8,12 +8,14 @@ import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.repositories.donacion.Interface.DonacionRepository;
 import ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.EntidadBeneficiariaRepository;
 
-import ar.edu.utn.frba.service.asignacionDeDonacionesService.Interface.AsignacionDeDonacionesService;
+import ar.edu.utn.frba.service.asignacionDeDonacionesService.interfaces.AsignacionDeDonacionesService;
 import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
 
 
 import java.util.List;
 
+@Service
 public class AsignacionDeDonacionesServiceImp implements AsignacionDeDonacionesService {
 
     private final DonacionRepository donacionRepository;
@@ -39,7 +41,7 @@ public class AsignacionDeDonacionesServiceImp implements AsignacionDeDonacionesS
 
 
     @Override
-    //@Scheduled(cron = "0 0 2 * * ?")  // se realiza todos los dias a las 2 am
+    @Scheduled(cron = "0 0 2 * * ?")  // se realiza todos los dias a las 2 am
     public void obtenerCandidatosNocturno() {
         List<DonacionSegmentada> donacionesPendientes = donacionRepository.buscarPorEstado(new EnDeposito());
 

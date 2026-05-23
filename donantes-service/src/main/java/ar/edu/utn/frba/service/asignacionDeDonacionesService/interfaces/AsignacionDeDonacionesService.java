@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.service.asignacionDeDonacionesService.Interface;
+package ar.edu.utn.frba.service.asignacionDeDonacionesService.interfaces;
 
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
