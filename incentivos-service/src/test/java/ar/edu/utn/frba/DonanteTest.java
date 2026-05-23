@@ -1,20 +1,20 @@
 package ar.edu.utn.frba;
 
 import ar.edu.utn.frba.domain.DonacionProcesada;
-import ar.edu.utn.frba.domain.PerfilIncentivosDonante;
+import ar.edu.utn.frba.domain.Donante;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class PerfilIncentivosDonanteTest {
+public class DonanteTest {
 
     @Test
     public void actualizarAnaliticaAumentaImpactoAcumulado() {
 
-        PerfilIncentivosDonante perfil =
-                new PerfilIncentivosDonante();
+        Donante perfil =
+                new Donante();
 
         DonacionProcesada donacion =
                 new DonacionProcesada();

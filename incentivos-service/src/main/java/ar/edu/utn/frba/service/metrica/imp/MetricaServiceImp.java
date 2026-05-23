@@ -1,8 +1,8 @@
 package ar.edu.utn.frba.service.metrica.imp;
 
-import ar.edu.utn.frba.domain.PerfilIncentivosDonante;
+import ar.edu.utn.frba.domain.Donante;
 import ar.edu.utn.frba.dto.response.MetricasResponse;
-import ar.edu.utn.frba.repository.PerfilIncentivosRepository;
+import ar.edu.utn.frba.repository.DonanteRepository;
 import ar.edu.utn.frba.service.metrica.MetricaService;
 import org.springframework.stereotype.Service;
 
@@ -10,10 +10,10 @@ import org.springframework.stereotype.Service;
 public class MetricaServiceImp
         implements MetricaService {
 
-    private final PerfilIncentivosRepository repository;
+    private final DonanteRepository repository;
 
     public MetricaServiceImp(
-            PerfilIncentivosRepository repository
+            DonanteRepository repository
     ) {
         this.repository = repository;
     }
@@ -22,8 +22,8 @@ public class MetricaServiceImp
     public MetricasResponse
     findMetricasByDonanteId(Long donanteId) {
 
-        PerfilIncentivosDonante perfil =
-                repository.buscarPorDonanteId(
+        Donante perfil =
+                repository.findById(
                         donanteId
                 ).orElse(null);
 

@@ -27,4 +27,10 @@ public class MisionController {
         return misionService
                 .findMisionesByDonanteId(donanteId);
     }
+
+    @PutMapping("/{donanteId}/completar/{idMision}")
+    public MisionResponse completarMisionDeUnDonante(@PathVariable Long donanteId, @PathVariable Long idMision){
+        return misionService.completarMisionDeUnDonante(donanteId, idMision);
+    }
+
 }

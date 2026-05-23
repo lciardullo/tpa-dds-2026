@@ -1,13 +1,12 @@
 package ar.edu.utn.frba.dto.response;
 
-public class MisionResponse {
+public record MisionResponse(
+    Long id,
+    String nombre,
+    String descripcion,
 
-    public Long id;
-    public String nombre;
-    public String descripcion;
+    int progresoActual,
+    int objetivo,
 
-    public int progresoActual;
-    public int objetivo;
-
-    public String estado;
-}
+    String estado
+){}

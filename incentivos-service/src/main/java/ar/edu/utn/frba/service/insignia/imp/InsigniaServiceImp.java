@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.service.insignia.imp;
 
-import ar.edu.utn.frba.domain.PerfilIncentivosDonante;
+import ar.edu.utn.frba.domain.Donante;
 import ar.edu.utn.frba.domain.insignia.InsigniaObtenida;
 import ar.edu.utn.frba.dto.response.InsigniaResponse;
-import ar.edu.utn.frba.repository.PerfilIncentivosRepository;
+import ar.edu.utn.frba.repository.DonanteRepository;
 import ar.edu.utn.frba.service.insignia.Interface.InsigniaService;
 import org.springframework.stereotype.Service;
 
@@ -15,10 +15,10 @@ import java.util.List;
 public class InsigniaServiceImp
         implements InsigniaService {
 
-    private final PerfilIncentivosRepository repository;
+    private final DonanteRepository repository;
 
     public InsigniaServiceImp(
-            PerfilIncentivosRepository repository
+            DonanteRepository repository
     ) {
         this.repository = repository;
     }
@@ -27,8 +27,8 @@ public class InsigniaServiceImp
     public List<InsigniaResponse>
     findByDonanteId(Long donanteId) {
 
-        PerfilIncentivosDonante perfil =
-                repository.buscarPorDonanteId(
+        Donante perfil =
+                repository.findById(
                         donanteId
                 ).orElse(null);
 

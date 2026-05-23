@@ -1,72 +1,95 @@
 package ar.edu.utn.frba.service.mision.imp;
 
-import ar.edu.utn.frba.domain.PerfilIncentivosDonante;
+import ar.edu.utn.frba.client.notificacion.NotificacionClient;
+import ar.edu.utn.frba.client.notificacion.NotificationCreateRequest;
+import ar.edu.utn.frba.domain.Donante;
+import ar.edu.utn.frba.domain.enumeracion.EstadoProgresoMision;
+import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.domain.mision.ProgresoMision;
 import ar.edu.utn.frba.dto.response.MisionResponse;
-import ar.edu.utn.frba.repository.PerfilIncentivosRepository;
+import ar.edu.utn.frba.exceptions.BusinessException;
+import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.repository.DonanteRepository;
 import ar.edu.utn.frba.service.mision.MisionService;
+import ar.edu.utn.frba.service.perfil.DonanteService;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
-public class MisionServiceImp
-        implements MisionService {
+public class MisionServiceImp implements MisionService {
 
-    private final PerfilIncentivosRepository repository;
+    private final DonanteRepository donanterepository;
+    private final DonanteService donanteService;
+    private final NotificacionClient notificacionClient;
 
-    public MisionServiceImp(
-            PerfilIncentivosRepository repository
-    ) {
-        this.repository = repository;
+    public MisionServiceImp(DonanteRepository repository, DonanteService donanteService, NotificacionClient notificacionClient) {
+        this.donanterepository = repository;
+        this.donanteService = donanteService;
+        this.notificacionClient = notificacionClient;
     }
 
     @Override
-    public List<MisionResponse>
-    findMisionesByDonanteId(Long donanteId) {
+    public List<MisionResponse> findMisionesByDonanteId(Long donanteId) {
+        Donante donante = getDonanteOrThrow(donanteId);
+        return donante.getProgresosMisiones().stream().map(this::toResponse).toList();
+    }
 
-        PerfilIncentivosDonante perfil =
-                repository.buscarPorDonanteId(
-                        donanteId
-                ).orElse(null);
+    @Override
+    public MisionResponse completarMisionDeUnDonante(Long donanteId, Long misionId){
+        Donante donante = getDonanteOrThrow(donanteId);
+        ProgresoMision progreso = donante.getProgresosMisiones().stream()
+            .filter(p -> p.getMision().getId().equals(misionId))
+            .findFirst()
+            .orElseThrow(() -> new ResourceNotFoundException(
+                "No se encontro la mision con id " + misionId + " para el donante " + donanteId
+            ));
 
-        if (perfil == null
-                || perfil.getProgresosMisiones() == null) {
-
-            return List.of();
+        if (progreso.getEstado() == EstadoProgresoMision.COMPLETADA) {
+            throw new BusinessException("La mision ya estaba completada");
         }
 
-        List<MisionResponse> responses =
-                new ArrayList<>();
+        progreso.completar();
+        donanteService.verificarMisionesCompletadas(donante);
+        donanteService.actualizarCategoria(donante);
+        notificacionClient.crearNotificacion(toNotificationRequest(donante));
 
-        for (ProgresoMision progreso
-                : perfil.getProgresosMisiones()) {
+        return toResponse(progreso);
+    }
 
-            MisionResponse response =
-                    new MisionResponse();
 
-            response.id =
-                    progreso.getMision().getId();
+    private NotificationCreateRequest toNotificationRequest(Donante donante) {
+        MedioContacto medioContacto = getMedioContactoNotificacion(donante);
 
-            response.nombre =
-                    progreso.getMision().getNombre();
+        return new NotificationCreateRequest(
+            donante.getId().toString(),
+            donante.getNombre(),
+            medioContacto,
+            "DONANTE_MISION_CUMPLIDA"
+        );
+    }
 
-            response.descripcion =
-                    progreso.getMision().getDescripcion();
-
-            response.progresoActual =
-                    progreso.getValorActual();
-
-            response.objetivo =
-                    progreso.getObjetivo();
-
-            response.estado =
-                    progreso.getEstado().name();
-
-            responses.add(response);
+    private MedioContacto getMedioContactoNotificacion(Donante donante) {
+        if (donante.getMedioPreferido() != null) {
+            return donante.getMedioPreferido();
         }
 
-        return responses;
+        throw new BusinessException("El donante no tiene un medio de contacto para notificaciones");
+    }
+
+    private Donante getDonanteOrThrow(Long donanteId) {
+        return this.donanterepository.findById(donanteId).orElseThrow(()
+            -> new ResourceNotFoundException("No se encontro donante con id " + donanteId));
+    }
+
+    private MisionResponse toResponse(ProgresoMision progreso) {
+        return new MisionResponse(
+            progreso.getMision().getId(),
+            progreso.getMision().getNombre(),
+            progreso.getMision().getDescripcion(),
+            progreso.getValorActual(),
+            progreso.getObjetivo(),
+            progreso.getEstado().name()
+        );
     }
 }

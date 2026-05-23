@@ -6,7 +6,6 @@ import java.util.List;
 
 public interface MisionService {
 
-    List<MisionResponse>
-    findMisionesByDonanteId(Long donanteId);
-
+    List<MisionResponse> findMisionesByDonanteId(Long donanteId);
+    MisionResponse completarMisionDeUnDonante(Long donanteId, Long misionId);
 }

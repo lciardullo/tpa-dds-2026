@@ -4,6 +4,7 @@ import ar.edu.utn.frba.domain.enumeracion.CategoriaDonante;
 import ar.edu.utn.frba.domain.enumeracion.EstadoProgresoMision;
 import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
 import ar.edu.utn.frba.domain.insignia.InsigniaObtenida;
+import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.domain.mision.ProgresoMision;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,13 +16,16 @@ import java.util.ArrayList;
 
 @Getter
 @Setter
-public class PerfilIncentivosDonante {
+public class Donante {
 
     private Long id;
     private Long donanteId;
-    private String nombreUsuario;
     private TipoDonante tipoDonante;
     private CategoriaDonante categoriaActual;
+
+    private MedioContacto medioPreferido;
+    private String nombre;
+    private List<MedioContacto> mediosContacto = new ArrayList<>();
 
     private int totalDonacionesHistoricas;
     private int totalOrganizacionesAyudadas;
@@ -140,10 +144,10 @@ public class PerfilIncentivosDonante {
         );
     }
 
-    public void actualizarCategoria() {
+    public boolean actualizarCategoria() {
 
         if (this.progresosMisiones == null) {
-            return;
+            return false;
         }
 
         long misionesCompletadas =
@@ -157,6 +161,9 @@ public class PerfilIncentivosDonante {
 
         this.totalMisionesCumplidas =
                 (int) misionesCompletadas;
+
+        CategoriaDonante categoriaAnterior =
+                this.categoriaActual;
 
         if (misionesCompletadas >= 10) {
 
@@ -173,6 +180,9 @@ public class PerfilIncentivosDonante {
             this.categoriaActual =
                     CategoriaDonante.COLABORADOR;
         }
+
+        return categoriaAnterior
+                != this.categoriaActual;
     }
 
     public ProgresoMision obtenerMisionActual() {
