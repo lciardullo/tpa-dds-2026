@@ -2,6 +2,7 @@ package ar.edu.utn.frba.repositories.donacion.Interface;
 
 import ar.edu.utn.frba.domain.donacion.Donacion;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
+import ar.edu.utn.frba.domain.estadoDonaciones.EstadoDonacion;
 
 import java.util.List;
 import java.util.Optional;
@@ -21,4 +22,9 @@ public interface DonacionRepository {
     void deleteSegmentadasByDonacionId(Long donacionId);
 
     void delete(Donacion donacion);
+
+
+    List<DonacionSegmentada>  obtenerDonacionesSegmentadas();
+
+    List<DonacionSegmentada> buscarPorEstado(EstadoDonacion estado);
 }

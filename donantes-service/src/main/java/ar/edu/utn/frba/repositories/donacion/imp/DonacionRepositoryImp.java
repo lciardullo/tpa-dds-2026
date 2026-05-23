@@ -2,6 +2,8 @@ package ar.edu.utn.frba.repositories.donacion.imp;
 
 import ar.edu.utn.frba.domain.donacion.Donacion;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
+import ar.edu.utn.frba.domain.estadoDonaciones.EnDeposito;
+import ar.edu.utn.frba.domain.estadoDonaciones.EstadoDonacion;
 import ar.edu.utn.frba.repositories.donacion.Interface.DonacionRepository;
 import ar.edu.utn.frba.utils.GeneradorIdSecuencial;
 import org.springframework.stereotype.Repository;
@@ -74,5 +76,25 @@ public class DonacionRepositoryImp implements DonacionRepository {
             return;
         }
         donaciones.removeIf(d -> d.getId().equals(donacion.getId()));
+    }
+
+    @Override
+    public List<DonacionSegmentada>  obtenerDonacionesSegmentadas(){
+        return new ArrayList<>(this.donacionesSegmentadas);
+    }
+
+
+    @Override
+    public List<DonacionSegmentada>  buscarPorEstado(EstadoDonacion estado){
+        List<DonacionSegmentada> donaciones = this.obtenerDonacionesSegmentadas();
+        List<DonacionSegmentada> donacionesEnEstado = new ArrayList<>();
+
+        for (DonacionSegmentada donacion : donaciones) {
+
+            if (donacion.getEstadoActual().getClass().equals(estado.getClass())) {
+                donacionesEnEstado.add(donacion);
+            }
+        }
+        return donacionesEnEstado;
     }
 }

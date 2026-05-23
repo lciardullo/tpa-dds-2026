@@ -20,7 +20,7 @@ public class SelectorDeAsignaciones {
     }
 
     public List<EntidadBeneficiaria> buscarCandidatos(DonacionSegmentada donacion, List<EntidadBeneficiaria> todasLasEntidades) {
-        List<EntidadBeneficiaria> candidatosEnComun = new ArrayList<>(todasLasEntidades);
+        List<EntidadBeneficiaria> candidatosEnComun = null;
         List<EntidadBeneficiaria> todosLosCandidatos = new ArrayList<>();
 
         for (AlgoritmoDeAsignacion algoritmo : this.getAlgoritmosDeAsignacion()){
@@ -29,8 +29,13 @@ public class SelectorDeAsignaciones {
                 .map(ResultadoAsignacion::getEntidad)
                 .collect(Collectors.toList());
 
+            if (candidatosEnComun == null) {
+                candidatosEnComun = new ArrayList<>(entidadesSugeridas);
+            } else {
+                candidatosEnComun.retainAll(entidadesSugeridas);  // Intersección correcta
+            }
+
             todosLosCandidatos.addAll(entidadesSugeridas);
-            candidatosEnComun.retainAll(entidadesSugeridas);
         }
 
         if (!candidatosEnComun.isEmpty()) {
