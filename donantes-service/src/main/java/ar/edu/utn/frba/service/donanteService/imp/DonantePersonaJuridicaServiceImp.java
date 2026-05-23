@@ -4,6 +4,7 @@ import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.donante.DonantePersonaJuridica;
 import ar.edu.utn.frba.domain.donante.Representante;
 import ar.edu.utn.frba.domain.donante.Rubro;
+import ar.edu.utn.frba.dtos.commonDto.MedioContactoRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaJuridicaCreateRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaJuridicaResponse;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaJuridicaUpdateRequest;
@@ -77,6 +78,20 @@ public class DonantePersonaJuridicaServiceImp implements DonantePersonaJuridicaS
     public void deleteById(Long id) {
         DonantePersonaJuridica donantePersonaJuridica = getDonanteOrThrow(id);
         donantePersonaJuridicaRepository.delete(donantePersonaJuridica);
+    }
+
+    @Override
+    public DonantePersonaJuridicaResponse actualizarMedioPreferido(Long id, MedioContactoRequest request) {
+        if (request == null) {
+            throw new BusinessException("El medio de contacto es obligatorio");
+        }
+
+        DonantePersonaJuridica donantePersonaJuridica = getDonanteOrThrow(id);
+        Donante donante = donantePersonaJuridica.getDonante();
+        donante.elegirMedioPreferido(toMedioContacto(request));
+        donanteRepository.save(donante);
+        donantePersonaJuridicaRepository.save(donantePersonaJuridica);
+        return toResponse(donantePersonaJuridica);
     }
 
     private DonantePersonaJuridica getDonanteOrThrow(Long donanteId) {

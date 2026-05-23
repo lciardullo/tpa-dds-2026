@@ -49,7 +49,7 @@ class EntidadBeneficiariaTest {
     @DisplayName("TEST: Es posible agregar una necesidad extraordinaria a una entidad")
     public void agregarNecesidadExtraordinaria() {
         EntidadBeneficiaria unaEntidad = new EntidadBeneficiaria("", unaDireccion, unTelefono);
-        unaEntidad.agregarNecesidades(unaNecesidadExtraordinaria);
+        unaEntidad.agregarNecesidadesExtraordinarias((NecesidadExtraordinaria) unaNecesidadExtraordinaria);
 
         Assertions.assertFalse(unaEntidad.getNecesidadesExtraordinarias().isEmpty());
     }
@@ -58,7 +58,7 @@ class EntidadBeneficiariaTest {
     @DisplayName("TEST: Es posible agregar una necesidad recurrente a una entidad")
     public void agregarNecesidadRecurrente() {
         EntidadBeneficiaria unaEntidad = new EntidadBeneficiaria("", unaDireccion, unTelefono);
-        unaEntidad.agregarNecesidades(unaNecesidadRecurrente);
+        unaEntidad.agregarNecesidadesRecurrentes((NecesidadRecurrente) unaNecesidadRecurrente);
 
         Assertions.assertFalse(unaEntidad.getNecesidadesRecurrentes().isEmpty());
     }

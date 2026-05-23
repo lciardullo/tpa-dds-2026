@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.dtos.commonDto.MedioContactoRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaJuridicaCreateRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaJuridicaResponse;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaJuridicaUpdateRequest;
@@ -40,10 +41,15 @@ public class DonantePersonaJuridicaController {
         return donantePersonaJuridicaService.update(request);
     }
 
+    @PatchMapping("/{id}/medio-preferido")
+    public DonantePersonaJuridicaResponse actualizarMedioPreferido(@PathVariable Long id,
+                                                                   @RequestBody MedioContactoRequest request) {
+        return donantePersonaJuridicaService.actualizarMedioPreferido(id, request);
+    }
+
     @DeleteMapping({"/{id}"})
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable long id) {
         donantePersonaJuridicaService.deleteById(id);
     }
 }
-

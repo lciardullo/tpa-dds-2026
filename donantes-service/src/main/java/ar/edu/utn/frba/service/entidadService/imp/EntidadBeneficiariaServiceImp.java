@@ -5,6 +5,8 @@ import ar.edu.utn.frba.client.notificacion.NotificationCreateRequest;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
+import ar.edu.utn.frba.domain.estadoDonaciones.Asignada;
+import ar.edu.utn.frba.domain.estadoDonaciones.EnDeposito;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaCreateRequest;
 import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
@@ -100,14 +102,12 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
         DonacionSegmentada donacionSegmentada = getDonacionSegmentadaOrThrow(donacionSegmentadaId);
         Donante donante = getDonanteOrThrow(donacionSegmentada.getIdDonante());
 
-//        boolean yaAsignada = entidadBeneficiaria.getDonacionesAsignadas().stream()
-//                .anyMatch(donacion -> donacion.getId().equals(donacionSegmentadaId));
-//
-//        if (yaAsignada) {
-//            throw new BusinessException("La donacion segmentada con id " + donacionSegmentadaId + " ya esta asignada a la entidad beneficiaria");
-//        }
+        validarAsignacionFinal(entidadBeneficiaria, donacionSegmentada);
+
+        donacionSegmentada.asignar();
         donacionSegmentada.setFechaAsignacion(new Date());
         entidadBeneficiaria.agregarDonacionAsignada(donacionSegmentada);
+        donacionRepository.saveSegmentadaIndividual(donacionSegmentada);
         notificacionClient.crearNotificacion(toNotificationRequest(entidadBeneficiaria));
         notificacionClient.crearNotificacion(toNotificationDonanteRequest(donante));
         entidadBeneficiariaRepository.save(entidadBeneficiaria);
@@ -128,6 +128,34 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
     private Donante getDonanteOrThrow(Long id) {
         return donanteRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro el donante con id " + id));
+    }
+
+    private void validarAsignacionFinal(EntidadBeneficiaria entidadBeneficiaria, DonacionSegmentada donacionSegmentada) {
+        if (donacionSegmentada.getEstadoActual() == null || !(donacionSegmentada.getEstadoActual() instanceof EnDeposito)) {
+            throw new BusinessException("La donacion segmentada con id " + donacionSegmentada.getId()
+                    + " no esta en deposito");
+        }
+
+        if (donacionSegmentada.getListaCandidatos() == null || donacionSegmentada.getListaCandidatos().isEmpty()) {
+            throw new BusinessException("La donacion segmentada con id " + donacionSegmentada.getId()
+                    + " no tiene ranking generado");
+        }
+
+        boolean entidadFormaParteDelRanking = donacionSegmentada.getListaCandidatos().stream()
+                .anyMatch(candidata -> candidata.getId().equals(entidadBeneficiaria.getId()));
+
+        if (!entidadFormaParteDelRanking) {
+            throw new BusinessException("La entidad beneficiaria con id " + entidadBeneficiaria.getId()
+                    + " no pertenece al ranking de la donacion segmentada " + donacionSegmentada.getId());
+        }
+
+        boolean yaFueAsignada = entidadBeneficiaria.getDonacionesAsignadas().stream()
+                .anyMatch(donacion -> donacion.getId().equals(donacionSegmentada.getId()));
+
+        if (yaFueAsignada || donacionSegmentada.getFechaAsignacion() != null || donacionSegmentada.getEstadoActual() instanceof Asignada) {
+            throw new BusinessException("La donacion segmentada con id " + donacionSegmentada.getId()
+                    + " ya fue asignada");
+        }
     }
 
     private NotificationCreateRequest toNotificationRequest(EntidadBeneficiaria entidadBeneficiaria) {
@@ -174,6 +202,7 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
 
     private EntidadBeneficiariaResponse toResponse(EntidadBeneficiaria entidadBeneficiaria) {
         return new EntidadBeneficiariaResponse(
+                entidadBeneficiaria.getId(),
                 entidadBeneficiaria.getRazonSocial(),
                 toTelefonoResponse(entidadBeneficiaria.getTelefono()),
                 entidadBeneficiaria.getMails().stream().map(CommonDtoMapper::toEmailResponse).toList(),

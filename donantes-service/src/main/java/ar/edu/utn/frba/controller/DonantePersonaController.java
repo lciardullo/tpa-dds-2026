@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.controller;
 
 
+import ar.edu.utn.frba.dtos.commonDto.MedioContactoRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaCreateRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaResponse;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaUpdateRequest;
@@ -38,6 +39,12 @@ public class DonantePersonaController {
     @PutMapping
     public DonantePersonaResponse update(@RequestBody DonantePersonaUpdateRequest request) {
         return donantePersonaService.update(request);
+    }
+
+    @PatchMapping("/{id}/medio-preferido")
+    public DonantePersonaResponse actualizarMedioPreferido(@PathVariable Long id,
+                                                           @RequestBody MedioContactoRequest request) {
+        return donantePersonaService.actualizarMedioPreferido(id, request);
     }
 
     @DeleteMapping({"/{id}"})

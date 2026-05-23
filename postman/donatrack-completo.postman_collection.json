@@ -1,0 +1,462 @@
+{
+  "info": {
+    "_postman_id": "d7f7e9e5-74ce-4f6e-a3d8-07f3f4ecf500",
+    "name": "DonaTrack - Coleccion Completa",
+    "description": "Coleccion para probar donantes, entidades, necesidades, donaciones, asignacion, notificaciones e incentivos. En donantes-service y entidades-service algunas altas no devuelven id, por eso la coleccion asume un arranque limpio en memoria y usa variables secuenciales. Para probar notificacion al donante por EMAIL, TELEFONO o WHATSAPP: cambia el medio preferido del donante, crea una nueva donacion y ejecuta la seleccion final.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "donantesBaseUrl", "value": "http://localhost:8083" },
+    { "key": "notificacionesBaseUrl", "value": "http://localhost:8080" },
+    { "key": "incentivosBaseUrl", "value": "http://localhost:8081" },
+    { "key": "donante_persona_id", "value": "1" },
+    { "key": "donante_juridica_id", "value": "1" },
+    { "key": "entidad_id", "value": "1" },
+    { "key": "donacion_id", "value": "" },
+    { "key": "donacion_segmentada_id", "value": "" },
+    { "key": "next_donante_persona_id", "value": "1" },
+    { "key": "next_donante_juridica_id", "value": "1" },
+    { "key": "next_entidad_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Donantes - Personas",
+      "item": [
+        {
+          "name": "Crear donante persona",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "var currentId = parseInt(pm.collectionVariables.get('next_donante_persona_id') || '1', 10);",
+                  "pm.collectionVariables.set('donante_persona_id', String(currentId));",
+                  "pm.collectionVariables.set('next_donante_persona_id', String(currentId + 1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Juan\",\n  \"apellido\": \"Perez\",\n  \"direccion\": {\n    \"calle\": \"Av. Rivadavia\",\n    \"numero\": \"1234\",\n    \"ciudad\": \"CABA\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"dni\": \"30111222\",\n  \"edad\": \"1990-05-10T00:00:00.000+00:00\",\n  \"genero\": \"MASCULINO\",\n  \"email\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"juan.perez@example.com\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{donantesBaseUrl}}/api/v1/donantes/personas",
+              "host": ["{{donantesBaseUrl}}"],
+              "path": ["api", "v1", "donantes", "personas"]
+            }
+          }
+        },
+        {
+          "name": "Obtener donante persona",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{donantesBaseUrl}}/api/v1/donantes/personas/{{donante_persona_id}}",
+              "host": ["{{donantesBaseUrl}}"],
+              "path": ["api", "v1", "donantes", "personas", "{{donante_persona_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Cambiar medio preferido a EMAIL",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"EMAIL\",\n  \"valor\": \"juan.email@test.com\"\n}"
+            },
+            "url": {
+              "raw": "{{donantesBaseUrl}}/api/v1/donantes/personas/{{donante_persona_id}}/medio-preferido",
+              "host": ["{{donantesBaseUrl}}"],
+              "path": ["api", "v1", "donantes", "personas", "{{donante_persona_id}}", "medio-preferido"]
+            }
+          }
+        },
+        {
+          "name": "Cambiar medio preferido a TELEFONO",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"TELEFONO\",\n  \"valor\": \"+541155667788\"\n}"
+            },
+            "url": {
+              "raw": "{{donantesBaseUrl}}/api/v1/donantes/personas/{{donante_persona_id}}/medio-preferido",
+              "host": ["{{donantesBaseUrl}}"],
+              "path": ["api", "v1", "donantes", "personas", "{{donante_persona_id}}", "medio-preferido"]
+            }
+          }
+        },
+        {
+          "name": "Cambiar medio preferido a WHATSAPP",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"WHATSAPP\",\n  \"valor\": \"+541155667788\"\n}"
+            },
+            "url": {
+              "raw": "{{donantesBaseUrl}}/api/v1/donantes/personas/{{donante_persona_id}}/medio-preferido",
+              "host": ["{{donantesBaseUrl}}"],
+              "path": ["api", "v1", "donantes", "personas", "{{donante_persona_id}}", "medio-preferido"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Donantes - Personas Juridicas",
+      "item": [
+        {
+          "name": "Crear donante persona juridica",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "var currentId = parseInt(pm.collectionVariables.get('next_donante_juridica_id') || '1', 10);",
+                  "pm.collectionVariables.set('donante_juridica_id', String(currentId));",
+                  "pm.collectionVariables.set('next_donante_juridica_id', String(currentId + 1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"razonSocial\": \"Fundacion Test\",\n  \"tipo\": \"FUNDACION\",\n  \"rubro\": {\n    \"nombreRubro\": \"Textil\"\n  },\n  \"representantes\": [\n    {\n      \"nombre\": \"Maria Lopez\"\n    }\n  ],\n  \"direccion\": {\n    \"calle\": \"Belgrano\",\n    \"numero\": \"456\",\n    \"ciudad\": \"CABA\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"email\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"contacto@fundaciontest.org\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{donantesBaseUrl}}/api/v1/donantes/personas-juridicas",
+              "host": ["{{donantesBaseUrl}}"],
+              "path": ["api", "v1", "donantes", "personas-juridicas"]
+            }
+          }
+        },
+        {
+          "name": "Cambiar medio preferido juridica a WHATSAPP",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"WHATSAPP\",\n  \"valor\": \"+541144445555\"\n}"
+            },
+            "url": {
+              "raw": "{{donantesBaseUrl}}/api/v1/donantes/personas-juridicas/{{donante_juridica_id}}/medio-preferido",
+              "host": ["{{donantesBaseUrl}}"],
+              "path": ["api", "v1", "donantes", "personas-juridicas", "{{donante_juridica_id}}", "medio-preferido"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Entidades y Necesidades",
+      "item": [
+        {
+          "name": "Crear entidad beneficiaria",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "var currentId = parseInt(pm.collectionVariables.get('next_entidad_id') || '1', 10);",
+                  "pm.collectionVariables.set('entidad_id', String(currentId));",
+                  "pm.collectionVariables.set('next_entidad_id', String(currentId + 1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"razonSocial\": \"Fundacion Manos Abiertas\",\n  \"direccion\": {\n    \"calle\": \"San Martin\",\n    \"numero\": \"456\",\n    \"ciudad\": \"La Plata\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"telefono\": {\n    \"valor\": \"+541122223333\"\n  },\n  \"mails\": [\n    {\n      \"valor\": \"contacto@manosabiertas.org\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{donantesBaseUrl}}/api/v1/entidades-beneficiarias",
+              "host": ["{{donantesBaseUrl}}"],
+              "path": ["api", "v1", "entidades-beneficiarias"]
+            }
+          }
+        },
+        {
+          "name": "Crear necesidad extraordinaria",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idEntidadBeneficiaria\": {{entidad_id}},\n  \"subCategoria\": {\n    \"nombre\": \"Alimentos secos\",\n    \"requiereEstado\": true,\n    \"esPerecedero\": false\n  },\n  \"descripcion\": \"Arroz y fideos para asistencia\",\n  \"cantRequerida\": 25.0\n}"
+            },
+            "url": {
+              "raw": "{{donantesBaseUrl}}/api/v1/necesidades/extraordinarias",
+              "host": ["{{donantesBaseUrl}}"],
+              "path": ["api", "v1", "necesidades", "extraordinarias"]
+            }
+          }
+        },
+        {
+          "name": "Crear necesidad recurrente",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idEntidadBeneficiaria\": {{entidad_id}},\n  \"subCategoria\": {\n    \"nombre\": \"Alimentos secos\",\n    \"requiereEstado\": true,\n    \"esPerecedero\": false\n  },\n  \"descripcion\": \"Reposicion mensual de alimentos secos\",\n  \"cantRequerida\": 40.0,\n  \"frecuencia\": \"MENSUAL\"\n}"
+            },
+            "url": {
+              "raw": "{{donantesBaseUrl}}/api/v1/necesidades/recurrentes",
+              "host": ["{{donantesBaseUrl}}"],
+              "path": ["api", "v1", "necesidades", "recurrentes"]
+            }
+          }
+        },
+        {
+          "name": "Obtener todas las necesidades recurrentes",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{donantesBaseUrl}}/api/v1/necesidades/recurrentes",
+              "host": ["{{donantesBaseUrl}}"],
+              "path": ["api", "v1", "necesidades", "recurrentes"]
+            }
+          }
+        },
+        {
+          "name": "Obtener todas las necesidades extraordinarias",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{donantesBaseUrl}}/api/v1/necesidades/extraordinarias",
+              "host": ["{{donantesBaseUrl}}"],
+              "path": ["api", "v1", "necesidades", "extraordinarias"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Donaciones y Asignacion",
+      "item": [
+        {
+          "name": "Crear donacion",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "var response = pm.response.json();",
+                  "pm.collectionVariables.set('donacion_segmentada_id', String(response[0].id));",
+                  "pm.collectionVariables.set('donacion_id', String(response[0].idDonacion));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idDonante\": {{donante_persona_id}},\n  \"descripcion\": \"Donacion de alimentos no perecederos\",\n  \"bienesDonados\": [\n    {\n      \"descripcion\": \"Arroz largo fino\",\n      \"cantidad\": 10,\n      \"fotoUrl\": \"https://example.com/arroz.jpg\",\n      \"fechaVencimiento\": \"2026-12-31\",\n      \"estadoArticulo\": \"NUEVO\",\n      \"unidad\": \"KG\",\n      \"subCategoria\": {\n        \"nombre\": \"Alimentos secos\",\n        \"requiereEstado\": true,\n        \"esPerecedero\": false\n      }\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{donantesBaseUrl}}/api/v1/donaciones",
+              "host": ["{{donantesBaseUrl}}"],
+              "path": ["api", "v1", "donaciones"]
+            }
+          }
+        },
+        {
+          "name": "Ejecutar ranking - TODOS",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{donantesBaseUrl}}/api/v1/asignaciones/donaciones-segmentadas/{{donacion_segmentada_id}}/ranking?algoritmo=TODOS",
+              "host": ["{{donantesBaseUrl}}"],
+              "path": ["api", "v1", "asignaciones", "donaciones-segmentadas", "{{donacion_segmentada_id}}", "ranking"],
+              "query": [
+                { "key": "algoritmo", "value": "TODOS" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ejecutar ranking - Compatibilidad Semantica",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{donantesBaseUrl}}/api/v1/asignaciones/donaciones-segmentadas/{{donacion_segmentada_id}}/ranking?algoritmo=COMPATIBILIDAD_SEMANTICA",
+              "host": ["{{donantesBaseUrl}}"],
+              "path": ["api", "v1", "asignaciones", "donaciones-segmentadas", "{{donacion_segmentada_id}}", "ranking"],
+              "query": [
+                { "key": "algoritmo", "value": "COMPATIBILIDAD_SEMANTICA" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ejecutar ranking - Prioridad Sub Atendidos",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{donantesBaseUrl}}/api/v1/asignaciones/donaciones-segmentadas/{{donacion_segmentada_id}}/ranking?algoritmo=PRIORIDAD_SUB_ATENDIDOS",
+              "host": ["{{donantesBaseUrl}}"],
+              "path": ["api", "v1", "asignaciones", "donaciones-segmentadas", "{{donacion_segmentada_id}}", "ranking"],
+              "query": [
+                { "key": "algoritmo", "value": "PRIORIDAD_SUB_ATENDIDOS" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Seleccionar entidad beneficiaria final",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{donantesBaseUrl}}/api/v1/entidades-beneficiarias/{{entidad_id}}/donaciones-segmentadas/{{donacion_segmentada_id}}",
+              "host": ["{{donantesBaseUrl}}"],
+              "path": ["api", "v1", "entidades-beneficiarias", "{{entidad_id}}", "donaciones-segmentadas", "{{donacion_segmentada_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notificaciones Directas",
+      "item": [
+        {
+          "name": "Notificacion EMAIL",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idExterno\": \"1001\",\n  \"nombre\": \"Juan Email\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"juan.email@test.com\"\n  },\n  \"tipo\": \"DONANTE_DONACION_ASIGNADA\"\n}"
+            },
+            "url": {
+              "raw": "{{notificacionesBaseUrl}}/api/v1/notificaciones",
+              "host": ["{{notificacionesBaseUrl}}"],
+              "path": ["api", "v1", "notificaciones"]
+            }
+          }
+        },
+        {
+          "name": "Notificacion TELEFONO",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idExterno\": \"1002\",\n  \"nombre\": \"Juan SMS\",\n  \"medioContacto\": {\n    \"tipo\": \"TELEFONO\",\n    \"valor\": \"+541155667788\"\n  },\n  \"tipo\": \"DONANTE_DONACION_ASIGNADA\"\n}"
+            },
+            "url": {
+              "raw": "{{notificacionesBaseUrl}}/api/v1/notificaciones",
+              "host": ["{{notificacionesBaseUrl}}"],
+              "path": ["api", "v1", "notificaciones"]
+            }
+          }
+        },
+        {
+          "name": "Notificacion WHATSAPP",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idExterno\": \"1003\",\n  \"nombre\": \"Juan WhatsApp\",\n  \"medioContacto\": {\n    \"tipo\": \"WHATSAPP\",\n    \"valor\": \"+541155667788\"\n  },\n  \"tipo\": \"DONANTE_DONACION_ASIGNADA\"\n}"
+            },
+            "url": {
+              "raw": "{{notificacionesBaseUrl}}/api/v1/notificaciones",
+              "host": ["{{notificacionesBaseUrl}}"],
+              "path": ["api", "v1", "notificaciones"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Incentivos Service",
+      "item": [
+        {
+          "name": "Obtener metricas por donante",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{incentivosBaseUrl}}/metricas/{{donante_persona_id}}",
+              "host": ["{{incentivosBaseUrl}}"],
+              "path": ["metricas", "{{donante_persona_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Obtener misiones por donante",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{incentivosBaseUrl}}/misiones/{{donante_persona_id}}",
+              "host": ["{{incentivosBaseUrl}}"],
+              "path": ["misiones", "{{donante_persona_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Obtener insignias por donante",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{incentivosBaseUrl}}/insignias/{{donante_persona_id}}",
+              "host": ["{{incentivosBaseUrl}}"],
+              "path": ["insignias", "{{donante_persona_id}}"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -2,6 +2,7 @@ package ar.edu.utn.frba.service.donanteService.imp;
 
 import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.donante.DonantePersona;
+import ar.edu.utn.frba.dtos.commonDto.MedioContactoRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaCreateRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaResponse;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaUpdateRequest;
@@ -64,6 +65,20 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
     public void deleteById(Long id) {
         DonantePersona donantePersona = getDonanteOrThrow(id);
         donantePersonaRepository.delete(donantePersona);
+    }
+
+    @Override
+    public DonantePersonaResponse actualizarMedioPreferido(Long id, MedioContactoRequest request) {
+        if (request == null) {
+            throw new BusinessException("El medio de contacto es obligatorio");
+        }
+
+        DonantePersona donantePersona = getDonanteOrThrow(id);
+        Donante donante = donantePersona.getDonante();
+        donante.elegirMedioPreferido(toMedioContacto(request));
+        donanteRepository.save(donante);
+        donantePersonaRepository.save(donantePersona);
+        return toResponse(donantePersona);
     }
 
     private DonantePersona getDonanteOrThrow(Long donanteId) {

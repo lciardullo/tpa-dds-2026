@@ -1,13 +1,10 @@
 package ar.edu.utn.frba.service.asignacionDeDonacionesService.interfaces;
 
-import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
-import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
-
-import java.util.List;
+import ar.edu.utn.frba.domain.enumeracion.TipoAlgoritmoAsignacion;
+import ar.edu.utn.frba.dtos.asignacion.RankingAsignacionResponse;
 
 public interface AsignacionDeDonacionesService {
-     List<EntidadBeneficiaria> obtenerRankingDeAsignacion(DonacionSegmentada donacion);
+     RankingAsignacionResponse obtenerRankingDeAsignacion(Long donacionSegmentadaId, TipoAlgoritmoAsignacion algoritmo);
 
      void obtenerCandidatosNocturno();
 }
-
