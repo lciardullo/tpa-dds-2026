@@ -7,8 +7,8 @@ import ar.edu.utn.frba.domain.estadoDonaciones.EnDeposito;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.repositories.donacion.Interface.DonacionRepository;
 import ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.EntidadBeneficiariaRepository;
-import ar.edu.utn.frba.service.asignacionDeDonacionesService.AsignacionDeDonacionesService;
 
+import ar.edu.utn.frba.service.asignacionDeDonacionesService.Interface.AsignacionDeDonacionesService;
 import org.springframework.scheduling.annotation.Scheduled;
 
 
