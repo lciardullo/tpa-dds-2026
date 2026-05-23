@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.service.donanteService.Interface;
 
+import ar.edu.utn.frba.dtos.commonDto.MedioContactoRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaJuridicaCreateRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaJuridicaResponse;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaJuridicaUpdateRequest;
@@ -16,5 +17,6 @@ public interface DonantePersonaJuridicaService {
     DonantePersonaJuridicaResponse update(DonantePersonaJuridicaUpdateRequest request);
 
     void deleteById(Long id);
-}
 
+    DonantePersonaJuridicaResponse actualizarMedioPreferido(Long id, MedioContactoRequest request);
+}

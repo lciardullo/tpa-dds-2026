@@ -4,13 +4,21 @@ import ar.edu.utn.frba.domain.categoria.SubCategoria;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
 import ar.edu.utn.frba.domain.entidad.Necesidad;
+import ar.edu.utn.frba.domain.enumeracion.TipoAlgoritmoAsignacion;
+import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Component
 public class AlgoritmoCompatibilidadSemantica implements AlgoritmoDeAsignacion{
+
+    @Override
+    public TipoAlgoritmoAsignacion getTipo() {
+        return TipoAlgoritmoAsignacion.COMPATIBILIDAD_SEMANTICA;
+    }
 
     @Override
     public List<ResultadoAsignacion> obtenerCandidatos(DonacionSegmentada donacion, List<EntidadBeneficiaria> entidades) {

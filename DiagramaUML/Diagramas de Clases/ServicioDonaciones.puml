@@ -103,6 +103,8 @@ class BienDonado{
 class DonacionSegmentada {
     - bien : BienDonado
     - historialDeEstados : HistorialDeEstado[]
+    - fechaDeAsignacion : Date
+    - listaCandidatos : List<EntidadBeneficiaria>
     + obtenerCantidadTotal() : Double
     + transicionarA(EstadoDonacion nuevoEstado, String justificacion) : void
     + getEstadoActual() : EstadoDonacion
@@ -204,9 +206,14 @@ class AlgoritmoPrioridadSubAtendidos {
 class ResultadoAsignacion {
   -entidad: EntidadBeneficiaria
   -puntuacion: BigDecimal
-  -razon: String
 }
 
+class SelectorDeAsignaciones{
+- algoritmos : List<AlgoritmoDeAsignacion>
++ buscarCandidatos(donacion : DonacionSegmentada, todasLasEntidades : List<EntidadBeneficiaria>)
+}
+
+SelectorDeAsignaciones --> "*" AlgoritmoAsignacion
 AlgoritmoCompatibilidadSemantica ..|> AlgoritmoAsignacion
 AlgoritmoPrioridadSubAtendidos ..|> AlgoritmoAsignacion
 AlgoritmoAsignacion --> ResultadoAsignacion

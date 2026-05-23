@@ -2,12 +2,14 @@ package ar.edu.utn.frba.domain.donacion;
 
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
+import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
 import ar.edu.utn.frba.domain.estadoDonaciones.EstadoDonacion;
 import ar.edu.utn.frba.domain.historialDeEstado.HistorialDeEstado;
 import lombok.Getter;
 import lombok.Setter;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 @Getter
@@ -18,12 +20,16 @@ public class DonacionSegmentada {
     private Long idDonante;
     private BienDonado bienDonado;
     private List<HistorialDeEstado> historialDeEstados;
+    private Date fechaAsignacion;
+    private List<EntidadBeneficiaria> listaCandidatos;
 
 
     public DonacionSegmentada(BienDonado bienInicial, long iddonante) {
         this.historialDeEstados = new ArrayList<>();
         this.bienDonado = bienInicial;
         this.idDonante = iddonante;
+        this.fechaAsignacion= null;
+        this.listaCandidatos= null;
     }
 
 //    public boolean puedeAgruparA(BienDonado unBien) {

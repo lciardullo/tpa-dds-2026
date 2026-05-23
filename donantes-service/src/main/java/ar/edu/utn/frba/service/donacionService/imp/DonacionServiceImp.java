@@ -30,7 +30,6 @@ public class DonacionServiceImp implements DonacionService {
         this.donacionRepository = donacionRepository;
     }
 
-
     @Override
     public List<DonacionResponse> findAll() {
         return donacionRepository.findAll().stream().map(this::toResponse).toList();
