@@ -41,7 +41,6 @@ public class AsignacionDeDonacionesServiceImp implements AsignacionDeDonacionesS
 
 
     @Override
-      // se realiza todos los dias a las 2 am
     public void obtenerCandidatosNocturno() {
         List<DonacionSegmentada> donacionesPendientes = donacionRepository.buscarPorEstado(new EnDeposito());
 
@@ -50,8 +49,7 @@ public class AsignacionDeDonacionesServiceImp implements AsignacionDeDonacionesS
         for (DonacionSegmentada donacion : donacionesPendientes) {
             List<EntidadBeneficiaria> candidados = selectorDeAsignaciones.buscarCandidatos(donacion, todasLasEntidades);
             donacion.setListaCandidatos(candidados);
-            donacionRepository.save(donacion);
+            donacionRepository.saveSegmentadaIndividual(donacion);
         }
     }
-
 }

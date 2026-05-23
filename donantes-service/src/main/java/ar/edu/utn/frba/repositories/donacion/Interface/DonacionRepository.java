@@ -23,6 +23,7 @@ public interface DonacionRepository {
 
     void delete(Donacion donacion);
 
+    void saveSegmentadaIndividual(DonacionSegmentada donacionSegmentada);
 
     List<DonacionSegmentada>  obtenerDonacionesSegmentadas();
 

@@ -66,8 +66,18 @@ public class DonacionRepositoryImp implements DonacionRepository {
     }
 
     @Override
+    public void saveSegmentadaIndividual(DonacionSegmentada donacionSegmentada){
+        deleteSegmentadas(donacionSegmentada);
+        donacionesSegmentadas.add(donacionSegmentada);
+    }
+
+    @Override
     public void deleteSegmentadasByDonacionId(Long donacionId) {
         donacionesSegmentadas.removeIf(segmentada -> segmentada.getIdDonacion().equals(donacionId));
+    }
+
+    public void deleteSegmentadas(DonacionSegmentada donacionSegmentada) {
+        donacionesSegmentadas.removeIf(segmentada -> segmentada.equals(donacionSegmentada));
     }
 
     @Override
