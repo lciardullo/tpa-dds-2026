@@ -95,9 +95,9 @@
               "raw": "{\n  \"tipo\": \"EMAIL\",\n  \"valor\": \"juan.email@test.com\"\n}"
             },
             "url": {
-              "raw": "{{donantesBaseUrl}}/api/v1/donantes/personas/{{donante_persona_id}}/medio-preferido",
+              "raw": "{{donantesBaseUrl}}/api/v1/donantes/personas/{{donante_persona_id}}/mediopreferidos",
               "host": ["{{donantesBaseUrl}}"],
-              "path": ["api", "v1", "donantes", "personas", "{{donante_persona_id}}", "medio-preferido"]
+              "path": ["api", "v1", "donantes", "personas", "{{donante_persona_id}}", "mediopreferidos"]
             }
           }
         },
@@ -113,9 +113,9 @@
               "raw": "{\n  \"tipo\": \"TELEFONO\",\n  \"valor\": \"+541155667788\"\n}"
             },
             "url": {
-              "raw": "{{donantesBaseUrl}}/api/v1/donantes/personas/{{donante_persona_id}}/medio-preferido",
+              "raw": "{{donantesBaseUrl}}/api/v1/donantes/personas/{{donante_persona_id}}/mediopreferidos",
               "host": ["{{donantesBaseUrl}}"],
-              "path": ["api", "v1", "donantes", "personas", "{{donante_persona_id}}", "medio-preferido"]
+              "path": ["api", "v1", "donantes", "personas", "{{donante_persona_id}}", "mediopreferidos"]
             }
           }
         },
@@ -131,9 +131,9 @@
               "raw": "{\n  \"tipo\": \"WHATSAPP\",\n  \"valor\": \"+541155667788\"\n}"
             },
             "url": {
-              "raw": "{{donantesBaseUrl}}/api/v1/donantes/personas/{{donante_persona_id}}/medio-preferido",
+              "raw": "{{donantesBaseUrl}}/api/v1/donantes/personas/{{donante_persona_id}}/mediopreferidos",
               "host": ["{{donantesBaseUrl}}"],
-              "path": ["api", "v1", "donantes", "personas", "{{donante_persona_id}}", "medio-preferido"]
+              "path": ["api", "v1", "donantes", "personas", "{{donante_persona_id}}", "mediopreferidos"]
             }
           }
         }
@@ -186,9 +186,9 @@
               "raw": "{\n  \"tipo\": \"WHATSAPP\",\n  \"valor\": \"+541144445555\"\n}"
             },
             "url": {
-              "raw": "{{donantesBaseUrl}}/api/v1/donantes/personas-juridicas/{{donante_juridica_id}}/medio-preferido",
+              "raw": "{{donantesBaseUrl}}/api/v1/donantes/personas-juridicas/{{donante_juridica_id}}/mediopreferidos",
               "host": ["{{donantesBaseUrl}}"],
-              "path": ["api", "v1", "donantes", "personas-juridicas", "{{donante_juridica_id}}", "medio-preferido"]
+              "path": ["api", "v1", "donantes", "personas-juridicas", "{{donante_juridica_id}}", "mediopreferidos"]
             }
           }
         },

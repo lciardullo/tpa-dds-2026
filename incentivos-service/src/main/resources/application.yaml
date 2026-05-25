@@ -8,3 +8,7 @@ server:
 services:
   notificaciones:
     base-url: ${NOTIFICACIONES_SERVICE_URL:http://localhost:8080}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

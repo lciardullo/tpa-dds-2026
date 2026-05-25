@@ -13,3 +13,7 @@ services:
     base-url: ${NOTIFICACIONES_SERVICE_URL:http://localhost:8080}
   incentivos:
     base-url: ${INCENTIVOS_SERVICE_URL:http://localhost:8081}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
