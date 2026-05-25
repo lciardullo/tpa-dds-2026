@@ -18,7 +18,7 @@ public class DonanteRepositoryImp implements DonanteRepository {
     @Override
     public Optional<Donante> findById(Long id) {
         return donantes.stream()
-            .filter(d -> d.getId().equals(id))
+            .filter(d -> d.getDonanteId() != null && d.getDonanteId().equals(id))
             .findFirst();
     }
 

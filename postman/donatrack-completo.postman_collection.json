@@ -66,6 +66,24 @@
           }
         },
         {
+          "name": "Actualizar donante persona",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{donante_persona_id}},\n  \"nombre\": \"Juan Carlos\",\n  \"apellido\": \"Perez Gomez\",\n  \"direccion\": {\n    \"calle\": \"Av. Cabildo\",\n    \"numero\": \"4321\",\n    \"ciudad\": \"CABA\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"dni\": \"30999888\",\n  \"edad\": \"1989-08-15T00:00:00.000+00:00\",\n  \"genero\": \"MASCULINO\",\n  \"email\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"juan.carlos@example.com\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{donantesBaseUrl}}/api/v1/donantes/personas",
+              "host": ["{{donantesBaseUrl}}"],
+              "path": ["api", "v1", "donantes", "personas"]
+            }
+          }
+        },
+        {
           "name": "Cambiar medio preferido a EMAIL",
           "request": {
             "method": "PATCH",
@@ -173,6 +191,24 @@
               "path": ["api", "v1", "donantes", "personas-juridicas", "{{donante_juridica_id}}", "medio-preferido"]
             }
           }
+        },
+        {
+          "name": "Actualizar donante persona juridica",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{donante_juridica_id}},\n  \"razonSocial\": \"Fundacion Test Actualizada\",\n  \"tipo\": \"ONG\",\n  \"rubro\": {\n    \"nombreRubro\": \"Alimentos\"\n  },\n  \"representantes\": [\n    {\n      \"nombre\": \"Maria Lopez\"\n    },\n    {\n      \"nombre\": \"Jose Ramirez\"\n    }\n  ],\n  \"direccion\": {\n    \"calle\": \"Corrientes\",\n    \"numero\": \"999\",\n    \"ciudad\": \"CABA\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"email\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"actualizado@fundaciontest.org\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{donantesBaseUrl}}/api/v1/donantes/personas-juridicas",
+              "host": ["{{donantesBaseUrl}}"],
+              "path": ["api", "v1", "donantes", "personas-juridicas"]
+            }
+          }
         }
       ]
     },
@@ -226,6 +262,24 @@
               "raw": "{{donantesBaseUrl}}/api/v1/necesidades/extraordinarias",
               "host": ["{{donantesBaseUrl}}"],
               "path": ["api", "v1", "necesidades", "extraordinarias"]
+            }
+          }
+        },
+        {
+          "name": "Actualizar entidad beneficiaria",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": {{entidad_id}},\n  \"razonSocial\": \"Fundacion Manos Abiertas Actualizada\",\n  \"direccion\": {\n    \"calle\": \"Diagonal 80\",\n    \"numero\": \"1200\",\n    \"ciudad\": \"La Plata\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"telefono\": {\n    \"valor\": \"+541133334444\"\n  },\n  \"mails\": [\n    {\n      \"valor\": \"nuevo.contacto@manosabiertas.org\"\n    },\n    {\n      \"valor\": \"admin@manosabiertas.org\"\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{donantesBaseUrl}}/api/v1/entidades-beneficiarias",
+              "host": ["{{donantesBaseUrl}}"],
+              "path": ["api", "v1", "entidades-beneficiarias"]
             }
           }
         },

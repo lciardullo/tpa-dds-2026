@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaTrack.service;
 
+import ar.edu.utn.frba.client.incentivos.IncentivosClient;
 import ar.edu.utn.frba.client.notificacion.NotificacionClient;
 import ar.edu.utn.frba.client.notificacion.NotificationCreateRequest;
 import ar.edu.utn.frba.domain.bien.BienDonado;
@@ -42,8 +43,9 @@ class EntidadBeneficiariaServiceImpTest {
         DonacionRepository donacionRepository = mock(DonacionRepository.class);
         DonanteRepository donanteRepository = mock(DonanteRepository.class);
         NotificacionClient notificacionClient = mock(NotificacionClient.class);
+        IncentivosClient incentivosClient = mock(IncentivosClient.class);
         EntidadBeneficiariaServiceImp service = new EntidadBeneficiariaServiceImp(
-                entidadRepository, donacionRepository, donanteRepository, notificacionClient
+                entidadRepository, donacionRepository, donanteRepository, notificacionClient, incentivosClient
         );
 
         EntidadBeneficiaria entidad = crearEntidad(10L, "Fundacion Abrigo");
@@ -66,6 +68,7 @@ class EntidadBeneficiariaServiceImpTest {
         verify(donacionRepository).saveSegmentadaIndividual(donacion);
         verify(entidadRepository).save(entidad);
         verify(notificacionClient, times(2)).crearNotificacion(any(NotificationCreateRequest.class));
+        verify(incentivosClient).procesarDonacion(any());
     }
 
     @Test
@@ -74,8 +77,9 @@ class EntidadBeneficiariaServiceImpTest {
         DonacionRepository donacionRepository = mock(DonacionRepository.class);
         DonanteRepository donanteRepository = mock(DonanteRepository.class);
         NotificacionClient notificacionClient = mock(NotificacionClient.class);
+        IncentivosClient incentivosClient = mock(IncentivosClient.class);
         EntidadBeneficiariaServiceImp service = new EntidadBeneficiariaServiceImp(
-                entidadRepository, donacionRepository, donanteRepository, notificacionClient
+                entidadRepository, donacionRepository, donanteRepository, notificacionClient, incentivosClient
         );
 
         EntidadBeneficiaria entidadSeleccionada = crearEntidad(10L, "Fundacion Abrigo");
@@ -94,6 +98,7 @@ class EntidadBeneficiariaServiceImpTest {
         verify(donacionRepository, never()).saveSegmentadaIndividual(any());
         verify(entidadRepository, never()).save(any());
         verify(notificacionClient, never()).crearNotificacion(any(NotificationCreateRequest.class));
+        verify(incentivosClient, never()).procesarDonacion(any());
     }
 
     private EntidadBeneficiaria crearEntidad(Long id, String razonSocial) {
@@ -112,7 +117,6 @@ class EntidadBeneficiariaServiceImpTest {
         BienDonado bienDonado = new BienDonado("Campera", 2.0, "foto", null, null, UnidadMedida.KG, subCategoria);
         DonacionSegmentada donacion = new DonacionSegmentada(bienDonado, 1L);
         donacion.setId(id);
-        donacion.transicionarA(new EnDeposito(), null);
         return donacion;
     }
 }

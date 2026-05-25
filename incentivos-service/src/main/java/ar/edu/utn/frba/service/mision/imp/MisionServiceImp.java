@@ -62,7 +62,7 @@ public class MisionServiceImp implements MisionService {
         MedioContacto medioContacto = getMedioContactoNotificacion(donante);
 
         return new NotificationCreateRequest(
-            donante.getId().toString(),
+            obtenerIdExterno(donante).toString(),
             donante.getNombre(),
             medioContacto,
             "DONANTE_MISION_CUMPLIDA"
@@ -80,6 +80,10 @@ public class MisionServiceImp implements MisionService {
     private Donante getDonanteOrThrow(Long donanteId) {
         return this.donanterepository.findById(donanteId).orElseThrow(()
             -> new ResourceNotFoundException("No se encontro donante con id " + donanteId));
+    }
+
+    private Long obtenerIdExterno(Donante donante) {
+        return donante.getDonanteId() != null ? donante.getDonanteId() : donante.getId();
     }
 
     private MisionResponse toResponse(ProgresoMision progreso) {

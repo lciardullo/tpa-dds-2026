@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.service.donanteService.imp;
 
+import ar.edu.utn.frba.client.incentivos.DonantePerfilSyncRequest;
+import ar.edu.utn.frba.client.incentivos.IncentivosClient;
 import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.donante.DonantePersonaJuridica;
 import ar.edu.utn.frba.domain.donante.Representante;
@@ -31,10 +33,16 @@ public class DonantePersonaJuridicaServiceImp implements DonantePersonaJuridicaS
 
     private final DonantePersonaJuridicaRepository donantePersonaJuridicaRepository;
     private final DonanteRepository donanteRepository;
+    private final IncentivosClient incentivosClient;
 
-    public DonantePersonaJuridicaServiceImp(DonantePersonaJuridicaRepository donantePersonaJuridicaRepository, DonanteRepository donanteRepository) {
+    public DonantePersonaJuridicaServiceImp(
+            DonantePersonaJuridicaRepository donantePersonaJuridicaRepository,
+            DonanteRepository donanteRepository,
+            IncentivosClient incentivosClient
+    ) {
         this.donantePersonaJuridicaRepository = donantePersonaJuridicaRepository;
         this.donanteRepository = donanteRepository;
+        this.incentivosClient = incentivosClient;
     }
 
     @Override
@@ -52,6 +60,7 @@ public class DonantePersonaJuridicaServiceImp implements DonantePersonaJuridicaS
         donantePersonaJuridica.setDonante(donante);
         donantePersonaJuridicaRepository.save(donantePersonaJuridica);
         donanteRepository.save(donante);
+        sincronizarConIncentivos(donante);
         return toResponse(donantePersonaJuridica);
     }
 
@@ -64,8 +73,34 @@ public class DonantePersonaJuridicaServiceImp implements DonantePersonaJuridicaS
     public DonantePersonaJuridicaResponse update(DonantePersonaJuridicaUpdateRequest request) {
         validateUpdateRequest(request);
         DonantePersonaJuridica donantePersonaJuridica = getDonanteOrThrow(request.id());
+        Donante donante = donantePersonaJuridica.getDonante();
 
+        if (request.razonSocial() != null && !request.razonSocial().isBlank()) {
+            donantePersonaJuridica.setRazonSocial(request.razonSocial());
+            donante.setNombre(request.razonSocial());
+        }
+        if (request.tipo() != null) {
+            donantePersonaJuridica.setTipo(request.tipo());
+        }
+        if (request.rubro() != null) {
+            donantePersonaJuridica.setRubro(toRubro(request.rubro()));
+        }
+        if (request.representantes() != null) {
+            donantePersonaJuridica.getRepresentantes().clear();
+            request.representantes().stream()
+                    .map(this::toRepresentante)
+                    .forEach(donantePersonaJuridica::agregarRepresentante);
+        }
+        if (request.direccion() != null) {
+            donante.setDireccion(toDireccion(request.direccion()));
+        }
+        if (request.email() != null) {
+            donante.elegirMedioPreferido(toMedioContacto(request.email()));
+        }
+
+        donanteRepository.save(donante);
         donantePersonaJuridicaRepository.save(donantePersonaJuridica);
+        sincronizarConIncentivos(donante);
         return toResponse(donantePersonaJuridica);
     }
 
@@ -91,6 +126,7 @@ public class DonantePersonaJuridicaServiceImp implements DonantePersonaJuridicaS
         donante.elegirMedioPreferido(toMedioContacto(request));
         donanteRepository.save(donante);
         donantePersonaJuridicaRepository.save(donantePersonaJuridica);
+        sincronizarConIncentivos(donante);
         return toResponse(donantePersonaJuridica);
     }
 
@@ -134,5 +170,14 @@ public class DonantePersonaJuridicaServiceImp implements DonantePersonaJuridicaS
 
     private RepresentanteResponse toRepresentanteResponse(Representante representante) {
         return new RepresentanteResponse(representante.getNombre());
+    }
+
+    private void sincronizarConIncentivos(Donante donante) {
+        incentivosClient.sincronizarDonante(new DonantePerfilSyncRequest(
+                donante.getId(),
+                donante.getNombre(),
+                "PERSONA_JURIDICA",
+                donante.getMedioPreferido()
+        ));
     }
 }

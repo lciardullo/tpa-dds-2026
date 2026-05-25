@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.service.donanteService.imp;
 
+import ar.edu.utn.frba.client.incentivos.DonantePerfilSyncRequest;
+import ar.edu.utn.frba.client.incentivos.IncentivosClient;
 import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.donante.DonantePersona;
 import ar.edu.utn.frba.dtos.commonDto.MedioContactoRequest;
@@ -25,10 +27,16 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
 
     private final DonantePersonaRepository donantePersonaRepository;
     private final DonanteRepository donanteRepository;
+    private final IncentivosClient incentivosClient;
 
-    public DonantePersonaServiceImp(DonantePersonaRepository donantePersonaRepository, DonanteRepository donanteRepository) {
+    public DonantePersonaServiceImp(
+            DonantePersonaRepository donantePersonaRepository,
+            DonanteRepository donanteRepository,
+            IncentivosClient incentivosClient
+    ) {
         this.donantePersonaRepository = donantePersonaRepository;
         this.donanteRepository = donanteRepository;
+        this.incentivosClient = incentivosClient;
     }
 
     @Override
@@ -39,6 +47,7 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
         donantePersona.setDonante(donante);
         donantePersonaRepository.save(donantePersona);
         donanteRepository.save(donante);
+        sincronizarConIncentivos(donante);
         return toResponse(donantePersona);
     }
 
@@ -51,8 +60,34 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
     public DonantePersonaResponse update(DonantePersonaUpdateRequest request) {
         validateUpdateRequest(request);
         DonantePersona donantePersona = getDonanteOrThrow(request.id());
+        Donante donante = donantePersona.getDonante();
 
+        if (request.nombre() != null && !request.nombre().isBlank()) {
+            donantePersona.setNombre(request.nombre());
+            donante.setNombre(request.nombre());
+        }
+        if (request.apellido() != null && !request.apellido().isBlank()) {
+            donantePersona.setApellido(request.apellido());
+        }
+        if (request.edad() != null) {
+            donantePersona.setEdad(request.edad());
+        }
+        if (request.dni() != null && !request.dni().isBlank()) {
+            donantePersona.setNumeroDocumento(request.dni());
+        }
+        if (request.genero() != null) {
+            donantePersona.setGenero(request.genero());
+        }
+        if (request.direccion() != null) {
+            donante.setDireccion(toDireccion(request.direccion()));
+        }
+        if (request.email() != null) {
+            donante.elegirMedioPreferido(toMedioContacto(request.email()));
+        }
+
+        donanteRepository.save(donante);
         donantePersonaRepository.save(donantePersona);
+        sincronizarConIncentivos(donante);
         return toResponse(donantePersona);
     }
 
@@ -78,6 +113,7 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
         donante.elegirMedioPreferido(toMedioContacto(request));
         donanteRepository.save(donante);
         donantePersonaRepository.save(donantePersona);
+        sincronizarConIncentivos(donante);
         return toResponse(donantePersona);
     }
 
@@ -99,5 +135,14 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
 
     private void validateUpdateRequest(DonantePersonaUpdateRequest request) {
         if (request == null) throw new BusinessException("El body del donante es obligatorio");
+    }
+
+    private void sincronizarConIncentivos(Donante donante) {
+        incentivosClient.sincronizarDonante(new DonantePerfilSyncRequest(
+                donante.getId(),
+                donante.getNombre(),
+                "PERSONA_HUMANA",
+                donante.getMedioPreferido()
+        ));
     }
 }

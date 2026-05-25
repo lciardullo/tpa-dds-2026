@@ -82,7 +82,6 @@ class AsignacionDeDonacionesServiceImpTest {
         BienDonado bienDonado = new BienDonado("Campera", 2.0, "foto", null, null, UnidadMedida.KG, subCategoria);
         DonacionSegmentada donacion = new DonacionSegmentada(bienDonado, 1L);
         donacion.setId(id);
-        donacion.transicionarA(new EnDeposito(), null);
         return donacion;
     }
 }

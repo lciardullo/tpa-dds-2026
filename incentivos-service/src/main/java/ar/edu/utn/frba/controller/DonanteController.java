@@ -1,0 +1,27 @@
+package ar.edu.utn.frba.controller;
+
+import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
+import ar.edu.utn.frba.dto.request.DonanteSyncRequest;
+import ar.edu.utn.frba.service.perfil.DonanteService;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/donantes")
+public class DonanteController {
+
+    private final DonanteService donanteService;
+
+    public DonanteController(DonanteService donanteService) {
+        this.donanteService = donanteService;
+    }
+
+    @PutMapping("/{donanteId}/sincronizacion")
+    public void sincronizarDonante(@PathVariable Long donanteId, @RequestBody DonanteSyncRequest request) {
+        donanteService.sincronizarPerfil(
+                donanteId,
+                request.nombre(),
+                TipoDonante.valueOf(request.tipoDonante()),
+                request.medioPreferido()
+        );
+    }
+}

@@ -41,7 +41,7 @@ public class DonantePersonaJuridicaController {
         return donantePersonaJuridicaService.update(request);
     }
 
-    @PatchMapping("/{id}/medio-preferido")
+    @PatchMapping("/{id}/mediopreferidos")
     public DonantePersonaJuridicaResponse actualizarMedioPreferido(@PathVariable Long id,
                                                                    @RequestBody MedioContactoRequest request) {
         return donantePersonaJuridicaService.actualizarMedioPreferido(id, request);

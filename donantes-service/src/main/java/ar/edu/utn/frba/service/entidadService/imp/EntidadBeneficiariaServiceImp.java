@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.service.entidadService.imp;
 
+import ar.edu.utn.frba.client.incentivos.DonacionProcesadaRequest;
+import ar.edu.utn.frba.client.incentivos.IncentivosClient;
 import ar.edu.utn.frba.client.notificacion.NotificacionClient;
 import ar.edu.utn.frba.client.notificacion.NotificationCreateRequest;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
@@ -20,7 +22,7 @@ import ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.EntidadBenefic
 import ar.edu.utn.frba.service.entidadService.Interface.EntidadBeneficiariaService;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
@@ -37,15 +39,18 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
     private final DonacionRepository donacionRepository;
     private final DonanteRepository donanteRepository;
     private final NotificacionClient notificacionClient;
+    private final IncentivosClient incentivosClient;
 
     public EntidadBeneficiariaServiceImp(EntidadBeneficiariaRepository entidadBeneficiariaRepository,
                                          DonacionRepository donacionRepository,
                                          DonanteRepository donanteRepository,
-                                         NotificacionClient notificacionClient) {
+                                         NotificacionClient notificacionClient,
+                                         IncentivosClient incentivosClient) {
         this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
         this.donacionRepository = donacionRepository;
         this.donanteRepository = donanteRepository;
         this.notificacionClient = notificacionClient;
+        this.incentivosClient = incentivosClient;
     }
 
     @Override
@@ -81,6 +86,22 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
         validateUpdateRequest(request);
         EntidadBeneficiaria entidadBeneficiaria = getEntidadOrThrow(request.id());
 
+        if (request.razonSocial() != null && !request.razonSocial().isBlank()) {
+            entidadBeneficiaria.setRazonSocial(request.razonSocial());
+        }
+        if (request.direccion() != null) {
+            entidadBeneficiaria.setDireccion(toDireccion(request.direccion()));
+        }
+        if (request.telefono() != null) {
+            entidadBeneficiaria.setTelefono(toTelefono(request.telefono()));
+        }
+        if (request.mails() != null) {
+            entidadBeneficiaria.getMails().clear();
+            request.mails().stream()
+                    .map(CommonDtoMapper::toEmail)
+                    .forEach(entidadBeneficiaria::agregarEmails);
+        }
+
         this.save(entidadBeneficiaria);
         return toResponse(entidadBeneficiaria);
     }
@@ -110,6 +131,7 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
         donacionRepository.saveSegmentadaIndividual(donacionSegmentada);
         notificacionClient.crearNotificacion(toNotificationRequest(entidadBeneficiaria));
         notificacionClient.crearNotificacion(toNotificationDonanteRequest(donante));
+        incentivosClient.procesarDonacion(toDonacionProcesadaRequest(donacionSegmentada, entidadBeneficiaria));
         entidadBeneficiariaRepository.save(entidadBeneficiaria);
         return toResponse(entidadBeneficiaria);
     }
@@ -212,5 +234,25 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
 
     private void validateUpdateRequest(EntidadBeneficiariaUpdateRequest request) {
         if (request == null) throw new BusinessException("El body de la entidad beneficiaria es obligatorio");
+    }
+
+    private DonacionProcesadaRequest toDonacionProcesadaRequest(
+            DonacionSegmentada donacionSegmentada,
+            EntidadBeneficiaria entidadBeneficiaria
+    ) {
+        BigDecimal valorEstimado = donacionSegmentada.getBienDonado().getCantidad();
+
+        return new DonacionProcesadaRequest(
+                donacionSegmentada.getIdDonacion(),
+                donacionSegmentada.getIdDonante(),
+                entidadBeneficiaria.getId(),
+                donacionSegmentada.getBienDonado().getSubCategoria() != null
+                        ? donacionSegmentada.getBienDonado().getSubCategoria().getNombre()
+                        : null,
+                1,
+                valorEstimado,
+                "REGISTRADA",
+                LocalDateTime.now()
+        );
     }
 }

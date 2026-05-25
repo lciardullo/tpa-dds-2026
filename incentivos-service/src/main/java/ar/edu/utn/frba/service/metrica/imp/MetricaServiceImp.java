@@ -47,10 +47,10 @@ public class MetricaServiceImp
                 perfil.getTotalOrganizacionesAyudadas();
 
         response.categoriaActual =
-                perfil.getCategoriaActual().name();
+                perfil.getCategoriaActual() != null ? perfil.getCategoriaActual().name() : null;
 
         response.impactoAcumulado =
-                perfil.getImpactoAcumulado().toString();
+                perfil.getImpactoAcumulado() != null ? perfil.getImpactoAcumulado().toString() : null;
 
         return response;
     }

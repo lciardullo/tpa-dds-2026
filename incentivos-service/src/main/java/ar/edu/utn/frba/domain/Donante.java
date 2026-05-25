@@ -61,7 +61,15 @@ public class Donante {
             DonacionProcesada donacion
     ) {
 
+        this.donaciones.add(donacion);
+
         this.totalDonacionesHistoricas++;
+        this.totalOrganizacionesAyudadas =
+                (int) this.donaciones.stream()
+                        .map(DonacionProcesada::getOrganizacionId)
+                        .filter(organizacionId -> organizacionId != null)
+                        .distinct()
+                        .count();
 
         if (this.impactoAcumulado == null) {
             this.impactoAcumulado = BigDecimal.ZERO;
