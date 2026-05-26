@@ -15,7 +15,7 @@ public class InteraccionDonanteScheduler {
     @Scheduled(fixedRate = 300000) // 300000 ms = 5 minutos
     public void evaluarDonantesSinInteraccion() {
         this.donanteService.donantesSinInteraccionEnLosUltimos20Dias()
-                .forEach(donante -> this.donanteService.notificarDonanteSinInteraccion(donante));
+                .forEach(this.donanteService::notificarDonanteSinInteraccion);
     }
 
 }

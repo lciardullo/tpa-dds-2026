@@ -1,7 +1,11 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.dto.request.MisionCreateRequest;
+import ar.edu.utn.frba.dto.response.MisionCatalogoResponse;
 import ar.edu.utn.frba.dto.response.MisionResponse;
+import ar.edu.utn.frba.service.mision.MisionCatalogoService;
 import ar.edu.utn.frba.service.mision.MisionService;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -11,11 +15,25 @@ import java.util.List;
 public class MisionController {
 
     private final MisionService misionService;
+    private final MisionCatalogoService misionCatalogoService;
 
     public MisionController(
-            MisionService misionService
+            MisionService misionService,
+            MisionCatalogoService misionCatalogoService
     ) {
         this.misionService = misionService;
+        this.misionCatalogoService = misionCatalogoService;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public MisionCatalogoResponse crearMision(@RequestBody MisionCreateRequest request) {
+        return misionCatalogoService.crearMision(request);
+    }
+
+    @GetMapping
+    public List<MisionCatalogoResponse> getMisiones() {
+        return misionCatalogoService.obtenerMisiones();
     }
 
     @GetMapping("/{donanteId}")

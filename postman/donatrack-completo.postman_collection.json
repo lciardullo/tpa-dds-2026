@@ -478,6 +478,107 @@
       "name": "Incentivos Service",
       "item": [
         {
+          "name": "Sincronizar donante en incentivos",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"donanteId\": {{donante_persona_id}},\n  \"nombre\": \"Juan Carlos\",\n  \"tipoDonante\": \"PERSONA_HUMANA\",\n  \"medioPreferido\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"juan.email@test.com\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{incentivosBaseUrl}}/donantes/{{donante_persona_id}}/sincronizacion",
+              "host": ["{{incentivosBaseUrl}}"],
+              "path": ["donantes", "{{donante_persona_id}}", "sincronizacion"]
+            }
+          }
+        },
+        {
+          "name": "Crear mision RACHA",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"RACHA\",\n  \"nombre\": \"Racha inicial\",\n  \"descripcion\": \"Donar durante 3 meses consecutivos\",\n  \"categoria\": \"COLABORADOR\",\n  \"orden\": 1,\n  \"objetivo\": 3,\n  \"activa\": true,\n  \"insignia\": {\n    \"nombre\": \"Constancia I\",\n    \"descripcion\": \"Completo la primera racha\",\n    \"imagenBaseUrl\": \"https://example.com/insignias/constancia-1.png\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{incentivosBaseUrl}}/misiones",
+              "host": ["{{incentivosBaseUrl}}"],
+              "path": ["misiones"]
+            }
+          }
+        },
+        {
+          "name": "Crear mision COMPLETITUD",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"COMPLETITUD\",\n  \"nombre\": \"Explorador solidario\",\n  \"descripcion\": \"Donar en 3 categorias distintas\",\n  \"categoria\": \"COLABORADOR\",\n  \"orden\": 2,\n  \"objetivo\": 3,\n  \"activa\": true,\n  \"insignia\": {\n    \"nombre\": \"Diversidad I\",\n    \"descripcion\": \"Completo donaciones en distintas categorias\",\n    \"imagenBaseUrl\": \"https://example.com/insignias/diversidad-1.png\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{incentivosBaseUrl}}/misiones",
+              "host": ["{{incentivosBaseUrl}}"],
+              "path": ["misiones"]
+            }
+          }
+        },
+        {
+          "name": "Crear mision HABIL_DONADOR",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"HABIL_DONADOR\",\n  \"nombre\": \"Donacion destacada\",\n  \"descripcion\": \"Realizar una donacion que supere una cantidad objetivo\",\n  \"categoria\": \"SOSTENEDOR\",\n  \"orden\": 1,\n  \"objetivo\": 1,\n  \"activa\": true,\n  \"insignia\": {\n    \"nombre\": \"Impacto I\",\n    \"descripcion\": \"Realizo una donacion destacada\",\n    \"imagenBaseUrl\": \"https://example.com/insignias/impacto-1.png\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{incentivosBaseUrl}}/misiones",
+              "host": ["{{incentivosBaseUrl}}"],
+              "path": ["misiones"]
+            }
+          }
+        },
+        {
+          "name": "Crear mision DONACIONES_EXITOSAS",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"DONACIONES_EXITOSAS\",\n  \"nombre\": \"Entrega efectiva\",\n  \"descripcion\": \"Lograr 2 donaciones recibidas exitosamente\",\n  \"categoria\": \"TRANSFORMADOR\",\n  \"orden\": 1,\n  \"objetivo\": 2,\n  \"activa\": true,\n  \"insignia\": {\n    \"nombre\": \"Entrega I\",\n    \"descripcion\": \"Alcanzo multiples entregas exitosas\",\n    \"imagenBaseUrl\": \"https://example.com/insignias/entrega-1.png\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{incentivosBaseUrl}}/misiones",
+              "host": ["{{incentivosBaseUrl}}"],
+              "path": ["misiones"]
+            }
+          }
+        },
+        {
+          "name": "Obtener catalogo de misiones",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{incentivosBaseUrl}}/misiones",
+              "host": ["{{incentivosBaseUrl}}"],
+              "path": ["misiones"]
+            }
+          }
+        },
+        {
           "name": "Obtener metricas por donante",
           "request": {
             "method": "GET",

@@ -10,6 +10,7 @@ import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.domain.mision.Mision;
 import ar.edu.utn.frba.domain.mision.ProgresoMision;
 import ar.edu.utn.frba.repository.DonanteRepository;
+import ar.edu.utn.frba.repository.MisionRepository;
 import ar.edu.utn.frba.service.perfil.imp.DonanteServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -22,11 +23,13 @@ public class DonanteServiceImplTest {
     @Test
     public void deberiaNotificarDonanteCuandoCambiaDeCategoria() {
         DonanteRepository repository = mock(DonanteRepository.class);
+        MisionRepository misionRepository = mock(MisionRepository.class);
         NotificacionClient notificacionClient = mock(NotificacionClient.class);
 
         DonanteServiceImpl service = new DonanteServiceImpl(
                 repository,
-                notificacionClient
+                notificacionClient,
+                misionRepository
         );
 
         Donante donante = new Donante();

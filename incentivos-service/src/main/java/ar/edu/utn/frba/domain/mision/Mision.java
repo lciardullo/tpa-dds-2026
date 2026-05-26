@@ -4,8 +4,10 @@ import ar.edu.utn.frba.domain.DonacionProcesada;
 import ar.edu.utn.frba.domain.enumeracion.CategoriaDonante;
 import ar.edu.utn.frba.domain.insignia.Insignia;
 import lombok.Getter;
+import lombok.Setter;
 
 @Getter
+@Setter
 public abstract class Mision {
 
     protected Long id;

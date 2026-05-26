@@ -5,28 +5,36 @@ import ar.edu.utn.frba.client.notificacion.NotificationCreateRequest;
 import ar.edu.utn.frba.domain.DonacionProcesada;
 import ar.edu.utn.frba.domain.Donante;
 import ar.edu.utn.frba.domain.enumeracion.CategoriaDonante;
+import ar.edu.utn.frba.domain.enumeracion.EstadoProgresoMision;
 import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
+import ar.edu.utn.frba.domain.mision.Mision;
+import ar.edu.utn.frba.domain.mision.ProgresoMision;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.repository.DonanteRepository;
+import ar.edu.utn.frba.repository.MisionRepository;
 import ar.edu.utn.frba.service.perfil.DonanteService;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Service
 public class DonanteServiceImpl implements DonanteService {
 
     private final DonanteRepository repository;
     private final NotificacionClient notificacionClient;
+    private final MisionRepository misionRepository;
 
     public DonanteServiceImpl(
             DonanteRepository repository,
-            NotificacionClient notificacionClient
+            NotificacionClient notificacionClient,
+            MisionRepository misionRepository
     ) {
         this.repository = repository;
         this.notificacionClient = notificacionClient;
+        this.misionRepository = misionRepository;
     }
 
     @Async
@@ -96,8 +104,33 @@ public class DonanteServiceImpl implements DonanteService {
         if (perfil.getImpactoAcumulado() == null) {
             perfil.setImpactoAcumulado(BigDecimal.ZERO);
         }
+        asignarMisionesActivasFaltantes(perfil);
 
         repository.save(perfil);
+    }
+
+    private void asignarMisionesActivasFaltantes(Donante perfil) {
+        misionRepository.findAll().stream()
+                .filter(mision -> Boolean.TRUE.equals(mision.getActiva()))
+                .filter(mision -> !donanteYaTieneMision(perfil, mision))
+                .map(this::crearProgresoInicial)
+                .forEach(progreso -> perfil.getProgresosMisiones().add(progreso));
+    }
+
+    private boolean donanteYaTieneMision(Donante perfil, Mision mision) {
+        return perfil.getProgresosMisiones().stream()
+                .map(ProgresoMision::getMision)
+                .anyMatch(misionExistente -> misionExistente != null && misionExistente.getId().equals(mision.getId()));
+    }
+
+    private ProgresoMision crearProgresoInicial(Mision mision) {
+        ProgresoMision progreso = new ProgresoMision();
+        progreso.setMision(mision);
+        progreso.setObjetivo(mision.getObjetivo());
+        progreso.setValorActual(0);
+        progreso.setEstado(EstadoProgresoMision.EN_PROGRESO);
+        progreso.setIniciadaEn(LocalDateTime.now());
+        return progreso;
     }
 
     private NotificationCreateRequest

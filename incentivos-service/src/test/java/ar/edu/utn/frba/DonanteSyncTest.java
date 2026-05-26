@@ -5,6 +5,7 @@ import ar.edu.utn.frba.domain.Donante;
 import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
 import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
+import ar.edu.utn.frba.repository.imp.MisionRepositoryImp;
 import ar.edu.utn.frba.repository.imp.DonanteRepositoryImp;
 import ar.edu.utn.frba.service.perfil.imp.DonanteServiceImpl;
 import org.junit.jupiter.api.Test;
@@ -19,8 +20,9 @@ class DonanteSyncTest {
     @Test
     void deberiaSincronizarPerfilYBuscarPorDonanteIdExterno() {
         DonanteRepositoryImp repository = new DonanteRepositoryImp();
+        MisionRepositoryImp misionRepository = new MisionRepositoryImp();
         NotificacionClient notificacionClient = mock(NotificacionClient.class);
-        DonanteServiceImpl service = new DonanteServiceImpl(repository, notificacionClient);
+        DonanteServiceImpl service = new DonanteServiceImpl(repository, notificacionClient, misionRepository);
 
         service.sincronizarPerfil(
                 7L,
