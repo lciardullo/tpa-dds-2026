@@ -14,6 +14,7 @@
     { "key": "entidad_id", "value": "1" },
     { "key": "donacion_id", "value": "" },
     { "key": "donacion_segmentada_id", "value": "" },
+    { "key": "mision_id", "value": "1" },
     { "key": "next_donante_persona_id", "value": "1" },
     { "key": "next_donante_juridica_id", "value": "1" },
     { "key": "next_entidad_id", "value": "1" }
@@ -597,6 +598,17 @@
               "raw": "{{incentivosBaseUrl}}/misiones/{{donante_persona_id}}",
               "host": ["{{incentivosBaseUrl}}"],
               "path": ["misiones", "{{donante_persona_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Completar mision por donante",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{incentivosBaseUrl}}/misiones/{{donante_persona_id}}/completar/{{mision_id}}",
+              "host": ["{{incentivosBaseUrl}}"],
+              "path": ["misiones", "{{donante_persona_id}}", "completar", "{{mision_id}}"]
             }
           }
         },

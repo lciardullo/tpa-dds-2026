@@ -12,7 +12,7 @@ public class ProgresoMision {
 
     private Long id;
     private int valorActual;
-    private int objetivo;
+//        private int objetivo;
     private EstadoProgresoMision estado;
 
     private LocalDateTime iniciadaEn;
@@ -35,7 +35,7 @@ public class ProgresoMision {
         this.valorActual = 0;
     }
 
-    public int calcularRestante() {
-        return objetivo - valorActual;
-    }
+//    public int calcularRestante() {
+//        return objetivo - valorActual;
+//    }
 }
