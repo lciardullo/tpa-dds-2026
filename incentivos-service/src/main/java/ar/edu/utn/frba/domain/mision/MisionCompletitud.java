@@ -1,13 +1,7 @@
 package ar.edu.utn.frba.domain.mision;
 
 import ar.edu.utn.frba.domain.DonacionProcesada;
-
-import java.util.HashSet;
-import java.util.Set;
-
 public class MisionCompletitud extends Mision {
-
-    private final Set<String> categoriasDonadas = new HashSet<>();
 
     @Override
     public void actualizarProgreso(
@@ -15,12 +9,12 @@ public class MisionCompletitud extends Mision {
             DonacionProcesada donacion
     ) {
 
-        categoriasDonadas.add(
+        progreso.getCategoriasDonadas().add(
                 donacion.getCategoriaDonacion()
         );
 
         progreso.setValorActual(
-                categoriasDonadas.size()
+                progreso.getCategoriasDonadas().size()
         );
 
         if (fueCumplida(progreso)) {

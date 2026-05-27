@@ -646,6 +646,17 @@
           }
         },
         {
+          "name": "Obtener top tres ranking mensual",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{incentivosBaseUrl}}/rankings/mensual/2026/5/top-tres",
+              "host": ["{{incentivosBaseUrl}}"],
+              "path": ["rankings", "mensual", "2026", "5", "top-tres"]
+            }
+          }
+        },
+        {
           "name": "Generar ranking historico",
           "request": {
             "method": "POST",

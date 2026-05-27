@@ -2,7 +2,8 @@ package ar.edu.utn.frba.domain.mision;
 
 import ar.edu.utn.frba.domain.DonacionProcesada;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.YearMonth;
 
 public class MisionRacha extends Mision {
 
@@ -11,37 +12,38 @@ public class MisionRacha extends Mision {
             ProgresoMision progreso,
             DonacionProcesada donacion
     ) {
+        LocalDateTime fechaDonacion = donacion.getFechaDonacion() != null
+                ? donacion.getFechaDonacion()
+                : LocalDateTime.now();
+        YearMonth periodoActual = YearMonth.from(fechaDonacion);
 
         if (progreso.getUltimaActualizacion() == null) {
 
-            progreso.incrementar();
+            progreso.incrementar(fechaDonacion);
 
             if (fueCumplida(progreso)) {
-                progreso.completar();
+                progreso.completar(fechaDonacion);
             }
 
             return;
         }
 
-        LocalDate ultima =
-                progreso.getUltimaActualizacion().toLocalDate();
+        YearMonth ultimoPeriodo =
+                YearMonth.from(progreso.getUltimaActualizacion());
 
-        LocalDate actual =
-                donacion.getFechaDonacion().toLocalDate();
+        if (ultimoPeriodo.equals(periodoActual.minusMonths(1))
+                || ultimoPeriodo.equals(periodoActual)) {
 
-        if (ultima.plusMonths(1).getMonth() == actual.getMonth()
-                || ultima.getMonth() == actual.getMonth()) {
-
-            progreso.incrementar();
+            progreso.incrementar(fechaDonacion);
 
             if (fueCumplida(progreso)) {
-                progreso.completar();
+                progreso.completar(fechaDonacion);
             }
 
         } else {
 
             progreso.resetear();
-            progreso.incrementar();
+            progreso.incrementar(fechaDonacion);
         }
     }
 }

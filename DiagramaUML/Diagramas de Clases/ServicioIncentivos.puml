@@ -50,16 +50,17 @@ class Donante {
   - int totalDonacionesHistoricas
   - int totalOrganizacionesAyudadas
   - int totalMisionesCumplidas
-  - Decimal impactoAcumulado
-  - DateTime ultimaActualizacion
+  - BigDecimal impactoAcumulado
+  - LocalDateTime ultimaActualizacion
 
   - List<DonacionProcesada> donaciones
+  - List<MetricaPeriodoDonante> metricasPeriodo
   - List<ProgresoMision> progresosMisiones
   - List<InsigniaObtenida> insigniasObtenidas
 
   + actualizarAnalitica(donacion)
   + verificarMisionesCompletadas()
-  + actualizarCategoria()
+  + recalcularCategoria()
   + obtenerMisionActual()
 }
 
@@ -75,9 +76,9 @@ class DonacionProcesada {
   - Long organizacionId
   - String categoriaDonacion
   - int cantidadBienes
-  - Decimal valorEstimado
+  - BigDecimal valorEstimado
   - EstadoDonacion estado
-  - DateTime fechaDonacion
+  - LocalDateTime fechaDonacion
 }
 
 class MetricaPeriodoDonante {
@@ -87,14 +88,14 @@ class MetricaPeriodoDonante {
   - int cantidadOrganizacionesAyudadas
   - int cantidadCategoriasDonadas
   - int cantidadBienesDonados
-  - Decimal impactoGenerado
+  - BigDecimal impactoGenerado
 }
 
 class Periodo {
   - int anio
   - int mes
-  - Date fechaInicio
-  - Date fechaFin
+  - LocalDate fechaInicio
+  - LocalDate fechaFin
 }
 
 abstract class Mision {
@@ -113,9 +114,7 @@ abstract class Mision {
 
 class MisionRacha
 
-class MisionCompletitud {
-  - Set<String> categoriasDonadas
-}
+class MisionCompletitud
 
 class MisionHabilDonador
 
@@ -126,13 +125,16 @@ class ProgresoMision {
   - int valorActual
   - int objetivo
   - EstadoProgresoMision estado
-  - DateTime iniciadaEn
-  - DateTime completadaEn
-  - DateTime ultimaActualizacion
+  - LocalDateTime iniciadaEn
+  - LocalDateTime completadaEn
+  - LocalDateTime ultimaActualizacion
+  - Set<String> categoriasDonadas
   - Mision mision
 
   + incrementar()
+  + incrementar(fechaActualizacion)
   + completar()
+  + completar(fechaCompletada)
   + resetear()
   + calcularRestante()
 }
@@ -147,7 +149,7 @@ class Insignia {
 class InsigniaObtenida {
   - Long id
   - Boolean visible
-  - DateTime obtenidaEn
+  - LocalDateTime obtenidaEn
   - Insignia insignia
 
   + hacerVisible()
@@ -160,18 +162,22 @@ class PublicacionInsignia {
   - String imagenGeneradaUrl
   - String redSocial
   - EstadoPublicacion estado
-  - DateTime creadaEn
-  - DateTime publicadaEn
+  - LocalDateTime creadaEn
+  - LocalDateTime publicadaEn
 
   + marcarProcesando()
   + marcarPublicada()
   + marcarFallida()
 }
 
+class PublicacionAutomaticaService {
+  + publicarInsignia(usuario, insignia)
+}
+
 class RankingDonantes {
   - Long id
   - Periodo periodo
-  - DateTime generadoEn
+  - LocalDateTime generadoEn
   - List<PosicionRanking> posiciones
 
   + obtenerTopTres()
@@ -191,6 +197,14 @@ note right of PosicionRanking
   asociacion directa con Donante.
   Solo guarda donanteId y un
   snapshot de datos para el cierre.
+end note
+
+note right of PublicacionInsignia
+  La publicacion de insignias se
+  mantiene modelada en el dominio.
+  Hoy la automatizacion efectiva
+  esta representada por
+  PublicacionAutomaticaService.
 end note
 
 Donante *-- DonacionProcesada
@@ -220,6 +234,8 @@ ProgresoMision --> Mision
 
 InsigniaObtenida --> Insignia
 PublicacionInsignia --> EstadoPublicacion
+PublicacionAutomaticaService ..> PublicacionInsignia
+PublicacionAutomaticaService ..> Insignia
 
 RankingDonantes *-- PosicionRanking
 RankingDonantes --> Periodo
