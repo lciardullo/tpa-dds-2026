@@ -1,0 +1,62 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "publicar-insignia",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "76ca9b1d-f751-428b-bad3-a30fd2891df4",
+      "name": "Webhook",
+      "webhookId": "c6207230-1528-40b7-846e-e5c8c0af909f"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"ok\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        208,
+        0
+      ],
+      "id": "2e21796f-99e9-4738-bef6-d5e35dc0552e",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d84ec706-fcf1-45e9-bc97-5e90a23b8792",
+  "meta": {
+    "instanceId": "47bf154a619a07d40950c2da6a85b8592c77790421c49c530934055e61a4dbbe"
+  },
+  "id": "PlmmfGxlBSwpQJ6x",
+  "tags": []
+}
