@@ -144,17 +144,17 @@ class InsigniaObtenida {
   + ocultar()
 }
 
-class RankingMensualDonantes {
+class RankingDonantes {
   - Long id
   - Periodo periodo
   - DateTime generadoEn
 
-  - List<PosicionRankingMensual> posiciones
+  - List<PosicionRanking> posiciones
 
   + obtenerTopTres()
 }
 
-class PosicionRankingMensual {
+class PosicionRanking {
   - Long id
   - int posicion
   - Long donanteId
@@ -163,22 +163,7 @@ class PosicionRankingMensual {
   - CategoriaDonante categoriaAlCierre
 }
 
-class RankingDonantesActivos {
-  - Long id
-  - Periodo periodo
-  - DateTime generadoEn
 
-  - List<PosicionRankingActivo> posiciones
-}
-
-class PosicionRankingActivo {
-  - Long id
-  - int posicion
-  - Long donanteId
-  - String nombreUsuario
-  - int totalDonaciones
-  - Decimal impactoAcumulado
-}
 
 class PublicacionInsignia {
   - Long id
@@ -222,12 +207,11 @@ InsigniaObtenida --> PublicacionInsignia
 
 PublicacionInsignia --> EstadoPublicacion
 
-RankingMensualDonantes *-- PosicionRankingMensual
-RankingMensualDonantes --> Periodo
+RankingDonantes *-- PosicionRanking
+RankingDonantes --> Periodo
 
-RankingDonantesActivos *-- PosicionRankingActivo
-RankingDonantesActivos --> Periodo
 
-PosicionRankingMensual --> CategoriaDonante
+
+PosicionRanking --> CategoriaDonante
 
 @enduml

@@ -126,7 +126,6 @@ public class DonanteServiceImpl implements DonanteService {
     private ProgresoMision crearProgresoInicial(Mision mision) {
         ProgresoMision progreso = new ProgresoMision();
         progreso.setMision(mision);
-        progreso.setObjetivo(mision.getObjetivo());
         progreso.setValorActual(0);
         progreso.setEstado(EstadoProgresoMision.EN_PROGRESO);
         progreso.setIniciadaEn(LocalDateTime.now());

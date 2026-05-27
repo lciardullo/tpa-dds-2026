@@ -622,6 +622,50 @@
               "path": ["insignias", "{{donante_persona_id}}"]
             }
           }
+        },
+        {
+          "name": "Generar ranking mensual",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{incentivosBaseUrl}}/rankings/mensual/2026/5",
+              "host": ["{{incentivosBaseUrl}}"],
+              "path": ["rankings", "mensual", "2026", "5"]
+            }
+          }
+        },
+        {
+          "name": "Obtener ranking mensual",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{incentivosBaseUrl}}/rankings/mensual/2026/5",
+              "host": ["{{incentivosBaseUrl}}"],
+              "path": ["rankings", "mensual", "2026", "5"]
+            }
+          }
+        },
+        {
+          "name": "Generar ranking historico",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{incentivosBaseUrl}}/rankings/historico",
+              "host": ["{{incentivosBaseUrl}}"],
+              "path": ["rankings", "historico"]
+            }
+          }
+        },
+        {
+          "name": "Obtener ranking historico",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{incentivosBaseUrl}}/rankings/historico",
+              "host": ["{{incentivosBaseUrl}}"],
+              "path": ["rankings", "historico"]
+            }
+          }
         }
       ]
     }

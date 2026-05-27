@@ -23,6 +23,11 @@ public class DonanteRepositoryImp implements DonanteRepository {
     }
 
     @Override
+    public List<Donante> findAll() {
+        return new ArrayList<>(donantes);
+    }
+
+    @Override
     public Donante save(Donante donante) {
         if (donante.getId() == null) {
             donante.setId(generadorId.siguiente());

@@ -8,14 +8,23 @@ import java.util.List;
 
 @Getter
 @Setter
-public class RankingMensualDonantes {
+public class RankingDonantes {
 
     private Long id;
     private Periodo periodo;
     private LocalDateTime generadoEn;
-    private List<PosicionRankingMensual> posiciones;
+    private List<PosicionRanking> posiciones;
 
-    public List<PosicionRankingMensual> obtenerTopTres() {
+    public RankingDonantes() {
+    }
+
+    public RankingDonantes(Periodo periodo, LocalDateTime generadoEn, List<PosicionRanking> posiciones) {
+        this.periodo = periodo;
+        this.generadoEn = generadoEn;
+        this.posiciones = posiciones;
+    }
+
+    public List<PosicionRanking> obtenerTopTres() {
 
         if (this.posiciones == null) {
             return List.of();
