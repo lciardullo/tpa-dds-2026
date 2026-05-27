@@ -33,29 +33,42 @@ enum EstadoPublicacion {
   FALLIDA
 }
 
-class PerfilIncentivosDonante {
+enum TipoMedio {
+  EMAIL
+  TELEFONO
+  WHATSAPP
+}
+
+class Donante {
   - Long id
   - Long donanteId
-  - String nombreUsuario
   - TipoDonante tipoDonante
   - CategoriaDonante categoriaActual
+  - MedioContacto medioPreferido
+  - String nombre
+
   - int totalDonacionesHistoricas
   - int totalOrganizacionesAyudadas
   - int totalMisionesCumplidas
   - Decimal impactoAcumulado
   - DateTime ultimaActualizacion
 
-  - List<EventoDonacion> donaciones
-  - List<MetricaPeriodoDonante> metricasPeriodo
+  - List<DonacionProcesada> donaciones
   - List<ProgresoMision> progresosMisiones
   - List<InsigniaObtenida> insigniasObtenidas
 
-  + actualizarAnalitica(evento)
+  + actualizarAnalitica(donacion)
+  + verificarMisionesCompletadas()
   + actualizarCategoria()
   + obtenerMisionActual()
 }
 
-class EventoDonacion {
+class MedioContacto {
+  - TipoMedio tipo
+  - String valor
+}
+
+class DonacionProcesada {
   - Long id
   - Long donacionId
   - Long donanteId
@@ -92,26 +105,21 @@ abstract class Mision {
   - int orden
   - int objetivo
   - Boolean activa
+  - Insignia insignia
 
   + actualizarProgreso(progreso, donacion)
   + fueCumplida(progreso)
 }
 
-class MisionRacha {
-  - int mesesConsecutivos
-}
+class MisionRacha
 
 class MisionCompletitud {
-  - int categoriasObjetivo
+  - Set<String> categoriasDonadas
 }
 
-class MisionHabilDonador {
-  - int cantidadBienesObjetivo
-}
+class MisionHabilDonador
 
-class MisionDonacionesExitosas {
-  - int donacionesExitosasObjetivo
-}
+class MisionDonacionesExitosas
 
 class ProgresoMision {
   - Long id
@@ -121,8 +129,9 @@ class ProgresoMision {
   - DateTime iniciadaEn
   - DateTime completadaEn
   - DateTime ultimaActualizacion
+  - Mision mision
 
-  + actualizarConDonacion(donacion)
+  + incrementar()
   + completar()
   + resetear()
   + calcularRestante()
@@ -139,31 +148,11 @@ class InsigniaObtenida {
   - Long id
   - Boolean visible
   - DateTime obtenidaEn
+  - Insignia insignia
 
   + hacerVisible()
   + ocultar()
 }
-
-class RankingDonantes {
-  - Long id
-  - Periodo periodo
-  - DateTime generadoEn
-
-  - List<PosicionRanking> posiciones
-
-  + obtenerTopTres()
-}
-
-class PosicionRanking {
-  - Long id
-  - int posicion
-  - Long donanteId
-  - String nombreUsuario
-  - int misionesCumplidasEnPeriodo
-  - CategoriaDonante categoriaAlCierre
-}
-
-
 
 class PublicacionInsignia {
   - Long id
@@ -179,15 +168,42 @@ class PublicacionInsignia {
   + marcarFallida()
 }
 
-PerfilIncentivosDonante *-- EventoDonacion
-PerfilIncentivosDonante *-- MetricaPeriodoDonante
-PerfilIncentivosDonante *-- ProgresoMision
-PerfilIncentivosDonante *-- InsigniaObtenida
+class RankingDonantes {
+  - Long id
+  - Periodo periodo
+  - DateTime generadoEn
+  - List<PosicionRanking> posiciones
 
-PerfilIncentivosDonante --> TipoDonante
-PerfilIncentivosDonante --> CategoriaDonante
+  + obtenerTopTres()
+}
 
-EventoDonacion --> EstadoDonacion
+class PosicionRanking {
+  - Long id
+  - int posicion
+  - Long donanteId
+  - String nombreUsuario
+  - int misionesCumplidasEnPeriodo
+  - CategoriaDonante categoriaAlCierre
+}
+
+note right of PosicionRanking
+  El ranking no mantiene una
+  asociacion directa con Donante.
+  Solo guarda donanteId y un
+  snapshot de datos para el cierre.
+end note
+
+Donante *-- DonacionProcesada
+Donante *-- MetricaPeriodoDonante
+Donante *-- ProgresoMision
+Donante *-- InsigniaObtenida
+Donante o-- MedioContacto
+
+Donante --> TipoDonante
+Donante --> CategoriaDonante
+
+MedioContacto --> TipoMedio
+DonacionProcesada --> EstadoDonacion
 
 MetricaPeriodoDonante --> Periodo
 
@@ -203,15 +219,10 @@ ProgresoMision --> EstadoProgresoMision
 ProgresoMision --> Mision
 
 InsigniaObtenida --> Insignia
-InsigniaObtenida --> PublicacionInsignia
-
 PublicacionInsignia --> EstadoPublicacion
 
 RankingDonantes *-- PosicionRanking
 RankingDonantes --> Periodo
-
-
-
 PosicionRanking --> CategoriaDonante
 
 @enduml

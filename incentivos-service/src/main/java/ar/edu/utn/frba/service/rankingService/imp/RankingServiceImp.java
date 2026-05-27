@@ -95,6 +95,18 @@ public class RankingServiceImp implements RankingService {
     }
 
     @Override
+    public List<PosicionRankingResponse> obtenerTopTresRankingMensual(int anio, int mes) {
+        RankingDonantes ranking = rankingRepository.findRankingMensual(anio, mes)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No se encontro ranking mensual para " + anio + "-" + mes
+                ));
+
+        return ranking.obtenerTopTres().stream()
+                .map(this::toPosicionResponse)
+                .toList();
+    }
+
+    @Override
     public RankingDonantesResponse obtenerRankingHistorico() {
         return rankingRepository.findRankingHistorico()
                 .map(this::toResponse)
@@ -165,14 +177,18 @@ public class RankingServiceImp implements RankingService {
                 ranking.getPeriodo().getFechaFin(),
                 ranking.getGeneradoEn(),
                 ranking.getPosiciones().stream()
-                        .map(posicion -> new PosicionRankingResponse(
-                                posicion.getDonanteId(),
-                                posicion.getNombreUsuario(),
-                                posicion.getPosicion(),
-                                posicion.getMisionesCumplidasEnPeriodo(),
-                                posicion.getCategoriaAlCierre()
-                        ))
+                        .map(this::toPosicionResponse)
                         .toList()
+        );
+    }
+
+    private PosicionRankingResponse toPosicionResponse(PosicionRanking posicion) {
+        return new PosicionRankingResponse(
+                posicion.getDonanteId(),
+                posicion.getNombreUsuario(),
+                posicion.getPosicion(),
+                posicion.getMisionesCumplidasEnPeriodo(),
+                posicion.getCategoriaAlCierre()
         );
     }
 }

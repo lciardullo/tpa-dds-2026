@@ -25,7 +25,6 @@ public class Donante {
 
     private MedioContacto medioPreferido;
     private String nombre;
-    private List<MedioContacto> mediosContacto = new ArrayList<>();
 
     private int totalDonacionesHistoricas;
     private int totalOrganizacionesAyudadas;
@@ -39,14 +38,6 @@ public class Donante {
             = new ArrayList<>();
 
     private List<MetricaPeriodoDonante> metricasPeriodo
-            = new ArrayList<>();
-
-    private List<ComparacionMensualDonante>
-            comparacionesMensuales
-            = new ArrayList<>();
-
-    private List<IndicadorImpacto>
-            indicadoresImpacto
             = new ArrayList<>();
 
     private List<ProgresoMision>
