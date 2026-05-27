@@ -10,6 +10,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.lang.reflect.Field;
+import java.util.Map;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 public class DominioNotificacionServiceTest {
@@ -24,12 +27,17 @@ public class DominioNotificacionServiceTest {
 
     @Test
     @DisplayName("TEST: NotiSender inicializa las estrategias para todos los medios")
-    void notiSenderInicializaLasEstrategiasParaTodosLosMedios() {
+    void notiSenderInicializaLasEstrategiasParaTodosLosMedios() throws Exception {
         NotiSender notiSender = new NotiSender();
+        Field field = NotiSender.class.getDeclaredField("estrategiasNotificacion");
+        field.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        Map<TipoMedio, IEstrategiaNotificacion> estrategias =
+                (Map<TipoMedio, IEstrategiaNotificacion>) field.get(notiSender);
 
-        assertNotNull(notiSender.getEstrategiasNotificacion().get(TipoMedio.EMAIL));
-        assertNotNull(notiSender.getEstrategiasNotificacion().get(TipoMedio.TELEFONO));
-        assertNotNull(notiSender.getEstrategiasNotificacion().get(TipoMedio.WHATSAPP));
+        assertNotNull(estrategias.get(TipoMedio.EMAIL));
+        assertNotNull(estrategias.get(TipoMedio.TELEFONO));
+        assertNotNull(estrategias.get(TipoMedio.WHATSAPP));
     }
 
     @Test
@@ -102,7 +110,7 @@ public class DominioNotificacionServiceTest {
         assertEquals("Maria", service.notificacionEnviada.getDestinatario().getNombre());
         assertSame(medio, service.notificacionEnviada.getMedio());
         assertEquals(
-                "Hola Maria, se te asigno una donacion.",
+                "Hola Maria, Tu donacion fue asignada a una entidad beneficiaria.",
                 service.notificacionEnviada.getMensaje()
         );
     }

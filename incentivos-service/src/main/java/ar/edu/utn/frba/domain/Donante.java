@@ -85,8 +85,6 @@ public class Donante {
 
         this.verificarMisionesCompletadas();
 
-        this.actualizarCategoria();
-
         this.ultimaActualizacion =
                 LocalDateTime.now();
     }
@@ -143,7 +141,7 @@ public class Donante {
         );
     }
 
-    public boolean actualizarCategoria() {
+    public boolean recalcularCategoria() {
 
         if (this.progresosMisiones == null) {
             return false;
@@ -164,12 +162,12 @@ public class Donante {
         CategoriaDonante categoriaAnterior =
                 this.categoriaActual;
 
-        if (misionesCompletadas >= 10) {
+        if (misionesCompletadas >= 3) {
 
             this.categoriaActual =
                     CategoriaDonante.TRANSFORMADOR;
 
-        } else if (misionesCompletadas >= 5) {
+        } else if (misionesCompletadas >= 2) {
 
             this.categoriaActual =
                     CategoriaDonante.SOSTENEDOR;

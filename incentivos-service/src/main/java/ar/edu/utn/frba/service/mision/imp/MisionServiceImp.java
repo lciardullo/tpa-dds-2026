@@ -51,7 +51,7 @@ public class MisionServiceImp implements MisionService {
 
         progreso.completar();
         donanteService.verificarMisionesCompletadas(donante);
-        donanteService.actualizarCategoria(donante);
+        donanteService.recalcularCategoria(donante);
         notificacionClient.crearNotificacion(toNotificationRequest(donante));
 
         return toResponse(progreso);

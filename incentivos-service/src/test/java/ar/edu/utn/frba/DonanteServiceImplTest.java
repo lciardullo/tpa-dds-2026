@@ -49,7 +49,7 @@ public class DonanteServiceImplTest {
         }
 
         boolean categoriaActualizada =
-                service.actualizarCategoria(donante);
+                service.recalcularCategoria(donante);
 
         ArgumentCaptor<NotificationCreateRequest> captor =
                 ArgumentCaptor.forClass(NotificationCreateRequest.class);
@@ -60,7 +60,7 @@ public class DonanteServiceImplTest {
         NotificationCreateRequest request = captor.getValue();
 
         assertTrue(categoriaActualizada);
-        assertTrue(donante.getCategoriaActual().name().equals("SOSTENEDOR"));
+        assertTrue(donante.getCategoriaActual().name().equals("TRANSFORMADOR"));
         assertTrue(request.tipo().equals("DONANTE_CAMBIO_CATEGORIA"));
     }
 

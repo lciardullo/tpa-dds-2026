@@ -52,7 +52,16 @@ public class DonanteServiceImpl implements DonanteService {
 
         perfil.actualizarAnalitica(donacion);
 
+        boolean categoriaActualizada =
+                perfil.recalcularCategoria();
+
         repository.save(perfil);
+
+        if (categoriaActualizada) {
+            notificacionClient.crearNotificacion(
+                    toNotificationRequest(perfil)
+            );
+        }
 
         System.out.println(
                 "Analitica actualizada correctamente"
@@ -68,9 +77,9 @@ public class DonanteServiceImpl implements DonanteService {
     }
 
     @Override
-    public boolean actualizarCategoria(Donante donante){
+    public boolean recalcularCategoria(Donante donante){
         boolean categoriaActualizada =
-                donante.actualizarCategoria();
+                donante.recalcularCategoria();
         repository.delete(donante);
         repository.save(donante);
 

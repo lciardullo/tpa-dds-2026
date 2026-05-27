@@ -8,7 +8,7 @@ import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 public interface DonanteService {
 
     void procesarDonacion(DonacionProcesada donacion);
-    boolean actualizarCategoria(Donante donante);
+    boolean recalcularCategoria(Donante donante);
     void verificarMisionesCompletadas(Donante donante);
     void sincronizarPerfil(Long donanteId, String nombre, TipoDonante tipoDonante, MedioContacto medioPreferido);
 
