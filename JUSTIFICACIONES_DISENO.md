@@ -15,8 +15,6 @@ El modulo de notificaciones se planteo con una separacion entre creacion del men
 
 La entrega del mensaje se resolvio con `NotiSender`, que delega segun `TipoMedio` a una estrategia concreta. Email usa `MailAdapter`, telefono usa `SmsAdapter` y WhatsApp usa `WhatsappAdapter`. Esta decision evita condicionales distribuidos por todo el servicio y permite agregar nuevos medios sin reescribir la logica de negocio.
 
-Tambien se agrego el evento `DONANTE_CAMBIO_CATEGORIA` dentro de `TipoNotificacion`, para cubrir un caso de incentivos que nace en otro bounded context pero se comunica por este servicio. La idea fue centralizar todos los mensajes salientes en un mismo punto, en vez de construir textos ad hoc desde cada modulo consumidor.
-
 ## Algoritmos
 
 Basamos nuestro diseño en el patrón strategy, porque podemos contar con múltiples estrategias de búsqueda de candidatos con posibilidad de incorporar nuevos algoritmos en el futuro. Este diseño nos permite abstraer cada algoritmo en una clase independiente que implementa una interfaz común. 
