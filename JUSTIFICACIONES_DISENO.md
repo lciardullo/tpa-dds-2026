@@ -19,14 +19,9 @@ Tambien se agrego el evento `DONANTE_CAMBIO_CATEGORIA` dentro de `TipoNotificaci
 
 ## Algoritmos
 
-La asignacion de donaciones se estructuro alrededor de la interfaz `AlgoritmoDeAsignacion`. Eso permite que cada criterio se implemente como una pieza independiente y reusable. Hoy existen dos algoritmos principales:
+Basamos nuestro diseño en el patrón strategy, porque podemos contar con múltiples estrategias de búsqueda de candidatos con posibilidad de incorporar nuevos algoritmos en el futuro. Este diseño nos permite abstraer cada algoritmo en una clase independiente que implementa una interfaz común. 
+También, contamos con el 'SelectorDeAsignaciones' como componente coordinador. Esta clase cuenta con una colección de algoritmos de asignación, que los combina y busca un resultado en común entre ellos. Este selector de aplicaciones puede ser ejecutado a demanda o también de forma asincrónica programada en horarios de baja carga operativa.
 
-- `AlgoritmoCompatibilidadSemantica`, que prioriza entidades cuyas necesidades coinciden con la subcategoria del bien donado.
-- `AlgoritmoPrioridadSubAtendidos`, que favorece entidades con menor nivel de cobertura o atencion reciente.
-
-Encima de esos algoritmos se definio `SelectorDeAsignaciones`, que resuelve que ejecutar segun `TipoAlgoritmoAsignacion`. Si se pide `TODOS`, corre ambos, deduplica resultados y calcula coincidencias. Si varias estrategias coinciden en una misma entidad, esa coincidencia se usa como una senal fuerte de recomendacion. Si no hay interseccion, el selector unifica candidatos para no perder cobertura.
-
-Este enfoque tiene dos ventajas de diseno. Primero, hace extensible el matchmaking: agregar un algoritmo nuevo no obliga a reescribir el resto del flujo. Segundo, permite exponer por API no solo una entidad final sugerida, sino tambien el ranking por algoritmo, lo que mejora trazabilidad y explicabilidad.
 
 ## Incentivos
 
@@ -39,3 +34,13 @@ La categoria del donante se resolvio como dato derivado y no como dato manual. `
 Cuando la categoria cambia, la capa de aplicacion persiste el nuevo estado y dispara la notificacion correspondiente. Ese corte entre dominio y aplicacion se mantuvo para que la regla de negocio quede en el agregado y los efectos laterales, como notificar, queden afuera.
 
 Ademas, el servicio implementa rankings mensuales e historicos. El ranking mensual prioriza misiones cumplidas en el periodo y usa el nombre como desempate. El ranking historico incorpora impacto acumulado como criterio adicional. Esto responde a dos objetivos distintos: medir rendimiento reciente y reconocer trayectoria sostenida.
+
+## Ciclo de vida
+
+Decidimos utilizar un patrón State, porque el comportamiento de la donación (a qué estado puede pasar y qué acciones tiene permitidas) depende estrictamente del estado en el que se encuentre actualmente. Este patrón nos permite que la transición entre estados sea automática y controlada por las propias clases de estado expertas. Al delegar la lógica de validación en cada clase concreta, evitamos el uso exesivo de ifs o switchs.
+
+
+
+
+
+
