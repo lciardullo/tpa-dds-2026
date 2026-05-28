@@ -27,16 +27,45 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        208,
+        416,
         0
       ],
       "id": "2e21796f-99e9-4738-bef6-d5e35dc0552e",
       "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://discord.com/api/webhooks/1509356146778177616/-GiLcecw1MuvIXEfqbBZKqCWAEvjeZvN412drEfYOpAznEN8LcvPu42WxPv_zE8h9o6x",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"content\": \"🏅 {{$json.body.usuario}} obtuvo la insignia: {{$json.body.insignia}}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "fecede95-4948-4260-83a8-af93e8c19dc1",
+      "name": "HTTP Request"
     }
   ],
   "pinData": {},
   "connections": {
     "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
       "main": [
         [
           {
@@ -53,7 +82,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "d84ec706-fcf1-45e9-bc97-5e90a23b8792",
+  "versionId": "0c13ba64-965f-4c27-9ab9-5a75da86f32a",
   "meta": {
     "instanceId": "47bf154a619a07d40950c2da6a85b8592c77790421c49c530934055e61a4dbbe"
   },
