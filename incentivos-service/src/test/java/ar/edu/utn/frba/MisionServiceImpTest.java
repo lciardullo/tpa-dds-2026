@@ -11,7 +11,7 @@ import ar.edu.utn.frba.domain.mision.Mision;
 import ar.edu.utn.frba.domain.mision.ProgresoMision;
 import ar.edu.utn.frba.repository.DonanteRepository;
 import ar.edu.utn.frba.service.mision.imp.MisionServiceImp;
-import ar.edu.utn.frba.service.perfil.DonanteService;
+import ar.edu.utn.frba.service.Donante.DonanteService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 

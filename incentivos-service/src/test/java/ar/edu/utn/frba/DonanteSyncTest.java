@@ -7,7 +7,7 @@ import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.repository.imp.MisionRepositoryImp;
 import ar.edu.utn.frba.repository.imp.DonanteRepositoryImp;
-import ar.edu.utn.frba.service.perfil.imp.DonanteServiceImpl;
+import ar.edu.utn.frba.service.Donante.imp.DonanteServiceImpl;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;

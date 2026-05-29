@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.service.perfil.imp;
+package ar.edu.utn.frba.service.Donante.imp;
 
 import ar.edu.utn.frba.client.notificacion.NotificacionClient;
 import ar.edu.utn.frba.client.notificacion.NotificationCreateRequest;
@@ -13,7 +13,7 @@ import ar.edu.utn.frba.domain.mision.ProgresoMision;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.repository.DonanteRepository;
 import ar.edu.utn.frba.repository.MisionRepository;
-import ar.edu.utn.frba.service.perfil.DonanteService;
+import ar.edu.utn.frba.service.Donante.DonanteService;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 

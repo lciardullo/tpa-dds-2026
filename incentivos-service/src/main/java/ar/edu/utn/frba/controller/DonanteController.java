@@ -2,7 +2,7 @@ package ar.edu.utn.frba.controller;
 
 import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
 import ar.edu.utn.frba.dto.request.DonanteSyncRequest;
-import ar.edu.utn.frba.service.perfil.DonanteService;
+import ar.edu.utn.frba.service.Donante.DonanteService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController

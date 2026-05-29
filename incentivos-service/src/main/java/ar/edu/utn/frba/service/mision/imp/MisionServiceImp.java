@@ -11,7 +11,7 @@ import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.repository.DonanteRepository;
 import ar.edu.utn.frba.service.mision.MisionService;
-import ar.edu.utn.frba.service.perfil.DonanteService;
+import ar.edu.utn.frba.service.Donante.DonanteService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
