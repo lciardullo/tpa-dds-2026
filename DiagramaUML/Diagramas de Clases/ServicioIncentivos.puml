@@ -112,13 +112,24 @@ abstract class Mision {
   + fueCumplida(progreso)
 }
 
-class MisionRacha
+class MisionRacha{
+  + actualizarProgreso(progreso, donacion)
 
-class MisionCompletitud
+}
 
-class MisionHabilDonador
+class MisionCompletitud{
+  + actualizarProgreso(progreso, donacion)
+  }
 
-class MisionDonacionesExitosas
+class MisionHabilDonador{
+  + actualizarProgreso(progreso, donacion)
+
+  }
+
+class MisionDonacionesExitosas{
+  + actualizarProgreso(progreso, donacion)
+
+}
 
 class ProgresoMision {
   - Long id
@@ -191,21 +202,6 @@ class PosicionRanking {
   - int misionesCumplidasEnPeriodo
   - CategoriaDonante categoriaAlCierre
 }
-
-note right of PosicionRanking
-  El ranking no mantiene una
-  asociacion directa con Donante.
-  Solo guarda donanteId y un
-  snapshot de datos para el cierre.
-end note
-
-note right of PublicacionInsignia
-  La publicacion de insignias se
-  mantiene modelada en el dominio.
-  Hoy la automatizacion efectiva
-  esta representada por
-  PublicacionInsigniaService.
-end note
 
 Donante *-- DonacionProcesada
 Donante *-- MetricaPeriodoDonante
