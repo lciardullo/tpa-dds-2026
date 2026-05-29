@@ -193,14 +193,17 @@ class NecesidadRecurrente{
 
 interface AlgoritmoAsignacion {
   + obtenerCandidatos(donacion: DonacionSegmentada, entidades: List<EntidadBeneficiaria>): List<ResultadoAsignacion>
+  + getTipo() : TipoAlgoritmoAsignacion
 }
 
 class AlgoritmoCompatibilidadSemantica {
 + obtenerCandidatos(donacion: DonacionSegmentada, entidades: List<EntidadBeneficiaria>): List<ResultadoAsignacion>
++ getTipo() : TipoAlgoritmoAsignacion
 }
 
 class AlgoritmoPrioridadSubAtendidos {
 + obtenerCandidatos(donacion: DonacionSegmentada, entidades: List<EntidadBeneficiaria>): List<ResultadoAsignacion>
++ getTipo() : TipoAlgoritmoAsignacion
 }
 
 class ResultadoAsignacion {
@@ -211,12 +214,20 @@ class ResultadoAsignacion {
 class SelectorDeAsignaciones{
 - algoritmos : List<AlgoritmoDeAsignacion>
 + buscarCandidatos(donacion : DonacionSegmentada, todasLasEntidades : List<EntidadBeneficiaria>)
++ ejecutarMatchmaking(algoritmoSolicitado : TipoAlgoritmoAsignacion, donacion : DonacionSegmentada, todasLasEntidades :  List<EntidadBeneficiaria>) : ResultadoEjecucionAsignacion
 }
 
+class ResultadoEjecucionAsignacion{
+- algoritmoSolicitado : TipoAlgoritmoAsignacion
+- candidatosPorAlgoritmo : Map<TipoAlgoritmoAsignacion, List<EntidadBeneficiaria>>
+- coincidencias : List<EntidadBeneficiaria>
+- candidatosParaSeleccionFinal : List<EntidadBeneficiaria>
+}
 SelectorDeAsignaciones --> "*" AlgoritmoAsignacion
 AlgoritmoCompatibilidadSemantica ..|> AlgoritmoAsignacion
 AlgoritmoPrioridadSubAtendidos ..|> AlgoritmoAsignacion
 AlgoritmoAsignacion --> ResultadoAsignacion
+SelectorDeAsignaciones ..> ResultadoEjecucionAsignacion
 
 Donacion --> Donante
 
