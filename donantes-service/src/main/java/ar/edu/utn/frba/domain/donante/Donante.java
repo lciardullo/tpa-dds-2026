@@ -42,8 +42,4 @@ public class Donante {
     public void agregarMedioContacto(MedioContacto medio) {
         this.mediosContacto.add(medio);
     }
-
-    public void cambiarDireccion(Direccion nuevaDireccion) {
-        this.direccion = nuevaDireccion;
-    }
 }

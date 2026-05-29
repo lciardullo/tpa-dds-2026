@@ -31,8 +31,4 @@ public class BienDonado {
     public BienDonado(String descripcion, Double cantidad, String fotoUrl, LocalDate fechaVencimiento, Estado estadoArticulo, UnidadMedida unidad, SubCategoria subCategoria) {
         this(descripcion, BigDecimal.valueOf(cantidad), fotoUrl, fechaVencimiento, estadoArticulo, unidad, subCategoria);
     }
-
-    public Boolean esPerecedero() {
-        return this.subCategoria.getEsPerecedero();
-    }
 }

@@ -44,6 +44,7 @@ class Donante{
 - Usuario : usuario
 - Direccion : Direccion
 + elegirMedioPreferido(TipoMedio) : Void
++ agregarMedioContacto(MedioContacto medio): void
 }
 
 class Donacion{
@@ -51,6 +52,7 @@ class Donacion{
     - donante : Donante
     - bienes : List<BienDonado>
     + agregarBien(BienDonado) : void
+    + reemplazarBienes(List<BienDonado> bienesDonados) : void
 
 }
 
@@ -93,11 +95,10 @@ class BienDonado{
     - fechaVencimiento: LocalDate
     - estado : Estado
     - foto : String
-    - cantidad : Double
+    - cantidad : BigDecimal
     - unidad : UnidadMedida
     - subCategoria : SubCategoria
     - donante : Donante
-    + getCantidad() : Double
 }
 
 class DonacionSegmentada {
@@ -260,7 +261,7 @@ BienDonado --> SubCategoria
 BienDonado --> UnidadMedida
 BienDonado --> Estado
 BienDonado --> Donante
-DonacionSegmentada --> SubCategoria
+
 DonacionSegmentada o--> "*" BienDonado
 
 SubCategoria --> Categoria
