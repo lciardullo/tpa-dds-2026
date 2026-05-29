@@ -170,7 +170,7 @@ class PublicacionInsignia {
   + marcarFallida()
 }
 
-class PublicacionAutomaticaService {
+class PublicacionInsigniaService {
   + publicarInsignia(usuario, insignia)
 }
 
@@ -204,7 +204,7 @@ note right of PublicacionInsignia
   mantiene modelada en el dominio.
   Hoy la automatizacion efectiva
   esta representada por
-  PublicacionAutomaticaService.
+  PublicacionInsigniaService.
 end note
 
 Donante *-- DonacionProcesada
@@ -234,8 +234,8 @@ ProgresoMision --> Mision
 
 InsigniaObtenida --> Insignia
 PublicacionInsignia --> EstadoPublicacion
-PublicacionAutomaticaService ..> PublicacionInsignia
-PublicacionAutomaticaService ..> Insignia
+PublicacionInsigniaService ..> PublicacionInsignia
+PublicacionInsigniaService ..> Insignia
 
 RankingDonantes *-- PosicionRanking
 RankingDonantes --> Periodo

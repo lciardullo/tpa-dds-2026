@@ -83,6 +83,30 @@ class Destinatario {
     - nombre : String
 }
 
+class TwilioHelper{
+- initialized : Boolean
++ init()
++ createSmsMessage() : MessageCreator
++ createWhatsappMessage() : MessageCreator
++ getPhoneNumber() : String
++ getWhatsappNumber() : String
++ asWhatsappAddress() : String
+}
+
+class SpringMailHelper{
+- mailSender : SpringMailHelper
++ init()
++ createMailMessage() : SimpleMailMessage
++ send()
++ getFromAddress() : String
++ getSubject() : String
++ getOrDefault() : String
+}
+WhatsappAdapter-->TwilioHelper
+SmsAdapter-->TwilioHelper
+
+MailAdapter-->SpringMailHelper
+
 NotiSender --> IEstrategiaNotificacion
 NotiSender ..> Notificacion
 
