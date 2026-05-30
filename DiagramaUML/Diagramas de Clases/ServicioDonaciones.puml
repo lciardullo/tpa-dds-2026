@@ -7,12 +7,6 @@ enum GENERO{
     BINARIO
 }
 
-enum TIPODONANTE{
-    JURIDICA
-    PERSONA
-}
-
-
 enum TIPOASOCIACION{
     GUBERNAMENTAL
     ONG
@@ -20,56 +14,74 @@ enum TIPOASOCIACION{
     INSTITUCION
 }
 
-enum ESTADO{
-    USADO
+enum Estado{
     NUEVO
+    USADO
 }
 enum UnidadMedida{
     KG
     LITRO
+    UNIDADES
+}
+
+enum Frecuencia{
+    DIARIO,
+    SEMANAL,
+    MENSUAL,
+    ANUAL
+}
+
+enum TipoMedio {
+    EMAIL
+    TELEFONO
+    WHATSAPP
 }
 
 class Donante{
 - tipoDonante : TIPODONANTE
-- medioPreferido : MedioContacto
-}
-abstract class MedioContacto {
-    - valor : String
+- medioPreferido : TipoMedio
+- mediosContacto : list<MedioContacto>
+- Usuario : usuario
+- Direccion : Direccion
++ elegirMedioPreferido(TipoMedio) : Void
++ agregarMedioContacto(MedioContacto medio): void
 }
 
 class Donacion{
     - descripcion : String
-    - bienesDonados : BienDonado[]
+    - donante : Donante
+    - bienes : List<BienDonado>
     + agregarBien(BienDonado) : void
+    + reemplazarBienes(List<BienDonado> bienesDonados) : void
 
 }
+
+class Segmentador{
+    + segmentarDonacion(donacion : Donacion) : List<DonacionSegmentada>
+}
+
 class DonantePersona{
     - nombre : String
     - apellido : String
-    - edad : int
+    - edad : Date
     - numeroDocumento : string
     - genero : GENERO
-    - direccion : Direccion
-    - medioPreferido : MedioContacto
-    - usuario : Usuario
-    - mediosContacto : MedioContacto[]
-
+    - Donante : donante
 }
 
 class DonantePersonaJuridica{
     - razonSocial : String
     - tipo : TIPOASOCIACION
-    - rubro : String
-    - usuario : Usuario
-    - mediosContacto : MedioContacto[]
+    - rubro : Rubro
+    - Donante : donante
 }
 
+class Rubro{
+    nombreRubro : String
+}
 class Representante{
     - nombre : String
 }
-class Email
-class Telefono
-class WhatsApp
 
 class Direccion {
     - calle : String
@@ -80,88 +92,193 @@ class Direccion {
 
 class BienDonado{
     - descripcion : String
-    - cantidad : Decimal
-    - fotoUrl : String
-    - fechaVencimiento: Date
-    - estadoArticulo : ESTADO
+    - fechaVencimiento: LocalDate
+    - estado : Estado
+    - foto : String
+    - cantidad : BigDecimal
     - unidad : UnidadMedida
-    + esPercedero()
+    - subCategoria : SubCategoria
+    - donante : Donante
 }
 
 class DonacionSegmentada {
-    - descripcion : String
-    - cantidad : Decimal
-    - fechaVencimiento: Date
-    - estadoArticulo : ESTADO
-    - cantidad : int
-    - unidad : UnidadMedida
+    - bien : BienDonado
+    - historialDeEstados : HistorialDeEstado[]
+    - fechaDeAsignacion : Date
+    - listaCandidatos : List<EntidadBeneficiaria>
+    + obtenerCantidadTotal() : Double
+    + transicionarA(EstadoDonacion nuevoEstado, String justificacion) : void
+    + getEstadoActual() : EstadoDonacion
+    + asignar() : void
+    + planificarRuta(): void
+    + ponerEnTraslado() : void
+    + marcarEntregada() : void
+    + fallarEntrega(String justificacion): void
+    + marcarVencida() : void
 }
+
+class HistorialDeEstado {
+  - fechaHora : LocalDateTime
+  - estadoDonacion : EstadoDonacion
+  - justificacion : String
+}
+
+interface EstadoDonacion{
+    + asignar(donacion: DonacionSegmentada) : void
+    + planificarRuta(donacion: DonacionSegmentada) : void
+    + ponerEnTraslado(donacion: DonacionSegmentada) : void
+    + marcarEntregada(donacion: DonacionSegmentada) : void
+    + fallarEntrega(donacion: DonacionSegmentada, justificacion: String) : void
+    + marcarVencida(donacion: DonacionSegmentada) : void
+    + volverADeposito(donacion: DonacionSegmentada) : void
+}
+class EnDeposito
+class Asignada
+class ListaParaEntregar
+class EnTraslado
+class Entregada
+class EntregaFallida
+class Vencida
+
 
 class Categoria{
     - nombre : String
-    - subCategoria : SubCategoria[]
-    + agregarSubCategoria (SubCategoria) : Void
+    - requiereVencimiento : Boolean
+    - requiereEstado : Boolean
+    + esPerecedero() : Boolean
 }
 
 class SubCategoria{
     - nombre : String
-    - requiereEstado : Boolean
-    - esPerecedero  : Boolean
+    - categoria : Categoria
+    + setNombre(nombre : String) : void
+    + getCategoria() : Categoria
 }
+
+class MedioContacto {
+    - tipo : TipoMedio
+    - valor : String
+}
+
 
 class EntidadBeneficiaria{
     - razonSocial : String
     - direccion : Direccion
     - telefono : Telefono
-    - mails: Email[]
-    - necesidades : Necesidad[]
-    + agregarNecesidad(Necesidad)
+    - mails : List<Email>
+    - donacionesAsignadas : List<DonacionSegmentada>
+    - necesidades : List<Necesidad>
+    + agregarEmails(mails : Emails ...) : void
+    + agregarNecesidades(necesidades : Necesidad ...) : void
+    + confirmarRecepcion(donacion : BienDonado, fotos List<String>) : void
 }
 
-class Necesidad{
-    - bienes : SubCategoria[]
+abstract class Necesidad{
+    - subCategoria : SubCategoria
     - descripcion : String
-    - esExtraordinaria : Boolean
+    - cantRequerida : Double
+    - cantRecibida : Double
+    + registrarCantidadRecibida(bienDonado : BienDonado) : void
+    + estaSatisfecha() : Boolean
 }
 
-class ImportadorCSV {
-  +importar(archivo)
+class NecesidadExtraordinaria{
+
 }
 
-class ArchivoCSV {
-  - nombre : String
+class NecesidadRecurrente{
+    - frecuencia : Frecuencia
+    + reiniciarCiclo() : void
 }
 
-ImportadorCSV ..> ArchivoCSV
 
+interface AlgoritmoAsignacion {
+  + obtenerCandidatos(donacion: DonacionSegmentada, entidades: List<EntidadBeneficiaria>): List<ResultadoAsignacion>
+  + getTipo() : TipoAlgoritmoAsignacion
+}
 
-Donante-> Donacion
+class AlgoritmoCompatibilidadSemantica {
++ obtenerCandidatos(donacion: DonacionSegmentada, entidades: List<EntidadBeneficiaria>): List<ResultadoAsignacion>
++ getTipo() : TipoAlgoritmoAsignacion
+}
 
+class AlgoritmoPrioridadSubAtendidos {
++ obtenerCandidatos(donacion: DonacionSegmentada, entidades: List<EntidadBeneficiaria>): List<ResultadoAsignacion>
++ getTipo() : TipoAlgoritmoAsignacion
+}
 
-EntidadBeneficiaria --> Necesidad
+class ResultadoAsignacion {
+  -entidad: EntidadBeneficiaria
+  -puntuacion: BigDecimal
+}
+
+class SelectorDeAsignaciones{
+- algoritmos : List<AlgoritmoDeAsignacion>
++ buscarCandidatos(donacion : DonacionSegmentada, todasLasEntidades : List<EntidadBeneficiaria>)
++ ejecutarMatchmaking(algoritmoSolicitado : TipoAlgoritmoAsignacion, donacion : DonacionSegmentada, todasLasEntidades :  List<EntidadBeneficiaria>) : ResultadoEjecucionAsignacion
+}
+
+class ResultadoEjecucionAsignacion{
+- algoritmoSolicitado : TipoAlgoritmoAsignacion
+- candidatosPorAlgoritmo : Map<TipoAlgoritmoAsignacion, List<EntidadBeneficiaria>>
+- coincidencias : List<EntidadBeneficiaria>
+- candidatosParaSeleccionFinal : List<EntidadBeneficiaria>
+}
+SelectorDeAsignaciones --> "*" AlgoritmoAsignacion
+AlgoritmoCompatibilidadSemantica ..|> AlgoritmoAsignacion
+AlgoritmoPrioridadSubAtendidos ..|> AlgoritmoAsignacion
+AlgoritmoAsignacion --> ResultadoAsignacion
+SelectorDeAsignaciones ..> ResultadoEjecucionAsignacion
+
+Donacion --> Donante
+
+DonantePersonaJuridica o--> Rubro
+EntidadBeneficiaria --> "*" Necesidad
+EntidadBeneficiaria --> DonacionSegmentada
+Necesidad <|-- NecesidadExtraordinaria
+Necesidad <|-- NecesidadRecurrente
 Necesidad --> SubCategoria
 
-Donante --> DonantePersona
-DonantePersona --> Direccion
+NecesidadRecurrente --> Frecuencia
 
-Donante --> DonantePersonaJuridica
+Donante <-- DonantePersona
+Donante --> Direccion
 
+Donante <-- DonantePersonaJuridica
 
 Donante -> MedioContacto
 
 DonantePersonaJuridica o-- Representante
-MedioContacto <|-- Email
-MedioContacto <|-- Telefono
-MedioContacto <|-- WhatsApp
 
 
-Donacion o--> BienDonado
-Donacion --> DonacionSegmentada
+
+Donacion o--> "*" BienDonado
+Segmentador ..> Donacion
+Segmentador ..> "*" DonacionSegmentada
 
 
 BienDonado --> SubCategoria
-DonacionSegmentada --> SubCategoria
+BienDonado --> UnidadMedida
+BienDonado --> Estado
+BienDonado --> Donante
 
-Categoria o--> SubCategoria
+DonacionSegmentada o--> "*" BienDonado
 
+SubCategoria --> Categoria
+
+DonacionSegmentada *--> "*" HistorialDeEstado
+HistorialDeEstado --> EstadoDonacion
+
+EstadoDonacion <|.. EnDeposito
+EstadoDonacion <|.. Asignada
+EstadoDonacion <|.. ListaParaEntregar
+EstadoDonacion <|.. EnTraslado
+EstadoDonacion <|.. Entregada
+EstadoDonacion <|.. EntregaFallida
+EstadoDonacion <|.. Vencida
+
+MedioContacto --> TipoMedio
+DonantePersonaJuridica --> TIPOASOCIACION
+DonantePersona --> GENERO
+Donante --> TipoMedio
 @enduml

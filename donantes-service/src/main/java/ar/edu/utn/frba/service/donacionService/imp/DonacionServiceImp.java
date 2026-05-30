@@ -1,0 +1,165 @@
+package ar.edu.utn.frba.service.donacionService.imp;
+
+import ar.edu.utn.frba.domain.bien.BienDonado;
+import ar.edu.utn.frba.domain.categoria.SubCategoria;
+import ar.edu.utn.frba.domain.donacion.Donacion;
+import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
+import ar.edu.utn.frba.domain.donacion.Segmentador;
+import ar.edu.utn.frba.dtos.donacion.BienDonadoRequest;
+import ar.edu.utn.frba.dtos.donacion.BienDonadoResponse;
+import ar.edu.utn.frba.dtos.donacion.DonacionCreateRequest;
+import ar.edu.utn.frba.dtos.donacion.DonacionResponse;
+import ar.edu.utn.frba.dtos.donacion.DonacionSegmentadaResponse;
+import ar.edu.utn.frba.dtos.donacion.DonacionUpdateRequest;
+import ar.edu.utn.frba.dtos.donacion.SubCategoriaRequest;
+import ar.edu.utn.frba.dtos.donacion.SubCategoriaResponse;
+import ar.edu.utn.frba.exceptions.BusinessException;
+import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.repositories.donacion.Interface.DonacionRepository;
+import ar.edu.utn.frba.service.donacionService.Interface.DonacionService;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class DonacionServiceImp implements DonacionService {
+
+    private final DonacionRepository donacionRepository;
+
+    public DonacionServiceImp(DonacionRepository donacionRepository) {
+        this.donacionRepository = donacionRepository;
+    }
+
+    @Override
+    public List<DonacionResponse> findAll() {
+        return donacionRepository.findAll().stream().map(this::toResponse).toList();
+    }
+
+    @Override
+    public DonacionResponse findById(Long id) {
+        return toResponse(getDonacionOrThrow(id));
+    }
+
+    @Override
+    public List<DonacionSegmentadaResponse>  create(DonacionCreateRequest request) {
+        validateCreateRequest(request);
+
+        Donacion donacion = new Donacion(request.idDonante(), request.descripcion());
+        toBienesDonados(request.bienesDonados()).forEach(donacion::agregarBien);
+        donacionRepository.save(donacion);
+        List<DonacionSegmentada> segmentadas = donacionRepository.saveSegmentadas(
+                donacion.getId(),
+                Segmentador.segmentarDonacion(donacion)
+        );
+        return segmentadas.stream().map(this::toDonacionSegmentadaResponse).toList();
+    }
+
+    @Override
+    public DonacionResponse update(DonacionUpdateRequest request) {
+        validateUpdateRequest(request);
+
+        Donacion donacion = getDonacionOrThrow(request.id());
+        donacion.setDescripcion(request.descripcion());
+        donacion.reemplazarBienes(toBienesDonados(request.bienesDonados()));
+
+        donacionRepository.save(donacion);
+        donacionRepository.saveSegmentadas(donacion.getId(), Segmentador.segmentarDonacion(donacion));
+        return toResponse(donacion);
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        Donacion donacion = getDonacionOrThrow(id);
+        donacionRepository.deleteSegmentadasByDonacionId(id);
+        donacionRepository.delete(donacion);
+    }
+
+    private Donacion getDonacionOrThrow(Long id) {
+        return donacionRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontro donacion con id " + id));
+    }
+
+    private DonacionSegmentada getDonacionSegmentadaOrThrow(Long id) {
+        return donacionRepository.findSegmentadasByDonacionId(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontro donacion con id " + id));
+    }
+
+    private DonacionResponse toResponse(Donacion donacion) {
+        return new DonacionResponse(
+                donacion.getId(),
+                donacion.getDescripcion(),
+                donacion.getBienesDonados().stream().map(this::toBienDonadoResponse).toList()
+        );
+    }
+
+    private List<BienDonado> toBienesDonados(List<BienDonadoRequest> requests) {
+        if (requests == null) {
+            return List.of();
+        }
+        return requests.stream().map(this::toBienDonado).toList();
+    }
+
+    private BienDonado toBienDonado(BienDonadoRequest request) {
+        return new BienDonado(
+                request.descripcion(),
+                request.cantidad(),
+                request.fotoUrl(),
+                request.fechaVencimiento(),
+                request.estadoArticulo(),
+                request.unidad(),
+                toSubCategoria(request.subCategoria())
+        );
+    }
+
+    private BienDonadoResponse toBienDonadoResponse(BienDonado bienDonado) {
+        return new BienDonadoResponse(
+                bienDonado.getDescripcion(),
+                bienDonado.getCantidad(),
+                bienDonado.getFotoUrl(),
+                bienDonado.getFechaVencimiento(),
+                bienDonado.getEstadoArticulo(),
+                bienDonado.getUnidad(),
+                toSubCategoriaResponse(bienDonado.getSubCategoria())
+        );
+    }
+
+    private DonacionSegmentadaResponse toDonacionSegmentadaResponse(DonacionSegmentada donacionSegmentada) {
+        return new DonacionSegmentadaResponse(
+                donacionSegmentada.getId(),
+                donacionSegmentada.getIdDonacion(),
+                toBienDonadoResponse(donacionSegmentada.getBienDonado())
+        );
+    }
+
+    private SubCategoria toSubCategoria(SubCategoriaRequest request) {
+        if (request == null) {
+            return null;
+        }
+        return new SubCategoria(request.nombre(), request.requiereEstado(), request.esPerecedero());
+    }
+
+    private SubCategoriaResponse toSubCategoriaResponse(SubCategoria subCategoria) {
+        if (subCategoria == null) {
+            return null;
+        }
+        return new SubCategoriaResponse(
+                subCategoria.getNombre(),
+                subCategoria.getRequiereEstado(),
+                subCategoria.getEsPerecedero()
+        );
+    }
+
+    private void validateCreateRequest(DonacionCreateRequest request) {
+        if (request == null) throw new BusinessException("El body de la donacion es obligatorio");
+        if (request.descripcion() == null || request.descripcion().isBlank()) {
+            throw new BusinessException("La descripcion de la donacion es obligatoria");
+        }
+    }
+
+    private void validateUpdateRequest(DonacionUpdateRequest request) {
+        if (request == null) throw new BusinessException("El body de la donacion es obligatorio");
+        if (request.descripcion() == null || request.descripcion().isBlank()) {
+            throw new BusinessException("La descripcion de la donacion es obligatoria");
+        }
+    }
+}

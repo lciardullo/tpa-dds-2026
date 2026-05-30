@@ -1,0 +1,48 @@
+@startuml
+' https://plantuml.com/class-diagram
+
+
+
+
+
+interface LectorArchivo {
+    + leerFilas(path : String) : List<String[]>
+}
+
+class OpenCSVReader {
+    + leerFilas(path : String) : List<String[]>
+}
+
+class ImportadorDonantes {
+    - lectorArchivo : LectorArchivo
+    - mapper : DonanteMapper
+    + ImportadorDonantes(lectorArchivo : LectorArchivo, mapper : DonanteMapper)
+    + importar(path : String) : int
+}
+
+class DonanteMapper {
+    + mapear(fila : String[]) : Donante
+    - mapearHumana(documento : String, nombreCompleto : String, medioPreferido : MedioContacto, mediosContacto : List<MedioContacto>) : DonantePersona
+    - mapearJuridica(razonSocial : String, medioPreferido : MedioContacto, mediosContacto : List<MedioContacto>) : DonantePersonaJuridica
+    - separarNombreYApellido(nombreCompleto : String) : String[]
+    - validarFila(fila : String[]) : void
+}
+
+
+
+
+
+
+
+
+
+
+OpenCSVReader ..|> LectorArchivo
+
+ImportadorDonantes --> LectorArchivo : lee filas
+ImportadorDonantes --> DonanteMapper : mapea filas
+
+
+
+
+@enduml

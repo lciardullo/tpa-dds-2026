@@ -1,0 +1,43 @@
+@startuml
+
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam wrapWidth 220
+skinparam maxMessageSize 200
+
+title Diagrama de Componentes - DonaTrack
+
+package "Cliente" {
+  component "Postman / Navegador" as cliente
+}
+
+package "DonaTrack" {
+
+  component "donantes-service" as donantes
+  interface "API Donantes\n/api/v1/donantes\n/api/v1/donaciones\n/api/v1/asignaciones\n/api/v1/entidades" as apiDonantes
+
+  component "incentivos-service" as incentivos
+  interface "API Incentivos\n/donantes\n/misiones\n/metricas\n/insignias\n/rankings" as apiIncentivos
+
+  component "notificaciones-service" as notificaciones
+  interface "API Notificaciones\n/api/v1/notificaciones" as apiNotificaciones
+
+  database "Base de datos compartida" as db
+}
+
+cliente --> apiDonantes
+cliente --> apiIncentivos
+cliente --> apiNotificaciones
+
+donantes - apiDonantes
+incentivos - apiIncentivos
+notificaciones - apiNotificaciones
+
+donantes --> apiNotificaciones : crea notificaciones
+incentivos --> apiNotificaciones : crea notificaciones
+
+donantes --> db
+incentivos --> db
+notificaciones --> db
+
+@enduml

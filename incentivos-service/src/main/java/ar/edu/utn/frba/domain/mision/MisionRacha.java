@@ -1,0 +1,49 @@
+package ar.edu.utn.frba.domain.mision;
+
+import ar.edu.utn.frba.domain.DonacionProcesada;
+
+import java.time.LocalDateTime;
+import java.time.YearMonth;
+
+public class MisionRacha extends Mision {
+
+    @Override
+    public void actualizarProgreso(
+            ProgresoMision progreso,
+            DonacionProcesada donacion
+    ) {
+        LocalDateTime fechaDonacion = donacion.getFechaDonacion() != null
+                ? donacion.getFechaDonacion()
+                : LocalDateTime.now();
+        YearMonth periodoActual = YearMonth.from(fechaDonacion);
+
+        if (progreso.getUltimaActualizacion() == null) {
+
+            progreso.incrementar(fechaDonacion);
+
+            if (fueCumplida(progreso)) {
+                progreso.completar(fechaDonacion);
+            }
+
+            return;
+        }
+
+        YearMonth ultimoPeriodo =
+                YearMonth.from(progreso.getUltimaActualizacion());
+
+        if (ultimoPeriodo.equals(periodoActual.minusMonths(1))
+                || ultimoPeriodo.equals(periodoActual)) {
+
+            progreso.incrementar(fechaDonacion);
+
+            if (fueCumplida(progreso)) {
+                progreso.completar(fechaDonacion);
+            }
+
+        } else {
+
+            progreso.resetear();
+            progreso.incrementar(fechaDonacion);
+        }
+    }
+}

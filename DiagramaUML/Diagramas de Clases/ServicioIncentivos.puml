@@ -1,0 +1,240 @@
+@startuml
+
+skinparam classAttributeIconSize 0
+
+enum TipoDonante {
+  PERSONA_HUMANA
+  PERSONA_JURIDICA
+}
+
+enum CategoriaDonante {
+  COLABORADOR
+  SOSTENEDOR
+  TRANSFORMADOR
+}
+
+enum EstadoDonacion {
+  REGISTRADA
+  RECIBIDA_EXITOSAMENTE
+  CANCELADA
+}
+
+enum EstadoProgresoMision {
+  BLOQUEADA
+  EN_PROGRESO
+  COMPLETADA
+  PERDIDA
+}
+
+enum EstadoPublicacion {
+  PENDIENTE
+  PROCESANDO
+  PUBLICADA
+  FALLIDA
+}
+
+enum TipoMedio {
+  EMAIL
+  TELEFONO
+  WHATSAPP
+}
+
+class Donante {
+  - Long id
+  - Long donanteId
+  - TipoDonante tipoDonante
+  - CategoriaDonante categoriaActual
+  - MedioContacto medioPreferido
+  - String nombre
+
+  - int totalDonacionesHistoricas
+  - int totalOrganizacionesAyudadas
+  - int totalMisionesCumplidas
+  - BigDecimal impactoAcumulado
+  - LocalDateTime ultimaActualizacion
+
+  - List<DonacionProcesada> donaciones
+  - List<MetricaPeriodoDonante> metricasPeriodo
+  - List<ProgresoMision> progresosMisiones
+  - List<InsigniaObtenida> insigniasObtenidas
+
+  + actualizarAnalitica(donacion)
+  + verificarMisionesCompletadas()
+  + recalcularCategoria()
+  + obtenerMisionActual()
+}
+
+class MedioContacto {
+  - TipoMedio tipo
+  - String valor
+}
+
+class DonacionProcesada {
+  - Long id
+  - Long donacionId
+  - Long donanteId
+  - Long organizacionId
+  - String categoriaDonacion
+  - int cantidadBienes
+  - BigDecimal valorEstimado
+  - EstadoDonacion estado
+  - LocalDateTime fechaDonacion
+}
+
+class MetricaPeriodoDonante {
+  - Long id
+  - Periodo periodo
+  - int cantidadDonaciones
+  - int cantidadOrganizacionesAyudadas
+  - int cantidadCategoriasDonadas
+  - int cantidadBienesDonados
+  - BigDecimal impactoGenerado
+}
+
+class Periodo {
+  - int anio
+  - int mes
+  - LocalDate fechaInicio
+  - LocalDate fechaFin
+}
+
+abstract class Mision {
+  - Long id
+  - String nombre
+  - String descripcion
+  - CategoriaDonante categoria
+  - int orden
+  - int objetivo
+  - Boolean activa
+  - Insignia insignia
+
+  + actualizarProgreso(progreso, donacion)
+  + fueCumplida(progreso)
+}
+
+class MisionRacha{
+  + actualizarProgreso(progreso, donacion)
+
+}
+
+class MisionCompletitud{
+  + actualizarProgreso(progreso, donacion)
+  }
+
+class MisionHabilDonador{
+  + actualizarProgreso(progreso, donacion)
+
+  }
+
+class MisionDonacionesExitosas{
+  + actualizarProgreso(progreso, donacion)
+
+}
+
+class ProgresoMision {
+  - Long id
+  - int valorActual
+  - int objetivo
+  - EstadoProgresoMision estado
+  - LocalDateTime iniciadaEn
+  - LocalDateTime completadaEn
+  - LocalDateTime ultimaActualizacion
+  - Set<String> categoriasDonadas
+  - Mision mision
+
+  + incrementar()
+  + incrementar(fechaActualizacion)
+  + completar()
+  + completar(fechaCompletada)
+  + resetear()
+  + calcularRestante()
+}
+
+class Insignia {
+  - Long id
+  - String nombre
+  - String descripcion
+  - String imagenBaseUrl
+}
+
+class InsigniaObtenida {
+  - Long id
+  - Boolean visible
+  - LocalDateTime obtenidaEn
+  - Insignia insignia
+
+  + hacerVisible()
+  + ocultar()
+}
+
+class PublicacionInsignia {
+  - Long id
+  - String textoDescriptivo
+  - String imagenGeneradaUrl
+  - String redSocial
+  - EstadoPublicacion estado
+  - LocalDateTime creadaEn
+  - LocalDateTime publicadaEn
+
+  + marcarProcesando()
+  + marcarPublicada()
+  + marcarFallida()
+}
+
+class PublicacionInsigniaService {
+  + publicarInsignia(usuario, insignia)
+}
+
+class RankingDonantes {
+  - Long id
+  - Periodo periodo
+  - LocalDateTime generadoEn
+  - List<PosicionRanking> posiciones
+
+  + obtenerTopTres()
+}
+
+class PosicionRanking {
+  - Long id
+  - int posicion
+  - Long donanteId
+  - String nombreUsuario
+  - int misionesCumplidasEnPeriodo
+  - CategoriaDonante categoriaAlCierre
+}
+
+Donante *-- DonacionProcesada
+Donante *-- MetricaPeriodoDonante
+Donante *-- ProgresoMision
+Donante *-- InsigniaObtenida
+Donante o-- MedioContacto
+
+Donante --> TipoDonante
+Donante --> CategoriaDonante
+
+MedioContacto --> TipoMedio
+DonacionProcesada --> EstadoDonacion
+
+MetricaPeriodoDonante --> Periodo
+
+Mision <|-- MisionRacha
+Mision <|-- MisionCompletitud
+Mision <|-- MisionHabilDonador
+Mision <|-- MisionDonacionesExitosas
+
+Mision --> CategoriaDonante
+Mision --> Insignia
+
+ProgresoMision --> EstadoProgresoMision
+ProgresoMision --> Mision
+
+InsigniaObtenida --> Insignia
+PublicacionInsignia --> EstadoPublicacion
+PublicacionInsigniaService ..> PublicacionInsignia
+PublicacionInsigniaService ..> Insignia
+
+RankingDonantes *-- PosicionRanking
+RankingDonantes --> Periodo
+PosicionRanking --> CategoriaDonante
+
+@enduml
