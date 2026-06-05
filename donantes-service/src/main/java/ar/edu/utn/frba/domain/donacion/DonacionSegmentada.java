@@ -23,6 +23,7 @@ public class DonacionSegmentada {
     private List<HistorialDeEstado> historialDeEstados;
     private Date fechaAsignacion;
     private List<EntidadBeneficiaria> listaCandidatos;
+    private EstadoDonacion estadoActual;
 
 
     public DonacionSegmentada(BienDonado bienInicial, long iddonante) {
@@ -32,6 +33,7 @@ public class DonacionSegmentada {
         this.fechaAsignacion = null;
         this.listaCandidatos = null;
         this.transicionarA(new EnDeposito(), null);
+        this.estadoActual= new EnDeposito();
     }
 
 //    public boolean puedeAgruparA(BienDonado unBien) {
@@ -57,6 +59,8 @@ public class DonacionSegmentada {
 //    }
 //
     public void transicionarA(EstadoDonacion nuevoEstado, String justificacion) {
+        this.estadoActual.validarTransicion(nuevoEstado);
+        this.setEstadoActual(nuevoEstado);
         HistorialDeEstado nuevoRegistro = new HistorialDeEstado(nuevoEstado, justificacion);
         this.historialDeEstados.add(nuevoRegistro);
     }
@@ -68,7 +72,7 @@ public class DonacionSegmentada {
         return this.historialDeEstados.getLast().getEstadoDonacion();
    }
 
-    public void asignar() {
+    /*public void asignar() {
         this.getEstadoActual().asignar(this);
     }
 
@@ -90,6 +94,6 @@ public class DonacionSegmentada {
 
     public void marcarVencida() {
         this.getEstadoActual().marcarVencida(this);
-    }
+    }*/
 
 }

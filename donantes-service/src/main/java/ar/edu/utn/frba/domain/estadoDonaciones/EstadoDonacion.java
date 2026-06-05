@@ -1,30 +1,19 @@
 package ar.edu.utn.frba.domain.estadoDonaciones;
 
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
+import lombok.Getter;
+import org.jspecify.annotations.NonNull;
 
-public interface EstadoDonacion {
-    default void asignar(DonacionSegmentada donacion) {
-        throw new IllegalStateException("No se puede asignar la donación en el estado actual: " + this.getClass().getSimpleName());
-    }
+import java.util.ArrayList;
+import java.util.List;
+@Getter
+public abstract class EstadoDonacion {
+    String nombre;
+    List<EstadoDonacion> estadosFuturos = new ArrayList<>();;
 
-    default void planificarRuta(DonacionSegmentada donacion) {
-        throw new IllegalStateException("No se puede planificar ruta en el estado actual: " + this.getClass().getSimpleName());
-    }
-
-    default void ponerEnTraslado(DonacionSegmentada donacion) {
-        throw new IllegalStateException("No se puede poner en traslado en el estado actual: " + this.getClass().getSimpleName());
-    }
-
-    default void marcarEntregada(DonacionSegmentada donacion) {
-        throw new IllegalStateException("No se puede marcar como entregada en el estado actual: " + this.getClass().getSimpleName());
-    }
-
-    default void fallarEntrega(DonacionSegmentada donacion, String justificacion) {
-        throw new IllegalStateException("No se puede fallar la entrega en el estado actual: " + this.getClass().getSimpleName());
-    }
-
-    default void marcarVencida(DonacionSegmentada donacion) {
-        throw new IllegalStateException("No se puede marcar como vencida en el estado actual: " + this.getClass().getSimpleName());
+    public void validarTransicion(@NonNull EstadoDonacion nuevoEstado) {
+        if (!estadosFuturos.contains(nuevoEstado.getClass())) {
+            throw new IllegalStateException("Transición inválida desde " + this.nombre + " hacia " + nuevoEstado.getNombre());
+        }
     }
 }
-

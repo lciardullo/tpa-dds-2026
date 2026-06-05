@@ -106,15 +106,9 @@ class DonacionSegmentada {
     - historialDeEstados : HistorialDeEstado[]
     - fechaDeAsignacion : Date
     - listaCandidatos : List<EntidadBeneficiaria>
+    - estadoActual : EstadoDonacion
     + obtenerCantidadTotal() : Double
     + transicionarA(EstadoDonacion nuevoEstado, String justificacion) : void
-    + getEstadoActual() : EstadoDonacion
-    + asignar() : void
-    + planificarRuta(): void
-    + ponerEnTraslado() : void
-    + marcarEntregada() : void
-    + fallarEntrega(String justificacion): void
-    + marcarVencida() : void
 }
 
 class HistorialDeEstado {
@@ -123,22 +117,33 @@ class HistorialDeEstado {
   - justificacion : String
 }
 
-interface EstadoDonacion{
-    + asignar(donacion: DonacionSegmentada) : void
-    + planificarRuta(donacion: DonacionSegmentada) : void
-    + ponerEnTraslado(donacion: DonacionSegmentada) : void
-    + marcarEntregada(donacion: DonacionSegmentada) : void
-    + fallarEntrega(donacion: DonacionSegmentada, justificacion: String) : void
-    + marcarVencida(donacion: DonacionSegmentada) : void
-    + volverADeposito(donacion: DonacionSegmentada) : void
+abstract class  EstadoDonacion{
+    - nombre : String
+    - futurosEstados : List<EstadoDonacion>
+    + validarTransicion(nuevoEstado : EstadoDonacion) : void
 }
-class EnDeposito
-class Asignada
-class ListaParaEntregar
-class EnTraslado
-class Entregada
-class EntregaFallida
-class Vencida
+class EnDeposito{
+    + EnDeposito()
+}
+class Asignada{
+    + Asignada()
+}
+
+class ListaParaEntregar{
+    + ListaParaEntregar()
+}
+class EnTraslado{
+    + EnTraslado()
+}
+class Entregada{
+    + Entregada()
+}
+class EntregaFallida{
+    + EntregaFallida()
+}
+class Vencida{
+    + Vencida()
+}
 
 
 class Categoria{
@@ -268,14 +273,14 @@ SubCategoria --> Categoria
 
 DonacionSegmentada *--> "*" HistorialDeEstado
 HistorialDeEstado --> EstadoDonacion
-
-EstadoDonacion <|.. EnDeposito
-EstadoDonacion <|.. Asignada
-EstadoDonacion <|.. ListaParaEntregar
-EstadoDonacion <|.. EnTraslado
-EstadoDonacion <|.. Entregada
-EstadoDonacion <|.. EntregaFallida
-EstadoDonacion <|.. Vencida
+DonacionSegmentada  o-->  EstadoDonacion 
+EstadoDonacion <|-- EnDeposito
+EstadoDonacion <|-- Asignada
+EstadoDonacion <|-- ListaParaEntregar
+EstadoDonacion <|-- EnTraslado
+EstadoDonacion <|-- Entregada
+EstadoDonacion <|-- EntregaFallida
+EstadoDonacion <|-- Vencida
 
 MedioContacto --> TipoMedio
 DonantePersonaJuridica --> TIPOASOCIACION
