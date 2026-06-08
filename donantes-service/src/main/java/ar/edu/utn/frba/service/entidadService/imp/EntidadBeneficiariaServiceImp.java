@@ -125,7 +125,7 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
 
         validarAsignacionFinal(entidadBeneficiaria, donacionSegmentada);
 
-        donacionSegmentada.asignar();
+        donacionSegmentada.transicionarA(new Asignada(),null);
         donacionSegmentada.setFechaAsignacion(new Date());
         entidadBeneficiaria.agregarDonacionAsignada(donacionSegmentada);
         donacionRepository.saveSegmentadaIndividual(donacionSegmentada);

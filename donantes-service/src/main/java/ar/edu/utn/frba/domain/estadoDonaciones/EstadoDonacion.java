@@ -9,7 +9,7 @@ import java.util.List;
 @Getter
 public abstract class EstadoDonacion {
     String nombre;
-    List<EstadoDonacion> estadosFuturos = new ArrayList<>();;
+    List<Class<? extends EstadoDonacion>> estadosFuturos = new ArrayList<>();;
 
     public void validarTransicion(@NonNull EstadoDonacion nuevoEstado) {
         if (!estadosFuturos.contains(nuevoEstado.getClass())) {

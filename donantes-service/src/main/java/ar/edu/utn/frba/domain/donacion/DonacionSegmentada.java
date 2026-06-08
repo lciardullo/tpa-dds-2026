@@ -5,10 +5,12 @@ import ar.edu.utn.frba.domain.categoria.SubCategoria;
 import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
 import ar.edu.utn.frba.domain.estadoDonaciones.EnDeposito;
 import ar.edu.utn.frba.domain.estadoDonaciones.EstadoDonacion;
+import ar.edu.utn.frba.domain.estadoDonaciones.Vencida;
 import ar.edu.utn.frba.domain.historialDeEstado.HistorialDeEstado;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -32,8 +34,9 @@ public class DonacionSegmentada {
         this.idDonante = iddonante;
         this.fechaAsignacion = null;
         this.listaCandidatos = null;
+        this.estadoActual= null;
         this.transicionarA(new EnDeposito(), null);
-        this.estadoActual= new EnDeposito();
+
     }
 
 //    public boolean puedeAgruparA(BienDonado unBien) {
@@ -59,11 +62,15 @@ public class DonacionSegmentada {
 //    }
 //
     public void transicionarA(EstadoDonacion nuevoEstado, String justificacion) {
-        this.estadoActual.validarTransicion(nuevoEstado);
+        if (this.estadoActual != null) {
+            this.estadoActual.validarTransicion(nuevoEstado);
+        }
+
         this.setEstadoActual(nuevoEstado);
         HistorialDeEstado nuevoRegistro = new HistorialDeEstado(nuevoEstado, justificacion);
-        this.historialDeEstados.add(nuevoRegistro);
+        this.historialDeEstados.add(new HistorialDeEstado(nuevoEstado, justificacion));
     }
+
 
     public EstadoDonacion getEstadoActual() {
         if (this.historialDeEstados.isEmpty()) {

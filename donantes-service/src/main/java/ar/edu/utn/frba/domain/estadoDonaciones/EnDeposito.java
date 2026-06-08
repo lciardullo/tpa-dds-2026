@@ -9,6 +9,6 @@ public class EnDeposito extends EstadoDonacion {
 
     public EnDeposito() {
         this.nombre = "En Depósito";
-        this.estadosFuturos = Arrays.asList(new Asignada(), new Vencida());
+        this.estadosFuturos = Arrays.asList(Asignada.class, Vencida.class);
     }
 }

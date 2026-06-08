@@ -273,7 +273,7 @@ SubCategoria --> Categoria
 
 DonacionSegmentada *--> "*" HistorialDeEstado
 HistorialDeEstado --> EstadoDonacion
-DonacionSegmentada  o-->  EstadoDonacion 
+DonacionSegmentada  o-->  EstadoDonacion
 EstadoDonacion <|-- EnDeposito
 EstadoDonacion <|-- Asignada
 EstadoDonacion <|-- ListaParaEntregar

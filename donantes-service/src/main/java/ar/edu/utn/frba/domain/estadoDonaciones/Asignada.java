@@ -8,6 +8,6 @@ import java.util.List;
 public class Asignada extends EstadoDonacion {
     public Asignada() {
         this.nombre = "Asignada";
-        this.estadosFuturos = List.of(new ListaParaEntregar());
+        this.estadosFuturos = List.of(ListaParaEntregar.class);
     }
 }
