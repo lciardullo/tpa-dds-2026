@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.domain.donacion;
 
+import ar.edu.utn.frba.domain.asignacion.ResultadoAsignacion;
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
 import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
@@ -24,7 +25,7 @@ public class DonacionSegmentada {
     private BienDonado bienDonado;
     private List<HistorialDeEstado> historialDeEstados;
     private Date fechaAsignacion;
-    private List<EntidadBeneficiaria> listaCandidatos;
+    private List<ResultadoAsignacion> listaCandidatos;
     private EstadoDonacion estadoActual;
 
 

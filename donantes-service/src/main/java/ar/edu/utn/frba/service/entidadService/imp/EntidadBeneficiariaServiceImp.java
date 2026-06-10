@@ -164,7 +164,7 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
         }
 
         boolean entidadFormaParteDelRanking = donacionSegmentada.getListaCandidatos().stream()
-                .anyMatch(candidata -> candidata.getId().equals(entidadBeneficiaria.getId()));
+                .anyMatch(candidata -> candidata.getEntidad().getId().equals(entidadBeneficiaria.getId()));
 
         if (!entidadFormaParteDelRanking) {
             throw new BusinessException("La entidad beneficiaria con id " + entidadBeneficiaria.getId()

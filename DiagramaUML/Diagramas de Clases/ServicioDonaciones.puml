@@ -105,7 +105,7 @@ class DonacionSegmentada {
     - bien : BienDonado
     - historialDeEstados : HistorialDeEstado[]
     - fechaDeAsignacion : Date
-    - listaCandidatos : List<EntidadBeneficiaria>
+    - listaCandidatos : List<ResultadoAsignacion>
     - estadoActual : EstadoDonacion
     + obtenerCantidadTotal() : Double
     + transicionarA(EstadoDonacion nuevoEstado, String justificacion) : void
@@ -219,22 +219,22 @@ class ResultadoAsignacion {
 
 class SelectorDeAsignaciones{
 - algoritmos : List<AlgoritmoDeAsignacion>
-+ buscarCandidatos(donacion : DonacionSegmentada, todasLasEntidades : List<EntidadBeneficiaria>)
++ buscarCandidatos(donacion : DonacionSegmentada, todasLasEntidades : List<EntidadBeneficiaria>) : List<ResultadoAsignacion>
 + ejecutarMatchmaking(algoritmoSolicitado : TipoAlgoritmoAsignacion, donacion : DonacionSegmentada, todasLasEntidades :  List<EntidadBeneficiaria>) : ResultadoEjecucionAsignacion
 }
 
 class ResultadoEjecucionAsignacion{
 - algoritmoSolicitado : TipoAlgoritmoAsignacion
-- candidatosPorAlgoritmo : Map<TipoAlgoritmoAsignacion, List<EntidadBeneficiaria>>
-- coincidencias : List<EntidadBeneficiaria>
-- candidatosParaSeleccionFinal : List<EntidadBeneficiaria>
+- candidatosPorAlgoritmo : Map<TipoAlgoritmoAsignacion, List<ResultadoAsignacion>>
+- coincidencias : List<ResultadoAsignacion>
+- candidatosParaSeleccionFinal : List<ResultadoAsignacion>
 }
 SelectorDeAsignaciones --> "*" AlgoritmoAsignacion
 AlgoritmoCompatibilidadSemantica ..|> AlgoritmoAsignacion
 AlgoritmoPrioridadSubAtendidos ..|> AlgoritmoAsignacion
 AlgoritmoAsignacion --> ResultadoAsignacion
 SelectorDeAsignaciones ..> ResultadoEjecucionAsignacion
-
+ResultadoEjecucionAsignacion--> "*"ResultadoAsignacion
 Donacion --> Donante
 
 DonantePersonaJuridica o--> Rubro
