@@ -1,0 +1,67 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+class Camion{
+    - patente : String
+    - capacidadVolumenM3 : int
+    - alturaM : int
+    - capacidadCargaKg : int
+}
+
+class Chofer{
+    - nombre : String
+}
+
+'class Deposito{}
+
+class Direccion{}
+
+class Entrega{}
+
+class Donacion{}
+
+class EntidadBeneficiaria{}
+
+interface PlanificacionRutas {
+  + solicitarPlanificacion(List<Camion>, List<Donacion>): ResultadoPlanificacion
+}
+
+class PlanificadorRutasAdapter {
+  + solicitarPlanificacion(List<Camion>, List<Donacion>): ResultadoPlanificacion
+}
+
+class ResultadoPlanificacion{
+  - rutasPlanificadas List<RutaPlanificada>
+}
+
+class RutaPlanificada{
+  - camion : Camion
+  - entregas : List<Entrega>
+}
+
+
+Entrega --> Direccion
+
+PlanificacionRutas ..> ResultadoPlanificacion
+ResultadoPlanificacion --> RutaPlanificada
+
+RutaPlanificada --> Camion
+
+
+PlanificadorRutasAdapter --|> PlanificacionRutas
+
+'Camion --> Deposito
+'Deposito --> Direccion
+
+PlanificacionRutas ..> Camion
+PlanificacionRutas ..> Donacion
+
+RutaPlanificada --> Entrega
+
+Entrega --> Donacion
+
+RutaPlanificada --> Chofer
+
+Entrega --> EntidadBeneficiaria
+
+@enduml
