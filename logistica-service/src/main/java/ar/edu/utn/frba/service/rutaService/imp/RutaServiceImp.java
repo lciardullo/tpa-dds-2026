@@ -8,12 +8,8 @@ import ar.edu.utn.frba.domain.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.domain.entrega.Entrega;
 import ar.edu.utn.frba.domain.enumeracion.EstadoRuta;
 import ar.edu.utn.frba.domain.resultadoPlanificacion.RutaPlanificada;
-import ar.edu.utn.frba.dtos.camion.CamionCreateRequest;
 import ar.edu.utn.frba.dtos.camion.CamionResponse;
-import ar.edu.utn.frba.dtos.camion.CamionUpdateRequest;
-import ar.edu.utn.frba.dtos.chofer.ChoferCreateRequest;
 import ar.edu.utn.frba.dtos.chofer.ChoferResponse;
-import ar.edu.utn.frba.dtos.chofer.ChoferUpdateRequest;
 import ar.edu.utn.frba.dtos.commonDto.DireccionRequest;
 import ar.edu.utn.frba.dtos.commonDto.DireccionResponse;
 import ar.edu.utn.frba.dtos.entrega.DonacionResponse;
@@ -25,6 +21,8 @@ import ar.edu.utn.frba.dtos.ruta.RutaResponse;
 import ar.edu.utn.frba.dtos.ruta.RutaUpdateRequest;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
+import ar.edu.utn.frba.repositories.chofer.Interface.ChoferRepository;
 import ar.edu.utn.frba.repositories.ruta.Interface.RutaRepository;
 import ar.edu.utn.frba.service.rutaService.Interface.RutaService;
 import org.springframework.stereotype.Service;
@@ -35,113 +33,15 @@ import java.util.List;
 public class RutaServiceImp implements RutaService {
 
     private final RutaRepository rutaRepository;
+    private final CamionRepository camionRepository;
+    private final ChoferRepository choferRepository;
 
-    public RutaServiceImp(RutaRepository rutaRepository) {
+    public RutaServiceImp(RutaRepository rutaRepository,
+                          CamionRepository camionRepository,
+                          ChoferRepository choferRepository) {
         this.rutaRepository = rutaRepository;
-    }
-
-    @Override
-    public List<CamionResponse> findAllCamiones() {
-        return rutaRepository.findAllCamiones().stream().map(this::toCamionResponse).toList();
-    }
-
-    @Override
-    public CamionResponse findCamionById(Long id) {
-        return toCamionResponse(getCamionOrThrow(id));
-    }
-
-    @Override
-    public CamionResponse createCamion(CamionCreateRequest request) {
-        validateCamionCreateRequest(request);
-        Camion camion = new Camion(
-                request.patente(),
-                request.capacidadVolumenM3(),
-                request.alturaM(),
-                request.capacidadCargaKg()
-        );
-        return toCamionResponse(rutaRepository.saveCamion(camion));
-    }
-
-    @Override
-    public CamionResponse updateCamion(CamionUpdateRequest request) {
-        validateCamionUpdateRequest(request);
-        Camion camion = getCamionOrThrow(request.id());
-        camion.setPatente(request.patente());
-        camion.setCapacidadVolumenM3(request.capacidadVolumenM3());
-        camion.setAlturaM(request.alturaM());
-        camion.setCapacidadCargaKg(request.capacidadCargaKg());
-        return toCamionResponse(rutaRepository.saveCamion(camion));
-    }
-
-    @Override
-    public CamionResponse darDeBajaCamion(Long id) {
-        Camion camion = getCamionOrThrow(id);
-        if (rutaRepository.existsRutaActivaByCamionId(id)) {
-            throw new BusinessException("No se puede dar de baja un camion con una ruta en curso");
-        }
-        camion.darDeBaja();
-        return toCamionResponse(rutaRepository.saveCamion(camion));
-    }
-
-    @Override
-    public void deleteCamionById(Long id) {
-        Camion camion = getCamionOrThrow(id);
-        if (rutaRepository.existsRutaByCamionId(id)) {
-            throw new BusinessException("No se puede eliminar un camion asignado a una ruta");
-        }
-        rutaRepository.deleteCamion(camion);
-    }
-
-    @Override
-    public List<ChoferResponse> findAllChoferes() {
-        return rutaRepository.findAllChoferes().stream().map(this::toChoferResponse).toList();
-    }
-
-    @Override
-    public ChoferResponse findChoferById(Long id) {
-        return toChoferResponse(getChoferOrThrow(id));
-    }
-
-    @Override
-    public ChoferResponse createChofer(ChoferCreateRequest request) {
-        validateChoferCreateRequest(request);
-        Chofer chofer = new Chofer(
-                request.nombre(),
-                request.apellido(),
-                request.dni(),
-                request.telefono()
-        );
-        return toChoferResponse(rutaRepository.saveChofer(chofer));
-    }
-
-    @Override
-    public ChoferResponse updateChofer(ChoferUpdateRequest request) {
-        validateChoferUpdateRequest(request);
-        Chofer chofer = getChoferOrThrow(request.id());
-        chofer.setNombre(request.nombre());
-        chofer.setApellido(request.apellido());
-        chofer.setDni(request.dni());
-        chofer.setTelefono(request.telefono());
-        return toChoferResponse(rutaRepository.saveChofer(chofer));
-    }
-
-    @Override
-    public ChoferResponse darDeBajaChofer(Long id) {
-        Chofer chofer = getChoferOrThrow(id);
-        if (rutaRepository.existsRutaActivaByChoferId(id)) {
-            throw new BusinessException("No se puede dar de baja un chofer con una ruta en curso");
-        }
-        chofer.darDeBaja();
-        return toChoferResponse(rutaRepository.saveChofer(chofer));
-    }
-
-    @Override
-    public void deleteChoferById(Long id) {
-        Chofer chofer = getChoferOrThrow(id);
-        if (rutaRepository.existsRutaByChoferId(id)) {
-            throw new BusinessException("No se puede eliminar un chofer asignado a una ruta");
-        }
-        rutaRepository.deleteChofer(chofer);
+        this.camionRepository = camionRepository;
+        this.choferRepository = choferRepository;
     }
 
     @Override
@@ -219,7 +119,7 @@ public class RutaServiceImp implements RutaService {
     }
 
     private Camion getCamionOrThrow(Long id) {
-        return rutaRepository.findCamionById(id)
+        return camionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro camion con id " + id));
     }
 
@@ -252,7 +152,7 @@ public class RutaServiceImp implements RutaService {
     }
 
     private Chofer getChoferOrThrow(Long id) {
-        return rutaRepository.findChoferById(id)
+        return choferRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro chofer con id " + id));
     }
 
@@ -374,76 +274,6 @@ public class RutaServiceImp implements RutaService {
                 direccion.getCiudad(),
                 direccion.getProvincia()
         );
-    }
-
-    private void validateCamionCreateRequest(CamionCreateRequest request) {
-        if (request == null) throw new BusinessException("El body del camion es obligatorio");
-        if (request.patente() == null || request.patente().isBlank()) {
-            throw new BusinessException("La patente del camion es obligatoria");
-        }
-        if (request.capacidadVolumenM3() <= 0) {
-            throw new BusinessException("La capacidad de volumen del camion debe ser mayor a cero");
-        }
-        if (request.alturaM() <= 0) {
-            throw new BusinessException("La altura del camion debe ser mayor a cero");
-        }
-        if (request.capacidadCargaKg() <= 0) {
-            throw new BusinessException("La capacidad de carga del camion debe ser mayor a cero");
-        }
-    }
-
-    private void validateCamionUpdateRequest(CamionUpdateRequest request) {
-        if (request == null) throw new BusinessException("El body del camion es obligatorio");
-        if (request.id() == null) {
-            throw new BusinessException("El id del camion es obligatorio");
-        }
-        if (request.patente() == null || request.patente().isBlank()) {
-            throw new BusinessException("La patente del camion es obligatoria");
-        }
-        if (request.capacidadVolumenM3() <= 0) {
-            throw new BusinessException("La capacidad de volumen del camion debe ser mayor a cero");
-        }
-        if (request.alturaM() <= 0) {
-            throw new BusinessException("La altura del camion debe ser mayor a cero");
-        }
-        if (request.capacidadCargaKg() <= 0) {
-            throw new BusinessException("La capacidad de carga del camion debe ser mayor a cero");
-        }
-    }
-
-    private void validateChoferCreateRequest(ChoferCreateRequest request) {
-        if (request == null) throw new BusinessException("El body del chofer es obligatorio");
-        if (request.nombre() == null || request.nombre().isBlank()) {
-            throw new BusinessException("El nombre del chofer es obligatorio");
-        }
-        if (request.apellido() == null || request.apellido().isBlank()) {
-            throw new BusinessException("El apellido del chofer es obligatorio");
-        }
-        if (request.dni() == null || request.dni().isBlank()) {
-            throw new BusinessException("El dni del chofer es obligatorio");
-        }
-        if (request.telefono() == null || request.telefono().isBlank()) {
-            throw new BusinessException("El telefono del chofer es obligatorio");
-        }
-    }
-
-    private void validateChoferUpdateRequest(ChoferUpdateRequest request) {
-        if (request == null) throw new BusinessException("El body del chofer es obligatorio");
-        if (request.id() == null) {
-            throw new BusinessException("El id del chofer es obligatorio");
-        }
-        if (request.nombre() == null || request.nombre().isBlank()) {
-            throw new BusinessException("El nombre del chofer es obligatorio");
-        }
-        if (request.apellido() == null || request.apellido().isBlank()) {
-            throw new BusinessException("El apellido del chofer es obligatorio");
-        }
-        if (request.dni() == null || request.dni().isBlank()) {
-            throw new BusinessException("El dni del chofer es obligatorio");
-        }
-        if (request.telefono() == null || request.telefono().isBlank()) {
-            throw new BusinessException("El telefono del chofer es obligatorio");
-        }
     }
 
     private void validateRutaCreateRequest(RutaCreateRequest request) {
