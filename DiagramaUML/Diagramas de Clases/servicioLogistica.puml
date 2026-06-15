@@ -39,7 +39,36 @@ class RutaPlanificada{
   - entregas : List<Entrega>
 }
 
+interface UbicacionAdapter{
 
+}
+
+class GpsAdapter{}
+
+class AppAdapter{}
+
+class ReporteUbicacion{}
+
+class ProcesadorUbicacion{
+}
+
+class UbicacionCamion{}
+
+
+
+GpsAdapter --|> UbicacionAdapter
+
+AppAdapter --|> UbicacionAdapter
+
+GpsAdapter ..> ReporteUbicacion
+
+AppAdapter ..> ReporteUbicacion
+
+
+ProcesadorUbicacion ..> ReporteUbicacion
+ProcesadorUbicacion ..> UbicacionCamion
+
+Camion --> UbicacionCamion
 Entrega --> Direccion
 
 PlanificacionRutas ..> ResultadoPlanificacion
