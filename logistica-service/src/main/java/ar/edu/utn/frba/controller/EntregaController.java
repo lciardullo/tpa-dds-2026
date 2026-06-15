@@ -1,0 +1,55 @@
+package ar.edu.utn.frba.controller;
+
+import ar.edu.utn.frba.dtos.entrega.EntregaRequest;
+import ar.edu.utn.frba.dtos.entrega.EntregaResponse;
+import ar.edu.utn.frba.service.entregaService.Interface.EntregaService;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/entregas")
+public class EntregaController {
+
+    private final EntregaService entregaService;
+
+    public EntregaController(EntregaService entregaService) {
+        this.entregaService = entregaService;
+    }
+
+    @GetMapping
+    public List<EntregaResponse> getAll() {
+        return entregaService.findAll();
+    }
+
+    @GetMapping("/{id}")
+    public EntregaResponse getById(@PathVariable Long id) {
+        return entregaService.findById(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public EntregaResponse create(@RequestBody EntregaRequest request) {
+        return entregaService.create(request);
+    }
+
+    @PutMapping("/{id}")
+    public EntregaResponse update(@PathVariable Long id, @RequestBody EntregaRequest request) {
+        return entregaService.update(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
+        entregaService.deleteById(id);
+    }
+}
