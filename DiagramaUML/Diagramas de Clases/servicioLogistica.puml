@@ -2,10 +2,11 @@
 'https://plantuml.com/class-diagram
 
 class Camion{
+    - id : String
     - patente : String
-    - capacidadVolumenM3 : int
-    - alturaM : int
-    - capacidadCargaKg : int
+    - capacidadVolumenM3 : double
+    - alturaM : double
+    - capacidadCargaKg : double
 }
 
 class Chofer{
@@ -16,11 +17,12 @@ class Chofer{
 
 class Direccion{}
 
-class Entrega{}
-
-class Donacion{}
-
-class EntidadBeneficiaria{}
+class Entrega{
+    - idEntidadBeneficiaria : string
+    - idDonacion : String
+    - pesoKg : double
+    - volumenM3 : double
+}
 
 interface PlanificacionRutas {
   + solicitarPlanificacion(List<Camion>, List<Donacion>): ResultadoPlanificacion
@@ -83,14 +85,13 @@ PlanificadorRutasAdapter --|> PlanificacionRutas
 'Deposito --> Direccion
 
 PlanificacionRutas ..> Camion
-PlanificacionRutas ..> Donacion
+
 
 RutaPlanificada --> Entrega
 
-Entrega --> Donacion
+
 
 RutaPlanificada --> Chofer
 
-Entrega --> EntidadBeneficiaria
 
 @enduml

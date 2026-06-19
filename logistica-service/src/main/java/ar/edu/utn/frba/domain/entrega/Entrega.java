@@ -11,9 +11,9 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 public class Entrega {
-
-    private Long id;
+    private String idEntidadBeneficiaria;
+    private String idDonacion;
     private Direccion direccion;
-    private EntidadBeneficiaria entidadBeneficiaria;
-    private Donacion donacion;
+    private double pesoKg;
+    private double volumenM3;
 }

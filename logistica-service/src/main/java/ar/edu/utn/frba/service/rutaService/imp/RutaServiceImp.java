@@ -16,6 +16,8 @@ import ar.edu.utn.frba.dtos.entrega.DonacionResponse;
 import ar.edu.utn.frba.dtos.entrega.EntregaRequest;
 import ar.edu.utn.frba.dtos.entrega.EntregaResponse;
 import ar.edu.utn.frba.dtos.entrega.EntidadBeneficiariaResponse;
+import ar.edu.utn.frba.dtos.planRoute.PlanningResultDto;
+import ar.edu.utn.frba.dtos.planRoute.RouteResultDto;
 import ar.edu.utn.frba.dtos.ruta.RutaCreateRequest;
 import ar.edu.utn.frba.dtos.ruta.RutaResponse;
 import ar.edu.utn.frba.dtos.ruta.RutaUpdateRequest;
@@ -57,6 +59,8 @@ public class RutaServiceImp implements RutaService {
     @Override
     public RutaResponse createRuta(RutaCreateRequest request) {
         validateRutaCreateRequest(request);
+        // Aca te conectas para planificar
+        RouteResultDto resultado; //Llamar service
         Camion camion = getCamionDisponibleOrThrow(request.camionId());
         Chofer chofer = getChoferDisponibleOrThrow(request.choferId());
         RutaPlanificada rutaPlanificada = new RutaPlanificada(
