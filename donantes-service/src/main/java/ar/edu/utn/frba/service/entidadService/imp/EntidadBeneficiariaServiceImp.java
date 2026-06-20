@@ -10,6 +10,7 @@ import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
 import ar.edu.utn.frba.domain.estadoDonaciones.Asignada;
 import ar.edu.utn.frba.domain.estadoDonaciones.EnDeposito;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
+import ar.edu.utn.frba.dtos.commonDto.MedioContactoResponse;
 import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaCreateRequest;
 import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
@@ -26,11 +27,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Stream;
 
-import static ar.edu.utn.frba.mappers.CommonDtoMapper.toDireccion;
-import static ar.edu.utn.frba.mappers.CommonDtoMapper.toDireccionResponse;
-import static ar.edu.utn.frba.mappers.CommonDtoMapper.toTelefono;
-import static ar.edu.utn.frba.mappers.CommonDtoMapper.toTelefonoResponse;
+import static ar.edu.utn.frba.mappers.CommonDtoMapper.*;
 
 @Service
 public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService {
@@ -79,6 +78,12 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
     @Override
     public EntidadBeneficiariaResponse findById(Long id) {
         return toResponse(getEntidadOrThrow(id));
+    }
+
+    @Override
+    public MedioContactoResponse findMediosContactoById(Long id) {
+        EntidadBeneficiaria entidadBeneficiaria = getEntidadOrThrow(id);
+        return toMedioContactoResponse(getMedioContactoNotificacion(entidadBeneficiaria));
     }
 
     @Override

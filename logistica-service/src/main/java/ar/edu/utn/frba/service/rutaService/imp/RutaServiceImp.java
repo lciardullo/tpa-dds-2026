@@ -1,5 +1,8 @@
 package ar.edu.utn.frba.service.rutaService.imp;
 
+import ar.edu.utn.frba.client.notificacion.NotificationCreateRequest;
+import ar.edu.utn.frba.client.notificacion.medioContacto.MedioContacto;
+import ar.edu.utn.frba.client.notificacion.medioContacto.TipoMedio;
 import ar.edu.utn.frba.domain.camion.Camion;
 import ar.edu.utn.frba.domain.chofer.Chofer;
 import ar.edu.utn.frba.domain.direccion.Direccion;
@@ -278,6 +281,29 @@ public class RutaServiceImp implements RutaService {
                 direccion.getCiudad(),
                 direccion.getProvincia()
         );
+    }
+
+    private NotificationCreateRequest toNotificationRequest(EntidadBeneficiariaResponse entidadBeneficiaria) {
+        MedioContacto medioContacto = getMedioContactoNotificacion(entidadBeneficiaria);
+
+        return new NotificationCreateRequest(
+            entidadBeneficiaria.id().toString(),
+            entidadBeneficiaria.razonSocial(),
+            medioContacto,
+            "ENTIDAD_DONACION_ASIGNADA" // Cambiar por la correspondiente
+        );
+    }
+
+    private MedioContacto getMedioContactoNotificacion(EntidadBeneficiariaResponse entidadBeneficiaria) {
+        if (!entidadBeneficiaria.mails().isEmpty()) {
+            return new MedioContacto(TipoMedio.EMAIL, entidadBeneficiaria.mails().getFirst().valor());
+        }
+
+        if (entidadBeneficiaria.telefono() != null) {
+            return new MedioContacto(TipoMedio.TELEFONO, entidadBeneficiaria.telefono().valor());
+        }
+
+        throw new BusinessException("La entidad beneficiaria no tiene un medio de contacto para notificaciones");
     }
 
     private void validateRutaCreateRequest(RutaCreateRequest request) {

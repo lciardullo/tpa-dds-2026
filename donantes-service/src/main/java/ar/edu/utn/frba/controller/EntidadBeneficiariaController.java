@@ -30,6 +30,11 @@ public class EntidadBeneficiariaController {
         return entidadBeneficiariaService.findById(id);
     }
 
+    @GetMapping("/{id}/medio-contacto")
+    public MedioContactoResponse getMediosContactoById(@PathVariable Long id) {
+        return entidadBeneficiariaService.findMediosContactoById(id);
+    }
+
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public void create(@RequestBody EntidadBeneficiariaCreateRequest entidadBeneficiaria) {
