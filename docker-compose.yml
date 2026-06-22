@@ -3,55 +3,84 @@ version: '3.8'
 services:
   rabbitmq:
     image: rabbitmq:3-management
+    container_name: donnatrack-rabbitmq
     ports:
       - "5672:5672"
       - "15672:15672"
     environment:
-      - RABBITMQ_DEFAULT_USER=guest
-      - RABBITMQ_DEFAULT_PASS=guest
+      - RABBITMQ_DEFAULT_USER:guest
+      - RABBITMQ_DEFAULT_PASS:guest
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - donnatrack
+  
 
   notificaciones-service:
     build:
       context: .
       dockerfile: notificaciones-service/Dockerfile
+    args:
+        SERVICE_NAME: notificaciones-service
+    container_name: donnatrack-notificaciones-service
+    depends_on:
+      rabbitmq:
+        condition: service_healthy  
     ports:
       - "8080:8080"
     environment:
-      - SPRING_RABBITMQ_HOST=rabbitmq
-      - SPRING_RABBITMQ_PORT=5672
-      - SPRING_RABBITMQ_USERNAME=guest
-      - SPRING_RABBITMQ_PASSWORD=guest
-    depends_on:
-      - rabbitmq
+      - SPRING_RABBITMQ_HOST:rabbitmq
+      - SPRING_RABBITMQ_PORT:5672
+      - SPRING_RABBITMQ_USERNAME:guest
+      - SPRING_RABBITMQ_PASSWORD:guest
+
 
   incentivos-service:
     build:
       context: .
       dockerfile: incentivos-service/Dockerfile
+    args:
+        SERVICE_NAME: incentivos-service
+    container_name: donnatrack-incentivos-service
+    depends_on:
+      rabbitmq:
+        condition: service_healthy  
     ports:
       - "8081:8081"
     environment:
-      - NOTIFICACIONES_SERVICE_URL=http://notificaciones-service:8080
-      - SPRING_RABBITMQ_HOST=rabbitmq
-      - SPRING_RABBITMQ_PORT=5672
-      - SPRING_RABBITMQ_USERNAME=guest
-      - SPRING_RABBITMQ_PASSWORD=guest
+      - NOTIFICACIONES_SERVICE_URL:http://notificaciones-service:8080
+      - SPRING_RABBITMQ_HOST:rabbitmq
+      - SPRING_RABBITMQ_PORT:5672
+      - SPRING_RABBITMQ_USERNAME:guest
+      - SPRING_RABBITMQ_PASSWORD:guest
     depends_on:
       - rabbitmq
       - notificaciones-service
+    networks:
+      - donnatrack
 
   logistica-service:
     build:
       context: .
       dockerfile: logistica-service/Dockerfile
+    args:
+        SERVICE_NAME: logistica-service
+    container_name: donnatrack-logistica-service
+    depends_on:
+      rabbitmq:
+        condition: service_healthy  
     ports:
       - "8082:8082"
     environment:
       - SERVER_PORT=8082
-      - SPRING_RABBITMQ_HOST=rabbitmq
-      - SPRING_RABBITMQ_PORT=5672
-      - SPRING_RABBITMQ_USERNAME=guest
-      - SPRING_RABBITMQ_PASSWORD=guest
+      - SPRING_RABBITMQ_HOST:rabbitmq
+      - SPRING_RABBITMQ_PORT:5672
+      - SPRING_RABBITMQ_USERNAME:guest
+      - SPRING_RABBITMQ_PASSWORD:guest
     depends_on:
       - rabbitmq
 
@@ -59,16 +88,27 @@ services:
     build:
       context: .
       dockerfile: donantes-service/Dockerfile
+    args:
+        SERVICE_NAME: donantes-service
+    container_name: donnatrack-donantes-service
+    depends_on:
+      rabbitmq:
+        condition: service_healthy  
     ports:
       - "8083:8083"
     environment:
-      - NOTIFICACIONES_SERVICE_URL=http://notificaciones-service:8080
-      - INCENTIVOS_SERVICE_URL=http://incentivos-service:8081
-      - SPRING_RABBITMQ_HOST=rabbitmq
-      - SPRING_RABBITMQ_PORT=5672
-      - SPRING_RABBITMQ_USERNAME=guest
-      - SPRING_RABBITMQ_PASSWORD=guest
+      - NOTIFICACIONES_SERVICE_URL:http://notificaciones-service:8080
+      - INCENTIVOS_SERVICE_URL:http://incentivos-service:8081
+      - SPRING_RABBITMQ_HOST:rabbitmq
+      - SPRING_RABBITMQ_PORT:5672
+      - SPRING_RABBITMQ_USERNAME:guest
+      - SPRING_RABBITMQ_PASSWORD:guest
     depends_on:
       - rabbitmq
       - notificaciones-service
       - incentivos-service
+
+
+networks:
+  donnatrack:
+    driver: bridge
