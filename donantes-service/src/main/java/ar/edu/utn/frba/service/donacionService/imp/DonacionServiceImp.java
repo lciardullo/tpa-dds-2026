@@ -162,4 +162,14 @@ public class DonacionServiceImp implements DonacionService {
             throw new BusinessException("La descripcion de la donacion es obligatoria");
         }
     }
+    @Override
+    public void marcarListaParaEntregar (Long id){
+
+    }
+
+    @Override
+    public void marcarEnTraslado(Long id){
+
+    }
+
 }

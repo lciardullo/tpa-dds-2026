@@ -17,4 +17,8 @@ public interface DonacionService {
     DonacionResponse update(DonacionUpdateRequest request);
 
     void deleteById(Long id);
+
+    void marcarListaParaEntregar (Long id);
+
+    void marcarEnTraslado(Long id);
 }

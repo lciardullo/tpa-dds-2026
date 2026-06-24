@@ -63,4 +63,10 @@ public class RutaController {
     public RutaResponse finalizarRuta(@PathVariable Long id) {
         return rutaService.finalizarRuta(id);
     }
+
+    @PostMapping("/callback-planificacion")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void procesarCallbackPlanificacion(@RequestBody PlanningResultDto resultado) {
+        rutaService.procesarResultadoPlanificacion(resultado);
+    }
 }

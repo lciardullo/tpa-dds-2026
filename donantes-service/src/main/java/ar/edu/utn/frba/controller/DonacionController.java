@@ -51,4 +51,17 @@ public class DonacionController {
   public String saludar() {
     return "Hola desde el servicio de Donaciones.";
   }
+
+  @PatchMapping("/segmentadas/{id}/lista-para-entregar")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void marcarListaParaEntregar(@PathVariable Long id) {
+    donacionService.marcarListaParaEntregar(id);
+  }
+
+  @PatchMapping("/segmentadas/{id}/en-traslado")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void marcarEnTraslado(@PathVariable Long id) {
+    donacionService.marcarEnTraslado(id);
+  }
+
 }

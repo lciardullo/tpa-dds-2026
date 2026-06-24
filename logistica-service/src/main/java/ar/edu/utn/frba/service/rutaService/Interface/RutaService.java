@@ -21,4 +21,6 @@ public interface RutaService {
     RutaResponse iniciarRuta(Long id);
 
     RutaResponse finalizarRuta(Long id);
+
+    void procesarResultadoPlanificacion(PlanningResultDto resultado)
 }
