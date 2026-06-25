@@ -22,4 +22,12 @@ springdoc:
     host: ${SPRING_RABBITMQ_HOST:localhost}
     port: ${SPRING_RABBITMQ_PORT:5672}
     username: ${SPRING_RABBITMQ_USERNAME:guest}
-    password: ${SPRING_RABBITMQ_PASSWORD:guest}
+    password: ${SPRING_RABBITMQ_PASSWORD:guest} 
+
+donnatrack:
+  events:
+    exchange: eventos
+    routing-keys:
+      inactividad-prolongada: donante.inactivo
+      donacion-asignada: donacion.asignada
+      aviso-donante: donante.aviso

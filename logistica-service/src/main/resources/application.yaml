@@ -11,4 +11,7 @@ rabbitmq:
   username: ${SPRING_RABBITMQ_USERNAME:guest}
   password: ${SPRING_RABBITMQ_PASSWORD:guest}
 
-
+donnatrack:
+  events:
+    exchange: eventos
+    routing-keys:

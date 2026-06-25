@@ -18,3 +18,8 @@ springdoc:
     port: ${SPRING_RABBITMQ_PORT:5672}
     username: ${SPRING_RABBITMQ_USERNAME:guest}
     password: ${SPRING_RABBITMQ_PASSWORD:guest}
+
+donnatrack:
+  events:
+    exchange: eventos
+    routing-keys:
