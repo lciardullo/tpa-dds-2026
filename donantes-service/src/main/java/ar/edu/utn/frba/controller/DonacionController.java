@@ -1,9 +1,6 @@
 package ar.edu.utn.frba.controller;
 
-import ar.edu.utn.frba.dtos.donacion.DonacionCreateRequest;
-import ar.edu.utn.frba.dtos.donacion.DonacionResponse;
-import ar.edu.utn.frba.dtos.donacion.DonacionSegmentadaResponse;
-import ar.edu.utn.frba.dtos.donacion.DonacionUpdateRequest;
+import ar.edu.utn.frba.dtos.donacion.*;
 import ar.edu.utn.frba.service.donacionService.Interface.DonacionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -62,6 +59,11 @@ public class DonacionController {
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void marcarEnTraslado(@PathVariable Long id) {
     donacionService.marcarEnTraslado(id);
+  }
+
+  @GetMapping("/segmentadas/asignadas")
+  public List<DonacionAsignadaResponse> getSegmentadasAsignadas() {
+    return donacionService.findSegmentadasAsignadas();
   }
 
 }

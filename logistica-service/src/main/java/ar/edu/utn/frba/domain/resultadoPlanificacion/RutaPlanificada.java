@@ -30,14 +30,31 @@ public class RutaPlanificada {
         this.estado = EstadoRuta.PENDIENTE;
     }
 
-    public void iniciar() {
-        this.estado = EstadoRuta.EN_CURSO;
-        this.fechaInicio = LocalDateTime.now();
-        this.fechaFin = null;
+    public void validarConsistencia() {
+        if (entregas == null || entregas.isEmpty()) {
+            throw new BusinessException("La ruta debe contener al menos una entrega.");
+        }
+        if (camion == null || chofer == null) {
+            throw new BusinessException("La ruta debe tener un camión y un chofer asignados.");
+        }
     }
 
+
+    public void iniciar() {
+        if (!this.estado.equals(EstadoRuta.PENDIENTE)) {
+            throw new BusinessException("Solo se puede iniciar una ruta en estado PENDIENTE.");// [cite: 2]
+        }
+
+        this.entregas.forEach(Entrega::ponerEnTraslado);
+
+        this.estado = EstadoRuta.EN_CURSO;
+    }
+
+
     public void finalizar() {
+        if (!this.estado.equals(EstadoRuta.EN_CURSO)) { // [cite: 3]
+            throw new BusinessException("Solo se puede finalizar una ruta que esté EN_CURSO."); // [cite: 3]
+        }
         this.estado = EstadoRuta.FINALIZADA;
-        this.fechaFin = LocalDateTime.now();
     }
 }

@@ -132,6 +132,7 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
 
         donacionSegmentada.transicionarA(new Asignada(),null);
         donacionSegmentada.setFechaAsignacion(new Date());
+        donacionSegmentada.setIdEntidadBenediciaria(entidadBeneficiaria.getId());
         entidadBeneficiaria.agregarDonacionAsignada(donacionSegmentada);
         donacionRepository.saveSegmentadaIndividual(donacionSegmentada);
         notificacionClient.crearNotificacion(toNotificationRequest(entidadBeneficiaria));

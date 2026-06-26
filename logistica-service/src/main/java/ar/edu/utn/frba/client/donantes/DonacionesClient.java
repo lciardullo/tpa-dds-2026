@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.client.donantes;
 
+import java.util.Arrays;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -33,6 +34,19 @@ public class DonacionesClient {
                     .toBodilessEntity();
         } catch (RestClientException e) {
             throw new BusinessException("No se pudo marcar la donacion " + donacionSegmentadaId + " como " + estadoDestino);
+        }
+    }
+
+    public List<DonacionSegmentadaResponse> obtenerTodasLasDonacionesSegmentadasAsignadas(){
+        try {
+            DonacionSegmentadaResponse[] response = restClient.get()
+                    .uri("/segmentadas/asignadas")
+                    .retrieve()
+                    .body(DonacionSegmentadaResponse[].class);
+
+            return response != null ? Arrays.asList(response) : List.of();
+        } catch (RestClientException e) {
+            throw new BusinessException("No se pudieron obtener las donaciones segmentadas asignadas");
         }
     }
 }

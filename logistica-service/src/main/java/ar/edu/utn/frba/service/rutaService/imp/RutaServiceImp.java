@@ -106,61 +106,63 @@ public class RutaServiceImp implements RutaService {
         rutaRepository.deleteRuta(rutaPlanificada);
     }
 
+
     @Override
     public RutaResponse iniciarRuta(Long id) {
         RutaPlanificada rutaPlanificada = getRutaOrThrow(id);
-        if (!rutaPlanificada.getEstado().equals(EstadoRuta.PENDIENTE)) {
-            throw new BusinessException("Solo se puede iniciar una ruta pendiente");
-        }
-        getCamionActivoOrThrow(rutaPlanificada.getCamionId());
-        getChoferActivoOrThrow(rutaPlanificada.getChoferId());
+
+        rutaPlanificada.iniciar();
+
+
         rutaPlanificada.getEntregas().forEach(entrega ->
                 donacionesClient.marcarEnTraslado(Long.valueOf(entrega.getIdDonacion()))
         );
-        rutaPlanificada.iniciar();
+
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
     }
 
     @Override
     public RutaResponse finalizarRuta(Long id) {
         RutaPlanificada rutaPlanificada = getRutaOrThrow(id);
-        if (!rutaPlanificada.getEstado().equals(EstadoRuta.EN_CURSO)) {
-            throw new BusinessException("Solo se puede finalizar una ruta en curso");
-        }
+
         rutaPlanificada.finalizar();
+
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
     }
 
 
     @Override
+    @Transactional
     public void procesarResultadoPlanificacion(PlanningResultDto resultado) {
         if (resultado == null) {
-            throw new BusinessException("El resultado de planificacion es obligatorio");
+            throw new BusinessException("El resultado de planificación es obligatorio");
         }
 
-        if (resultado.routes() != null) {
-            resultado.routes().forEach(this::procesarRutaPlanificada);
-        }
+        resultado.routes().forEach(this::procesarRutaPlanificada);
 
         if (resultado.unassignedDeliveries() != null) {
             resultado.unassignedDeliveries().forEach(this::gestionarExcedente);
         }
+
     }
 
-    private void procesarRutaPlanificada(RouteResultDto rutaPlanificada) {
-        if (rutaPlanificada.stops() == null) {
+    private void procesarRutaPlanificada(RouteResultDto routeDto) {
+        if (routeDto.stops() == null || routeDto.stops().isEmpty()) {
             return;
         }
 
-        rutaPlanificada.stops().forEach(stop ->
-                donacionesClient.marcarListaParaEntregar(Long.valueOf(stop.deliveryCode()))
-        );
+        RutaPlanificada nuevaRuta = new RutaPlanificada();
+        nuevaRuta.setCamion(getCamionActivoOrThrow(routeDto.vehicleId()));
+        nuevaRuta.setChofer(getChoferActivoOrThrow(routeDto.driverId()));
+        nuevaRuta.setEntregas(mapStopsToEntregas(routeDto.stops()));
+
+        nuevaRuta.validarConsistencia();
+
+        rutaRepository.saveRuta(nuevaRuta);
     }
 
     private void gestionarExcedente(UnassignedDeliveryDto excedente) {
-     //   excedentesPlanificacion.add(excedente);
-     //   System.err.println("Entrega no asignada por el planificador: " + excedente.deliveryCode()
-         //       + ". Motivo: " + excedente.reason());
+
     }
 
     private Camion getCamionOrThrow(Long id) {

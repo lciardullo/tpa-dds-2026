@@ -27,6 +27,7 @@ public class DonacionSegmentada {
     private Date fechaAsignacion;
     private List<ResultadoAsignacion> listaCandidatos;
     private EstadoDonacion estadoActual;
+    private Long idEntidadBenediciaria;
 
 
     public DonacionSegmentada(BienDonado bienInicial, long iddonante) {
