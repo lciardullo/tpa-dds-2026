@@ -6,6 +6,7 @@ public record DonanteIncentivoEvent(
         String idExterno,
         String nombre,
         MedioContacto medioContacto,
-        String tipo
+        String tipo,
+        String detalle
 ) {
 }

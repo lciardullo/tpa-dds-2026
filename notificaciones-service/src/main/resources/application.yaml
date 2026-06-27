@@ -26,9 +26,11 @@ donnatrack:
       aviso-donante: q.notificaciones.aviso-donante
       mision-cumplida: notificaciones.donante.mision-cumplida
       cambio-categoria: notificaciones.donante.cambio-categoria
+      notificacion-logistica: q.notificaciones.logistica
     routing-keys:
       inactividad-prolongada: donante.inactivo
       donacion-asignada: donacion.asignada
       aviso-donante: donante.aviso
       mision-cumplida: donante.mision-cumplida
       cambio-categoria: donante.cambio-categoria
+      notificacion-logistica: notificacion.logistica

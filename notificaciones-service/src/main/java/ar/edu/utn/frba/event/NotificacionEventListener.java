@@ -25,7 +25,8 @@ public class NotificacionEventListener {
                 evento.idExterno(),
                 evento.nombre(),
                 evento.medioContacto(),
-                TipoNotificacion.DONANTE_SIN_INTERACCION
+                TipoNotificacion.DONANTE_SIN_INTERACCION,
+                "Pasaron " + evento.diasInactividad() + " dias desde tu ultima interaccion."
         );
         procesarNotificacion(request);
     }
@@ -36,7 +37,8 @@ public class NotificacionEventListener {
                 evento.idExterno(),
                 evento.nombre(),
                 evento.medioContacto(),
-                TipoNotificacion.valueOf(evento.tipo())
+                TipoNotificacion.valueOf(evento.tipo()),
+                evento.detalle()
         );
         procesarNotificacion(request);
     }
@@ -47,7 +49,8 @@ public class NotificacionEventListener {
                 evento.idExterno(),
                 evento.nombre(),
                 evento.medioContacto(),
-                TipoNotificacion.valueOf(evento.tipo())
+                TipoNotificacion.valueOf(evento.tipo()),
+                evento.detalle()
         );
         procesarNotificacion(request);
     }

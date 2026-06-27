@@ -183,7 +183,8 @@ public class DonanteServiceImpl implements DonanteService {
                 obtenerIdExterno(donante).toString(),
                 donante.getNombre(),
                 medioContacto,
-                tipo
+                tipo,
+                null
         );
     }
 }

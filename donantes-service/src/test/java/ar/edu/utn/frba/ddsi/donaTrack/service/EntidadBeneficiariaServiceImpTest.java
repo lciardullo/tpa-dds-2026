@@ -1,8 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaTrack.service;
 
 import ar.edu.utn.frba.client.incentivos.IncentivosClient;
-import ar.edu.utn.frba.client.notificacion.NotificacionClient;
-import ar.edu.utn.frba.client.notificacion.NotificationCreateRequest;
+import ar.edu.utn.frba.domain.asignacion.ResultadoAsignacion;
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
 import ar.edu.utn.frba.domain.direccion.Direccion;
@@ -14,6 +13,9 @@ import ar.edu.utn.frba.domain.enumeracion.UnidadMedida;
 import ar.edu.utn.frba.domain.estadoDonaciones.Asignada;
 import ar.edu.utn.frba.domain.estadoDonaciones.EnDeposito;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
+import ar.edu.utn.frba.event.DonacionAsignadaPublisher;
+import ar.edu.utn.frba.event.dto.DonanteDonacionAsignadaEvent;
+import ar.edu.utn.frba.event.dto.EntidadDonacionAsignadaEvent;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.repositories.donacion.Interface.DonacionRepository;
 import ar.edu.utn.frba.repositories.donante.Interface.DonanteRepository;
@@ -31,7 +33,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -42,15 +43,15 @@ class EntidadBeneficiariaServiceImpTest {
         EntidadBeneficiariaRepository entidadRepository = mock(EntidadBeneficiariaRepository.class);
         DonacionRepository donacionRepository = mock(DonacionRepository.class);
         DonanteRepository donanteRepository = mock(DonanteRepository.class);
-        NotificacionClient notificacionClient = mock(NotificacionClient.class);
+        DonacionAsignadaPublisher publisher = mock(DonacionAsignadaPublisher.class);
         IncentivosClient incentivosClient = mock(IncentivosClient.class);
         EntidadBeneficiariaServiceImp service = new EntidadBeneficiariaServiceImp(
-                entidadRepository, donacionRepository, donanteRepository, notificacionClient, incentivosClient
+                entidadRepository, donacionRepository, donanteRepository, publisher, incentivosClient
         );
 
         EntidadBeneficiaria entidad = crearEntidad(10L, "Fundacion Abrigo");
         DonacionSegmentada donacion = crearDonacionSegmentadaEnDeposito(30L);
-        donacion.setListaCandidatos(List.of(entidad));
+        donacion.setListaCandidatos(List.of(new ResultadoAsignacion(entidad, java.math.BigDecimal.TEN)));
         Donante donante = new Donante("Juan Perez", new MedioContacto(TipoMedio.EMAIL, "juan@test.com"));
         donante.setId(99L);
 
@@ -67,7 +68,8 @@ class EntidadBeneficiariaServiceImpTest {
         assertEquals(30L, entidad.getDonacionesAsignadas().getFirst().getId());
         verify(donacionRepository).saveSegmentadaIndividual(donacion);
         verify(entidadRepository).save(entidad);
-        verify(notificacionClient, times(2)).crearNotificacion(any(NotificationCreateRequest.class));
+        verify(publisher).publicarAsignacionAEntidad(any(EntidadDonacionAsignadaEvent.class));
+        verify(publisher).publicarAvisoADonante(any(DonanteDonacionAsignadaEvent.class));
         verify(incentivosClient).procesarDonacion(any());
     }
 
@@ -76,16 +78,16 @@ class EntidadBeneficiariaServiceImpTest {
         EntidadBeneficiariaRepository entidadRepository = mock(EntidadBeneficiariaRepository.class);
         DonacionRepository donacionRepository = mock(DonacionRepository.class);
         DonanteRepository donanteRepository = mock(DonanteRepository.class);
-        NotificacionClient notificacionClient = mock(NotificacionClient.class);
+        DonacionAsignadaPublisher publisher = mock(DonacionAsignadaPublisher.class);
         IncentivosClient incentivosClient = mock(IncentivosClient.class);
         EntidadBeneficiariaServiceImp service = new EntidadBeneficiariaServiceImp(
-                entidadRepository, donacionRepository, donanteRepository, notificacionClient, incentivosClient
+                entidadRepository, donacionRepository, donanteRepository, publisher, incentivosClient
         );
 
         EntidadBeneficiaria entidadSeleccionada = crearEntidad(10L, "Fundacion Abrigo");
         EntidadBeneficiaria otraEntidad = crearEntidad(11L, "Banco de Alimentos");
         DonacionSegmentada donacion = crearDonacionSegmentadaEnDeposito(30L);
-        donacion.setListaCandidatos(List.of(otraEntidad));
+        donacion.setListaCandidatos(List.of(new ResultadoAsignacion(otraEntidad, java.math.BigDecimal.TEN)));
         Donante donante = new Donante("Juan Perez", new MedioContacto(TipoMedio.EMAIL, "juan@test.com"));
         donante.setId(99L);
 
@@ -97,7 +99,8 @@ class EntidadBeneficiariaServiceImpTest {
         assertInstanceOf(EnDeposito.class, donacion.getEstadoActual());
         verify(donacionRepository, never()).saveSegmentadaIndividual(any());
         verify(entidadRepository, never()).save(any());
-        verify(notificacionClient, never()).crearNotificacion(any(NotificationCreateRequest.class));
+        verify(publisher, never()).publicarAsignacionAEntidad(any());
+        verify(publisher, never()).publicarAvisoADonante(any());
         verify(incentivosClient, never()).procesarDonacion(any());
     }
 

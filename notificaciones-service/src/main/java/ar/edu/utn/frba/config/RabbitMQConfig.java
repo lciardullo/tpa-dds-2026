@@ -34,6 +34,9 @@ public class RabbitMQConfig {
     @Value("${donnatrack.events.queues.cambio-categoria}")
     private String queueCambioCategoriaName;
 
+    @Value("${donnatrack.events.queues.notificacion-logistica}")
+    private String queueNotificacionLogisticaName;
+
     @Value("${donnatrack.events.routing-keys.inactividad-prolongada}")
     private String routingKeyInactividad;
 
@@ -48,6 +51,9 @@ public class RabbitMQConfig {
 
     @Value("${donnatrack.events.routing-keys.cambio-categoria}")
     private String routingKeyCambioCategoria;
+
+    @Value("${donnatrack.events.routing-keys.notificacion-logistica}")
+    private String routingKeyNotificacionLogistica;
 
     @Bean
     public MessageConverter jsonMessageConverter() {
@@ -85,6 +91,11 @@ public class RabbitMQConfig {
     }
 
     @Bean
+    public Queue queueNotificacionLogistica() {
+        return QueueBuilder.durable(queueNotificacionLogisticaName).build();
+    }
+
+    @Bean
     public Binding bindingInactividad(Queue queueInactividad, DirectExchange eventosExchange) {
         return BindingBuilder.bind(queueInactividad).to(eventosExchange).with(routingKeyInactividad);
     }
@@ -107,5 +118,10 @@ public class RabbitMQConfig {
     @Bean
     public Binding bindingCambioCategoria(Queue queueCambioCategoria, DirectExchange eventosExchange) {
         return BindingBuilder.bind(queueCambioCategoria).to(eventosExchange).with(routingKeyCambioCategoria);
+    }
+
+    @Bean
+    public Binding bindingNotificacionLogistica(Queue queueNotificacionLogistica, DirectExchange eventosExchange) {
+        return BindingBuilder.bind(queueNotificacionLogistica).to(eventosExchange).with(routingKeyNotificacionLogistica);
     }
 }

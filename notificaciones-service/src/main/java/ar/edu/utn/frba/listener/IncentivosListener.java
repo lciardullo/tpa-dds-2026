@@ -32,7 +32,8 @@ public class IncentivosListener {
                 event.idExterno(),
                 event.nombre(),
                 event.medioContacto(),
-                tipo
+                tipo,
+                event.detalle()
         );
 
         Notificacion notificacion = notificacionService.crearNotificacion(request);

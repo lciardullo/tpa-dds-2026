@@ -9,12 +9,17 @@
     { "key": "donantesBaseUrl", "value": "http://localhost:8083" },
     { "key": "notificacionesBaseUrl", "value": "http://localhost:8080" },
     { "key": "incentivosBaseUrl", "value": "http://localhost:8081" },
+    { "key": "logisticaBaseUrl", "value": "http://localhost:8082" },
     { "key": "donante_persona_id", "value": "1" },
     { "key": "donante_juridica_id", "value": "1" },
     { "key": "entidad_id", "value": "1" },
     { "key": "donacion_id", "value": "" },
     { "key": "donacion_segmentada_id", "value": "" },
     { "key": "mision_id", "value": "1" },
+    { "key": "camion_id", "value": "1" },
+    { "key": "chofer_id", "value": "1" },
+    { "key": "ruta_id", "value": "" },
+    { "key": "entrega_id", "value": "" },
     { "key": "next_donante_persona_id", "value": "1" },
     { "key": "next_donante_juridica_id", "value": "1" },
     { "key": "next_entidad_id", "value": "1" }
@@ -428,7 +433,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"idExterno\": \"1001\",\n  \"nombre\": \"Juan Email\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"juan.email@test.com\"\n  },\n  \"tipo\": \"DONANTE_DONACION_ASIGNADA\"\n}"
+              "raw": "{\n  \"idExterno\": \"1001\",\n  \"nombre\": \"Juan Email\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"juan.email@test.com\"\n  },\n  \"tipo\": \"DONANTE_DONACION_ASIGNADA\",\n  \"detalle\": \"Tu donacion fue asignada a una entidad beneficiaria.\"\n}"
             },
             "url": {
               "raw": "{{notificacionesBaseUrl}}/api/v1/notificaciones",
@@ -446,7 +451,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"idExterno\": \"1002\",\n  \"nombre\": \"Juan SMS\",\n  \"medioContacto\": {\n    \"tipo\": \"TELEFONO\",\n    \"valor\": \"+541155667788\"\n  },\n  \"tipo\": \"DONANTE_DONACION_ASIGNADA\"\n}"
+              "raw": "{\n  \"idExterno\": \"1002\",\n  \"nombre\": \"Juan SMS\",\n  \"medioContacto\": {\n    \"tipo\": \"TELEFONO\",\n    \"valor\": \"+541155667788\"\n  },\n  \"tipo\": \"DONANTE_DONACION_ASIGNADA\",\n  \"detalle\": \"Tu donacion fue asignada a una entidad beneficiaria.\"\n}"
             },
             "url": {
               "raw": "{{notificacionesBaseUrl}}/api/v1/notificaciones",
@@ -464,12 +469,277 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"idExterno\": \"1003\",\n  \"nombre\": \"Juan WhatsApp\",\n  \"medioContacto\": {\n    \"tipo\": \"WHATSAPP\",\n    \"valor\": \"+541155667788\"\n  },\n  \"tipo\": \"DONANTE_DONACION_ASIGNADA\"\n}"
+              "raw": "{\n  \"idExterno\": \"1003\",\n  \"nombre\": \"Juan WhatsApp\",\n  \"medioContacto\": {\n    \"tipo\": \"WHATSAPP\",\n    \"valor\": \"+541155667788\"\n  },\n  \"tipo\": \"DONANTE_DONACION_ASIGNADA\",\n  \"detalle\": \"Tu donacion fue asignada a una entidad beneficiaria.\"\n}"
             },
             "url": {
               "raw": "{{notificacionesBaseUrl}}/api/v1/notificaciones",
               "host": ["{{notificacionesBaseUrl}}"],
               "path": ["api", "v1", "notificaciones"]
+            }
+          }
+        },
+        {
+          "name": "Notificacion ENTIDAD_RUTA_INICIADA",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idExterno\": \"2001\",\n  \"nombre\": \"Entidad Beneficiaria\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"entidad@test.com\"\n  },\n  \"tipo\": \"ENTIDAD_RUTA_INICIADA\",\n  \"detalle\": \"La ruta ya fue iniciada. Segui el recorrido en tiempo real: http://localhost:8082/api/v1/rutas/1\"\n}"
+            },
+            "url": {
+              "raw": "{{notificacionesBaseUrl}}/api/v1/notificaciones",
+              "host": ["{{notificacionesBaseUrl}}"],
+              "path": ["api", "v1", "notificaciones"]
+            }
+          }
+        },
+        {
+          "name": "Notificacion DONANTE_RUTA_INICIADA",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idExterno\": \"3001\",\n  \"nombre\": \"Donante Ruta\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"donante@test.com\"\n  },\n  \"tipo\": \"DONANTE_RUTA_INICIADA\",\n  \"detalle\": \"La entrega de tu donacion esta en camino. Segui la ruta en tiempo real: http://localhost:8082/api/v1/rutas/1\"\n}"
+            },
+            "url": {
+              "raw": "{{notificacionesBaseUrl}}/api/v1/notificaciones",
+              "host": ["{{notificacionesBaseUrl}}"],
+              "path": ["api", "v1", "notificaciones"]
+            }
+          }
+        },
+        {
+          "name": "Notificacion ENTIDAD_ENTREGA_EXITOSA",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idExterno\": \"2002\",\n  \"nombre\": \"Entidad Beneficiaria\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"entidad@test.com\"\n  },\n  \"tipo\": \"ENTIDAD_ENTREGA_EXITOSA\",\n  \"detalle\": \"Entrega confirmada el 2026-06-27 10:30. Camion responsable: AAA111. Comprobante: https://comprobantes.local/entrega-1.pdf\"\n}"
+            },
+            "url": {
+              "raw": "{{notificacionesBaseUrl}}/api/v1/notificaciones",
+              "host": ["{{notificacionesBaseUrl}}"],
+              "path": ["api", "v1", "notificaciones"]
+            }
+          }
+        },
+        {
+          "name": "Notificacion DONANTE_ENTREGA_EXITOSA",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idExterno\": \"3002\",\n  \"nombre\": \"Donante Ruta\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"donante@test.com\"\n  },\n  \"tipo\": \"DONANTE_ENTREGA_EXITOSA\",\n  \"detalle\": \"Tu donacion fue entregada con exito el 2026-06-27 10:30. Camion responsable: AAA111. Comprobante: https://comprobantes.local/entrega-1.pdf\"\n}"
+            },
+            "url": {
+              "raw": "{{notificacionesBaseUrl}}/api/v1/notificaciones",
+              "host": ["{{notificacionesBaseUrl}}"],
+              "path": ["api", "v1", "notificaciones"]
+            }
+          }
+        },
+        {
+          "name": "Notificacion ENTIDAD_ENTREGA_FALLIDA",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idExterno\": \"2003\",\n  \"nombre\": \"Entidad Beneficiaria\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"entidad@test.com\"\n  },\n  \"tipo\": \"ENTIDAD_ENTREGA_FALLIDA\",\n  \"detalle\": \"La entrega no pudo concretarse por incidente logistico. Estado replanificable: true.\"\n}"
+            },
+            "url": {
+              "raw": "{{notificacionesBaseUrl}}/api/v1/notificaciones",
+              "host": ["{{notificacionesBaseUrl}}"],
+              "path": ["api", "v1", "notificaciones"]
+            }
+          }
+        },
+        {
+          "name": "Notificacion DONANTE_ENTREGA_FALLIDA",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idExterno\": \"3003\",\n  \"nombre\": \"Donante Ruta\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"donante@test.com\"\n  },\n  \"tipo\": \"DONANTE_ENTREGA_FALLIDA\",\n  \"detalle\": \"La entrega de tu donacion no pudo concretarse por incidente logistico. Estado replanificable: true.\"\n}"
+            },
+            "url": {
+              "raw": "{{notificacionesBaseUrl}}/api/v1/notificaciones",
+              "host": ["{{notificacionesBaseUrl}}"],
+              "path": ["api", "v1", "notificaciones"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logistica Service",
+      "item": [
+        {
+          "name": "Crear camion",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "var body = pm.response.json();",
+                  "if (body && body.id !== undefined) { pm.collectionVariables.set('camion_id', String(body.id)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patente\": \"AAA111\",\n  \"capacidadVolumenM3\": 30,\n  \"alturaM\": 4,\n  \"capacidadCargaKg\": 12000\n}"
+            },
+            "url": {
+              "raw": "{{logisticaBaseUrl}}/api/v1/camiones",
+              "host": ["{{logisticaBaseUrl}}"],
+              "path": ["api", "v1", "camiones"]
+            }
+          }
+        },
+        {
+          "name": "Crear chofer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "var body = pm.response.json();",
+                  "if (body && body.id !== undefined) { pm.collectionVariables.set('chofer_id', String(body.id)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Luis\",\n  \"apellido\": \"Gomez\",\n  \"dni\": \"30123456\",\n  \"telefono\": \"+541112223333\"\n}"
+            },
+            "url": {
+              "raw": "{{logisticaBaseUrl}}/api/v1/choferes",
+              "host": ["{{logisticaBaseUrl}}"],
+              "path": ["api", "v1", "choferes"]
+            }
+          }
+        },
+        {
+          "name": "Crear ruta con entrega",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                  "var body = pm.response.json();",
+                  "if (body && body.id !== undefined) { pm.collectionVariables.set('ruta_id', String(body.id)); }",
+                  "if (body && body.entregas && body.entregas.length > 0 && body.entregas[0].id !== undefined) { pm.collectionVariables.set('entrega_id', String(body.entregas[0].id)); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"descripcion\": \"Ruta de prueba para notificaciones\",\n  \"camionId\": {{camion_id}},\n  \"choferId\": {{chofer_id}},\n  \"entregas\": [\n    {\n      \"direccion\": {\n        \"calle\": \"Av. Siempre Viva\",\n        \"numero\": \"742\",\n        \"ciudad\": \"CABA\",\n        \"provincia\": \"Buenos Aires\"\n      },\n      \"entidadBeneficiaria\": {\n        \"id\": {{entidad_id}},\n        \"razonSocial\": \"Entidad de Prueba\",\n        \"direccion\": {\n          \"calle\": \"Av. Siempre Viva\",\n          \"numero\": \"742\",\n          \"ciudad\": \"CABA\",\n          \"provincia\": \"Buenos Aires\"\n        }\n      },\n      \"donacion\": {\n        \"id\": {{donacion_id}},\n        \"descripcion\": \"Donacion de prueba\"\n      },\n      \"pesoKg\": 120.0,\n      \"volumenM3\": 8.5\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{logisticaBaseUrl}}/api/v1/rutas",
+              "host": ["{{logisticaBaseUrl}}"],
+              "path": ["api", "v1", "rutas"]
+            }
+          }
+        },
+        {
+          "name": "Iniciar ruta",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{logisticaBaseUrl}}/api/v1/rutas/{{ruta_id}}/iniciar",
+              "host": ["{{logisticaBaseUrl}}"],
+              "path": ["api", "v1", "rutas", "{{ruta_id}}", "iniciar"]
+            }
+          }
+        },
+        {
+          "name": "Confirmar entrega exitosa",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"comprobanteUrl\": \"https://comprobantes.local/entrega-{{entrega_id}}.pdf\"\n}"
+            },
+            "url": {
+              "raw": "{{logisticaBaseUrl}}/api/v1/rutas/{{ruta_id}}/entregas/{{entrega_id}}/confirmar",
+              "host": ["{{logisticaBaseUrl}}"],
+              "path": ["api", "v1", "rutas", "{{ruta_id}}", "entregas", "{{entrega_id}}", "confirmar"]
+            }
+          }
+        },
+        {
+          "name": "Registrar entrega fallida",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Incidente logistico durante el traslado\",\n  \"replanificable\": true\n}"
+            },
+            "url": {
+              "raw": "{{logisticaBaseUrl}}/api/v1/rutas/{{ruta_id}}/entregas/{{entrega_id}}/fallar",
+              "host": ["{{logisticaBaseUrl}}"],
+              "path": ["api", "v1", "rutas", "{{ruta_id}}", "entregas", "{{entrega_id}}", "fallar"]
+            }
+          }
+        },
+        {
+          "name": "Obtener ruta",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{logisticaBaseUrl}}/api/v1/rutas/{{ruta_id}}",
+              "host": ["{{logisticaBaseUrl}}"],
+              "path": ["api", "v1", "rutas", "{{ruta_id}}"]
             }
           }
         }

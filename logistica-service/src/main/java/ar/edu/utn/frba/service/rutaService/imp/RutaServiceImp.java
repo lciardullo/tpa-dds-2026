@@ -1,8 +1,6 @@
 package ar.edu.utn.frba.service.rutaService.imp;
 
 import ar.edu.utn.frba.client.donaciones.DonacionesClient;
-import ar.edu.utn.frba.client.notificacion.NotificacionClient;
-import ar.edu.utn.frba.client.notificacion.NotificationCreateRequest;
 import ar.edu.utn.frba.client.notificacion.medioContacto.MedioContacto;
 import ar.edu.utn.frba.client.notificacion.medioContacto.TipoMedio;
 import ar.edu.utn.frba.domain.camion.Camion;
@@ -26,6 +24,8 @@ import ar.edu.utn.frba.dtos.ruta.EntregaFallidaRequest;
 import ar.edu.utn.frba.dtos.ruta.RutaCreateRequest;
 import ar.edu.utn.frba.dtos.ruta.RutaResponse;
 import ar.edu.utn.frba.dtos.ruta.RutaUpdateRequest;
+import ar.edu.utn.frba.event.NotificacionLogisticaEvent;
+import ar.edu.utn.frba.event.NotificacionLogisticaPublisher;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
@@ -46,7 +46,7 @@ public class RutaServiceImp implements RutaService {
     private final RutaRepository rutaRepository;
     private final CamionRepository camionRepository;
     private final ChoferRepository choferRepository;
-    private final NotificacionClient notificacionClient;
+    private final NotificacionLogisticaPublisher notificacionLogisticaPublisher;
     private final DonacionesClient donacionesClient;
     private final String trackingBaseUrl;
     private final GeneradorIdSecuencial generadorIdEntrega = new GeneradorIdSecuencial();
@@ -54,13 +54,13 @@ public class RutaServiceImp implements RutaService {
     public RutaServiceImp(RutaRepository rutaRepository,
                           CamionRepository camionRepository,
                           ChoferRepository choferRepository,
-                          NotificacionClient notificacionClient,
+                          NotificacionLogisticaPublisher notificacionLogisticaPublisher,
                           DonacionesClient donacionesClient,
                           @Value("${services.logistica.tracking-base-url}") String trackingBaseUrl) {
         this.rutaRepository = rutaRepository;
         this.camionRepository = camionRepository;
         this.choferRepository = choferRepository;
-        this.notificacionClient = notificacionClient;
+        this.notificacionLogisticaPublisher = notificacionLogisticaPublisher;
         this.donacionesClient = donacionesClient;
         this.trackingBaseUrl = trackingBaseUrl;
     }
@@ -192,8 +192,8 @@ public class RutaServiceImp implements RutaService {
         for (Entrega entrega : rutaPlanificada.getEntregas()) {
             EntidadBeneficiariaResponse entidadBeneficiaria = donacionesClient.obtenerEntidadBeneficiaria(parseId(entrega.getIdEntidadBeneficiaria(), "entidad beneficiaria"));
             DonanteResponse donante = donacionesClient.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion")).donante();
-            notificacionClient.crearNotificacion(toNotificationEntidadRequest(entidadBeneficiaria, "ENTIDAD_RUTA_INICIADA", detalle));
-            notificacionClient.crearNotificacion(toNotificationDonanteRequest(donante, "DONANTE_RUTA_INICIADA", detalle));
+            notificacionLogisticaPublisher.publicar(toNotificationEntidadEvent(entidadBeneficiaria, "ENTIDAD_RUTA_INICIADA", detalle));
+            notificacionLogisticaPublisher.publicar(toNotificationDonanteEvent(donante, "DONANTE_RUTA_INICIADA", detalle));
         }
     }
 
@@ -204,8 +204,8 @@ public class RutaServiceImp implements RutaService {
         Camion camion = getCamionOrThrow(rutaPlanificada.getCamionId());
 
         String detalle = buildComprobanteDetalle(entrega, camion, request);
-        notificacionClient.crearNotificacion(toNotificationEntidadRequest(entidadBeneficiaria, "ENTIDAD_ENTREGA_EXITOSA", detalle));
-        notificacionClient.crearNotificacion(toNotificationDonanteRequest(donante, "DONANTE_ENTREGA_EXITOSA", detalle));
+        notificacionLogisticaPublisher.publicar(toNotificationEntidadEvent(entidadBeneficiaria, "ENTIDAD_ENTREGA_EXITOSA", detalle));
+        notificacionLogisticaPublisher.publicar(toNotificationDonanteEvent(donante, "DONANTE_ENTREGA_EXITOSA", detalle));
     }
 
     private void notificarEntregaFallida(Entrega entrega, EntregaFallidaRequest request) {
@@ -213,13 +213,13 @@ public class RutaServiceImp implements RutaService {
         DonanteResponse donante = donacionesClient.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion")).donante();
 
         String detalle = "Motivo: " + request.motivo() + ". Replanificable: " + (request.replanificable() ? "si" : "no") + ".";
-        notificacionClient.crearNotificacion(toNotificationEntidadRequest(entidadBeneficiaria, "ENTIDAD_ENTREGA_FALLIDA", detalle));
-        notificacionClient.crearNotificacion(toNotificationDonanteRequest(donante, "DONANTE_ENTREGA_FALLIDA", detalle));
+        notificacionLogisticaPublisher.publicar(toNotificationEntidadEvent(entidadBeneficiaria, "ENTIDAD_ENTREGA_FALLIDA", detalle));
+        notificacionLogisticaPublisher.publicar(toNotificationDonanteEvent(donante, "DONANTE_ENTREGA_FALLIDA", detalle));
     }
 
-    private NotificationCreateRequest toNotificationDonanteRequest(DonanteResponse donante, String tipo, String detalle) {
+    private NotificacionLogisticaEvent toNotificationDonanteEvent(DonanteResponse donante, String tipo, String detalle) {
         MedioContacto medioContacto = getMedioContactoNotificacion(donante);
-        return new NotificationCreateRequest(
+        return new NotificacionLogisticaEvent(
                 donante.id().toString(),
                 donante.razonSocial(),
                 medioContacto,
@@ -228,9 +228,9 @@ public class RutaServiceImp implements RutaService {
         );
     }
 
-    private NotificationCreateRequest toNotificationEntidadRequest(EntidadBeneficiariaResponse entidadBeneficiaria, String tipo, String detalle) {
+    private NotificacionLogisticaEvent toNotificationEntidadEvent(EntidadBeneficiariaResponse entidadBeneficiaria, String tipo, String detalle) {
         MedioContacto medioContacto = getMedioContactoNotificacion(entidadBeneficiaria);
-        return new NotificationCreateRequest(
+        return new NotificacionLogisticaEvent(
                 entidadBeneficiaria.id().toString(),
                 entidadBeneficiaria.razonSocial(),
                 medioContacto,

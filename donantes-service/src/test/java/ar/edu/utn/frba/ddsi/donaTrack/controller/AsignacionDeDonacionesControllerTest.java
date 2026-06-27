@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaTrack.controller;
 
 import ar.edu.utn.frba.controller.AsignacionDeDonacionesController;
 import ar.edu.utn.frba.domain.enumeracion.TipoAlgoritmoAsignacion;
+import ar.edu.utn.frba.dtos.asignacion.CandidatoResponse;
 import ar.edu.utn.frba.dtos.asignacion.RankingAsignacionResponse;
 import ar.edu.utn.frba.dtos.commonDto.DireccionResponse;
 import ar.edu.utn.frba.dtos.commonDto.EmailResponse;
@@ -14,6 +15,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.mockito.Mockito.verify;
@@ -44,10 +46,10 @@ class AsignacionDeDonacionesControllerTest {
 
         RankingAsignacionResponse ranking = new RankingAsignacionResponse(
                 TipoAlgoritmoAsignacion.TODOS,
-                List.of(response),
-                List.of(response),
-                List.of(response),
-                List.of(response)
+                List.of(new CandidatoResponse(response, BigDecimal.TEN)),
+                List.of(new CandidatoResponse(response, BigDecimal.ONE)),
+                List.of(new CandidatoResponse(response, BigDecimal.ZERO)),
+                List.of(new CandidatoResponse(response, BigDecimal.TEN))
         );
 
         when(asignacionDeDonacionesService.obtenerRankingDeAsignacion(7L, TipoAlgoritmoAsignacion.TODOS))
@@ -57,10 +59,10 @@ class AsignacionDeDonacionesControllerTest {
                         .contentType(APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.algoritmoSolicitado").value("TODOS"))
-                .andExpect(jsonPath("$.candidatosCompatibilidadSemantica[0].id").value(3))
-                .andExpect(jsonPath("$.candidatosPrioridadSubAtendidos[0].id").value(3))
-                .andExpect(jsonPath("$.coincidencias[0].razonSocial").value("Fundacion Abrigo"))
-                .andExpect(jsonPath("$.candidatosParaSeleccionFinal[0].telefono.valor").value("1133445566"));
+                .andExpect(jsonPath("$.compatibilidadSemantica[0].entidad.id").value(3))
+                .andExpect(jsonPath("$.prioridadSubAtendidos[0].entidad.id").value(3))
+                .andExpect(jsonPath("$.coincidencias[0].entidad.razonSocial").value("Fundacion Abrigo"))
+                .andExpect(jsonPath("$.candidatosParaSeleccionFinal[0].entidad.telefono.valor").value("1133445566"));
 
         verify(asignacionDeDonacionesService).obtenerRankingDeAsignacion(7L, TipoAlgoritmoAsignacion.TODOS);
     }
