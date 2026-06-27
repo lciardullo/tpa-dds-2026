@@ -2,8 +2,9 @@ package ar.edu.utn.frba.service.entidadService.imp;
 
 import ar.edu.utn.frba.client.incentivos.DonacionProcesadaRequest;
 import ar.edu.utn.frba.client.incentivos.IncentivosClient;
-import ar.edu.utn.frba.client.notificacion.NotificacionClient;
-import ar.edu.utn.frba.client.notificacion.NotificationCreateRequest;
+import ar.edu.utn.frba.event.DonacionAsignadaPublisher;
+import ar.edu.utn.frba.event.dto.DonanteDonacionAsignadaEvent;
+import ar.edu.utn.frba.event.dto.EntidadDonacionAsignadaEvent;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
@@ -38,18 +39,18 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
     private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
     private final DonacionRepository donacionRepository;
     private final DonanteRepository donanteRepository;
-    private final NotificacionClient notificacionClient;
+    private final DonacionAsignadaPublisher donacionAsignadaPublisher;
     private final IncentivosClient incentivosClient;
 
     public EntidadBeneficiariaServiceImp(EntidadBeneficiariaRepository entidadBeneficiariaRepository,
                                          DonacionRepository donacionRepository,
                                          DonanteRepository donanteRepository,
-                                         NotificacionClient notificacionClient,
+                                         DonacionAsignadaPublisher donacionAsignadaPublisher,
                                          IncentivosClient incentivosClient) {
         this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
         this.donacionRepository = donacionRepository;
         this.donanteRepository = donanteRepository;
-        this.notificacionClient = notificacionClient;
+        this.donacionAsignadaPublisher = donacionAsignadaPublisher;
         this.incentivosClient = incentivosClient;
     }
 
@@ -129,8 +130,8 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
         donacionSegmentada.setFechaAsignacion(new Date());
         entidadBeneficiaria.agregarDonacionAsignada(donacionSegmentada);
         donacionRepository.saveSegmentadaIndividual(donacionSegmentada);
-        notificacionClient.crearNotificacion(toNotificationRequest(entidadBeneficiaria));
-        notificacionClient.crearNotificacion(toNotificationDonanteRequest(donante));
+        donacionAsignadaPublisher.publicarAsignacionAEntidad(toNotificationRequest(entidadBeneficiaria));
+        donacionAsignadaPublisher.publicarAvisoADonante(toNotificationDonanteRequest(donante));
         incentivosClient.procesarDonacion(toDonacionProcesadaRequest(donacionSegmentada, entidadBeneficiaria));
         entidadBeneficiariaRepository.save(entidadBeneficiaria);
         return toResponse(entidadBeneficiaria);
@@ -180,10 +181,10 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
         }
     }
 
-    private NotificationCreateRequest toNotificationRequest(EntidadBeneficiaria entidadBeneficiaria) {
+    private EntidadDonacionAsignadaEvent toNotificationRequest(EntidadBeneficiaria entidadBeneficiaria) {
         MedioContacto medioContacto = getMedioContactoNotificacion(entidadBeneficiaria);
 
-        return new NotificationCreateRequest(
+        return new EntidadDonacionAsignadaEvent(
                 entidadBeneficiaria.getId().toString(),
                 entidadBeneficiaria.getRazonSocial(),
                 medioContacto,
@@ -191,10 +192,10 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
         );
     }
 
-    private NotificationCreateRequest toNotificationDonanteRequest(Donante donante) {
+    private DonanteDonacionAsignadaEvent toNotificationDonanteRequest(Donante donante) {
         MedioContacto medioContacto = getMedioContactoNotificacion(donante);
 
-        return new NotificationCreateRequest(
+        return new DonanteDonacionAsignadaEvent(
                 donante.getId().toString(),
                 donante.getNombre(),
                 medioContacto,

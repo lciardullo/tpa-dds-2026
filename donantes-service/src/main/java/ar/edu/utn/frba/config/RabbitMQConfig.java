@@ -7,7 +7,7 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.ApplicationRunner;
+//import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -37,12 +37,14 @@ public class RabbitMQConfig {
         admin.setAutoStartup(true);
         return admin;
     }
-
-    @Bean
-    public ApplicationRunner testRabbit(RabbitTemplate rabbitTemplate) {
-        return args -> {
-            rabbitTemplate.convertAndSend("eventos", "donante.inactivo", "mensaje de prueba");
-            System.out.println("Mensaje de prueba enviado a RabbitMQ");
-        };
-    }
+    /*
+     * @Bean
+     * public ApplicationRunner testRabbit(RabbitTemplate rabbitTemplate) {
+     * return args -> {
+     * rabbitTemplate.convertAndSend("eventos", "donante.inactivo",
+     * "mensaje de prueba");
+     * System.out.println("Mensaje de prueba enviado a RabbitMQ");
+     * };
+     * }
+     */
 }
