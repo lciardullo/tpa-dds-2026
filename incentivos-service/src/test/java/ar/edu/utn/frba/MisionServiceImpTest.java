@@ -9,6 +9,8 @@ import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.domain.mision.Mision;
 import ar.edu.utn.frba.domain.mision.ProgresoMision;
+import ar.edu.utn.frba.event.DonanteIncentivoEvent;
+import ar.edu.utn.frba.event.IncentivoPublisher;
 import ar.edu.utn.frba.repository.DonanteRepository;
 import ar.edu.utn.frba.service.mision.imp.MisionServiceImp;
 import ar.edu.utn.frba.service.Donante.DonanteService;
@@ -26,12 +28,12 @@ public class MisionServiceImpTest {
     public void deberiaNotificarDonanteCuandoCompletaUnaMision() {
         DonanteRepository repository = mock(DonanteRepository.class);
         DonanteService donanteService = mock(DonanteService.class);
-        NotificacionClient notificacionClient = mock(NotificacionClient.class);
+        IncentivoPublisher incentivoPublisher = mock(IncentivoPublisher.class);
 
         MisionServiceImp service = new MisionServiceImp(
                 repository,
                 donanteService,
-                notificacionClient
+                incentivoPublisher
         );
 
         Donante donante = new Donante();
@@ -54,17 +56,17 @@ public class MisionServiceImpTest {
 
         service.completarMisionDeUnDonante(1L, 10L);
 
-        ArgumentCaptor<NotificationCreateRequest> captor =
-                ArgumentCaptor.forClass(NotificationCreateRequest.class);
+        ArgumentCaptor<DonanteIncentivoEvent> captor =
+                ArgumentCaptor.forClass(DonanteIncentivoEvent.class);
 
-        verify(notificacionClient, times(1))
-                .crearNotificacion(captor.capture());
+        verify(incentivoPublisher, times(1))
+                .publicarMisionCumplida(captor.capture());
 
-        NotificationCreateRequest request = captor.getValue();
+        DonanteIncentivoEvent event = captor.getValue();
 
-        assertEquals("1", request.idExterno());
-        assertEquals("Lucas", request.nombre());
-        assertEquals("DONANTE_MISION_CUMPLIDA", request.tipo());
+        assertEquals("1", event.idExterno());
+        assertEquals("Lucas", event.nombre());
+        assertEquals("DONANTE_MISION_CUMPLIDA", event.tipo());
     }
 
     private static class TestMision extends Mision {

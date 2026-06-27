@@ -9,6 +9,7 @@ import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.domain.mision.Mision;
 import ar.edu.utn.frba.domain.mision.ProgresoMision;
+import ar.edu.utn.frba.event.IncentivoPublisher;
 import ar.edu.utn.frba.repository.DonanteRepository;
 import ar.edu.utn.frba.repository.MisionRepository;
 import ar.edu.utn.frba.service.Donante.imp.DonanteServiceImpl;
@@ -24,12 +25,12 @@ public class DonanteServiceImplTest {
     public void deberiaNotificarDonanteCuandoCambiaDeCategoria() {
         DonanteRepository repository = mock(DonanteRepository.class);
         MisionRepository misionRepository = mock(MisionRepository.class);
-        NotificacionClient notificacionClient = mock(NotificacionClient.class);
+        IncentivoPublisher incentivoPublisher = mock(IncentivoPublisher.class);
 
         DonanteServiceImpl service = new DonanteServiceImpl(
                 repository,
-                notificacionClient,
-                misionRepository
+                misionRepository,
+                incentivoPublisher
         );
 
         Donante donante = new Donante();
@@ -54,8 +55,8 @@ public class DonanteServiceImplTest {
         ArgumentCaptor<NotificationCreateRequest> captor =
                 ArgumentCaptor.forClass(NotificationCreateRequest.class);
 
-        verify(notificacionClient, times(1))
-                .crearNotificacion(captor.capture());
+        verify(incentivoPublisher, times(1))
+                .publicarCambioCategoria(captor.capture());
 
         NotificationCreateRequest request = captor.getValue();
 

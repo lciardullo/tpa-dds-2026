@@ -28,6 +28,12 @@ public class RabbitMQConfig {
     @Value("${donnatrack.events.queues.aviso-donante}")
     private String queueAvisoDonanteName;
 
+    @Value("${donnatrack.events.queues.mision-cumplida}")
+    private String queueMisionCumplidaName;
+
+    @Value("${donnatrack.events.queues.cambio-categoria}")
+    private String queueCambioCategoriaName;
+
     @Value("${donnatrack.events.routing-keys.inactividad-prolongada}")
     private String routingKeyInactividad;
 
@@ -36,6 +42,12 @@ public class RabbitMQConfig {
 
     @Value("${donnatrack.events.routing-keys.aviso-donante}")
     private String routingKeyAvisoDonante;
+
+    @Value("${donnatrack.events.routing-keys.mision-cumplida}")
+    private String routingKeyMisionCumplida;
+
+    @Value("${donnatrack.events.routing-keys.cambio-categoria}")
+    private String routingKeyCambioCategoria;
 
     @Bean
     public MessageConverter jsonMessageConverter() {
@@ -63,6 +75,16 @@ public class RabbitMQConfig {
     }
 
     @Bean
+    public Queue queueMisionCumplida() {
+        return QueueBuilder.durable(queueMisionCumplidaName).build();
+    }
+
+    @Bean
+    public Queue queueCambioCategoria() {
+        return QueueBuilder.durable(queueCambioCategoriaName).build();
+    }
+
+    @Bean
     public Binding bindingInactividad(Queue queueInactividad, DirectExchange eventosExchange) {
         return BindingBuilder.bind(queueInactividad).to(eventosExchange).with(routingKeyInactividad);
     }
@@ -75,5 +97,15 @@ public class RabbitMQConfig {
     @Bean
     public Binding bindingAvisoDonante(Queue queueAvisoDonante, DirectExchange eventosExchange) {
         return BindingBuilder.bind(queueAvisoDonante).to(eventosExchange).with(routingKeyAvisoDonante);
+    }
+
+    @Bean
+    public Binding bindingMisionCumplida(Queue queueMisionCumplida, DirectExchange eventosExchange) {
+        return BindingBuilder.bind(queueMisionCumplida).to(eventosExchange).with(routingKeyMisionCumplida);
+    }
+
+    @Bean
+    public Binding bindingCambioCategoria(Queue queueCambioCategoria, DirectExchange eventosExchange) {
+        return BindingBuilder.bind(queueCambioCategoria).to(eventosExchange).with(routingKeyCambioCategoria);
     }
 }
