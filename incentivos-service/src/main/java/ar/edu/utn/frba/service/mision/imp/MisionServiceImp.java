@@ -65,7 +65,8 @@ public class MisionServiceImp implements MisionService {
             obtenerIdExterno(donante).toString(),
             donante.getNombre(),
             medioContacto,
-            "DONANTE_MISION_CUMPLIDA"
+            "DONANTE_MISION_CUMPLIDA",
+            null
         );
     }
 

@@ -7,5 +7,6 @@ public record NotificationCreateRequest(
         String idExterno,
         String nombre,
         MedioContacto medioContacto,
-        TipoNotificacion tipo
+        TipoNotificacion tipo,
+        String detalle
 ) {}

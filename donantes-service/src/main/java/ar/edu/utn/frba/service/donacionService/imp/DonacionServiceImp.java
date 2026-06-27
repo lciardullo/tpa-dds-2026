@@ -87,6 +87,7 @@ public class DonacionServiceImp implements DonacionService {
     private DonacionResponse toResponse(Donacion donacion) {
         return new DonacionResponse(
                 donacion.getId(),
+                donacion.getIdDonante(),
                 donacion.getDescripcion(),
                 donacion.getBienesDonados().stream().map(this::toBienDonadoResponse).toList()
         );

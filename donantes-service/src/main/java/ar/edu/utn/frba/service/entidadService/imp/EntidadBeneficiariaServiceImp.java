@@ -192,7 +192,8 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
                 entidadBeneficiaria.getId().toString(),
                 entidadBeneficiaria.getRazonSocial(),
                 medioContacto,
-                "ENTIDAD_DONACION_ASIGNADA"
+                "ENTIDAD_DONACION_ASIGNADA",
+                null
         );
     }
 
@@ -203,7 +204,8 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
                 donante.getId().toString(),
                 donante.getNombre(),
                 medioContacto,
-                "DONANTE_DONACION_ASIGNADA"
+                "DONANTE_DONACION_ASIGNADA",
+                null
         );
     }
 

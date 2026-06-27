@@ -1,14 +1,15 @@
 package ar.edu.utn.frba.service.rutaService.imp;
 
+import ar.edu.utn.frba.client.donaciones.DonacionesClient;
+import ar.edu.utn.frba.client.notificacion.NotificacionClient;
 import ar.edu.utn.frba.client.notificacion.NotificationCreateRequest;
 import ar.edu.utn.frba.client.notificacion.medioContacto.MedioContacto;
 import ar.edu.utn.frba.client.notificacion.medioContacto.TipoMedio;
 import ar.edu.utn.frba.domain.camion.Camion;
 import ar.edu.utn.frba.domain.chofer.Chofer;
 import ar.edu.utn.frba.domain.direccion.Direccion;
-import ar.edu.utn.frba.domain.donacion.Donacion;
-import ar.edu.utn.frba.domain.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.domain.entrega.Entrega;
+import ar.edu.utn.frba.domain.enumeracion.EstadoEntrega;
 import ar.edu.utn.frba.domain.enumeracion.EstadoRuta;
 import ar.edu.utn.frba.domain.resultadoPlanificacion.RutaPlanificada;
 import ar.edu.utn.frba.dtos.camion.CamionResponse;
@@ -16,11 +17,12 @@ import ar.edu.utn.frba.dtos.chofer.ChoferResponse;
 import ar.edu.utn.frba.dtos.commonDto.DireccionRequest;
 import ar.edu.utn.frba.dtos.commonDto.DireccionResponse;
 import ar.edu.utn.frba.dtos.entrega.DonacionResponse;
+import ar.edu.utn.frba.dtos.entrega.DonanteResponse;
 import ar.edu.utn.frba.dtos.entrega.EntregaRequest;
 import ar.edu.utn.frba.dtos.entrega.EntregaResponse;
 import ar.edu.utn.frba.dtos.entrega.EntidadBeneficiariaResponse;
-import ar.edu.utn.frba.dtos.planRoute.PlanningResultDto;
-import ar.edu.utn.frba.dtos.planRoute.RouteResultDto;
+import ar.edu.utn.frba.dtos.ruta.EntregaExitosaRequest;
+import ar.edu.utn.frba.dtos.ruta.EntregaFallidaRequest;
 import ar.edu.utn.frba.dtos.ruta.RutaCreateRequest;
 import ar.edu.utn.frba.dtos.ruta.RutaResponse;
 import ar.edu.utn.frba.dtos.ruta.RutaUpdateRequest;
@@ -30,8 +32,12 @@ import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
 import ar.edu.utn.frba.repositories.chofer.Interface.ChoferRepository;
 import ar.edu.utn.frba.repositories.ruta.Interface.RutaRepository;
 import ar.edu.utn.frba.service.rutaService.Interface.RutaService;
+import ar.edu.utn.frba.utils.GeneradorIdSecuencial;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
@@ -40,13 +46,23 @@ public class RutaServiceImp implements RutaService {
     private final RutaRepository rutaRepository;
     private final CamionRepository camionRepository;
     private final ChoferRepository choferRepository;
+    private final NotificacionClient notificacionClient;
+    private final DonacionesClient donacionesClient;
+    private final String trackingBaseUrl;
+    private final GeneradorIdSecuencial generadorIdEntrega = new GeneradorIdSecuencial();
 
     public RutaServiceImp(RutaRepository rutaRepository,
                           CamionRepository camionRepository,
-                          ChoferRepository choferRepository) {
+                          ChoferRepository choferRepository,
+                          NotificacionClient notificacionClient,
+                          DonacionesClient donacionesClient,
+                          @Value("${services.logistica.tracking-base-url}") String trackingBaseUrl) {
         this.rutaRepository = rutaRepository;
         this.camionRepository = camionRepository;
         this.choferRepository = choferRepository;
+        this.notificacionClient = notificacionClient;
+        this.donacionesClient = donacionesClient;
+        this.trackingBaseUrl = trackingBaseUrl;
     }
 
     @Override
@@ -62,8 +78,6 @@ public class RutaServiceImp implements RutaService {
     @Override
     public RutaResponse createRuta(RutaCreateRequest request) {
         validateRutaCreateRequest(request);
-        // Aca te conectas para planificar
-        RouteResultDto resultado; //Llamar service
         Camion camion = getCamionDisponibleOrThrow(request.camionId());
         Chofer chofer = getChoferDisponibleOrThrow(request.choferId());
         RutaPlanificada rutaPlanificada = new RutaPlanificada(
@@ -72,6 +86,7 @@ public class RutaServiceImp implements RutaService {
                 chofer.getId(),
                 toEntregas(request.entregas())
         );
+        asignarIdsEntregasSiFaltan(rutaPlanificada.getEntregas());
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
     }
 
@@ -90,6 +105,7 @@ public class RutaServiceImp implements RutaService {
         rutaPlanificada.setCamionId(camion.getId());
         rutaPlanificada.setChoferId(chofer.getId());
         rutaPlanificada.setEntregas(toEntregas(request.entregas()));
+        asignarIdsEntregasSiFaltan(rutaPlanificada.getEntregas());
 
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
     }
@@ -109,9 +125,13 @@ public class RutaServiceImp implements RutaService {
         if (!rutaPlanificada.getEstado().equals(EstadoRuta.PENDIENTE)) {
             throw new BusinessException("Solo se puede iniciar una ruta pendiente");
         }
+
         getCamionActivoOrThrow(rutaPlanificada.getCamionId());
         getChoferActivoOrThrow(rutaPlanificada.getChoferId());
         rutaPlanificada.iniciar();
+        rutaPlanificada.getEntregas().forEach(entrega -> entrega.setEstado(EstadoEntrega.EN_RUTA));
+        notificarInicioRuta(rutaPlanificada);
+
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
     }
 
@@ -123,6 +143,137 @@ public class RutaServiceImp implements RutaService {
         }
         rutaPlanificada.finalizar();
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
+    }
+
+    @Override
+    public RutaResponse confirmarEntregaExitosa(Long rutaId, Long entregaId, EntregaExitosaRequest request) {
+        RutaPlanificada rutaPlanificada = getRutaEnCursoOrThrow(rutaId);
+        Entrega entrega = getEntregaOrThrow(rutaPlanificada, entregaId);
+
+        if (entrega.getEstado() == EstadoEntrega.ENTREGADA) {
+            throw new BusinessException("La entrega ya fue marcada como exitosa");
+        }
+        if (entrega.getEstado() == EstadoEntrega.FALLIDA || entrega.getEstado() == EstadoEntrega.REPLANIFICABLE) {
+            throw new BusinessException("No se puede marcar como exitosa una entrega fallida");
+        }
+
+        entrega.setEstado(EstadoEntrega.ENTREGADA);
+        entrega.setFechaEntrega(LocalDateTime.now());
+        entrega.setMotivoFallida(null);
+        entrega.setReplanificable(false);
+        notificarEntregaExitosa(rutaPlanificada, entrega, request);
+
+        return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
+    }
+
+    @Override
+    public RutaResponse registrarEntregaFallida(Long rutaId, Long entregaId, EntregaFallidaRequest request) {
+        RutaPlanificada rutaPlanificada = getRutaEnCursoOrThrow(rutaId);
+        Entrega entrega = getEntregaOrThrow(rutaPlanificada, entregaId);
+
+        if (request == null || request.motivo() == null || request.motivo().isBlank()) {
+            throw new BusinessException("El motivo de la entrega fallida es obligatorio");
+        }
+        if (entrega.getEstado() == EstadoEntrega.ENTREGADA) {
+            throw new BusinessException("No se puede marcar como fallida una entrega ya entregada");
+        }
+
+        entrega.setEstado(request.replanificable() ? EstadoEntrega.REPLANIFICABLE : EstadoEntrega.FALLIDA);
+        entrega.setFechaEntrega(null);
+        entrega.setMotivoFallida(request.motivo());
+        entrega.setReplanificable(request.replanificable());
+        notificarEntregaFallida(entrega, request);
+
+        return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
+    }
+
+    private void notificarInicioRuta(RutaPlanificada rutaPlanificada) {
+        String detalle = "Seguimiento en tiempo real: " + buildTrackingLink(rutaPlanificada.getId());
+        for (Entrega entrega : rutaPlanificada.getEntregas()) {
+            EntidadBeneficiariaResponse entidadBeneficiaria = donacionesClient.obtenerEntidadBeneficiaria(parseId(entrega.getIdEntidadBeneficiaria(), "entidad beneficiaria"));
+            DonanteResponse donante = donacionesClient.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion")).donante();
+            notificacionClient.crearNotificacion(toNotificationEntidadRequest(entidadBeneficiaria, "ENTIDAD_RUTA_INICIADA", detalle));
+            notificacionClient.crearNotificacion(toNotificationDonanteRequest(donante, "DONANTE_RUTA_INICIADA", detalle));
+        }
+    }
+
+    private void notificarEntregaExitosa(RutaPlanificada rutaPlanificada, Entrega entrega, EntregaExitosaRequest request) {
+        EntidadBeneficiariaResponse entidadBeneficiaria = donacionesClient.obtenerEntidadBeneficiaria(parseId(entrega.getIdEntidadBeneficiaria(), "entidad beneficiaria"));
+        DonacionResponse donacion = donacionesClient.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion"));
+        DonanteResponse donante = donacion.donante();
+        Camion camion = getCamionOrThrow(rutaPlanificada.getCamionId());
+
+        String detalle = buildComprobanteDetalle(entrega, camion, request);
+        notificacionClient.crearNotificacion(toNotificationEntidadRequest(entidadBeneficiaria, "ENTIDAD_ENTREGA_EXITOSA", detalle));
+        notificacionClient.crearNotificacion(toNotificationDonanteRequest(donante, "DONANTE_ENTREGA_EXITOSA", detalle));
+    }
+
+    private void notificarEntregaFallida(Entrega entrega, EntregaFallidaRequest request) {
+        EntidadBeneficiariaResponse entidadBeneficiaria = donacionesClient.obtenerEntidadBeneficiaria(parseId(entrega.getIdEntidadBeneficiaria(), "entidad beneficiaria"));
+        DonanteResponse donante = donacionesClient.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion")).donante();
+
+        String detalle = "Motivo: " + request.motivo() + ". Replanificable: " + (request.replanificable() ? "si" : "no") + ".";
+        notificacionClient.crearNotificacion(toNotificationEntidadRequest(entidadBeneficiaria, "ENTIDAD_ENTREGA_FALLIDA", detalle));
+        notificacionClient.crearNotificacion(toNotificationDonanteRequest(donante, "DONANTE_ENTREGA_FALLIDA", detalle));
+    }
+
+    private NotificationCreateRequest toNotificationDonanteRequest(DonanteResponse donante, String tipo, String detalle) {
+        MedioContacto medioContacto = getMedioContactoNotificacion(donante);
+        return new NotificationCreateRequest(
+                donante.id().toString(),
+                donante.razonSocial(),
+                medioContacto,
+                tipo,
+                detalle
+        );
+    }
+
+    private NotificationCreateRequest toNotificationEntidadRequest(EntidadBeneficiariaResponse entidadBeneficiaria, String tipo, String detalle) {
+        MedioContacto medioContacto = getMedioContactoNotificacion(entidadBeneficiaria);
+        return new NotificationCreateRequest(
+                entidadBeneficiaria.id().toString(),
+                entidadBeneficiaria.razonSocial(),
+                medioContacto,
+                tipo,
+                detalle
+        );
+    }
+
+    private MedioContacto getMedioContactoNotificacion(DonanteResponse donante) {
+        if (donante.medioContacto() != null) {
+            return donante.medioContacto();
+        }
+        throw new BusinessException("El donante no tiene un medio de contacto para notificaciones");
+    }
+
+    private MedioContacto getMedioContactoNotificacion(EntidadBeneficiariaResponse entidadBeneficiaria) {
+        if (entidadBeneficiaria.mails() != null && !entidadBeneficiaria.mails().isEmpty()) {
+            return new MedioContacto(TipoMedio.EMAIL, entidadBeneficiaria.mails().getFirst().valor());
+        }
+        if (entidadBeneficiaria.telefono() != null) {
+            return new MedioContacto(TipoMedio.TELEFONO, entidadBeneficiaria.telefono().valor());
+        }
+        throw new BusinessException("La entidad beneficiaria no tiene un medio de contacto para notificaciones");
+    }
+
+    private RutaPlanificada getRutaOrThrow(Long id) {
+        return rutaRepository.findRutaById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontro ruta con id " + id));
+    }
+
+    private RutaPlanificada getRutaEnCursoOrThrow(Long id) {
+        RutaPlanificada rutaPlanificada = getRutaOrThrow(id);
+        if (!rutaPlanificada.getEstado().equals(EstadoRuta.EN_CURSO)) {
+            throw new BusinessException("La ruta debe estar en curso");
+        }
+        return rutaPlanificada;
+    }
+
+    private Entrega getEntregaOrThrow(RutaPlanificada rutaPlanificada, Long entregaId) {
+        return rutaPlanificada.getEntregas().stream()
+                .filter(entrega -> entrega.getId() != null && entrega.getId().equals(entregaId))
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontro entrega con id " + entregaId + " en la ruta " + rutaPlanificada.getId()));
     }
 
     private Camion getCamionOrThrow(Long id) {
@@ -191,11 +342,6 @@ public class RutaServiceImp implements RutaService {
         return chofer;
     }
 
-    private RutaPlanificada getRutaOrThrow(Long id) {
-        return rutaRepository.findRutaById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("No se encontro ruta con id " + id));
-    }
-
     private List<Entrega> toEntregas(List<EntregaRequest> requests) {
         if (requests == null) {
             return List.of();
@@ -203,15 +349,24 @@ public class RutaServiceImp implements RutaService {
         return requests.stream().map(this::toEntrega).toList();
     }
 
+    private void asignarIdsEntregasSiFaltan(List<Entrega> entregas) {
+        entregas.stream()
+                .filter(entrega -> entrega.getId() == null)
+                .forEach(entrega -> entrega.setId(generadorIdEntrega.siguiente()));
+    }
+
     private Entrega toEntrega(EntregaRequest request) {
         return new Entrega(
                 null,
+                request.entidadBeneficiaria().id().toString(),
+                request.donacion().id().toString(),
                 toDireccion(request.direccion()),
-                new EntidadBeneficiaria(
-                        request.entidadBeneficiaria().razonSocial(),
-                        toDireccion(request.entidadBeneficiaria().direccion())
-                ),
-                new Donacion(request.donacion().id(), request.donacion().descripcion())
+                request.pesoKg(),
+                request.volumenM3(),
+                EstadoEntrega.PENDIENTE,
+                null,
+                null,
+                false
         );
     }
 
@@ -221,6 +376,35 @@ public class RutaServiceImp implements RutaService {
                 request.numero(),
                 request.ciudad(),
                 request.provincia()
+        );
+    }
+
+    private RutaResponse toRutaResponse(RutaPlanificada rutaPlanificada) {
+        return new RutaResponse(
+                rutaPlanificada.getId(),
+                rutaPlanificada.getDescripcion(),
+                toCamionResponse(getCamionOrThrow(rutaPlanificada.getCamionId())),
+                toChoferResponse(getChoferOrThrow(rutaPlanificada.getChoferId())),
+                rutaPlanificada.getEntregas().stream().map(this::toEntregaResponse).toList(),
+                rutaPlanificada.getEstado(),
+                rutaPlanificada.getFechaInicio(),
+                rutaPlanificada.getFechaFin()
+        );
+    }
+
+    private EntregaResponse toEntregaResponse(Entrega entrega) {
+        EntidadBeneficiariaResponse entidadBeneficiaria = donacionesClient.obtenerEntidadBeneficiaria(parseId(entrega.getIdEntidadBeneficiaria(), "entidad beneficiaria"));
+        DonacionResponse donacion = donacionesClient.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion"));
+        return new EntregaResponse(
+                entrega.getId(),
+                toDireccionResponse(entrega.getDireccion()),
+                entrega.getPesoKg(),
+                entrega.getVolumenM3(),
+                entrega.getEstado(),
+                entrega.getFechaEntrega(),
+                entrega.isReplanificable(),
+                entidadBeneficiaria,
+                donacion
         );
     }
 
@@ -246,34 +430,6 @@ public class RutaServiceImp implements RutaService {
         );
     }
 
-    private RutaResponse toRutaResponse(RutaPlanificada rutaPlanificada) {
-        return new RutaResponse(
-                rutaPlanificada.getId(),
-                rutaPlanificada.getDescripcion(),
-                toCamionResponse(getCamionOrThrow(rutaPlanificada.getCamionId())),
-                toChoferResponse(getChoferOrThrow(rutaPlanificada.getChoferId())),
-                rutaPlanificada.getEntregas().stream().map(this::toEntregaResponse).toList(),
-                rutaPlanificada.getEstado(),
-                rutaPlanificada.getFechaInicio(),
-                rutaPlanificada.getFechaFin()
-        );
-    }
-
-    private EntregaResponse toEntregaResponse(Entrega entrega) {
-        return new EntregaResponse(
-                entrega.getId(),
-                toDireccionResponse(entrega.getDireccion()),
-                new EntidadBeneficiariaResponse(
-                        entrega.getEntidadBeneficiaria().getRazonSocial(),
-                        toDireccionResponse(entrega.getEntidadBeneficiaria().getDireccion())
-                ),
-                new DonacionResponse(
-                        entrega.getDonacion().getId(),
-                        entrega.getDonacion().getDescripcion()
-                )
-        );
-    }
-
     private DireccionResponse toDireccionResponse(Direccion direccion) {
         return new DireccionResponse(
                 direccion.getCalle(),
@@ -283,27 +439,26 @@ public class RutaServiceImp implements RutaService {
         );
     }
 
-    private NotificationCreateRequest toNotificationRequest(EntidadBeneficiariaResponse entidadBeneficiaria) {
-        MedioContacto medioContacto = getMedioContactoNotificacion(entidadBeneficiaria);
-
-        return new NotificationCreateRequest(
-            entidadBeneficiaria.id().toString(),
-            entidadBeneficiaria.razonSocial(),
-            medioContacto,
-            "ENTIDAD_DONACION_ASIGNADA" // Cambiar por la correspondiente
-        );
+    private Long parseId(String rawId, String tipo) {
+        try {
+            return Long.parseLong(rawId);
+        } catch (NumberFormatException e) {
+            throw new BusinessException("El id de " + tipo + " no es valido");
+        }
     }
 
-    private MedioContacto getMedioContactoNotificacion(EntidadBeneficiariaResponse entidadBeneficiaria) {
-        if (!entidadBeneficiaria.mails().isEmpty()) {
-            return new MedioContacto(TipoMedio.EMAIL, entidadBeneficiaria.mails().getFirst().valor());
-        }
+    private String buildTrackingLink(Long rutaId) {
+        return trackingBaseUrl.endsWith("/")
+                ? trackingBaseUrl + rutaId + "/seguimiento"
+                : trackingBaseUrl + "/" + rutaId + "/seguimiento";
+    }
 
-        if (entidadBeneficiaria.telefono() != null) {
-            return new MedioContacto(TipoMedio.TELEFONO, entidadBeneficiaria.telefono().valor());
-        }
-
-        throw new BusinessException("La entidad beneficiaria no tiene un medio de contacto para notificaciones");
+    private String buildComprobanteDetalle(Entrega entrega, Camion camion, EntregaExitosaRequest request) {
+        String fechaHora = entrega.getFechaEntrega().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
+        String comprobante = request != null && request.comprobanteUrl() != null && !request.comprobanteUrl().isBlank()
+                ? " Comprobante: " + request.comprobanteUrl() + "."
+                : "";
+        return "Fecha y hora: " + fechaHora + ". Camion: " + camion.getPatente() + "." + comprobante;
     }
 
     private void validateRutaCreateRequest(RutaCreateRequest request) {
@@ -351,24 +506,17 @@ public class RutaServiceImp implements RutaService {
             throw new BusinessException("La direccion de la entrega es obligatoria");
         }
         validateDireccionRequest(request.direccion());
-        if (request.entidadBeneficiaria() == null) {
-            throw new BusinessException("La entidad beneficiaria de la entrega es obligatoria");
+        if (request.entidadBeneficiaria() == null || request.entidadBeneficiaria().id() == null) {
+            throw new BusinessException("El id de la entidad beneficiaria es obligatorio");
         }
-        if (request.entidadBeneficiaria().razonSocial() == null || request.entidadBeneficiaria().razonSocial().isBlank()) {
-            throw new BusinessException("La razon social de la entidad beneficiaria es obligatoria");
-        }
-        if (request.entidadBeneficiaria().direccion() == null) {
-            throw new BusinessException("La direccion de la entidad beneficiaria es obligatoria");
-        }
-        validateDireccionRequest(request.entidadBeneficiaria().direccion());
-        if (request.donacion() == null) {
-            throw new BusinessException("La donacion de la entrega es obligatoria");
-        }
-        if (request.donacion().id() == null) {
+        if (request.donacion() == null || request.donacion().id() == null) {
             throw new BusinessException("El id de la donacion es obligatorio");
         }
-        if (request.donacion().descripcion() == null || request.donacion().descripcion().isBlank()) {
-            throw new BusinessException("La descripcion de la donacion es obligatoria");
+        if (request.pesoKg() <= 0) {
+            throw new BusinessException("El peso de la entrega debe ser mayor a cero");
+        }
+        if (request.volumenM3() <= 0) {
+            throw new BusinessException("El volumen de la entrega debe ser mayor a cero");
         }
     }
 

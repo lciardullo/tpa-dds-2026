@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.controller;
 
 import ar.edu.utn.frba.dtos.ruta.RutaCreateRequest;
+import ar.edu.utn.frba.dtos.ruta.EntregaExitosaRequest;
+import ar.edu.utn.frba.dtos.ruta.EntregaFallidaRequest;
 import ar.edu.utn.frba.dtos.ruta.RutaResponse;
 import ar.edu.utn.frba.dtos.ruta.RutaUpdateRequest;
 import ar.edu.utn.frba.service.rutaService.Interface.RutaService;
@@ -62,5 +64,19 @@ public class RutaController {
     @PostMapping("/{id}/finalizar")
     public RutaResponse finalizarRuta(@PathVariable Long id) {
         return rutaService.finalizarRuta(id);
+    }
+
+    @PostMapping("/{rutaId}/entregas/{entregaId}/confirmar")
+    public RutaResponse confirmarEntregaExitosa(@PathVariable Long rutaId,
+                                                @PathVariable Long entregaId,
+                                                @RequestBody(required = false) EntregaExitosaRequest request) {
+        return rutaService.confirmarEntregaExitosa(rutaId, entregaId, request);
+    }
+
+    @PostMapping("/{rutaId}/entregas/{entregaId}/fallar")
+    public RutaResponse registrarEntregaFallida(@PathVariable Long rutaId,
+                                                @PathVariable Long entregaId,
+                                                @RequestBody EntregaFallidaRequest request) {
+        return rutaService.registrarEntregaFallida(rutaId, entregaId, request);
     }
 }

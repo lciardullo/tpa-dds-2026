@@ -5,6 +5,8 @@ import ar.edu.utn.frba.dtos.commonDto.DireccionRequest;
 public record EntregaRequest(
         DireccionRequest direccion,
         EntidadBeneficiariaRequest entidadBeneficiaria,
-        DonacionRequest donacion
+        DonacionRequest donacion,
+        double pesoKg,
+        double volumenM3
 ) {
 }

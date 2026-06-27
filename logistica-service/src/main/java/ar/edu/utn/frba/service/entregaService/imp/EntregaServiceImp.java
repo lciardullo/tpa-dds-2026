@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.service.entregaService.imp;
 
+import ar.edu.utn.frba.client.donaciones.DonacionesClient;
 import ar.edu.utn.frba.domain.direccion.Direccion;
-import ar.edu.utn.frba.domain.donacion.Donacion;
-import ar.edu.utn.frba.domain.entidadBeneficiaria.EntidadBeneficiaria;
 import ar.edu.utn.frba.domain.entrega.Entrega;
+import ar.edu.utn.frba.domain.enumeracion.EstadoEntrega;
 import ar.edu.utn.frba.dtos.commonDto.DireccionRequest;
 import ar.edu.utn.frba.dtos.commonDto.DireccionResponse;
 import ar.edu.utn.frba.dtos.entrega.DonacionResponse;
@@ -22,9 +22,11 @@ import java.util.List;
 public class EntregaServiceImp implements EntregaService {
 
     private final EntregaRepository entregaRepository;
+    private final DonacionesClient donacionesClient;
 
-    public EntregaServiceImp(EntregaRepository entregaRepository) {
+    public EntregaServiceImp(EntregaRepository entregaRepository, DonacionesClient donacionesClient) {
         this.entregaRepository = entregaRepository;
+        this.donacionesClient = donacionesClient;
     }
 
     @Override
@@ -40,20 +42,15 @@ public class EntregaServiceImp implements EntregaService {
     @Override
     public EntregaResponse create(EntregaRequest request) {
         validateRequest(request);
-        Entrega entrega = toEntrega(request);
+        Entrega entrega = toEntrega(null, request);
         return toResponse(entregaRepository.save(entrega));
     }
 
     @Override
     public EntregaResponse update(Long id, EntregaRequest request) {
         validateRequest(request);
-        Entrega entrega = getEntregaOrThrow(id);
-        entrega.setDireccion(toDireccion(request.direccion()));
-        entrega.setEntidadBeneficiaria(new EntidadBeneficiaria(
-                request.entidadBeneficiaria().razonSocial(),
-                toDireccion(request.entidadBeneficiaria().direccion())
-        ));
-        entrega.setDonacion(new Donacion(request.donacion().id(), request.donacion().descripcion()));
+        getEntregaOrThrow(id);
+        Entrega entrega = toEntrega(id, request);
         return toResponse(entregaRepository.save(entrega));
     }
 
@@ -68,15 +65,18 @@ public class EntregaServiceImp implements EntregaService {
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro entrega con id " + id));
     }
 
-    private Entrega toEntrega(EntregaRequest request) {
+    private Entrega toEntrega(Long id, EntregaRequest request) {
         return new Entrega(
-                null,
+                id,
+                request.entidadBeneficiaria().id().toString(),
+                request.donacion().id().toString(),
                 toDireccion(request.direccion()),
-                new EntidadBeneficiaria(
-                        request.entidadBeneficiaria().razonSocial(),
-                        toDireccion(request.entidadBeneficiaria().direccion())
-                ),
-                new Donacion(request.donacion().id(), request.donacion().descripcion())
+                request.pesoKg(),
+                request.volumenM3(),
+                EstadoEntrega.PENDIENTE,
+                null,
+                null,
+                false
         );
     }
 
@@ -90,6 +90,9 @@ public class EntregaServiceImp implements EntregaService {
     }
 
     private EntregaResponse toResponse(Entrega entrega) {
+        EntidadBeneficiariaResponse entidadBeneficiaria = donacionesClient.obtenerEntidadBeneficiaria(parseId(entrega.getIdEntidadBeneficiaria(), "entidad beneficiaria"));
+        DonacionResponse donacion = donacionesClient.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion"));
+
         return new EntregaResponse(
                 entrega.getId(),
                 new DireccionResponse(
@@ -98,20 +101,22 @@ public class EntregaServiceImp implements EntregaService {
                         entrega.getDireccion().getCiudad(),
                         entrega.getDireccion().getProvincia()
                 ),
-                new EntidadBeneficiariaResponse(
-                        entrega.getEntidadBeneficiaria().getRazonSocial(),
-                        new DireccionResponse(
-                                entrega.getEntidadBeneficiaria().getDireccion().getCalle(),
-                                entrega.getEntidadBeneficiaria().getDireccion().getNumero(),
-                                entrega.getEntidadBeneficiaria().getDireccion().getCiudad(),
-                                entrega.getEntidadBeneficiaria().getDireccion().getProvincia()
-                        )
-                ),
-                new DonacionResponse(
-                        entrega.getDonacion().getId(),
-                        entrega.getDonacion().getDescripcion()
-                )
+                entrega.getPesoKg(),
+                entrega.getVolumenM3(),
+                entrega.getEstado(),
+                entrega.getFechaEntrega(),
+                entrega.isReplanificable(),
+                entidadBeneficiaria,
+                donacion
         );
+    }
+
+    private Long parseId(String rawId, String tipo) {
+        try {
+            return Long.parseLong(rawId);
+        } catch (NumberFormatException e) {
+            throw new BusinessException("El id de " + tipo + " no es valido");
+        }
     }
 
     private void validateRequest(EntregaRequest request) {
@@ -120,24 +125,17 @@ public class EntregaServiceImp implements EntregaService {
             throw new BusinessException("La direccion de la entrega es obligatoria");
         }
         validateDireccionRequest(request.direccion());
-        if (request.entidadBeneficiaria() == null) {
-            throw new BusinessException("La entidad beneficiaria de la entrega es obligatoria");
+        if (request.entidadBeneficiaria() == null || request.entidadBeneficiaria().id() == null) {
+            throw new BusinessException("El id de la entidad beneficiaria es obligatorio");
         }
-        if (request.entidadBeneficiaria().razonSocial() == null || request.entidadBeneficiaria().razonSocial().isBlank()) {
-            throw new BusinessException("La razon social de la entidad beneficiaria es obligatoria");
-        }
-        if (request.entidadBeneficiaria().direccion() == null) {
-            throw new BusinessException("La direccion de la entidad beneficiaria es obligatoria");
-        }
-        validateDireccionRequest(request.entidadBeneficiaria().direccion());
-        if (request.donacion() == null) {
-            throw new BusinessException("La donacion de la entrega es obligatoria");
-        }
-        if (request.donacion().id() == null) {
+        if (request.donacion() == null || request.donacion().id() == null) {
             throw new BusinessException("El id de la donacion es obligatorio");
         }
-        if (request.donacion().descripcion() == null || request.donacion().descripcion().isBlank()) {
-            throw new BusinessException("La descripcion de la donacion es obligatoria");
+        if (request.pesoKg() <= 0) {
+            throw new BusinessException("El peso de la entrega debe ser mayor a cero");
+        }
+        if (request.volumenM3() <= 0) {
+            throw new BusinessException("El volumen de la entrega debe ser mayor a cero");
         }
     }
 

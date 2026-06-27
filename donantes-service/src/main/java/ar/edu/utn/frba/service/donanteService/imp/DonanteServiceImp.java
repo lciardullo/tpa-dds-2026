@@ -62,7 +62,8 @@ public class DonanteServiceImp implements DonanteService {
                 donante.getId().toString(),
                 donante.getNombre(),
                 medioContacto,
-                "DONANTE_SIN_INTERACCION"
+                "DONANTE_SIN_INTERACCION",
+                null
         );
     }
 
