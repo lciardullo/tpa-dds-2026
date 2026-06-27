@@ -1,0 +1,79 @@
+package ar.edu.utn.frba.config;
+
+import org.springframework.amqp.core.Binding;
+import org.springframework.amqp.core.BindingBuilder;
+import org.springframework.amqp.core.DirectExchange;
+import org.springframework.amqp.core.Queue;
+import org.springframework.amqp.core.QueueBuilder;
+import org.springframework.amqp.rabbit.annotation.EnableRabbit;
+import org.springframework.amqp.support.converter.JacksonJsonMessageConverter;
+import org.springframework.amqp.support.converter.MessageConverter;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@EnableRabbit
+@Configuration
+public class RabbitMQConfig {
+
+    @Value("${donnatrack.events.exchange}")
+    private String exchangeName;
+
+    @Value("${donnatrack.events.queues.inactividad-prolongada}")
+    private String queueInactividadName;
+
+    @Value("${donnatrack.events.queues.donacion-asignada}")
+    private String queueDonacionAsignadaName;
+
+    @Value("${donnatrack.events.queues.aviso-donante}")
+    private String queueAvisoDonanteName;
+
+    @Value("${donnatrack.events.routing-keys.inactividad-prolongada}")
+    private String routingKeyInactividad;
+
+    @Value("${donnatrack.events.routing-keys.donacion-asignada}")
+    private String routingKeyDonacionAsignada;
+
+    @Value("${donnatrack.events.routing-keys.aviso-donante}")
+    private String routingKeyAvisoDonante;
+
+    @Bean
+    public MessageConverter jsonMessageConverter() {
+        return new JacksonJsonMessageConverter();
+    }
+
+    @Bean
+    public DirectExchange eventosExchange() {
+        return new DirectExchange(exchangeName, true, false);
+    }
+
+    @Bean
+    public Queue queueInactividad() {
+        return QueueBuilder.durable(queueInactividadName).build();
+    }
+
+    @Bean
+    public Queue queueDonacionAsignada() {
+        return QueueBuilder.durable(queueDonacionAsignadaName).build();
+    }
+
+    @Bean
+    public Queue queueAvisoDonante() {
+        return QueueBuilder.durable(queueAvisoDonanteName).build();
+    }
+
+    @Bean
+    public Binding bindingInactividad(Queue queueInactividad, DirectExchange eventosExchange) {
+        return BindingBuilder.bind(queueInactividad).to(eventosExchange).with(routingKeyInactividad);
+    }
+
+    @Bean
+    public Binding bindingDonacionAsignada(Queue queueDonacionAsignada, DirectExchange eventosExchange) {
+        return BindingBuilder.bind(queueDonacionAsignada).to(eventosExchange).with(routingKeyDonacionAsignada);
+    }
+
+    @Bean
+    public Binding bindingAvisoDonante(Queue queueAvisoDonante, DirectExchange eventosExchange) {
+        return BindingBuilder.bind(queueAvisoDonante).to(eventosExchange).with(routingKeyAvisoDonante);
+    }
+}

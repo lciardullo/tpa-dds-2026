@@ -4,6 +4,11 @@ spring:
   messages:
     basename: messages
     encoding: UTF-8
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:guest}
+    password: ${SPRING_RABBITMQ_PASSWORD:guest}
 
 server:
   port: 8080
@@ -11,3 +16,15 @@ server:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+
+donnatrack:
+  events:
+    exchange: eventos
+    queues:
+      inactividad-prolongada: q.notificaciones.inactividad
+      donacion-asignada: q.notificaciones.donacion-asignada
+      aviso-donante: q.notificaciones.aviso-donante
+    routing-keys:
+      inactividad-prolongada: donante.inactivo
+      donacion-asignada: donacion.asignada
+      aviso-donante: donante.aviso
