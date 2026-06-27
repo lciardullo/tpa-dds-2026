@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: logistica-service
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:guest}
+    password: ${SPRING_RABBITMQ_PASSWORD:guest}
+
+server:
+  port: 8084
+
+services:
+  notificaciones:
+    base-url: ${NOTIFICACIONES_SERVICE_URL:http://localhost:8080}
+
+donnatrack:
+  events:
+    exchange: eventos
+    routing-keys:
+      donacion-asignada: donacion.asignada

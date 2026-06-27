@@ -10,6 +10,8 @@ import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.domain.mision.Mision;
 import ar.edu.utn.frba.domain.mision.ProgresoMision;
+import ar.edu.utn.frba.event.DonanteIncentivoEvent;
+import ar.edu.utn.frba.event.IncentivoPublisher;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.repository.DonanteRepository;
 import ar.edu.utn.frba.repository.MisionRepository;
@@ -24,17 +26,17 @@ import java.time.LocalDateTime;
 public class DonanteServiceImpl implements DonanteService {
 
     private final DonanteRepository repository;
-    private final NotificacionClient notificacionClient;
     private final MisionRepository misionRepository;
+    private final IncentivoPublisher incentivoPublisher;
 
     public DonanteServiceImpl(
             DonanteRepository repository,
-            NotificacionClient notificacionClient,
-            MisionRepository misionRepository
+            MisionRepository misionRepository,
+            IncentivoPublisher incentivoPublisher
     ) {
         this.repository = repository;
-        this.notificacionClient = notificacionClient;
         this.misionRepository = misionRepository;
+        this.incentivoPublisher = incentivoPublisher;
     }
 
     @Async
@@ -58,8 +60,8 @@ public class DonanteServiceImpl implements DonanteService {
         repository.save(perfil);
 
         if (categoriaActualizada) {
-            notificacionClient.crearNotificacion(
-                    toNotificationRequest(perfil)
+            incentivoPublisher.publicarCambioCategoria(
+                    toEvent(perfil, "DONANTE_CAMBIO_CATEGORIA")
             );
         }
 
@@ -77,20 +79,21 @@ public class DonanteServiceImpl implements DonanteService {
     }
 
     @Override
-    public boolean recalcularCategoria(Donante donante){
-        boolean categoriaActualizada =
-                donante.recalcularCategoria();
+    public boolean recalcularCategoria(Donante donante) {
+        boolean categoriaActualizada = donante.recalcularCategoria();
+
         repository.delete(donante);
         repository.save(donante);
 
         if (categoriaActualizada) {
-            notificacionClient.crearNotificacion(
-                    toNotificationRequest(donante)
+            incentivoPublisher.publicarCambioCategoria(
+                    toEvent(donante, "DONANTE_CAMBIO_CATEGORIA")
             );
         }
 
         return categoriaActualizada;
     }
+
     @Override
     public void verificarMisionesCompletadas(Donante donante){
         donante.verificarMisionesCompletadas();
@@ -171,5 +174,16 @@ public class DonanteServiceImpl implements DonanteService {
 
     private Long obtenerIdExterno(Donante donante) {
         return donante.getDonanteId() != null ? donante.getDonanteId() : donante.getId();
+    }
+
+    private DonanteIncentivoEvent toEvent(Donante donante, String tipo) {
+        MedioContacto medioContacto = getMedioContactoNotificacion(donante);
+
+        return new DonanteIncentivoEvent(
+                obtenerIdExterno(donante).toString(),
+                donante.getNombre(),
+                medioContacto,
+                tipo
+        );
     }
 }

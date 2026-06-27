@@ -7,6 +7,8 @@ import ar.edu.utn.frba.domain.enumeracion.EstadoProgresoMision;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.domain.mision.ProgresoMision;
 import ar.edu.utn.frba.dto.response.MisionResponse;
+import ar.edu.utn.frba.event.DonanteIncentivoEvent;
+import ar.edu.utn.frba.event.IncentivoPublisher;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.repository.DonanteRepository;
@@ -21,12 +23,12 @@ public class MisionServiceImp implements MisionService {
 
     private final DonanteRepository donanterepository;
     private final DonanteService donanteService;
-    private final NotificacionClient notificacionClient;
+    private final IncentivoPublisher incentivoPublisher;
 
-    public MisionServiceImp(DonanteRepository repository, DonanteService donanteService, NotificacionClient notificacionClient) {
+    public MisionServiceImp(DonanteRepository repository, DonanteService donanteService, IncentivoPublisher incentivoPublisher) {
         this.donanterepository = repository;
         this.donanteService = donanteService;
-        this.notificacionClient = notificacionClient;
+        this.incentivoPublisher = incentivoPublisher;
     }
 
     @Override
@@ -52,7 +54,7 @@ public class MisionServiceImp implements MisionService {
         progreso.completar();
         donanteService.verificarMisionesCompletadas(donante);
         donanteService.recalcularCategoria(donante);
-        notificacionClient.crearNotificacion(toNotificationRequest(donante));
+        incentivoPublisher.publicarMisionCumplida(toEvent(donante, "DONANTE_MISION_CUMPLIDA"));;
 
         return toResponse(progreso);
     }
@@ -95,6 +97,17 @@ public class MisionServiceImp implements MisionService {
             progreso.getValorActual(),
             progreso.getObjetivo(),
             progreso.getEstado().name()
+        );
+    }
+
+    private DonanteIncentivoEvent toEvent(Donante donante, String tipo) {
+        MedioContacto medioContacto = getMedioContactoNotificacion(donante);
+
+        return new DonanteIncentivoEvent(
+                obtenerIdExterno(donante).toString(),
+                donante.getNombre(),
+                medioContacto,
+                tipo
         );
     }
 }

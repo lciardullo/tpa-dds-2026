@@ -5,6 +5,7 @@ import ar.edu.utn.frba.domain.Donante;
 import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
 import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
+import ar.edu.utn.frba.event.IncentivoPublisher;
 import ar.edu.utn.frba.repository.imp.MisionRepositoryImp;
 import ar.edu.utn.frba.repository.imp.DonanteRepositoryImp;
 import ar.edu.utn.frba.service.Donante.imp.DonanteServiceImpl;
@@ -21,8 +22,9 @@ class DonanteSyncTest {
     void deberiaSincronizarPerfilYBuscarPorDonanteIdExterno() {
         DonanteRepositoryImp repository = new DonanteRepositoryImp();
         MisionRepositoryImp misionRepository = new MisionRepositoryImp();
-        NotificacionClient notificacionClient = mock(NotificacionClient.class);
-        DonanteServiceImpl service = new DonanteServiceImpl(repository, notificacionClient, misionRepository);
+        IncentivoPublisher incentivoPublisher = mock(IncentivoPublisher.class);
+        DonanteServiceImpl service = new DonanteServiceImpl(repository, misionRepository, incentivoPublisher);
+
 
         service.sincronizarPerfil(
                 7L,
