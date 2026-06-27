@@ -9,6 +9,7 @@ import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.domain.mision.Mision;
 import ar.edu.utn.frba.domain.mision.ProgresoMision;
+import ar.edu.utn.frba.event.DonanteIncentivoEvent;
 import ar.edu.utn.frba.event.IncentivoPublisher;
 import ar.edu.utn.frba.repository.DonanteRepository;
 import ar.edu.utn.frba.repository.MisionRepository;
@@ -16,6 +17,7 @@ import ar.edu.utn.frba.service.Donante.imp.DonanteServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
@@ -52,17 +54,17 @@ public class DonanteServiceImplTest {
         boolean categoriaActualizada =
                 service.recalcularCategoria(donante);
 
-        ArgumentCaptor<NotificationCreateRequest> captor =
-                ArgumentCaptor.forClass(NotificationCreateRequest.class);
+        ArgumentCaptor<DonanteIncentivoEvent> captor =
+                ArgumentCaptor.forClass(DonanteIncentivoEvent.class);
 
         verify(incentivoPublisher, times(1))
                 .publicarCambioCategoria(captor.capture());
 
-        NotificationCreateRequest request = captor.getValue();
+        DonanteIncentivoEvent event = captor.getValue();
 
         assertTrue(categoriaActualizada);
-        assertTrue(donante.getCategoriaActual().name().equals("TRANSFORMADOR"));
-        assertTrue(request.tipo().equals("DONANTE_CAMBIO_CATEGORIA"));
+        assertEquals("TRANSFORMADOR", donante.getCategoriaActual().name());
+        assertEquals("DONANTE_CAMBIO_CATEGORIA", event.tipo());
     }
 
     private static class TestMision extends Mision {
