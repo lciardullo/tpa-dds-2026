@@ -15,7 +15,14 @@ class Chofer{
 
 'class Deposito{}
 
-class Direccion{}
+class Direccion{
+    - calle : String;
+    - numero  : String;
+    - ciudad  : String;
+    - provincia  : String;
+    - latitud : double;
+    - longitud : double;
+}
 
 class Entrega{
     - idEntidadBeneficiaria : string

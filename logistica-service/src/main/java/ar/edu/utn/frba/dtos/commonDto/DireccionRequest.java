@@ -4,6 +4,8 @@ public record DireccionRequest(
         String calle,
         String numero,
         String ciudad,
-        String provincia
+        String provincia,
+        double latitud,
+        double longitud
 ) {
 }

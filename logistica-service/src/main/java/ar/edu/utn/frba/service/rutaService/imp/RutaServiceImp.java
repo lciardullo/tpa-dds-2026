@@ -372,10 +372,12 @@ public class RutaServiceImp implements RutaService {
 
     private Direccion toDireccion(DireccionRequest request) {
         return new Direccion(
-                request.calle(),
-                request.numero(),
-                request.ciudad(),
-                request.provincia()
+            request.calle(),
+            request.numero(),
+            request.ciudad(),
+            request.provincia(),
+            request.latitud(),
+            request.longitud()
         );
     }
 
