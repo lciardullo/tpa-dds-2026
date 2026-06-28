@@ -24,6 +24,8 @@ services:
       args:
         SERVICE_NAME: notificaciones-service
     container_name: donnatrack-notificaciones-service
+    env_file:
+      - .env
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -73,6 +75,7 @@ services:
     ports:
       - "8082:8082"
     environment:
+      DONACIONES_SERVICE_URL: http://donantes-service:8083
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: guest
