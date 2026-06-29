@@ -1,4 +1,5 @@
 @startuml
+skinparam classAttributeIconSize 0
 
 class Camion {
   - id : Long
@@ -65,34 +66,105 @@ class PlanificadorRutasClient {
   + solicitarPlanificacion(request)
 }
 
-interface UbicacionAdapter
+class PlanificacionRutasProgramadaService {
+  + planificarRutasDelDiaSiguiente()
+}
 
-class GpsAdapter
-class AppAdapter
+interface PlanificacionDataProvider {
+  + obtenerDonacionesAsignadasParaPlanificar() : List<DeliveryDto>
+  + obtenerCamionesDisponibles() : List<TruckDto>
+}
 
-class ReporteUbicacion
+class PlanificadorCallbackController {
+  + recibirResultadoPlanificacion(resultado) : PlanificadorCallbackRecord
+  + listarResultadosRecibidos() : List<PlanificadorCallbackRecord>
+}
 
-class ProcesadorUbicacion
+interface PlanificadorCallbackService {
+  + registrarResultado(resultado) : PlanificadorCallbackRecord
+  + listarResultadosRecibidos() : List<PlanificadorCallbackRecord>
+}
 
-class UbicacionCamion
+class InMemoryPlanificadorCallbackService
+
+class AplicacionMovilChofer <<externo>> {
+  + enviarUbicacion(camionId, latitud, longitud, velocidadKmh)
+}
+
+class MonitoreoCamionController {
+  + registrarUbicacion(request) : UbicacionCamionResponse
+  + obtenerUltimasUbicaciones() : List<UbicacionCamionResponse>
+  + obtenerUltimaUbicacionDeCamion(camionId) : UbicacionCamionResponse
+}
+
+interface MonitoreoCamionService {
+  + registrarUbicacion(request) : UbicacionCamionResponse
+  + obtenerUltimasUbicaciones() : List<UbicacionCamionResponse>
+  + obtenerUltimaUbicacionDeCamion(camionId) : UbicacionCamionResponse
+}
+
+class MonitoreoCamionServiceImp
+
+class ReporteUbicacionRequest {
+  - camionId : Long
+  - latitud : Double
+  - longitud : Double
+  - velocidadKmh : Double
+  - fechaHora : LocalDateTime
+}
+
+class UbicacionCamionResponse {
+  - id : Long
+  - camionId : Long
+  - latitud : Double
+  - longitud : Double
+  - velocidadKmh : Double
+  - fechaHoraRecepcion : LocalDateTime
+  - fechaHoraReporte : LocalDateTime
+}
+
+class UbicacionCamion {
+  - id : Long
+  - camionId : Long
+  - latitud : Double
+  - longitud : Double
+  - velocidadKmh : Double
+  - fechaHoraRecepcion : LocalDateTime
+  - fechaHoraReporte : LocalDateTime
+}
+
+interface UbicacionCamionRepository {
+  + save(ubicacionCamion) : UbicacionCamion
+  + findAll() : List<UbicacionCamion>
+  + findByCamionId(camionId) : List<UbicacionCamion>
+  + findUltimaByCamionId(camionId) : Optional<UbicacionCamion>
+}
+
+class UbicacionCamionRepositoryImp
 
 PlanificadorRutasAdapter --|> PlanificacionRutas
-GpsAdapter --|> UbicacionAdapter
-AppAdapter --|> UbicacionAdapter
-
 PlanificadorRutasAdapter --> PlanificadorRutasClient
 PlanificadorRutasAdapter --> ResultadoPlanificacion
+PlanificacionRutasProgramadaService --> PlanificacionDataProvider
+PlanificacionRutasProgramadaService --> PlanificadorRutasClient
+PlanificadorCallbackController --> PlanificadorCallbackService
+InMemoryPlanificadorCallbackService ..|> PlanificadorCallbackService
 
-Camion --> UbicacionCamion
+Camion "1" --> "0..*" UbicacionCamion : reporta
 RutaPlanificada --> Entrega
 RutaPlanificada --> Camion
 RutaPlanificada --> Chofer
 Entrega --> Direccion
-
 ResultadoPlanificacion --> RutaPlanificada
-ProcesadorUbicacion ..> ReporteUbicacion
-ProcesadorUbicacion ..> UbicacionCamion
-GpsAdapter ..> ReporteUbicacion
-AppAdapter ..> ReporteUbicacion
+
+AplicacionMovilChofer ..> MonitoreoCamionController : POST /ubicaciones
+MonitoreoCamionController --> MonitoreoCamionService
+MonitoreoCamionServiceImp ..|> MonitoreoCamionService
+MonitoreoCamionServiceImp --> UbicacionCamionRepository
+MonitoreoCamionServiceImp --> Camion
+MonitoreoCamionServiceImp ..> ReporteUbicacionRequest
+MonitoreoCamionServiceImp ..> UbicacionCamionResponse
+UbicacionCamionRepositoryImp ..|> UbicacionCamionRepository
+UbicacionCamionRepository "1" o-- "0..*" UbicacionCamion
 
 @enduml
