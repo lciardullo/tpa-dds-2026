@@ -37,8 +37,19 @@ Ademas, el servicio implementa rankings mensuales e historicos. El ranking mensu
 
 Decidimos utilizar un patrón State, porque el comportamiento de la donación (a qué estado puede pasar y qué acciones tiene permitidas) depende estrictamente del estado en el que se encuentre actualmente. Este patrón nos permite que la transición entre estados sea automática y controlada por las propias clases de estado expertas. Al delegar la lógica de validación en cada clase concreta, evitamos el uso exesivo de ifs o switchs.
 
+## Logistica - monitoreo de ubicaciones
 
+Para el monitoreo de camiones se eligio la alternativa de aplicacion movil del chofer, simulada mediante un contrato REST. La aplicacion externa reporta periodicamente `camionId`, `latitud`, `longitud`, `velocidadKmh` y `fechaHora` al endpoint de monitoreo del Servicio de Logistica.
 
+El backend valida que el camion exista, que se encuentre activo, que la latitud se encuentre entre -90 y 90, que la longitud se encuentre entre -180 y 180 y que la velocidad no sea negativa. Luego registra la ubicacion recibida como `UbicacionCamion`, permitiendo consultar la ultima posicion de cada camion o las ultimas posiciones disponibles para el dashboard.
 
+No se implementa una integracion real con un dispositivo GPS fisico, ya que para esta entrega alcanza con definir y demostrar como llegaria la informacion al sistema. La fuente de datos queda desacoplada del dominio: a futuro podria reemplazarse la app movil por un GPS dedicado mientras respete el mismo contrato de reporte de ubicacion.
 
+## Pregunta de discusion - Entrega 3
+
+**¿La precision y confiabilidad de dispositivos GPS dedicados justifican su costo frente a la flexibilidad y menor inversion de una app movil para el seguimiento de camiones?**
+
+Para el alcance actual de DonaTrack, no se justifica integrar dispositivos GPS dedicados. La aplicacion movil del chofer ofrece menor costo, menor complejidad operativa y suficiente precision para informar el avance de una entrega solidaria en tiempo real. Ademas, permite validar rapidamente el flujo funcional sin depender de hardware, instalaciones fisicas ni proveedores especificos.
+
+Los GPS dedicados podrian ser convenientes en un escenario de mayor escala, con flota numerosa, recorridos criticos, necesidad de trazabilidad continua independiente del chofer o mayores exigencias de auditoria. Sin embargo, para esta etapa conviene priorizar una integracion flexible basada en API, dejando el contrato preparado para que la fuente de ubicacion pueda cambiar en el futuro sin afectar el dominio principal.
 
