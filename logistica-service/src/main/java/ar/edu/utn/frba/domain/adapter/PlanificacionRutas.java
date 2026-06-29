@@ -1,12 +1,13 @@
 package ar.edu.utn.frba.domain.adapter;
 
-import ar.edu.utn.frba.domain.camion.Camion;
-import ar.edu.utn.frba.domain.donacion.Donacion;
 import ar.edu.utn.frba.domain.resultadoPlanificacion.ResultadoPlanificacion;
-
-import java.util.List;
+import ar.edu.utn.frba.integration.planificador.dto.PlanningResultDto;
 
 public interface PlanificacionRutas {
 
-    ResultadoPlanificacion solicitarPlanificacion(List<Camion> camiones, List<Donacion> donaciones);
+    void solicitarPlanificacion(SolicitudPlanificacionRutas solicitud);
+
+    EstadoSolicitudPlanificacion consultarEstado(String requestId);
+
+    ResultadoPlanificacion adaptarResultado(PlanningResultDto resultado);
 }

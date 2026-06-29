@@ -5,17 +5,16 @@ import ar.edu.utn.frba.domain.categoria.SubCategoria;
 import ar.edu.utn.frba.domain.donacion.Donacion;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.domain.donacion.Segmentador;
-import ar.edu.utn.frba.dtos.donacion.BienDonadoRequest;
-import ar.edu.utn.frba.dtos.donacion.BienDonadoResponse;
-import ar.edu.utn.frba.dtos.donacion.DonacionCreateRequest;
-import ar.edu.utn.frba.dtos.donacion.DonacionResponse;
-import ar.edu.utn.frba.dtos.donacion.DonacionSegmentadaResponse;
-import ar.edu.utn.frba.dtos.donacion.DonacionUpdateRequest;
-import ar.edu.utn.frba.dtos.donacion.SubCategoriaRequest;
-import ar.edu.utn.frba.dtos.donacion.SubCategoriaResponse;
+import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
+import ar.edu.utn.frba.domain.estadoDonaciones.Asignada;
+import ar.edu.utn.frba.domain.estadoDonaciones.EnTraslado;
+import ar.edu.utn.frba.domain.estadoDonaciones.ListaParaEntregar;
+import ar.edu.utn.frba.dtos.commonDto.DireccionResponse;
+import ar.edu.utn.frba.dtos.donacion.*;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.repositories.donacion.Interface.DonacionRepository;
+import ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.service.donacionService.Interface.DonacionService;
 import org.springframework.stereotype.Service;
 
@@ -25,9 +24,11 @@ import java.util.List;
 public class DonacionServiceImp implements DonacionService {
 
     private final DonacionRepository donacionRepository;
+    private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
 
-    public DonacionServiceImp(DonacionRepository donacionRepository) {
+    public DonacionServiceImp(DonacionRepository donacionRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository) {
         this.donacionRepository = donacionRepository;
+        this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
     }
 
     @Override
@@ -165,12 +166,47 @@ public class DonacionServiceImp implements DonacionService {
     }
     @Override
     public void marcarListaParaEntregar (Long id){
-
+        DonacionSegmentada donacion = donacionRepository.findSegmentadasByDonacionId(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación segmentada con ID: " + id));
+        donacion.transicionarA(new ListaParaEntregar(),null);
+        donacionRepository.saveSegmentadaIndividual(donacion);
     }
 
     @Override
     public void marcarEnTraslado(Long id){
+        DonacionSegmentada donacion = donacionRepository.findSegmentadasByDonacionId(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación segmentada con ID: " + id));
+        donacion.transicionarA(new EnTraslado(),null);
+        donacionRepository.saveSegmentadaIndividual(donacion);
 
+    }
+
+    @Override
+    public List<DonacionAsignadaResponse> findSegmentadasAsignadas() {
+        return entidadBeneficiariaRepository.findAll().stream()
+                .flatMap(entidad -> entidad.getDonacionesAsignadas().stream()
+                        .filter(donacion -> donacion.getEstadoActual() instanceof Asignada)
+                        .map(donacion -> toDonacionAsignadaResponse(entidad, donacion)))
+                .toList();
+    }
+
+    private DonacionAsignadaResponse toDonacionAsignadaResponse(EntidadBeneficiaria entidad, DonacionSegmentada donacion) {
+        return new DonacionAsignadaResponse(
+                donacion.getId(),
+                entidad.getId(),
+                donacion.getIdDonacion(),
+                toBienDonadoResponse(donacion.getBienDonado()),
+                toDireccionResponse(entidad)
+        );
+    }
+
+    private DireccionResponse toDireccionResponse(EntidadBeneficiaria entidad) {
+        return new DireccionResponse(
+                entidad.getDireccion().getCalle(),
+                entidad.getDireccion().getNumero(),
+                entidad.getDireccion().getCiudad(),
+                entidad.getDireccion().getProvincia()
+        );
     }
 
 }

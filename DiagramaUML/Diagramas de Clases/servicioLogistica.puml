@@ -1,104 +1,98 @@
 @startuml
-'https://plantuml.com/class-diagram
 
-class Camion{
-    - id : String
-    - patente : String
-    - capacidadVolumenM3 : double
-    - alturaM : double
-    - capacidadCargaKg : double
+class Camion {
+  - id : Long
+  - patente : String
+  - capacidadVolumenM3 : int
+  - alturaM : int
+  - capacidadCargaKg : int
+  - activo : boolean
 }
 
-class Chofer{
-    - nombre : String
+class Chofer {
+  - id : Long
+  - nombre : String
+  - apellido : String
+  - dni : String
+  - telefono : String
+  - activo : boolean
 }
 
-'class Deposito{}
-
-class Direccion{
-    - calle : String;
-    - numero  : String;
-    - ciudad  : String;
-    - provincia  : String;
-    - latitud : double;
-    - longitud : double;
+class Direccion {
+  - calle : String
+  - numero : String
+  - ciudad : String
+  - provincia : String
+  - latitud : Double
+  - longitud : Double
 }
 
-class Entrega{
-    - idEntidadBeneficiaria : string
-    - idDonacion : String
-    - pesoKg : double
-    - volumenM3 : double
+class Entrega {
+  - id : Long
+  - idEntidadBeneficiaria : String
+  - idDonacion : String
+  - direccion : Direccion
+  - pesoKg : double
+  - volumenM3 : double
+  - estado : EstadoEntrega
+}
+
+class RutaPlanificada {
+  - id : Long
+  - descripcion : String
+  - camionId : Long
+  - choferId : Long
+  - entregas : List<Entrega>
+  - estado : EstadoRuta
+  - fechaInicio : LocalDateTime
+  - fechaFin : LocalDateTime
+  + validarConsistencia()
+  + iniciar()
+  + finalizar()
+}
+
+class ResultadoPlanificacion {
+  - rutasPlanificadas : List<RutaPlanificada>
 }
 
 interface PlanificacionRutas {
-  + solicitarPlanificacion(List<Camion>, List<Donacion>): ResultadoPlanificacion
+  + solicitarPlanificacion(solicitud)
+  + adaptarResultado(resultado) : ResultadoPlanificacion
 }
 
-class PlanificadorRutasAdapter {
-  + solicitarPlanificacion(List<Camion>, List<Donacion>): ResultadoPlanificacion
+class PlanificadorRutasAdapter
+class PlanificadorRutasClient {
+  + solicitarPlanificacion(request)
 }
 
-class ResultadoPlanificacion{
-  - rutasPlanificadas List<RutaPlanificada>
-}
+interface UbicacionAdapter
 
-class RutaPlanificada{
-  - camion : Camion
-  - entregas : List<Entrega>
-}
+class GpsAdapter
+class AppAdapter
 
-interface UbicacionAdapter{
+class ReporteUbicacion
 
-}
+class ProcesadorUbicacion
 
-class GpsAdapter{}
-
-class AppAdapter{}
-
-class ReporteUbicacion{}
-
-class ProcesadorUbicacion{
-}
-
-class UbicacionCamion{}
-
-
-
-GpsAdapter --|> UbicacionAdapter
-
-AppAdapter --|> UbicacionAdapter
-
-GpsAdapter ..> ReporteUbicacion
-
-AppAdapter ..> ReporteUbicacion
-
-
-ProcesadorUbicacion ..> ReporteUbicacion
-ProcesadorUbicacion ..> UbicacionCamion
-
-Camion --> UbicacionCamion
-Entrega --> Direccion
-
-PlanificacionRutas ..> ResultadoPlanificacion
-ResultadoPlanificacion --> RutaPlanificada
-
-RutaPlanificada --> Camion
-
+class UbicacionCamion
 
 PlanificadorRutasAdapter --|> PlanificacionRutas
+GpsAdapter --|> UbicacionAdapter
+AppAdapter --|> UbicacionAdapter
 
-'Camion --> Deposito
-'Deposito --> Direccion
+PlanificadorRutasAdapter --> PlanificadorRutasClient
+PlanificadorRutasAdapter --> ResultadoPlanificacion
 
-PlanificacionRutas ..> Camion
-
-
+Camion --> UbicacionCamion
 RutaPlanificada --> Entrega
-
-
-
+RutaPlanificada --> Camion
 RutaPlanificada --> Chofer
+Entrega --> Direccion
 
+ResultadoPlanificacion --> RutaPlanificada
+ProcesadorUbicacion ..> ReporteUbicacion
+ProcesadorUbicacion ..> UbicacionCamion
+GpsAdapter ..> ReporteUbicacion
+AppAdapter ..> ReporteUbicacion
 
 @enduml

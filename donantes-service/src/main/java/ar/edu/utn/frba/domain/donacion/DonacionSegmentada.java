@@ -2,16 +2,12 @@ package ar.edu.utn.frba.domain.donacion;
 
 import ar.edu.utn.frba.domain.asignacion.ResultadoAsignacion;
 import ar.edu.utn.frba.domain.bien.BienDonado;
-import ar.edu.utn.frba.domain.categoria.SubCategoria;
-import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
 import ar.edu.utn.frba.domain.estadoDonaciones.EnDeposito;
 import ar.edu.utn.frba.domain.estadoDonaciones.EstadoDonacion;
-import ar.edu.utn.frba.domain.estadoDonaciones.Vencida;
 import ar.edu.utn.frba.domain.historialDeEstado.HistorialDeEstado;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;

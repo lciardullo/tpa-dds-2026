@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.dtos.planRoute;
+package ar.edu.utn.frba.integration.planificador.dto;
 
 public record WarehouseDto(
         Double latitude,

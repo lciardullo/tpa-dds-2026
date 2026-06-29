@@ -13,6 +13,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Component
@@ -60,6 +61,19 @@ public class DonacionesClient {
             );
         } catch (RestClientException e) {
             throw new BusinessException("No se pudo obtener la donacion con id " + donacionId);
+        }
+    }
+
+    public List<DonacionAsignadaResponse> obtenerDonacionesAsignadas() {
+        try {
+            DonacionAsignadaResponse[] donaciones = restClient.get()
+                    .uri("/api/v1/donaciones/segmentadas/asignadas")
+                    .retrieve()
+                    .body(DonacionAsignadaResponse[].class);
+
+            return donaciones == null ? List.of() : List.of(donaciones);
+        } catch (RestClientException e) {
+            throw new BusinessException("No se pudieron obtener las donaciones asignadas");
         }
     }
 
@@ -138,6 +152,26 @@ public class DonacionesClient {
             String razonSocial,
             MedioContactoApiResponse email,
             DireccionResponse direccion
+    ) {
+    }
+
+    public record DonacionAsignadaResponse(
+            Long id,
+            Long idEntidadBeneficiaria,
+            Long idDonacion,
+            BienDonadoAsignadoResponse bienDonado,
+            DireccionResponse direccionEntidad
+    ) {
+    }
+
+    public record BienDonadoAsignadoResponse(
+            String descripcion,
+            BigDecimal cantidad,
+            String fotoUrl,
+            String fechaVencimiento,
+            String estadoArticulo,
+            String unidad,
+            Object subCategoria
     ) {
     }
 
