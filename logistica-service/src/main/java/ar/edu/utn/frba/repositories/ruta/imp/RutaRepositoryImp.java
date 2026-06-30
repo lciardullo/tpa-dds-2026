@@ -48,25 +48,31 @@ public class RutaRepositoryImp implements RutaRepository {
 
     @Override
     public boolean existsRutaByCamionId(Long camionId) {
-        return rutaPlanificadas.stream().anyMatch(rutaPlanificada -> rutaPlanificada.getCamionId().equals(camionId));
+        return rutaPlanificadas.stream().anyMatch(rutaPlanificada ->
+                rutaPlanificada.getCamion() != null && rutaPlanificada.getCamion().getId().equals(camionId));
     }
 
     @Override
     public boolean existsRutaByChoferId(Long choferId) {
-        return rutaPlanificadas.stream().anyMatch(rutaPlanificada -> rutaPlanificada.getChoferId().equals(choferId));
+        return rutaPlanificadas.stream().anyMatch(rutaPlanificada ->
+                rutaPlanificada.getChofer() != null && rutaPlanificada.getChofer().getId().equals(choferId));
     }
 
     @Override
     public boolean existsRutaActivaByCamionId(Long camionId) {
         return rutaPlanificadas.stream().anyMatch(rutaPlanificada ->
-                rutaPlanificada.getCamionId().equals(camionId) && rutaPlanificada.getEstado().equals(EstadoRuta.EN_CURSO)
+                rutaPlanificada.getCamion() != null &&
+                        rutaPlanificada.getCamion().getId().equals(camionId) &&
+                        rutaPlanificada.getEstado().equals(EstadoRuta.EN_CURSO)
         );
     }
 
     @Override
     public boolean existsRutaActivaByChoferId(Long choferId) {
         return rutaPlanificadas.stream().anyMatch(rutaPlanificada ->
-                rutaPlanificada.getChoferId().equals(choferId) && rutaPlanificada.getEstado().equals(EstadoRuta.EN_CURSO)
+                rutaPlanificada.getChofer() != null &&
+                        rutaPlanificada.getChofer().getId().equals(choferId) &&
+                        rutaPlanificada.getEstado().equals(EstadoRuta.EN_CURSO)
         );
     }
 }

@@ -25,7 +25,13 @@ class PlanificadorRutasAdapterTest {
 
     @Test
     void deberiaAdaptarLaRespuestaDelPlanificadorExternoADominio() {
-        PlanificadorRutasAdapter adapter = new PlanificadorRutasAdapter(planificadorRutasClient);
+        PlanificadorRutasAdapter adapter = new PlanificadorRutasAdapter(
+                planificadorRutasClient,
+                new PlanificadorRutasHelper(),
+                -34.603722,
+                -58.381592,
+                "Deposito UTN Solidaria"
+        );
 
         GetRouteStatusResponseDto respuestaExterna = new GetRouteStatusResponseDto(
                 "req-123",
@@ -51,14 +57,13 @@ class PlanificadorRutasAdapterTest {
 
         EstadoSolicitudPlanificacion estado = adapter.consultarEstado("req-123");
 
-        assertEquals("req-123", estado.requestId());
-        assertEquals("COMPLETED", estado.status());
-        assertNull(estado.error());
-        assertNotNull(estado.resultado());
-        assertEquals(1, estado.resultado().getRutasPlanificadas().size());
-        assertEquals(7L, estado.resultado().getRutasPlanificadas().getFirst().getCamionId());
-        assertEquals("Ruta planificada route-001", estado.resultado().getRutasPlanificadas().getFirst().getDescripcion());
-        assertEquals(1, estado.resultado().getRutasPlanificadas().getFirst().getEntregas().size());
-        assertEquals(15L, estado.resultado().getRutasPlanificadas().getFirst().getEntregas().getFirst().getId());
+        assertEquals("req-123", estado.getRequestId());
+        assertEquals("COMPLETED", estado.getStatus());
+        assertNull(estado.getError());
+        assertNotNull(estado.getDatosRutasPlanificadas());
+        assertEquals(1, estado.getDatosRutasPlanificadas().getRutas().size());
+        assertEquals(7L, estado.getDatosRutasPlanificadas().getRutas().getFirst().getCamionId());
+        assertEquals(1, estado.getDatosRutasPlanificadas().getRutas().getFirst().getEntregasIds().size());
+        assertEquals(15L, estado.getDatosRutasPlanificadas().getRutas().getFirst().getEntregasIds().getFirst());
     }
 }

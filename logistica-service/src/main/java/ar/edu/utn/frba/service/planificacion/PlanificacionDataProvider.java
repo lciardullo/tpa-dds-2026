@@ -1,13 +1,13 @@
 package ar.edu.utn.frba.service.planificacion;
 
-import ar.edu.utn.frba.domain.adapter.model.DeliveryPlanificacion;
-import ar.edu.utn.frba.domain.adapter.model.TruckPlanificacion;
+import ar.edu.utn.frba.domain.camion.Camion;
+import ar.edu.utn.frba.domain.entrega.Entrega;
 
 import java.util.List;
 
 public interface PlanificacionDataProvider {
 
-    List<DeliveryPlanificacion> obtenerDonacionesAsignadasParaPlanificar();
+    List<Entrega> obtenerDonacionesAsignadasParaPlanificar();
 
-    List<TruckPlanificacion> obtenerCamionesDisponibles();
+    List<Camion> obtenerCamionesDisponibles();
 }

@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.service.planificacion;
 
-import ar.edu.utn.frba.domain.adapter.model.DeliveryPlanificacion;
-import ar.edu.utn.frba.domain.adapter.model.TruckPlanificacion;
+import ar.edu.utn.frba.domain.camion.Camion;
+import ar.edu.utn.frba.domain.entrega.Entrega;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.stereotype.Service;
 
@@ -12,12 +12,12 @@ import java.util.List;
 public class NoOpPlanificacionDataProvider implements PlanificacionDataProvider {
 
     @Override
-    public List<DeliveryPlanificacion> obtenerDonacionesAsignadasParaPlanificar() {
+    public List<Entrega> obtenerDonacionesAsignadasParaPlanificar() {
         return List.of();
     }
 
     @Override
-    public List<TruckPlanificacion> obtenerCamionesDisponibles() {
+    public List<Camion> obtenerCamionesDisponibles() {
         return List.of();
     }
 }

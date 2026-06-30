@@ -1,12 +1,10 @@
 package ar.edu.utn.frba.service.planificacion;
 
-import ar.edu.utn.frba.client.donaciones.DonacionesClient;
+import ar.edu.utn.frba.domain.camion.Camion;
 import ar.edu.utn.frba.domain.chofer.Chofer;
 import ar.edu.utn.frba.domain.entrega.Entrega;
 import ar.edu.utn.frba.domain.enumeracion.EstadoEntrega;
-import ar.edu.utn.frba.domain.resultadoPlanificacion.ResultadoPlanificacion;
 import ar.edu.utn.frba.domain.resultadoPlanificacion.RutaPlanificada;
-import ar.edu.utn.frba.dtos.commonDto.DireccionResponse;
 import ar.edu.utn.frba.repositories.chofer.Interface.ChoferRepository;
 import ar.edu.utn.frba.repositories.ruta.Interface.RutaRepository;
 import org.junit.jupiter.api.Test;
@@ -15,11 +13,11 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -32,70 +30,44 @@ class MaterializacionRutasPlanificadasServiceTest {
     @Mock
     private ChoferRepository choferRepository;
 
-    @Mock
-    private DonacionesClient donacionesClient;
-
     @Test
     void deberiaMaterializarYPersistirUnaRutaConEntregasCompletas() {
         MaterializacionRutasPlanificadasService service = new MaterializacionRutasPlanificadasService(
                 rutaRepository,
-                choferRepository,
-                donacionesClient
+                choferRepository
         );
 
-        RutaPlanificada rutaCruda = new RutaPlanificada();
-        rutaCruda.setDescripcion("Ruta planificada route-001");
-        rutaCruda.setCamionId(7L);
-        rutaCruda.setEntregas(List.of(
+        Camion camion = new Camion("AAA111", 10, 3, 1000);
+        camion.setId(7L);
+        RutaPlanificada rutaCruda = new RutaPlanificada(camion, List.of(
                 new Entrega(15L, null, null, null, 0d, 0d, EstadoEntrega.PENDIENTE, null, null, false)
         ));
-
-        ResultadoPlanificacion resultadoPlanificacion = new ResultadoPlanificacion();
-        resultadoPlanificacion.agregarRutaPlanificada(rutaCruda);
+        rutaCruda.setDescripcion("Ruta planificada route-001");
 
         Chofer choferDisponible = new Chofer("Ana", "Perez", "12345678", "1122334455");
         choferDisponible.setId(9L);
 
         when(choferRepository.findAll()).thenReturn(List.of(choferDisponible));
         when(rutaRepository.existsRutaActivaByChoferId(9L)).thenReturn(false);
-        when(donacionesClient.obtenerDonacionesAsignadas()).thenReturn(List.of(
-                new DonacionesClient.DonacionAsignadaResponse(
-                        15L,
-                        21L,
-                        44L,
-                        new DonacionesClient.BienDonadoAsignadoResponse(
-                                "Arroz",
-                                new BigDecimal("12.5"),
-                                null,
-                                null,
-                                null,
-                                "KG",
-                                null
-                        ),
-                        new DireccionResponse("Av. Siempre Viva", "742", "Springfield", "Buenos Aires")
-                )
-        ));
-
-        service.materializar(resultadoPlanificacion);
+        service.materializar(List.of(rutaCruda));
 
         ArgumentCaptor<RutaPlanificada> captor = ArgumentCaptor.forClass(RutaPlanificada.class);
         verify(rutaRepository).saveRuta(captor.capture());
 
         RutaPlanificada rutaPersistida = captor.getValue();
+        assertSame(rutaCruda, rutaPersistida);
         assertEquals("Ruta planificada route-001", rutaPersistida.getDescripcion());
-        assertEquals(7L, rutaPersistida.getCamionId());
-        assertEquals(9L, rutaPersistida.getChoferId());
+        assertEquals(7L, rutaPersistida.getCamion().getId());
+        assertEquals(9L, rutaPersistida.getChofer().getId());
         assertEquals(1, rutaPersistida.getEntregas().size());
 
         Entrega entregaPersistida = rutaPersistida.getEntregas().getFirst();
         assertNotNull(entregaPersistida.getId());
-        assertEquals("21", entregaPersistida.getIdEntidadBeneficiaria());
-        assertEquals("44", entregaPersistida.getIdDonacion());
-        assertEquals(12.5d, entregaPersistida.getPesoKg());
+        assertEquals(rutaCruda.getEntregas().getFirst().getId(), entregaPersistida.getId());
+        assertEquals(rutaCruda.getEntregas().getFirst().getIdEntidadBeneficiaria(), entregaPersistida.getIdEntidadBeneficiaria());
+        assertEquals(rutaCruda.getEntregas().getFirst().getIdDonacion(), entregaPersistida.getIdDonacion());
+        assertEquals(rutaCruda.getEntregas().getFirst().getPesoKg(), entregaPersistida.getPesoKg());
         assertEquals(0d, entregaPersistida.getVolumenM3());
-        assertEquals("Av. Siempre Viva", entregaPersistida.getDireccion().getCalle());
-        assertEquals("742", entregaPersistida.getDireccion().getNumero());
-        assertEquals("Springfield", entregaPersistida.getDireccion().getCiudad());
-        assertEquals("Buenos Aires", entregaPersistida.getDireccion().getProvincia());
+        assertEquals(rutaCruda.getEntregas().getFirst().getDireccion(), entregaPersistida.getDireccion());
     }
 }

@@ -1,8 +1,17 @@
 package ar.edu.utn.frba.controller;
 
-import ar.edu.utn.frba.domain.adapter.PlanificacionRutas;
+import ar.edu.utn.frba.domain.adapter.CamionEntregaPlanificada;
+import ar.edu.utn.frba.domain.adapter.DatosRutasPlanificadas;
+import ar.edu.utn.frba.domain.adapter.PlanificadorRutasAdapter;
+import ar.edu.utn.frba.domain.adapter.TransformadorPlanificacion;
+import ar.edu.utn.frba.domain.camion.Camion;
+import ar.edu.utn.frba.domain.entrega.Entrega;
 import ar.edu.utn.frba.domain.resultadoPlanificacion.ResultadoPlanificacion;
+import ar.edu.utn.frba.domain.resultadoPlanificacion.RutaPlanificada;
+import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.integration.planificador.dto.PlanningResultDto;
+import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
+import ar.edu.utn.frba.repositories.entrega.Interface.EntregaRepository;
 import ar.edu.utn.frba.service.callback.PlanificadorCallbackService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,23 +28,62 @@ import java.util.List;
 public class PlanificadorCallbackController {
 
     private final PlanificadorCallbackService planificadorCallbackService;
-    private final PlanificacionRutas planificacionRutas;
+    private final PlanificadorRutasAdapter planificadorRutasAdapter;
+    private final TransformadorPlanificacion transformadorPlanificacion;
+    private final CamionRepository camionRepository;
+    private final EntregaRepository entregaRepository;
 
     public PlanificadorCallbackController(PlanificadorCallbackService planificadorCallbackService,
-                                          PlanificacionRutas planificacionRutas) {
+                                          PlanificadorRutasAdapter planificadorRutasAdapter,
+                                          TransformadorPlanificacion transformadorPlanificacion,
+                                          CamionRepository camionRepository,
+                                          EntregaRepository entregaRepository) {
         this.planificadorCallbackService = planificadorCallbackService;
-        this.planificacionRutas = planificacionRutas;
+        this.planificadorRutasAdapter = planificadorRutasAdapter;
+        this.transformadorPlanificacion = transformadorPlanificacion;
+        this.camionRepository = camionRepository;
+        this.entregaRepository = entregaRepository;
     }
 
     @PostMapping("/callback")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public ResultadoPlanificacion recibirResultadoPlanificacion(@RequestBody PlanningResultDto resultado) {
-        ResultadoPlanificacion resultadoPlanificacion = planificacionRutas.adaptarResultado(resultado);
+        DatosRutasPlanificadas datosRutasPlanificadas = planificadorRutasAdapter.adaptarDatosRutasPlanificadas(resultado);
+        List<RutaPlanificada> rutasPlanificadas = transformadorPlanificacion.transformar(
+                completarAsignacionesPlanificadas(datosRutasPlanificadas)
+        );
+        ResultadoPlanificacion resultadoPlanificacion = new ResultadoPlanificacion();
+        rutasPlanificadas.forEach(resultadoPlanificacion::agregarRutaPlanificada);
         return planificadorCallbackService.registrarResultado(resultadoPlanificacion);
     }
 
     @GetMapping("/callbacks")
     public List<ResultadoPlanificacion> listarResultadosRecibidos() {
         return planificadorCallbackService.listarResultadosRecibidos();
+    }
+
+    private List<CamionEntregaPlanificada> completarAsignacionesPlanificadas(DatosRutasPlanificadas datosRutasPlanificadas) {
+        if (datosRutasPlanificadas == null || datosRutasPlanificadas.getRutas().isEmpty()) {
+            return List.of();
+        }
+
+        return datosRutasPlanificadas.getRutas().stream()
+                .map(ruta -> new CamionEntregaPlanificada(
+                        getCamionOrThrow(ruta.getCamionId()),
+                        ruta.getEntregasIds().stream()
+                                .map(this::getEntregaOrThrow)
+                                .toList()
+                ))
+                .toList();
+    }
+
+    private Camion getCamionOrThrow(Long camionId) {
+        return camionRepository.findById(camionId)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontro camion con id " + camionId));
+    }
+
+    private Entrega getEntregaOrThrow(Long entregaId) {
+        return entregaRepository.findById(entregaId)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontro entrega con id " + entregaId));
     }
 }

@@ -1,23 +1,22 @@
 package ar.edu.utn.frba.service.planificacion;
 
+import ar.edu.utn.frba.domain.adapter.CamionEntregaPlanificada;
+import ar.edu.utn.frba.domain.adapter.DatosRutasPlanificadas;
 import ar.edu.utn.frba.domain.adapter.PlanificacionRutas;
 import ar.edu.utn.frba.domain.adapter.EstadoSolicitudPlanificacion;
-import ar.edu.utn.frba.domain.adapter.SolicitudPlanificacionRutas;
-import ar.edu.utn.frba.domain.adapter.model.DeliveryPlanificacion;
-import ar.edu.utn.frba.domain.adapter.model.TimeWindowPlanificacion;
-import ar.edu.utn.frba.domain.adapter.model.TruckPlanificacion;
-import ar.edu.utn.frba.domain.adapter.model.WarehousePlanificacion;
-import org.springframework.beans.factory.annotation.Value;
+import ar.edu.utn.frba.domain.adapter.TransformadorPlanificacion;
+import ar.edu.utn.frba.domain.camion.Camion;
+import ar.edu.utn.frba.domain.entrega.Entrega;
+import ar.edu.utn.frba.domain.resultadoPlanificacion.RutaPlanificada;
+import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
+import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
+import ar.edu.utn.frba.repositories.entrega.Interface.EntregaRepository;
+import ar.edu.utn.frba.repositories.planificacion.Interface.SolicitudPlanificacionPendienteRepository;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDate;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 @Service
 public class PlanificacionRutasProgramadaService {
@@ -26,78 +25,62 @@ public class PlanificacionRutasProgramadaService {
 
     private final PlanificacionDataProvider dataProvider;
     private final PlanificacionRutas planificacionRutas;
-    private final SolicitudesPlanificacionPendientesService solicitudesPendientesService;
+    private final TransformadorPlanificacion transformadorPlanificacion;
+    private final CamionRepository camionRepository;
+    private final EntregaRepository entregaRepository;
+    private final SolicitudPlanificacionPendienteRepository solicitudPlanificacionPendienteRepository;
     private final MaterializacionRutasPlanificadasService materializacionRutasPlanificadasService;
-    private final WarehousePlanificacion deposito;
 
     public PlanificacionRutasProgramadaService(
             PlanificacionDataProvider dataProvider,
             PlanificacionRutas planificacionRutas,
-            SolicitudesPlanificacionPendientesService solicitudesPendientesService,
-            MaterializacionRutasPlanificadasService materializacionRutasPlanificadasService,
-            @Value("${logistica.deposito.latitud:-34.603722}") Double depositoLatitud,
-            @Value("${logistica.deposito.longitud:-58.381592}") Double depositoLongitud,
-            @Value("${logistica.deposito.direccion:Deposito UTN Solidaria}") String depositoDireccion) {
+            TransformadorPlanificacion transformadorPlanificacion,
+            CamionRepository camionRepository,
+            EntregaRepository entregaRepository,
+            SolicitudPlanificacionPendienteRepository solicitudPlanificacionPendienteRepository,
+            MaterializacionRutasPlanificadasService materializacionRutasPlanificadasService) {
         this.dataProvider = dataProvider;
         this.planificacionRutas = planificacionRutas;
-        this.solicitudesPendientesService = solicitudesPendientesService;
+        this.transformadorPlanificacion = transformadorPlanificacion;
+        this.camionRepository = camionRepository;
+        this.entregaRepository = entregaRepository;
+        this.solicitudPlanificacionPendienteRepository = solicitudPlanificacionPendienteRepository;
         this.materializacionRutasPlanificadasService = materializacionRutasPlanificadasService;
-        this.deposito = new WarehousePlanificacion(depositoLatitud, depositoLongitud, depositoDireccion);
     }
 
     @Scheduled(cron = "${logistica.planificacion.cron:0 0 2 * * *}")
     public void planificarRutasDelDiaSiguiente() {
-        List<DeliveryPlanificacion> entregas = dataProvider.obtenerDonacionesAsignadasParaPlanificar();
-        List<TruckPlanificacion> camiones = dataProvider.obtenerCamionesDisponibles();
+        List<Entrega> entregas = dataProvider.obtenerDonacionesAsignadasParaPlanificar();
+        List<Camion> camiones = dataProvider.obtenerCamionesDisponibles();
 
         if (entregas.isEmpty() || camiones.isEmpty()) {
             return;
         }
 
-        for (List<DeliveryPlanificacion> lote : partirEnLotes(entregas, TAMANIO_MAXIMO_LOTE)) {
-            SolicitudPlanificacionRutas solicitud = new SolicitudPlanificacionRutas(
-                    generarRequestId(),
-                    ventanaOperativaDiaSiguiente(),
-                    deposito,
-                    lote,
-                    camiones
-            );
-
-            planificacionRutas.solicitarPlanificacion(solicitud);
-            solicitudesPendientesService.registrar(solicitud.requestId());
+        for (List<Entrega> lote : partirEnLotes(entregas, TAMANIO_MAXIMO_LOTE)) {
+            String requestId = planificacionRutas.solicitarPlanificacion(camiones, lote);
+            solicitudPlanificacionPendienteRepository.save(requestId);
         }
     }
 
     @Scheduled(cron = "${logistica.planificacion.polling-cron:0 */5 * * * *}")
     public void materializarRutasPlanificadasCompletadas() {
-        for (String requestId : solicitudesPendientesService.listarPendientes()) {
+        for (String requestId : solicitudPlanificacionPendienteRepository.findAllRequestIds()) {
             EstadoSolicitudPlanificacion estado = planificacionRutas.consultarEstado(requestId);
 
-            if ("COMPLETED".equalsIgnoreCase(estado.status())) {
-                materializacionRutasPlanificadasService.materializar(estado.resultado());
-                solicitudesPendientesService.completar(requestId);
-            } else if ("FAILED".equalsIgnoreCase(estado.status())) {
-                solicitudesPendientesService.completar(requestId);
+            if ("COMPLETED".equalsIgnoreCase(estado.getStatus())) {
+                List<CamionEntregaPlanificada> asignaciones = completarAsignacionesPlanificadas(estado.getDatosRutasPlanificadas());
+                List<RutaPlanificada> rutasPlanificadas = transformadorPlanificacion.transformar(asignaciones);
+                materializacionRutasPlanificadasService.materializar(rutasPlanificadas);
+                solicitudPlanificacionPendienteRepository.deleteByRequestId(requestId);
+            } else if ("FAILED".equalsIgnoreCase(estado.getStatus())) {
+                solicitudPlanificacionPendienteRepository.deleteByRequestId(requestId);
             }
         }
     }
 
-    private TimeWindowPlanificacion ventanaOperativaDiaSiguiente() {
-        LocalDate manana = LocalDate.now().plusDays(1);
-        OffsetDateTime inicio = manana.atTime(8, 0).atOffset(ZoneOffset.UTC);
-        OffsetDateTime fin = manana.atTime(18, 0).atOffset(ZoneOffset.UTC);
-        return new TimeWindowPlanificacion(
-                inicio.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME),
-                fin.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
-        );
-    }
-
-    private String generarRequestId() {
-        return UUID.randomUUID().toString();
-    }
-
-    private List<List<DeliveryPlanificacion>> partirEnLotes(List<DeliveryPlanificacion> entregas, int tamanioLote) {
-        List<List<DeliveryPlanificacion>> lotes = new ArrayList<>();
+    private List<List<Entrega>> partirEnLotes(List<Entrega> entregas, int tamanioLote) {
+        List<List<Entrega>> lotes = new ArrayList<>();
 
         for (int inicio = 0; inicio < entregas.size(); inicio += tamanioLote) {
             int fin = Math.min(inicio + tamanioLote, entregas.size());
@@ -105,5 +88,30 @@ public class PlanificacionRutasProgramadaService {
         }
 
         return lotes;
+    }
+
+    private List<CamionEntregaPlanificada> completarAsignacionesPlanificadas(DatosRutasPlanificadas datosRutasPlanificadas) {
+        if (datosRutasPlanificadas == null || datosRutasPlanificadas.getRutas().isEmpty()) {
+            return List.of();
+        }
+
+        return datosRutasPlanificadas.getRutas().stream()
+                .map(ruta -> new CamionEntregaPlanificada(
+                        getCamionOrThrow(ruta.getCamionId()),
+                        ruta.getEntregasIds().stream()
+                                .map(this::getEntregaOrThrow)
+                                .toList()
+                ))
+                .toList();
+    }
+
+    private Camion getCamionOrThrow(Long camionId) {
+        return camionRepository.findById(camionId)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontro camion con id " + camionId));
+    }
+
+    private Entrega getEntregaOrThrow(Long entregaId) {
+        return entregaRepository.findById(entregaId)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontro entrega con id " + entregaId));
     }
 }

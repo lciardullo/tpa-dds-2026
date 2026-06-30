@@ -3,9 +3,10 @@ package ar.edu.utn.frba.service.planificacion;
 import ar.edu.utn.frba.client.donaciones.DonacionesClient.BienDonadoAsignadoResponse;
 import ar.edu.utn.frba.client.donaciones.DonacionesClient;
 import ar.edu.utn.frba.client.donaciones.DonacionesClient.DonacionAsignadaResponse;
-import ar.edu.utn.frba.domain.adapter.model.DeliveryPlanificacion;
-import ar.edu.utn.frba.domain.adapter.model.TruckPlanificacion;
 import ar.edu.utn.frba.domain.camion.Camion;
+import ar.edu.utn.frba.domain.direccion.Direccion;
+import ar.edu.utn.frba.domain.entrega.Entrega;
+import ar.edu.utn.frba.domain.enumeracion.EstadoEntrega;
 import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
 import ar.edu.utn.frba.repositories.ruta.Interface.RutaRepository;
 import org.springframework.stereotype.Service;
@@ -28,32 +29,53 @@ public class PlanificacionDataProviderImpl implements PlanificacionDataProvider 
     }
 
     @Override
-    public List<DeliveryPlanificacion> obtenerDonacionesAsignadasParaPlanificar() {
+    public List<Entrega> obtenerDonacionesAsignadasParaPlanificar() {
         List<DonacionAsignadaResponse> donaciones = donacionesClient.obtenerDonacionesAsignadas();
 
         return donaciones.stream()
-                .map(donacion -> new DeliveryPlanificacion(
-                        donacion.id().toString(),
-                        null,
-                        null,
-                        formatDireccion(donacion.direccionEntidad()),
-                        inferirPesoKg(donacion.bienDonado()),
-                        inferirVolumenM3(donacion.bienDonado())
-                ))
+                .map(this::toEntrega)
                 .toList();
     }
 
     @Override
-    public List<TruckPlanificacion> obtenerCamionesDisponibles() {
+    public List<Camion> obtenerCamionesDisponibles() {
         return camionRepository.findAll().stream()
                 .filter(Camion::isActivo)
                 .filter(camion -> !rutaRepository.existsRutaActivaByCamionId(camion.getId()))
-                .map(camion -> new TruckPlanificacion(
-                        camion.getId().toString(),
-                        (double) camion.getCapacidadCargaKg(),
-                        (double) camion.getCapacidadVolumenM3()
-                ))
                 .toList();
+    }
+
+    private Entrega toEntrega(DonacionAsignadaResponse donacion) {
+        return new Entrega(
+                donacion.id(),
+                donacion.idEntidadBeneficiaria() == null ? null : donacion.idEntidadBeneficiaria().toString(),
+                donacion.idDonacion() == null ? null : donacion.idDonacion().toString(),
+                toDireccion(donacion.direccionEntidad()),
+                defaultIfNull(inferirPesoKg(donacion.bienDonado())),
+                defaultIfNull(inferirVolumenM3(donacion.bienDonado())),
+                EstadoEntrega.PENDIENTE,
+                null,
+                null,
+                false
+        );
+    }
+
+    private Direccion toDireccion(ar.edu.utn.frba.dtos.commonDto.DireccionResponse direccion) {
+        if (direccion == null) {
+            return null;
+        }
+        return new Direccion(
+                direccion.calle(),
+                direccion.numero(),
+                direccion.ciudad(),
+                direccion.provincia(),
+                0d,
+                0d
+        );
+    }
+
+    private double defaultIfNull(Double value) {
+        return value == null ? 0d : value;
     }
 
     private Double inferirPesoKg(BienDonadoAsignadoResponse bienDonado) {
@@ -73,15 +95,5 @@ public class PlanificacionDataProviderImpl implements PlanificacionDataProvider 
             return bienDonado.cantidad().doubleValue() / 1000d;
         }
         return null;
-    }
-
-    private String formatDireccion(ar.edu.utn.frba.dtos.commonDto.DireccionResponse direccion) {
-        if (direccion == null) {
-            return null;
-        }
-        return String.join(", ",
-                direccion.calle() + " " + direccion.numero(),
-                direccion.ciudad(),
-                direccion.provincia());
     }
 }

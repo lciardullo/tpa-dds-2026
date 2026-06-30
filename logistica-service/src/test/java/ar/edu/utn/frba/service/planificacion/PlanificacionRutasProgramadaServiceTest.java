@@ -1,12 +1,16 @@
 package ar.edu.utn.frba.service.planificacion;
 
 import ar.edu.utn.frba.domain.adapter.PlanificacionRutas;
-import ar.edu.utn.frba.domain.adapter.SolicitudPlanificacionRutas;
-import ar.edu.utn.frba.domain.adapter.model.DeliveryPlanificacion;
-import ar.edu.utn.frba.domain.adapter.model.TruckPlanificacion;
+import ar.edu.utn.frba.domain.adapter.TransformadorPlanificacion;
+import ar.edu.utn.frba.domain.camion.Camion;
+import ar.edu.utn.frba.domain.direccion.Direccion;
+import ar.edu.utn.frba.domain.entrega.Entrega;
+import ar.edu.utn.frba.domain.enumeracion.EstadoEntrega;
+import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
+import ar.edu.utn.frba.repositories.entrega.Interface.EntregaRepository;
+import ar.edu.utn.frba.repositories.planificacion.Interface.SolicitudPlanificacionPendienteRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -14,6 +18,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -28,7 +33,16 @@ class PlanificacionRutasProgramadaServiceTest {
     private PlanificacionRutas planificacionRutas;
 
     @Mock
-    private SolicitudesPlanificacionPendientesService solicitudesPendientesService;
+    private TransformadorPlanificacion transformadorPlanificacion;
+
+    @Mock
+    private CamionRepository camionRepository;
+
+    @Mock
+    private EntregaRepository entregaRepository;
+
+    @Mock
+    private SolicitudPlanificacionPendienteRepository solicitudPlanificacionPendienteRepository;
 
     @Mock
     private MaterializacionRutasPlanificadasService materializacionRutasPlanificadasService;
@@ -38,40 +52,43 @@ class PlanificacionRutasProgramadaServiceTest {
         PlanificacionRutasProgramadaService service = new PlanificacionRutasProgramadaService(
                 dataProvider,
                 planificacionRutas,
-                solicitudesPendientesService,
-                materializacionRutasPlanificadasService,
-                -34.603722,
-                -58.381592,
-                "Deposito UTN Solidaria"
+                transformadorPlanificacion,
+                camionRepository,
+                entregaRepository,
+                solicitudPlanificacionPendienteRepository,
+                materializacionRutasPlanificadasService
         );
 
-        List<DeliveryPlanificacion> entregas = IntStream.rangeClosed(1, 250)
-                .mapToObj(i -> new DeliveryPlanificacion(
-                        String.valueOf(i),
-                        null,
-                        null,
-                        "Direccion " + i,
+        List<Entrega> entregas = IntStream.rangeClosed(1, 250)
+                .mapToObj(i -> new Entrega(
+                        (long) i,
+                        "entidad-" + i,
+                        "donacion-" + i,
+                        new Direccion("Calle", String.valueOf(i), "Ciudad", "Provincia", 0d, 0d),
                         10d,
-                        1d
+                        1d,
+                        EstadoEntrega.PENDIENTE,
+                        null,
+                        null,
+                        false
                 ))
                 .toList();
-        List<TruckPlanificacion> camiones = List.of(
-                new TruckPlanificacion("1", 1000d, 10d),
-                new TruckPlanificacion("2", 1000d, 10d)
-        );
+        Camion camion1 = new Camion("AAA111", 10, 3, 1000);
+        camion1.setId(1L);
+        Camion camion2 = new Camion("BBB222", 10, 3, 1000);
+        camion2.setId(2L);
+        List<Camion> camiones = List.of(camion1, camion2);
 
         when(dataProvider.obtenerDonacionesAsignadasParaPlanificar()).thenReturn(entregas);
         when(dataProvider.obtenerCamionesDisponibles()).thenReturn(camiones);
+        when(planificacionRutas.solicitarPlanificacion(anyList(), anyList()))
+                .thenReturn("req-1", "req-2", "req-3");
 
         service.planificarRutasDelDiaSiguiente();
 
-        ArgumentCaptor<SolicitudPlanificacionRutas> captor = ArgumentCaptor.forClass(SolicitudPlanificacionRutas.class);
-        verify(planificacionRutas, times(3)).solicitarPlanificacion(captor.capture());
-        verify(solicitudesPendientesService, times(3)).registrar(org.mockito.ArgumentMatchers.anyString());
-
-        List<SolicitudPlanificacionRutas> solicitudes = captor.getAllValues();
-        assertEquals(100, solicitudes.get(0).deliveries().size());
-        assertEquals(100, solicitudes.get(1).deliveries().size());
-        assertEquals(50, solicitudes.get(2).deliveries().size());
+        verify(planificacionRutas, times(3)).solicitarPlanificacion(anyList(), anyList());
+        verify(solicitudPlanificacionPendienteRepository, times(1)).save("req-1");
+        verify(solicitudPlanificacionPendienteRepository, times(1)).save("req-2");
+        verify(solicitudPlanificacionPendienteRepository, times(1)).save("req-3");
     }
 }

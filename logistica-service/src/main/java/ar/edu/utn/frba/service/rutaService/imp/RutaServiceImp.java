@@ -80,12 +80,9 @@ public class RutaServiceImp implements RutaService {
         validateRutaCreateRequest(request);
         Camion camion = getCamionDisponibleOrThrow(request.camionId());
         Chofer chofer = getChoferDisponibleOrThrow(request.choferId());
-        RutaPlanificada rutaPlanificada = new RutaPlanificada(
-                request.descripcion(),
-                camion.getId(),
-                chofer.getId(),
-                toEntregas(request.entregas())
-        );
+        RutaPlanificada rutaPlanificada = new RutaPlanificada(camion, toEntregas(request.entregas()));
+        rutaPlanificada.setDescripcion(request.descripcion());
+        rutaPlanificada.setChofer(chofer);
         asignarIdsEntregasSiFaltan(rutaPlanificada.getEntregas());
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
     }
@@ -102,8 +99,8 @@ public class RutaServiceImp implements RutaService {
         Chofer chofer = getChoferDisponibleParaRutaOrThrow(request.choferId(), rutaPlanificada.getId());
 
         rutaPlanificada.setDescripcion(request.descripcion());
-        rutaPlanificada.setCamionId(camion.getId());
-        rutaPlanificada.setChoferId(chofer.getId());
+        rutaPlanificada.setCamion(camion);
+        rutaPlanificada.setChofer(chofer);
         rutaPlanificada.setEntregas(toEntregas(request.entregas()));
         asignarIdsEntregasSiFaltan(rutaPlanificada.getEntregas());
 
@@ -126,8 +123,8 @@ public class RutaServiceImp implements RutaService {
             throw new BusinessException("Solo se puede iniciar una ruta pendiente");
         }
 
-        getCamionActivoOrThrow(rutaPlanificada.getCamionId());
-        getChoferActivoOrThrow(rutaPlanificada.getChoferId());
+        getCamionActivoOrThrow(rutaPlanificada.getCamion().getId());
+        getChoferActivoOrThrow(rutaPlanificada.getChofer().getId());
         rutaPlanificada.iniciar();
         rutaPlanificada.getEntregas().forEach(entrega -> entrega.setEstado(EstadoEntrega.EN_RUTA));
         notificarInicioRuta(rutaPlanificada);
@@ -201,7 +198,7 @@ public class RutaServiceImp implements RutaService {
         EntidadBeneficiariaResponse entidadBeneficiaria = donacionesClient.obtenerEntidadBeneficiaria(parseId(entrega.getIdEntidadBeneficiaria(), "entidad beneficiaria"));
         DonacionResponse donacion = donacionesClient.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion"));
         DonanteResponse donante = donacion.donante();
-        Camion camion = getCamionOrThrow(rutaPlanificada.getCamionId());
+        Camion camion = getCamionOrThrow(rutaPlanificada.getCamion().getId());
 
         String detalle = buildComprobanteDetalle(entrega, camion, request);
         notificacionLogisticaPublisher.publicar(toNotificationEntidadEvent(entidadBeneficiaria, "ENTIDAD_ENTREGA_EXITOSA", detalle));
@@ -301,7 +298,8 @@ public class RutaServiceImp implements RutaService {
         Camion camion = getCamionActivoOrThrow(camionId);
         boolean ocupado = rutaRepository.findAllRutas().stream()
                 .anyMatch(rutaPlanificada -> !rutaPlanificada.getId().equals(rutaId)
-                        && rutaPlanificada.getCamionId().equals(camionId)
+                        && rutaPlanificada.getCamion() != null
+                        && rutaPlanificada.getCamion().getId().equals(camionId)
                         && rutaPlanificada.getEstado().equals(EstadoRuta.EN_CURSO));
         if (ocupado) {
             throw new BusinessException("El camion seleccionado ya tiene una ruta en curso");
@@ -334,7 +332,8 @@ public class RutaServiceImp implements RutaService {
         Chofer chofer = getChoferActivoOrThrow(choferId);
         boolean ocupado = rutaRepository.findAllRutas().stream()
                 .anyMatch(rutaPlanificada -> !rutaPlanificada.getId().equals(rutaId)
-                        && rutaPlanificada.getChoferId().equals(choferId)
+                        && rutaPlanificada.getChofer() != null
+                        && rutaPlanificada.getChofer().getId().equals(choferId)
                         && rutaPlanificada.getEstado().equals(EstadoRuta.EN_CURSO));
         if (ocupado) {
             throw new BusinessException("El chofer seleccionado ya tiene una ruta en curso");
@@ -385,8 +384,8 @@ public class RutaServiceImp implements RutaService {
         return new RutaResponse(
                 rutaPlanificada.getId(),
                 rutaPlanificada.getDescripcion(),
-                toCamionResponse(getCamionOrThrow(rutaPlanificada.getCamionId())),
-                toChoferResponse(getChoferOrThrow(rutaPlanificada.getChoferId())),
+                toCamionResponse(rutaPlanificada.getCamion()),
+                toChoferResponse(rutaPlanificada.getChofer()),
                 rutaPlanificada.getEntregas().stream().map(this::toEntregaResponse).toList(),
                 rutaPlanificada.getEstado(),
                 rutaPlanificada.getFechaInicio(),
