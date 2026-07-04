@@ -1,8 +1,10 @@
 package ar.edu.utn.frba.service.rutaService.imp;
 
-import ar.edu.utn.frba.client.donaciones.DonacionesClient;
 import ar.edu.utn.frba.client.notificacion.medioContacto.MedioContacto;
 import ar.edu.utn.frba.client.notificacion.medioContacto.TipoMedio;
+import ar.edu.utn.frba.domain.adapter.adapterDonaciones.Donacion;
+import ar.edu.utn.frba.domain.adapter.adapterDonaciones.DonacionesAdapter;
+import ar.edu.utn.frba.domain.adapter.adapterDonaciones.DonacionesAdapterMapper;
 import ar.edu.utn.frba.domain.camion.Camion;
 import ar.edu.utn.frba.domain.chofer.Chofer;
 import ar.edu.utn.frba.domain.direccion.Direccion;
@@ -47,7 +49,8 @@ public class RutaServiceImp implements RutaService {
     private final CamionRepository camionRepository;
     private final ChoferRepository choferRepository;
     private final NotificacionLogisticaPublisher notificacionLogisticaPublisher;
-    private final DonacionesClient donacionesClient;
+    private final DonacionesAdapter donacionesAdapter;
+    private final DonacionesAdapterMapper donacionesAdapterMapper;
     private final String trackingBaseUrl;
     private final GeneradorIdSecuencial generadorIdEntrega = new GeneradorIdSecuencial();
 
@@ -55,13 +58,15 @@ public class RutaServiceImp implements RutaService {
                           CamionRepository camionRepository,
                           ChoferRepository choferRepository,
                           NotificacionLogisticaPublisher notificacionLogisticaPublisher,
-                          DonacionesClient donacionesClient,
+                          DonacionesAdapter donacionesAdapter,
+                          DonacionesAdapterMapper donacionesAdapterMapper,
                           @Value("${services.logistica.tracking-base-url}") String trackingBaseUrl) {
         this.rutaRepository = rutaRepository;
         this.camionRepository = camionRepository;
         this.choferRepository = choferRepository;
         this.notificacionLogisticaPublisher = notificacionLogisticaPublisher;
-        this.donacionesClient = donacionesClient;
+        this.donacionesAdapter = donacionesAdapter;
+        this.donacionesAdapterMapper = donacionesAdapterMapper;
         this.trackingBaseUrl = trackingBaseUrl;
     }
 
@@ -187,16 +192,24 @@ public class RutaServiceImp implements RutaService {
     private void notificarInicioRuta(RutaPlanificada rutaPlanificada) {
         String detalle = "Seguimiento en tiempo real: " + buildTrackingLink(rutaPlanificada.getId());
         for (Entrega entrega : rutaPlanificada.getEntregas()) {
-            EntidadBeneficiariaResponse entidadBeneficiaria = donacionesClient.obtenerEntidadBeneficiaria(parseId(entrega.getIdEntidadBeneficiaria(), "entidad beneficiaria"));
-            DonanteResponse donante = donacionesClient.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion")).donante();
+            EntidadBeneficiariaResponse entidadBeneficiaria = donacionesAdapterMapper.toEntidadBeneficiariaResponse(
+                    donacionesAdapter.obtenerEntidadBeneficiaria(parseId(entrega.getIdEntidadBeneficiaria(), "entidad beneficiaria"))
+            );
+            DonanteResponse donante = donacionesAdapterMapper.toDonanteResponse(
+                    donacionesAdapter.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion")).donante()
+            );
             notificacionLogisticaPublisher.publicar(toNotificationEntidadEvent(entidadBeneficiaria, "ENTIDAD_RUTA_INICIADA", detalle));
             notificacionLogisticaPublisher.publicar(toNotificationDonanteEvent(donante, "DONANTE_RUTA_INICIADA", detalle));
         }
     }
 
     private void notificarEntregaExitosa(RutaPlanificada rutaPlanificada, Entrega entrega, EntregaExitosaRequest request) {
-        EntidadBeneficiariaResponse entidadBeneficiaria = donacionesClient.obtenerEntidadBeneficiaria(parseId(entrega.getIdEntidadBeneficiaria(), "entidad beneficiaria"));
-        DonacionResponse donacion = donacionesClient.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion"));
+        EntidadBeneficiariaResponse entidadBeneficiaria = donacionesAdapterMapper.toEntidadBeneficiariaResponse(
+                donacionesAdapter.obtenerEntidadBeneficiaria(parseId(entrega.getIdEntidadBeneficiaria(), "entidad beneficiaria"))
+        );
+        DonacionResponse donacion = donacionesAdapterMapper.toDonacionResponse(
+                donacionesAdapter.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion"))
+        );
         DonanteResponse donante = donacion.donante();
         Camion camion = getCamionOrThrow(rutaPlanificada.getCamion().getId());
 
@@ -206,8 +219,12 @@ public class RutaServiceImp implements RutaService {
     }
 
     private void notificarEntregaFallida(Entrega entrega, EntregaFallidaRequest request) {
-        EntidadBeneficiariaResponse entidadBeneficiaria = donacionesClient.obtenerEntidadBeneficiaria(parseId(entrega.getIdEntidadBeneficiaria(), "entidad beneficiaria"));
-        DonanteResponse donante = donacionesClient.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion")).donante();
+        EntidadBeneficiariaResponse entidadBeneficiaria = donacionesAdapterMapper.toEntidadBeneficiariaResponse(
+                donacionesAdapter.obtenerEntidadBeneficiaria(parseId(entrega.getIdEntidadBeneficiaria(), "entidad beneficiaria"))
+        );
+        DonanteResponse donante = donacionesAdapterMapper.toDonanteResponse(
+                donacionesAdapter.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion")).donante()
+        );
 
         String detalle = "Motivo: " + request.motivo() + ". Replanificable: " + (request.replanificable() ? "si" : "no") + ".";
         notificacionLogisticaPublisher.publicar(toNotificationEntidadEvent(entidadBeneficiaria, "ENTIDAD_ENTREGA_FALLIDA", detalle));
@@ -394,8 +411,12 @@ public class RutaServiceImp implements RutaService {
     }
 
     private EntregaResponse toEntregaResponse(Entrega entrega) {
-        EntidadBeneficiariaResponse entidadBeneficiaria = donacionesClient.obtenerEntidadBeneficiaria(parseId(entrega.getIdEntidadBeneficiaria(), "entidad beneficiaria"));
-        DonacionResponse donacion = donacionesClient.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion"));
+        EntidadBeneficiariaResponse entidadBeneficiaria = donacionesAdapterMapper.toEntidadBeneficiariaResponse(
+                donacionesAdapter.obtenerEntidadBeneficiaria(parseId(entrega.getIdEntidadBeneficiaria(), "entidad beneficiaria"))
+        );
+        DonacionResponse donacion = donacionesAdapterMapper.toDonacionResponse(
+                donacionesAdapter.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion"))
+        );
         return new EntregaResponse(
                 entrega.getId(),
                 toDireccionResponse(entrega.getDireccion()),

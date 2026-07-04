@@ -1,11 +1,9 @@
-package ar.edu.utn.frba.client.donaciones;
+package ar.edu.utn.frba.domain.adapter.adapterDonaciones;
 
 import ar.edu.utn.frba.client.notificacion.medioContacto.MedioContacto;
 import ar.edu.utn.frba.client.notificacion.medioContacto.TipoMedio;
+import ar.edu.utn.frba.domain.direccion.Direccion;
 import ar.edu.utn.frba.dtos.commonDto.DireccionResponse;
-import ar.edu.utn.frba.dtos.entrega.DonacionResponse;
-import ar.edu.utn.frba.dtos.entrega.DonanteResponse;
-import ar.edu.utn.frba.dtos.entrega.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -27,23 +25,23 @@ public class DonacionesClient {
                 .build();
     }
 
-    public EntidadBeneficiariaResponse obtenerEntidadBeneficiaria(Long entidadId) {
+    public EntidadBeneficiaria obtenerEntidadBeneficiaria(Long entidadId) {
         try {
-            EntidadBeneficiariaResponse entidadBeneficiaria = restClient.get()
+            EntidadBeneficiariaApiResponse entidadBeneficiaria = restClient.get()
                     .uri("/api/v1/entidades-beneficiarias/{id}", entidadId)
                     .retrieve()
-                    .body(EntidadBeneficiariaResponse.class);
+                    .body(EntidadBeneficiariaApiResponse.class);
 
             if (entidadBeneficiaria == null) {
                 throw new BusinessException("No se encontro la entidad beneficiaria con id " + entidadId);
             }
-            return entidadBeneficiaria;
+            return toEntidadBeneficiaria(entidadBeneficiaria);
         } catch (RestClientException e) {
             throw new BusinessException("No se pudo obtener la entidad beneficiaria con id " + entidadId);
         }
     }
 
-    public DonacionResponse obtenerDonacion(Long donacionId) {
+    public Donacion obtenerDonacion(Long donacionId) {
         try {
             DonacionApiResponse donacion = restClient.get()
                     .uri("/api/v1/donaciones/{id}", donacionId)
@@ -54,7 +52,7 @@ public class DonacionesClient {
                 throw new BusinessException("No se encontro la donacion con id " + donacionId);
             }
 
-            return new DonacionResponse(
+            return new Donacion(
                     donacion.id(),
                     donacion.descripcion(),
                     obtenerDonante(donacion.idDonante())
@@ -64,23 +62,29 @@ public class DonacionesClient {
         }
     }
 
-    public List<DonacionAsignadaResponse> obtenerDonacionesAsignadas() {
+    public List<Donacion> obtenerDonacionesAsignadas() {
         try {
             DonacionAsignadaResponse[] donaciones = restClient.get()
                     .uri("/api/v1/donaciones/segmentadas/asignadas")
                     .retrieve()
                     .body(DonacionAsignadaResponse[].class);
 
-            return donaciones == null ? List.of() : List.of(donaciones);
+            if (donaciones == null) {
+                return List.of();
+            }
+
+            return List.of(donaciones).stream()
+                    .map(this::toDonacionAsignada)
+                    .toList();
         } catch (RestClientException e) {
             throw new BusinessException("No se pudieron obtener las donaciones asignadas");
         }
     }
 
-    public DonanteResponse obtenerDonante(Long donanteId) {
+    public Donante obtenerDonante(Long donanteId) {
         DonantePersonaApiResponse persona = obtenerDonantePersona(donanteId);
         if (persona != null) {
-            return new DonanteResponse(
+            return new Donante(
                     donanteId,
                     persona.nombre() + " " + persona.apellido(),
                     toMedioContacto(persona.email())
@@ -89,7 +93,7 @@ public class DonacionesClient {
 
         DonantePersonaJuridicaApiResponse juridica = obtenerDonanteJuridico(donanteId);
         if (juridica != null) {
-            return new DonanteResponse(
+            return new Donante(
                     donanteId,
                     juridica.razonSocial(),
                     toMedioContacto(juridica.email())
@@ -132,6 +136,65 @@ public class DonacionesClient {
         return new MedioContacto(TipoMedio.valueOf(medioContacto.tipo()), medioContacto.valor());
     }
 
+    private EntidadBeneficiaria toEntidadBeneficiaria(EntidadBeneficiariaApiResponse entidadBeneficiaria) {
+        return new EntidadBeneficiaria(
+                entidadBeneficiaria.id(),
+                entidadBeneficiaria.razonSocial(),
+                toMedioContacto(entidadBeneficiaria.telefono()),
+                entidadBeneficiaria.mails() == null
+                        ? List.of()
+                        : entidadBeneficiaria.mails().stream().map(this::toMedioContacto).toList(),
+                toDireccion(entidadBeneficiaria.direccion())
+        );
+    }
+
+    private Direccion toDireccion(DireccionResponse direccion) {
+        if (direccion == null) {
+            return null;
+        }
+        return new Direccion(
+                direccion.calle(),
+                direccion.numero(),
+                direccion.ciudad(),
+                direccion.provincia(),
+                0d,
+                0d
+        );
+    }
+
+    private Donacion toDonacionAsignada(DonacionAsignadaResponse donacion) {
+        return new Donacion(
+                donacion.idDonacion(),
+                null,
+                null,
+                donacion.idEntidadBeneficiaria() == null
+                        ? null
+                        : new EntidadBeneficiaria(donacion.idEntidadBeneficiaria(), null, null, List.of(), null),
+                toDireccion(donacion.direccionEntidad()),
+                inferirPesoKg(donacion.bienDonado()),
+                inferirVolumenM3(donacion.bienDonado())
+        );
+    }
+
+    private Double inferirPesoKg(BienDonadoAsignadoResponse bienDonado) {
+        if (bienDonado == null || bienDonado.cantidad() == null || bienDonado.unidad() == null) {
+            return null;
+        }
+        return "KG".equalsIgnoreCase(bienDonado.unidad())
+                ? bienDonado.cantidad().doubleValue()
+                : null;
+    }
+
+    private Double inferirVolumenM3(BienDonadoAsignadoResponse bienDonado) {
+        if (bienDonado == null || bienDonado.cantidad() == null || bienDonado.unidad() == null) {
+            return null;
+        }
+        if ("LITRO".equalsIgnoreCase(bienDonado.unidad())) {
+            return bienDonado.cantidad().doubleValue() / 1000d;
+        }
+        return null;
+    }
+
     private record DonacionApiResponse(
             Long id,
             Long idDonante,
@@ -151,6 +214,15 @@ public class DonacionesClient {
     private record DonantePersonaJuridicaApiResponse(
             String razonSocial,
             MedioContactoApiResponse email,
+            DireccionResponse direccion
+    ) {
+    }
+
+    private record EntidadBeneficiariaApiResponse(
+            Long id,
+            String razonSocial,
+            MedioContactoApiResponse telefono,
+            List<MedioContactoApiResponse> mails,
             DireccionResponse direccion
     ) {
     }

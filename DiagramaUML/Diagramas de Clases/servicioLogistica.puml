@@ -141,6 +141,48 @@ TransformadorPlanificacion ..> RutaPlanificada
 CamionEntregaPlanificada --> Camion
 CamionEntregaPlanificada --> Entrega
 
+
+interface DonacionesAdapter {
+  + obtenerDonacionesAsignadas() : List<Donacion>
+  + obtenerEntidadBeneficiaria(idEntidadBeneficiaria : Long) : EntidadBeneficiaria
+  + obtenerDonacion(idDonacion : Long) : Donacion
+}
+
+class DonacionesServiceAdapter {
+  + obtenerDonacionesAsignadas() : List<Donacion>
+  + obtenerEntidadBeneficiaria(idEntidadBeneficiaria : Long) : EntidadBeneficiaria
+  + obtenerDonacion(idDonacion : Long) : Donacion
+}
+
+class EntidadBeneficiaria {
+  - id : Long
+  - razonSocial : String
+  - direccion : Direccion
+  - telefono : String
+  - mails : List<String>
+}
+
+class Donacion {
+  - id : Long
+  - descripcion : String
+  - donante : Donante
+  - entidadBeneficiaria : EntidadBeneficiaria
+  - direccionEntrega : Direccion
+  - pesoKg : Double
+  - volumenM3 : Double
+}
+
+class Donante {
+  - id : Long
+  - nombre : String
+  - medioContacto : String
+}
+
+DonacionesServiceAdapter --|> DonacionesAdapter
+DonacionesServiceAdapter ..> EntidadBeneficiaria
+DonacionesServiceAdapter ..> Donacion
+Donacion --> Donante
+Donacion --> EntidadBeneficiaria
 'ProcesadorUbicacion ..> ReporteUbicacion
 'ProcesadorUbicacion ..> UbicacionCamion
 'GpsAdapter ..> ReporteUbicacion

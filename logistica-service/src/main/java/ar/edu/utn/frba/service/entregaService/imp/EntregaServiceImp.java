@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.service.entregaService.imp;
 
-import ar.edu.utn.frba.client.donaciones.DonacionesClient;
+import ar.edu.utn.frba.domain.adapter.adapterDonaciones.DonacionesAdapter;
+import ar.edu.utn.frba.domain.adapter.adapterDonaciones.DonacionesAdapterMapper;
 import ar.edu.utn.frba.domain.direccion.Direccion;
 import ar.edu.utn.frba.domain.entrega.Entrega;
 import ar.edu.utn.frba.domain.enumeracion.EstadoEntrega;
@@ -22,11 +23,15 @@ import java.util.List;
 public class EntregaServiceImp implements EntregaService {
 
     private final EntregaRepository entregaRepository;
-    private final DonacionesClient donacionesClient;
+    private final DonacionesAdapter donacionesAdapter;
+    private final DonacionesAdapterMapper donacionesAdapterMapper;
 
-    public EntregaServiceImp(EntregaRepository entregaRepository, DonacionesClient donacionesClient) {
+    public EntregaServiceImp(EntregaRepository entregaRepository,
+                             DonacionesAdapter donacionesAdapter,
+                             DonacionesAdapterMapper donacionesAdapterMapper) {
         this.entregaRepository = entregaRepository;
-        this.donacionesClient = donacionesClient;
+        this.donacionesAdapter = donacionesAdapter;
+        this.donacionesAdapterMapper = donacionesAdapterMapper;
     }
 
     @Override
@@ -92,8 +97,12 @@ public class EntregaServiceImp implements EntregaService {
     }
 
     private EntregaResponse toResponse(Entrega entrega) {
-        EntidadBeneficiariaResponse entidadBeneficiaria = donacionesClient.obtenerEntidadBeneficiaria(parseId(entrega.getIdEntidadBeneficiaria(), "entidad beneficiaria"));
-        DonacionResponse donacion = donacionesClient.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion"));
+        EntidadBeneficiariaResponse entidadBeneficiaria = donacionesAdapterMapper.toEntidadBeneficiariaResponse(
+                donacionesAdapter.obtenerEntidadBeneficiaria(parseId(entrega.getIdEntidadBeneficiaria(), "entidad beneficiaria"))
+        );
+        DonacionResponse donacion = donacionesAdapterMapper.toDonacionResponse(
+                donacionesAdapter.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion"))
+        );
 
         return new EntregaResponse(
                 entrega.getId(),
