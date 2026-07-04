@@ -1,5 +1,20 @@
 @startuml
 
+enum EstadoEntrega {
+  PENDIENTE
+  EN_RUTA
+  NO_RECIBIDA
+  ENTREGADA
+  FALLIDA
+  REPLANIFICABLE
+}
+
+enum EstadoRuta {
+  PENDIENTE
+  EN_CURSO
+  FINALIZADA
+}
+
 class Camion {
   - id : Long
   - patente : String
@@ -35,6 +50,11 @@ class Entrega {
   - pesoKg : double
   - volumenM3 : double
   - estado : EstadoEntrega
+  - fechaEntrega : LocalDateTime
+  - motivoFallida : String
+  - replanificable : boolean
+  + marcarComoNoRecibida(motivo : String)
+  + volverAPendiente()
 }
 
 class RutaPlanificada {
@@ -49,6 +69,9 @@ class RutaPlanificada {
   + validarConsistencia()
   + iniciar()
   + finalizar()
+  + marcarEntregasComoReplanificables()
+  + marcarEntregaComoNoRecibida(entregaId : Long, motivo : String)
+  + volverEntregaAPendiente(entregaId : Long)
 }
 
 interface PlanificacionRutas {
@@ -76,6 +99,10 @@ class PlanificadorRutasClient {
 
 class TransformadorPlanificacion {
   + transformar(asignaciones : List<CamionEntregaPlanificada>) : List<RutaPlanificada>
+}
+
+class PartidorDeEntregas {
+  + partir(entregas : List<Entrega>, tamanioLote : int) : List<List<Entrega>>
 }
 
 class EstadoSolicitudPlanificacion {
@@ -126,6 +153,7 @@ PlanificadorRutasAdapter --|> PlanificacionRutas
 PlanificadorRutasAdapter --> PlanificadorRutasClient
 PlanificadorRutasAdapter --> PlanificadorRutasHelper
 PlanificadorRutasAdapter --> EstadoSolicitudPlanificacion
+PartidorDeEntregas ..> Entrega
 
 
 Camion --> UbicacionCamion
@@ -133,6 +161,8 @@ RutaPlanificada --> Entrega
 RutaPlanificada --> Camion
 RutaPlanificada --> Chofer
 Entrega --> Direccion
+Entrega --> EstadoEntrega
+RutaPlanificada --> EstadoRuta
 
 EstadoSolicitudPlanificacion --> DatosRutasPlanificadas
 DatosRutasPlanificadas --> RutaPlanificadaDatos
@@ -146,12 +176,18 @@ interface DonacionesAdapter {
   + obtenerDonacionesAsignadas() : List<Donacion>
   + obtenerEntidadBeneficiaria(idEntidadBeneficiaria : Long) : EntidadBeneficiaria
   + obtenerDonacion(idDonacion : Long) : Donacion
+  + marcarListaParaEntregar(idDonacion : Long)
+  + marcarEnTraslado(idDonacion : Long)
+  + marcarEnDeposito(idDonacion : Long)
 }
 
 class DonacionesServiceAdapter {
   + obtenerDonacionesAsignadas() : List<Donacion>
   + obtenerEntidadBeneficiaria(idEntidadBeneficiaria : Long) : EntidadBeneficiaria
   + obtenerDonacion(idDonacion : Long) : Donacion
+  + marcarListaParaEntregar(idDonacion : Long)
+  + marcarEnTraslado(idDonacion : Long)
+  + marcarEnDeposito(idDonacion : Long)
 }
 
 class EntidadBeneficiaria {

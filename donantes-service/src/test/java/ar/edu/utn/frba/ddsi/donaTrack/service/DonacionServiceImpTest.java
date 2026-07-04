@@ -1,0 +1,54 @@
+package ar.edu.utn.frba.ddsi.donaTrack.service;
+
+import ar.edu.utn.frba.domain.bien.BienDonado;
+import ar.edu.utn.frba.domain.categoria.SubCategoria;
+import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
+import ar.edu.utn.frba.domain.estadoDonaciones.Asignada;
+import ar.edu.utn.frba.domain.estadoDonaciones.EnDeposito;
+import ar.edu.utn.frba.domain.estadoDonaciones.EnTraslado;
+import ar.edu.utn.frba.domain.estadoDonaciones.EntregaFallida;
+import ar.edu.utn.frba.domain.estadoDonaciones.ListaParaEntregar;
+import ar.edu.utn.frba.domain.enumeracion.UnidadMedida;
+import ar.edu.utn.frba.repositories.donacion.Interface.DonacionRepository;
+import ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.EntidadBeneficiariaRepository;
+import ar.edu.utn.frba.service.donacionService.imp.DonacionServiceImp;
+import org.junit.jupiter.api.Test;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+class DonacionServiceImpTest {
+
+    @Test
+    void deberiaMarcarDonacionComoEnDeposito() {
+        DonacionRepository donacionRepository = mock(DonacionRepository.class);
+        EntidadBeneficiariaRepository entidadBeneficiariaRepository = mock(EntidadBeneficiariaRepository.class);
+        DonacionServiceImp service = new DonacionServiceImp(donacionRepository, entidadBeneficiariaRepository);
+
+        DonacionSegmentada donacion = crearDonacionSegmentada(20L);
+        donacion.transicionarA(new Asignada(), null);
+        donacion.transicionarA(new ListaParaEntregar(), null);
+        donacion.transicionarA(new EnTraslado(), null);
+        donacion.transicionarA(new EntregaFallida(), null);
+
+        when(donacionRepository.findSegmentadasByDonacionId(20L)).thenReturn(Optional.of(donacion));
+
+        service.marcarEnDeposito(20L);
+
+        assertInstanceOf(EnDeposito.class, donacion.getEstadoActual());
+        verify(donacionRepository).saveSegmentadaIndividual(donacion);
+    }
+
+    private DonacionSegmentada crearDonacionSegmentada(Long id) {
+        SubCategoria subCategoria = new SubCategoria("Abrigo", false, false);
+        BienDonado bienDonado = new BienDonado("Campera", 2.0, "foto", null, null, UnidadMedida.KG, subCategoria);
+        DonacionSegmentada donacion = new DonacionSegmentada(bienDonado, 1L);
+        donacion.setId(id);
+        donacion.setIdDonacion(id);
+        return donacion;
+    }
+}

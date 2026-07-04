@@ -9,4 +9,12 @@ public interface DonacionesAdapter {
     EntidadBeneficiaria obtenerEntidadBeneficiaria(Long entidadId);
 
     Donacion obtenerDonacion(Long donacionId);
+
+    void marcarListaParaEntregar(Long donacionId);
+
+    void marcarEnTraslado(Long donacionId);
+
+    void marcarEntregaFallida(Long donacionId);
+
+    void marcarEnDeposito(Long donacionId);
 }

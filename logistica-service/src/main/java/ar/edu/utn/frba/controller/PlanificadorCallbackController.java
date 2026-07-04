@@ -10,14 +10,15 @@ import ar.edu.utn.frba.domain.resultadoPlanificacion.ResultadoPlanificacion;
 import ar.edu.utn.frba.domain.resultadoPlanificacion.RutaPlanificada;
 import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.integration.planificador.dto.PlanningResultDto;
+import ar.edu.utn.frba.integration.planificador.dto.RoutingWebhookDto;
 import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
 import ar.edu.utn.frba.repositories.entrega.Interface.EntregaRepository;
 import ar.edu.utn.frba.service.callback.PlanificadorCallbackService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -46,15 +47,28 @@ public class PlanificadorCallbackController {
     }
 
     @PostMapping("/callback")
-    @ResponseStatus(HttpStatus.ACCEPTED)
-    public ResultadoPlanificacion recibirResultadoPlanificacion(@RequestBody PlanningResultDto resultado) {
+    public ResponseEntity<Void> recibirResultadoPlanificacion(@RequestBody RoutingWebhookDto webhook) {
+        if (webhook == null || webhook.eventType() == null) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        if ("routing.completed".equalsIgnoreCase(webhook.eventType())
+                && webhook.data() != null
+        ) {
+            procesarResultadoExitoso(webhook.data());
+        }
+
+        return ResponseEntity.ok().build();
+    }
+
+    private void procesarResultadoExitoso(PlanningResultDto resultado) {
         DatosRutasPlanificadas datosRutasPlanificadas = planificadorRutasAdapter.adaptarDatosRutasPlanificadas(resultado);
         List<RutaPlanificada> rutasPlanificadas = transformadorPlanificacion.transformar(
                 completarAsignacionesPlanificadas(datosRutasPlanificadas)
         );
         ResultadoPlanificacion resultadoPlanificacion = new ResultadoPlanificacion();
         rutasPlanificadas.forEach(resultadoPlanificacion::agregarRutaPlanificada);
-        return planificadorCallbackService.registrarResultado(resultadoPlanificacion);
+        planificadorCallbackService.registrarResultado(resultadoPlanificacion);
     }
 
     @GetMapping("/callbacks")

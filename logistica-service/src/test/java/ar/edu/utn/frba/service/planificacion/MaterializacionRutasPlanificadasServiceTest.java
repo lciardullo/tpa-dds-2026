@@ -2,6 +2,7 @@ package ar.edu.utn.frba.service.planificacion;
 
 import ar.edu.utn.frba.domain.camion.Camion;
 import ar.edu.utn.frba.domain.chofer.Chofer;
+import ar.edu.utn.frba.domain.adapter.adapterDonaciones.DonacionesAdapter;
 import ar.edu.utn.frba.domain.entrega.Entrega;
 import ar.edu.utn.frba.domain.enumeracion.EstadoEntrega;
 import ar.edu.utn.frba.domain.resultadoPlanificacion.RutaPlanificada;
@@ -30,17 +31,21 @@ class MaterializacionRutasPlanificadasServiceTest {
     @Mock
     private ChoferRepository choferRepository;
 
+    @Mock
+    private DonacionesAdapter donacionesAdapter;
+
     @Test
     void deberiaMaterializarYPersistirUnaRutaConEntregasCompletas() {
         MaterializacionRutasPlanificadasService service = new MaterializacionRutasPlanificadasService(
                 rutaRepository,
-                choferRepository
+                choferRepository,
+                donacionesAdapter
         );
 
         Camion camion = new Camion("AAA111", 10, 3, 1000);
         camion.setId(7L);
         RutaPlanificada rutaCruda = new RutaPlanificada(camion, List.of(
-                new Entrega(15L, null, null, null, 0d, 0d, EstadoEntrega.PENDIENTE, null, null, false)
+                new Entrega(15L, "10", "22", null, 0d, 0d, EstadoEntrega.PENDIENTE, null, null, false)
         ));
         rutaCruda.setDescripcion("Ruta planificada route-001");
 
@@ -69,5 +74,6 @@ class MaterializacionRutasPlanificadasServiceTest {
         assertEquals(rutaCruda.getEntregas().getFirst().getPesoKg(), entregaPersistida.getPesoKg());
         assertEquals(0d, entregaPersistida.getVolumenM3());
         assertEquals(rutaCruda.getEntregas().getFirst().getDireccion(), entregaPersistida.getDireccion());
+        verify(donacionesAdapter).marcarListaParaEntregar(22L);
     }
 }

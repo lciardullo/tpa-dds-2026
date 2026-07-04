@@ -3,6 +3,7 @@ package ar.edu.utn.frba.domain.resultadoPlanificacion;
 import ar.edu.utn.frba.domain.camion.Camion;
 import ar.edu.utn.frba.domain.chofer.Chofer;
 import ar.edu.utn.frba.domain.entrega.Entrega;
+import ar.edu.utn.frba.domain.enumeracion.EstadoEntrega;
 import ar.edu.utn.frba.domain.enumeracion.EstadoRuta;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import lombok.Getter;
@@ -55,5 +56,32 @@ public class RutaPlanificada {
         }
         this.estado = EstadoRuta.FINALIZADA;
         this.fechaFin = LocalDateTime.now();
+    }
+
+    public void marcarEntregasComoReplanificables() {
+        if (this.entregas == null || this.entregas.isEmpty()) {
+            throw new BusinessException("La ruta no tiene entregas para replanificar.");
+        }
+
+        this.entregas.forEach(entrega -> {
+            entrega.setEstado(EstadoEntrega.REPLANIFICABLE);
+            entrega.setReplanificable(true);
+            entrega.setFechaEntrega(null);
+        });
+    }
+
+    public void marcarEntregaComoNoRecibida(Long entregaId, String motivo) {
+        getEntregaOrThrow(entregaId).marcarComoNoRecibida(motivo);
+    }
+
+    public void volverEntregaAPendiente(Long entregaId) {
+        getEntregaOrThrow(entregaId).volverAPendiente();
+    }
+
+    private Entrega getEntregaOrThrow(Long entregaId) {
+        return this.entregas.stream()
+                .filter(entrega -> entrega.getId() != null && entrega.getId().equals(entregaId))
+                .findFirst()
+                .orElseThrow(() -> new BusinessException("No se encontro la entrega en la ruta"));
     }
 }

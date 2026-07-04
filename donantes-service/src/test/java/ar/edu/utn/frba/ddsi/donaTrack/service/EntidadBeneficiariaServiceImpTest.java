@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaTrack.service;
 
-import ar.edu.utn.frba.client.incentivos.IncentivosClient;
+import ar.edu.utn.frba.domain.adapter.adapterIncentivos.IncentivosAdapter;
 import ar.edu.utn.frba.domain.asignacion.ResultadoAsignacion;
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
@@ -31,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -44,9 +45,9 @@ class EntidadBeneficiariaServiceImpTest {
         DonacionRepository donacionRepository = mock(DonacionRepository.class);
         DonanteRepository donanteRepository = mock(DonanteRepository.class);
         DonacionAsignadaPublisher publisher = mock(DonacionAsignadaPublisher.class);
-        IncentivosClient incentivosClient = mock(IncentivosClient.class);
+        IncentivosAdapter incentivosAdapter = mock(IncentivosAdapter.class);
         EntidadBeneficiariaServiceImp service = new EntidadBeneficiariaServiceImp(
-                entidadRepository, donacionRepository, donanteRepository, publisher, incentivosClient
+                entidadRepository, donacionRepository, donanteRepository, publisher, incentivosAdapter
         );
 
         EntidadBeneficiaria entidad = crearEntidad(10L, "Fundacion Abrigo");
@@ -70,7 +71,7 @@ class EntidadBeneficiariaServiceImpTest {
         verify(entidadRepository).save(entidad);
         verify(publisher).publicarAsignacionAEntidad(any(EntidadDonacionAsignadaEvent.class));
         verify(publisher).publicarAvisoADonante(any(DonanteDonacionAsignadaEvent.class));
-        verify(incentivosClient).procesarDonacion(any());
+        verify(incentivosAdapter).procesarDonacion(any(), any(), any(), any(), anyInt(), any(), any(), any());
     }
 
     @Test
@@ -79,9 +80,9 @@ class EntidadBeneficiariaServiceImpTest {
         DonacionRepository donacionRepository = mock(DonacionRepository.class);
         DonanteRepository donanteRepository = mock(DonanteRepository.class);
         DonacionAsignadaPublisher publisher = mock(DonacionAsignadaPublisher.class);
-        IncentivosClient incentivosClient = mock(IncentivosClient.class);
+        IncentivosAdapter incentivosAdapter = mock(IncentivosAdapter.class);
         EntidadBeneficiariaServiceImp service = new EntidadBeneficiariaServiceImp(
-                entidadRepository, donacionRepository, donanteRepository, publisher, incentivosClient
+                entidadRepository, donacionRepository, donanteRepository, publisher, incentivosAdapter
         );
 
         EntidadBeneficiaria entidadSeleccionada = crearEntidad(10L, "Fundacion Abrigo");
@@ -101,7 +102,7 @@ class EntidadBeneficiariaServiceImpTest {
         verify(entidadRepository, never()).save(any());
         verify(publisher, never()).publicarAsignacionAEntidad(any());
         verify(publisher, never()).publicarAvisoADonante(any());
-        verify(incentivosClient, never()).procesarDonacion(any());
+        verify(incentivosAdapter, never()).procesarDonacion(any(), any(), any(), any(), anyInt(), any(), any(), any());
     }
 
     private EntidadBeneficiaria crearEntidad(Long id, String razonSocial) {

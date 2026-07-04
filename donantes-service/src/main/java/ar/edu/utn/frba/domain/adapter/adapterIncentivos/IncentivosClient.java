@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.client.incentivos;
+package ar.edu.utn.frba.domain.adapter.adapterIncentivos;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;

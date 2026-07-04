@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "d7f7e9e5-74ce-4f6e-a3d8-07f3f4ecf500",
     "name": "DonaTrack - Coleccion Completa",
-    "description": "Coleccion para probar donantes, entidades, necesidades, donaciones, asignacion, notificaciones e incentivos. En donantes-service y entidades-service algunas altas no devuelven id, por eso la coleccion asume un arranque limpio en memoria y usa variables secuenciales. Para probar notificacion al donante por EMAIL, TELEFONO o WHATSAPP: cambia el medio preferido del donante, crea una nueva donacion y ejecuta la seleccion final.",
+    "description": "Coleccion para probar donantes, entidades, necesidades, donaciones, asignacion, notificaciones e incentivos. El flujo principal de incentivos ahora se dispara desde donantes-service mediante el adapter: al actualizar donantes se sincroniza el perfil y al seleccionar la entidad final se procesa la donacion en incentivos. En donantes-service y entidades-service algunas altas no devuelven id, por eso la coleccion asume un arranque limpio en memoria y usa variables secuenciales. Para probar notificacion al donante por EMAIL, TELEFONO o WHATSAPP: cambia el medio preferido del donante, crea una nueva donacion y ejecuta la seleccion final.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -86,6 +86,17 @@
               "raw": "{{donantesBaseUrl}}/api/v1/donantes/personas",
               "host": ["{{donantesBaseUrl}}"],
               "path": ["api", "v1", "donantes", "personas"]
+            }
+          }
+        },
+        {
+          "name": "Verificar perfil sincronizado en incentivos - persona",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{incentivosBaseUrl}}/metricas/{{donante_persona_id}}",
+              "host": ["{{incentivosBaseUrl}}"],
+              "path": ["metricas", "{{donante_persona_id}}"]
             }
           }
         },
@@ -213,6 +224,17 @@
               "raw": "{{donantesBaseUrl}}/api/v1/donantes/personas-juridicas",
               "host": ["{{donantesBaseUrl}}"],
               "path": ["api", "v1", "donantes", "personas-juridicas"]
+            }
+          }
+        },
+        {
+          "name": "Verificar perfil sincronizado en incentivos - juridica",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{incentivosBaseUrl}}/metricas/{{donante_juridica_id}}",
+              "host": ["{{incentivosBaseUrl}}"],
+              "path": ["metricas", "{{donante_juridica_id}}"]
             }
           }
         }
@@ -416,6 +438,28 @@
               "raw": "{{donantesBaseUrl}}/api/v1/entidades-beneficiarias/{{entidad_id}}/donaciones-segmentadas/{{donacion_segmentada_id}}",
               "host": ["{{donantesBaseUrl}}"],
               "path": ["api", "v1", "entidades-beneficiarias", "{{entidad_id}}", "donaciones-segmentadas", "{{donacion_segmentada_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Ver metricas en incentivos luego de asignar donacion",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{incentivosBaseUrl}}/metricas/{{donante_persona_id}}",
+              "host": ["{{incentivosBaseUrl}}"],
+              "path": ["metricas", "{{donante_persona_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Ver misiones en incentivos luego de asignar donacion",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{incentivosBaseUrl}}/misiones/{{donante_persona_id}}",
+              "host": ["{{incentivosBaseUrl}}"],
+              "path": ["misiones", "{{donante_persona_id}}"]
             }
           }
         }
@@ -749,7 +793,7 @@
       "name": "Incentivos Service",
       "item": [
         {
-          "name": "Sincronizar donante en incentivos",
+          "name": "Sincronizar donante en incentivos (manual/directo)",
           "request": {
             "method": "PUT",
             "header": [

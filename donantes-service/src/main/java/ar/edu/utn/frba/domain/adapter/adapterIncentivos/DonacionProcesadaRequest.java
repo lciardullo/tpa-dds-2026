@@ -1,4 +1,4 @@
-package ar.edu.utn.frba.client.incentivos;
+package ar.edu.utn.frba.domain.adapter.adapterIncentivos;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

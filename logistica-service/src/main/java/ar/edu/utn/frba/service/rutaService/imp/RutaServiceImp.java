@@ -23,6 +23,7 @@ import ar.edu.utn.frba.dtos.entrega.EntregaResponse;
 import ar.edu.utn.frba.dtos.entrega.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dtos.ruta.EntregaExitosaRequest;
 import ar.edu.utn.frba.dtos.ruta.EntregaFallidaRequest;
+import ar.edu.utn.frba.dtos.ruta.EntregaNoRecibidaRequest;
 import ar.edu.utn.frba.dtos.ruta.RutaCreateRequest;
 import ar.edu.utn.frba.dtos.ruta.RutaResponse;
 import ar.edu.utn.frba.dtos.ruta.RutaUpdateRequest;
@@ -132,6 +133,9 @@ public class RutaServiceImp implements RutaService {
         getChoferActivoOrThrow(rutaPlanificada.getChofer().getId());
         rutaPlanificada.iniciar();
         rutaPlanificada.getEntregas().forEach(entrega -> entrega.setEstado(EstadoEntrega.EN_RUTA));
+        rutaPlanificada.getEntregas().forEach(entrega ->
+                donacionesAdapter.marcarEnTraslado(parseId(entrega.getIdDonacion(), "donacion"))
+        );
         notificarInicioRuta(rutaPlanificada);
 
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
@@ -184,8 +188,31 @@ public class RutaServiceImp implements RutaService {
         entrega.setFechaEntrega(null);
         entrega.setMotivoFallida(request.motivo());
         entrega.setReplanificable(request.replanificable());
+        donacionesAdapter.marcarEntregaFallida(parseId(entrega.getIdDonacion(), "donacion"));
         notificarEntregaFallida(entrega, request);
 
+        return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
+    }
+
+    @Override
+    public RutaResponse marcarEntregaNoRecibida(Long rutaId, Long entregaId, EntregaNoRecibidaRequest request) {
+        RutaPlanificada rutaPlanificada = getRutaEnCursoOrThrow(rutaId);
+
+        if (request == null) {
+            throw new BusinessException("El body de la entrega no recibida es obligatorio");
+        }
+
+        rutaPlanificada.marcarEntregaComoNoRecibida(entregaId, request.motivo());
+        return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
+    }
+
+    @Override
+    public RutaResponse volverEntregaAPendiente(Long rutaId, Long entregaId) {
+        RutaPlanificada rutaPlanificada = getRutaOrThrow(rutaId);
+        Entrega entrega = getEntregaOrThrow(rutaPlanificada, entregaId);
+        rutaPlanificada.volverEntregaAPendiente(entregaId);
+        donacionesAdapter.marcarEntregaFallida(parseId(entrega.getIdDonacion(), "donacion"));
+        donacionesAdapter.marcarEnDeposito(parseId(entrega.getIdDonacion(), "donacion"));
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
     }
 

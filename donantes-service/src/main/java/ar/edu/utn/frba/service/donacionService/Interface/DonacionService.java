@@ -19,5 +19,9 @@ public interface DonacionService {
 
     void marcarEnTraslado(Long id);
 
+    void marcarEntregaFallida(Long id);
+
+    void marcarEnDeposito(Long id);
+
     List<DonacionAsignadaResponse> findSegmentadasAsignadas();
 }

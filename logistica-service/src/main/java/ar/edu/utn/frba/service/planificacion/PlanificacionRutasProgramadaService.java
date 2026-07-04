@@ -7,6 +7,7 @@ import ar.edu.utn.frba.domain.adapter.EstadoSolicitudPlanificacion;
 import ar.edu.utn.frba.domain.adapter.TransformadorPlanificacion;
 import ar.edu.utn.frba.domain.camion.Camion;
 import ar.edu.utn.frba.domain.entrega.Entrega;
+import ar.edu.utn.frba.domain.planificacion.PartidorDeEntregas;
 import ar.edu.utn.frba.domain.resultadoPlanificacion.RutaPlanificada;
 import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
@@ -15,7 +16,6 @@ import ar.edu.utn.frba.repositories.planificacion.Interface.SolicitudPlanificaci
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -30,6 +30,7 @@ public class PlanificacionRutasProgramadaService {
     private final EntregaRepository entregaRepository;
     private final SolicitudPlanificacionPendienteRepository solicitudPlanificacionPendienteRepository;
     private final MaterializacionRutasPlanificadasService materializacionRutasPlanificadasService;
+    private final PartidorDeEntregas partidorDeEntregas;
 
     public PlanificacionRutasProgramadaService(
             PlanificacionDataProvider dataProvider,
@@ -38,7 +39,8 @@ public class PlanificacionRutasProgramadaService {
             CamionRepository camionRepository,
             EntregaRepository entregaRepository,
             SolicitudPlanificacionPendienteRepository solicitudPlanificacionPendienteRepository,
-            MaterializacionRutasPlanificadasService materializacionRutasPlanificadasService) {
+            MaterializacionRutasPlanificadasService materializacionRutasPlanificadasService,
+            PartidorDeEntregas partidorDeEntregas) {
         this.dataProvider = dataProvider;
         this.planificacionRutas = planificacionRutas;
         this.transformadorPlanificacion = transformadorPlanificacion;
@@ -46,6 +48,7 @@ public class PlanificacionRutasProgramadaService {
         this.entregaRepository = entregaRepository;
         this.solicitudPlanificacionPendienteRepository = solicitudPlanificacionPendienteRepository;
         this.materializacionRutasPlanificadasService = materializacionRutasPlanificadasService;
+        this.partidorDeEntregas = partidorDeEntregas;
     }
 
     @Scheduled(cron = "${logistica.planificacion.cron:0 0 2 * * *}")
@@ -57,7 +60,7 @@ public class PlanificacionRutasProgramadaService {
             return;
         }
 
-        for (List<Entrega> lote : partirEnLotes(entregas, TAMANIO_MAXIMO_LOTE)) {
+        for (List<Entrega> lote : partidorDeEntregas.partir(entregas, TAMANIO_MAXIMO_LOTE)) {
             String requestId = planificacionRutas.solicitarPlanificacion(camiones, lote);
             solicitudPlanificacionPendienteRepository.save(requestId);
         }
@@ -77,17 +80,6 @@ public class PlanificacionRutasProgramadaService {
                 solicitudPlanificacionPendienteRepository.deleteByRequestId(requestId);
             }
         }
-    }
-
-    private List<List<Entrega>> partirEnLotes(List<Entrega> entregas, int tamanioLote) {
-        List<List<Entrega>> lotes = new ArrayList<>();
-
-        for (int inicio = 0; inicio < entregas.size(); inicio += tamanioLote) {
-            int fin = Math.min(inicio + tamanioLote, entregas.size());
-            lotes.add(entregas.subList(inicio, fin));
-        }
-
-        return lotes;
     }
 
     private List<CamionEntregaPlanificada> completarAsignacionesPlanificadas(DatosRutasPlanificadas datosRutasPlanificadas) {

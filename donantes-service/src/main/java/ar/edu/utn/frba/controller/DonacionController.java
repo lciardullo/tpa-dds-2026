@@ -61,6 +61,18 @@ public class DonacionController {
     donacionService.marcarEnTraslado(id);
   }
 
+  @PatchMapping("/segmentadas/{id}/entrega-fallida")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void marcarEntregaFallida(@PathVariable Long id) {
+    donacionService.marcarEntregaFallida(id);
+  }
+
+  @PatchMapping("/segmentadas/{id}/en-deposito")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void marcarEnDeposito(@PathVariable Long id) {
+    donacionService.marcarEnDeposito(id);
+  }
+
   @GetMapping("/segmentadas/asignadas")
   public List<DonacionAsignadaResponse> getSegmentadasAsignadas() {
     return donacionService.findSegmentadasAsignadas();

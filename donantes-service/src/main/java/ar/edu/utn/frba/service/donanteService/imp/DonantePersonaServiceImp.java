@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.service.donanteService.imp;
 
-import ar.edu.utn.frba.client.incentivos.DonantePerfilSyncRequest;
-import ar.edu.utn.frba.client.incentivos.IncentivosClient;
+import ar.edu.utn.frba.domain.adapter.adapterIncentivos.IncentivosAdapter;
 import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.donante.DonantePersona;
 import ar.edu.utn.frba.dtos.commonDto.MedioContactoRequest;
@@ -27,16 +26,16 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
 
     private final DonantePersonaRepository donantePersonaRepository;
     private final DonanteRepository donanteRepository;
-    private final IncentivosClient incentivosClient;
+    private final IncentivosAdapter incentivosAdapter;
 
     public DonantePersonaServiceImp(
             DonantePersonaRepository donantePersonaRepository,
             DonanteRepository donanteRepository,
-            IncentivosClient incentivosClient
+            IncentivosAdapter incentivosAdapter
     ) {
         this.donantePersonaRepository = donantePersonaRepository;
         this.donanteRepository = donanteRepository;
-        this.incentivosClient = incentivosClient;
+        this.incentivosAdapter = incentivosAdapter;
     }
 
     @Override
@@ -138,11 +137,11 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
     }
 
     private void sincronizarConIncentivos(Donante donante) {
-        incentivosClient.sincronizarDonante(new DonantePerfilSyncRequest(
+        incentivosAdapter.sincronizarDonante(
                 donante.getId(),
                 donante.getNombre(),
                 "PERSONA_HUMANA",
                 donante.getMedioPreferido()
-        ));
+        );
     }
 }

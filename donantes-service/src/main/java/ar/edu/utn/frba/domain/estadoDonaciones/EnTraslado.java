@@ -8,6 +8,6 @@ public class EnTraslado extends EstadoDonacion {
 
     public EnTraslado() {
         this.nombre = "En Traslado";
-        this.estadosFuturos = Arrays.asList(EntregaFallida.class,  Entregada.class);
+        this.estadosFuturos = Arrays.asList(EntregaFallida.class, Entregada.class);
     }
 }

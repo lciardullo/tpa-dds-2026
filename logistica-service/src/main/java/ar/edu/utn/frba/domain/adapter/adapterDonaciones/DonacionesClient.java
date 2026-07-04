@@ -103,6 +103,50 @@ public class DonacionesClient {
         throw new BusinessException("No se encontro el donante con id " + donanteId);
     }
 
+    public void marcarListaParaEntregar(Long donacionId) {
+        try {
+            restClient.patch()
+                    .uri("/api/v1/donaciones/segmentadas/{id}/lista-para-entregar", donacionId)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientException e) {
+            throw new BusinessException("No se pudo marcar la donacion como lista para entregar");
+        }
+    }
+
+    public void marcarEnTraslado(Long donacionId) {
+        try {
+            restClient.patch()
+                    .uri("/api/v1/donaciones/segmentadas/{id}/en-traslado", donacionId)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientException e) {
+            throw new BusinessException("No se pudo marcar la donacion en traslado");
+        }
+    }
+
+    public void marcarEntregaFallida(Long donacionId) {
+        try {
+            restClient.patch()
+                    .uri("/api/v1/donaciones/segmentadas/{id}/entrega-fallida", donacionId)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientException e) {
+            throw new BusinessException("No se pudo marcar la donacion con entrega fallida");
+        }
+    }
+
+    public void marcarEnDeposito(Long donacionId) {
+        try {
+            restClient.patch()
+                    .uri("/api/v1/donaciones/segmentadas/{id}/en-deposito", donacionId)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientException e) {
+            throw new BusinessException("No se pudo marcar la donacion en deposito");
+        }
+    }
+
     private DonantePersonaApiResponse obtenerDonantePersona(Long donanteId) {
         try {
             return restClient.get()

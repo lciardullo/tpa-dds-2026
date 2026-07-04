@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaTrack.service;
 
-import ar.edu.utn.frba.client.incentivos.IncentivosClient;
+import ar.edu.utn.frba.domain.adapter.adapterIncentivos.IncentivosAdapter;
 import ar.edu.utn.frba.domain.direccion.Direccion;
 import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.donante.DonantePersona;
@@ -29,11 +29,11 @@ class DonantePersonaServiceImpTest {
     void deberiaActualizarCamposDelDonantePersonaYSincronizarConIncentivos() {
         DonantePersonaRepository donantePersonaRepository = mock(DonantePersonaRepository.class);
         DonanteRepository donanteRepository = mock(DonanteRepository.class);
-        IncentivosClient incentivosClient = mock(IncentivosClient.class);
+        IncentivosAdapter incentivosAdapter = mock(IncentivosAdapter.class);
         DonantePersonaServiceImp service = new DonantePersonaServiceImp(
                 donantePersonaRepository,
                 donanteRepository,
-                incentivosClient
+                incentivosAdapter
         );
 
         Donante donante = new Donante("Juan", new MedioContacto(TipoMedio.EMAIL, "juan@test.com"));
@@ -65,6 +65,6 @@ class DonantePersonaServiceImpTest {
         assertEquals("Nueva", response.direccion().calle());
         verify(donanteRepository).save(donante);
         verify(donantePersonaRepository).save(persona);
-        verify(incentivosClient).sincronizarDonante(any());
+        verify(incentivosAdapter).sincronizarDonante(any(), any(), any(), any());
     }
 }

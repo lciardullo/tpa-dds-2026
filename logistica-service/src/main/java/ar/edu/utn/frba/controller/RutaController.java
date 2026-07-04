@@ -3,6 +3,7 @@ package ar.edu.utn.frba.controller;
 import ar.edu.utn.frba.dtos.ruta.RutaCreateRequest;
 import ar.edu.utn.frba.dtos.ruta.EntregaExitosaRequest;
 import ar.edu.utn.frba.dtos.ruta.EntregaFallidaRequest;
+import ar.edu.utn.frba.dtos.ruta.EntregaNoRecibidaRequest;
 import ar.edu.utn.frba.dtos.ruta.RutaResponse;
 import ar.edu.utn.frba.dtos.ruta.RutaUpdateRequest;
 import ar.edu.utn.frba.service.rutaService.Interface.RutaService;
@@ -78,5 +79,18 @@ public class RutaController {
                                                 @PathVariable Long entregaId,
                                                 @RequestBody EntregaFallidaRequest request) {
         return rutaService.registrarEntregaFallida(rutaId, entregaId, request);
+    }
+
+    @PostMapping("/{rutaId}/entregas/{entregaId}/no-recibida")
+    public RutaResponse marcarEntregaNoRecibida(@PathVariable Long rutaId,
+                                                @PathVariable Long entregaId,
+                                                @RequestBody EntregaNoRecibidaRequest request) {
+        return rutaService.marcarEntregaNoRecibida(rutaId, entregaId, request);
+    }
+
+    @PostMapping("/{rutaId}/entregas/{entregaId}/volver-a-pendiente")
+    public RutaResponse volverEntregaAPendiente(@PathVariable Long rutaId,
+                                                @PathVariable Long entregaId) {
+        return rutaService.volverEntregaAPendiente(rutaId, entregaId);
     }
 }

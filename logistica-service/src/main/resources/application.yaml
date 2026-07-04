@@ -19,6 +19,7 @@ services:
     base-url: ${PLANIFICADOR_RUTAS_URL:https://api-ddsi-route-generator.dds.apps.disilab.ar}
     plan-endpoint: ${PLANIFICADOR_RUTAS_PLAN_ENDPOINT:/api/v1/plan-route}
     status-endpoint: ${PLANIFICADOR_RUTAS_STATUS_ENDPOINT:/api/v1/plan-route/{id}}
+    api-key: ${ROUTE_GENERATOR_API_KEY:}
   logistica:
     tracking-base-url: ${LOGISTICA_TRACKING_BASE_URL:http://localhost:8082/api/v1/rutas}
     public-base-url: ${LOGISTICA_PUBLIC_BASE_URL:http://localhost:8082}

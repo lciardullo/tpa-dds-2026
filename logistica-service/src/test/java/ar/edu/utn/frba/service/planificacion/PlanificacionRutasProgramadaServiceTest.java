@@ -6,6 +6,7 @@ import ar.edu.utn.frba.domain.camion.Camion;
 import ar.edu.utn.frba.domain.direccion.Direccion;
 import ar.edu.utn.frba.domain.entrega.Entrega;
 import ar.edu.utn.frba.domain.enumeracion.EstadoEntrega;
+import ar.edu.utn.frba.domain.planificacion.PartidorDeEntregas;
 import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
 import ar.edu.utn.frba.repositories.entrega.Interface.EntregaRepository;
 import ar.edu.utn.frba.repositories.planificacion.Interface.SolicitudPlanificacionPendienteRepository;
@@ -47,6 +48,9 @@ class PlanificacionRutasProgramadaServiceTest {
     @Mock
     private MaterializacionRutasPlanificadasService materializacionRutasPlanificadasService;
 
+    @Mock
+    private PartidorDeEntregas partidorDeEntregas;
+
     @Test
     void deberiaEnviarLasDonacionesAlPlanificadorEnLotesDeHastaCien() {
         PlanificacionRutasProgramadaService service = new PlanificacionRutasProgramadaService(
@@ -56,7 +60,8 @@ class PlanificacionRutasProgramadaServiceTest {
                 camionRepository,
                 entregaRepository,
                 solicitudPlanificacionPendienteRepository,
-                materializacionRutasPlanificadasService
+                materializacionRutasPlanificadasService,
+                partidorDeEntregas
         );
 
         List<Entrega> entregas = IntStream.rangeClosed(1, 250)
@@ -81,6 +86,11 @@ class PlanificacionRutasProgramadaServiceTest {
 
         when(dataProvider.obtenerDonacionesAsignadasParaPlanificar()).thenReturn(entregas);
         when(dataProvider.obtenerCamionesDisponibles()).thenReturn(camiones);
+        when(partidorDeEntregas.partir(entregas, 100)).thenReturn(List.of(
+                entregas.subList(0, 100),
+                entregas.subList(100, 200),
+                entregas.subList(200, 250)
+        ));
         when(planificacionRutas.solicitarPlanificacion(anyList(), anyList()))
                 .thenReturn("req-1", "req-2", "req-3");
 

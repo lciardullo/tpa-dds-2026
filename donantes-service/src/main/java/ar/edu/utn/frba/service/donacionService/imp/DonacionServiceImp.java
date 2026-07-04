@@ -7,7 +7,9 @@ import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.domain.donacion.Segmentador;
 import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
 import ar.edu.utn.frba.domain.estadoDonaciones.Asignada;
+import ar.edu.utn.frba.domain.estadoDonaciones.EnDeposito;
 import ar.edu.utn.frba.domain.estadoDonaciones.EnTraslado;
+import ar.edu.utn.frba.domain.estadoDonaciones.EntregaFallida;
 import ar.edu.utn.frba.domain.estadoDonaciones.ListaParaEntregar;
 import ar.edu.utn.frba.dtos.commonDto.DireccionResponse;
 import ar.edu.utn.frba.dtos.donacion.*;
@@ -179,6 +181,22 @@ public class DonacionServiceImp implements DonacionService {
         donacion.transicionarA(new EnTraslado(),null);
         donacionRepository.saveSegmentadaIndividual(donacion);
 
+    }
+
+    @Override
+    public void marcarEnDeposito(Long id){
+        DonacionSegmentada donacion = donacionRepository.findSegmentadasByDonacionId(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontrÃ³ la donaciÃ³n segmentada con ID: " + id));
+        donacion.transicionarA(new EnDeposito(), "Retorna al deposito");
+        donacionRepository.saveSegmentadaIndividual(donacion);
+    }
+
+    @Override
+    public void marcarEntregaFallida(Long id){
+        DonacionSegmentada donacion = donacionRepository.findSegmentadasByDonacionId(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontrÃ³ la donaciÃ³n segmentada con ID: " + id));
+        donacion.transicionarA(new EntregaFallida(), "No se pudo entregar");
+        donacionRepository.saveSegmentadaIndividual(donacion);
     }
 
     @Override
