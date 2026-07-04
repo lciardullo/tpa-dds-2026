@@ -17,7 +17,7 @@ public class ValidacionFirmaWebhookService {
 
     private final String clientSecret;
 
-    public ValidacionFirmaWebhookService(@Value("${ROUTE_GENERATOR_CLIENT_SECRET:}") String clientSecret) {
+    public ValidacionFirmaWebhookService(@Value("${services.planificador-rutas.client-secret:}") String clientSecret) {
         this.clientSecret = clientSecret;
     }
 

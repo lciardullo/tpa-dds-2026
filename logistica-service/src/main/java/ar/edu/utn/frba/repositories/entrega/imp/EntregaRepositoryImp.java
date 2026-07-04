@@ -26,6 +26,13 @@ public class EntregaRepositoryImp implements EntregaRepository {
     }
 
     @Override
+    public Optional<Entrega> findByIdDonacion(String idDonacion) {
+        return entregas.stream()
+                .filter(entrega -> entrega.getIdDonacion() != null && entrega.getIdDonacion().equals(idDonacion))
+                .findFirst();
+    }
+
+    @Override
     public Entrega save(Entrega entrega) {
         if (entrega.getId() == null) {
             entrega.setId(generadorIdEntrega.siguiente());
