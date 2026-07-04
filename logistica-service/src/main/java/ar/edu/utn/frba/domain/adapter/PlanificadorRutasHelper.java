@@ -117,6 +117,11 @@ public class PlanificadorRutasHelper {
         if (value == null || value.isBlank()) {
             return null;
         }
-        return Long.parseLong(value);
+
+        try {
+            return Long.parseLong(value);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 }

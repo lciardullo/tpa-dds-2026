@@ -1,24 +1,19 @@
 package ar.edu.utn.frba.controller;
 
-import ar.edu.utn.frba.domain.adapter.CamionEntregaPlanificada;
-import ar.edu.utn.frba.domain.adapter.DatosRutasPlanificadas;
-import ar.edu.utn.frba.domain.adapter.PlanificadorRutasAdapter;
-import ar.edu.utn.frba.domain.adapter.TransformadorPlanificacion;
-import ar.edu.utn.frba.domain.camion.Camion;
-import ar.edu.utn.frba.domain.entrega.Entrega;
+import ar.edu.utn.frba.controller.dto.WebhookErrorResponse;
 import ar.edu.utn.frba.domain.resultadoPlanificacion.ResultadoPlanificacion;
-import ar.edu.utn.frba.domain.resultadoPlanificacion.RutaPlanificada;
-import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
-import ar.edu.utn.frba.integration.planificador.dto.PlanningResultDto;
 import ar.edu.utn.frba.integration.planificador.dto.RoutingWebhookDto;
-import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
-import ar.edu.utn.frba.repositories.entrega.Interface.EntregaRepository;
 import ar.edu.utn.frba.service.callback.PlanificadorCallbackService;
-import org.springframework.http.HttpStatus;
+import ar.edu.utn.frba.service.callback.ResultadoValidacionFirmaWebhook;
+import ar.edu.utn.frba.service.callback.ValidacionFirmaWebhookService;
+import ar.edu.utn.frba.service.planificacion.ProcesamientoResultadoPlanificacionService;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -29,46 +24,48 @@ import java.util.List;
 public class PlanificadorCallbackController {
 
     private final PlanificadorCallbackService planificadorCallbackService;
-    private final PlanificadorRutasAdapter planificadorRutasAdapter;
-    private final TransformadorPlanificacion transformadorPlanificacion;
-    private final CamionRepository camionRepository;
-    private final EntregaRepository entregaRepository;
+    private final ProcesamientoResultadoPlanificacionService procesamientoResultadoPlanificacionService;
+    private final ValidacionFirmaWebhookService validacionFirmaWebhookService;
+    private final ObjectMapper objectMapper;
 
     public PlanificadorCallbackController(PlanificadorCallbackService planificadorCallbackService,
-                                          PlanificadorRutasAdapter planificadorRutasAdapter,
-                                          TransformadorPlanificacion transformadorPlanificacion,
-                                          CamionRepository camionRepository,
-                                          EntregaRepository entregaRepository) {
+                                          ProcesamientoResultadoPlanificacionService procesamientoResultadoPlanificacionService,
+                                          ValidacionFirmaWebhookService validacionFirmaWebhookService,
+                                          ObjectMapper objectMapper) {
         this.planificadorCallbackService = planificadorCallbackService;
-        this.planificadorRutasAdapter = planificadorRutasAdapter;
-        this.transformadorPlanificacion = transformadorPlanificacion;
-        this.camionRepository = camionRepository;
-        this.entregaRepository = entregaRepository;
+        this.procesamientoResultadoPlanificacionService = procesamientoResultadoPlanificacionService;
+        this.validacionFirmaWebhookService = validacionFirmaWebhookService;
+        this.objectMapper = objectMapper;
     }
 
     @PostMapping("/callback")
-    public ResponseEntity<Void> recibirResultadoPlanificacion(@RequestBody RoutingWebhookDto webhook) {
-        if (webhook == null || webhook.eventType() == null) {
-            return ResponseEntity.badRequest().build();
+    public ResponseEntity<?> recibirResultadoPlanificacion(
+            @RequestHeader(value = "X-Signature", required = false) String signatureHeader,
+            @RequestBody String rawBody) {
+        ResultadoValidacionFirmaWebhook validacion = validacionFirmaWebhookService.validar(rawBody, signatureHeader);
+        if (!validacion.valida()) {
+            return ResponseEntity.status(validacion.status())
+                    .body(new WebhookErrorResponse(validacion.code(), validacion.message()));
         }
 
-        if ("routing.completed".equalsIgnoreCase(webhook.eventType())
-                && webhook.data() != null
-        ) {
-            procesarResultadoExitoso(webhook.data());
+        RoutingWebhookDto webhook;
+        try {
+            webhook = objectMapper.readValue(rawBody, RoutingWebhookDto.class);
+        } catch (JsonProcessingException e) {
+            return badRequest("INVALID_PAYLOAD", "El body del webhook no tiene un JSON valido.");
+        }
+
+        if (webhook == null || webhook.eventType() == null) {
+            return badRequest("INVALID_PAYLOAD", "El webhook debe incluir event_type.");
+        }
+
+        if ("routing.completed".equalsIgnoreCase(webhook.eventType()) && webhook.data() != null) {
+            procesamientoResultadoPlanificacionService.procesarResultadoExitoso(webhook.requestId(), webhook.data());
+        } else if ("routing.failed".equalsIgnoreCase(webhook.eventType())) {
+            procesamientoResultadoPlanificacionService.procesarResultadoFallido(webhook.requestId());
         }
 
         return ResponseEntity.ok().build();
-    }
-
-    private void procesarResultadoExitoso(PlanningResultDto resultado) {
-        DatosRutasPlanificadas datosRutasPlanificadas = planificadorRutasAdapter.adaptarDatosRutasPlanificadas(resultado);
-        List<RutaPlanificada> rutasPlanificadas = transformadorPlanificacion.transformar(
-                completarAsignacionesPlanificadas(datosRutasPlanificadas)
-        );
-        ResultadoPlanificacion resultadoPlanificacion = new ResultadoPlanificacion();
-        rutasPlanificadas.forEach(resultadoPlanificacion::agregarRutaPlanificada);
-        planificadorCallbackService.registrarResultado(resultadoPlanificacion);
     }
 
     @GetMapping("/callbacks")
@@ -76,28 +73,7 @@ public class PlanificadorCallbackController {
         return planificadorCallbackService.listarResultadosRecibidos();
     }
 
-    private List<CamionEntregaPlanificada> completarAsignacionesPlanificadas(DatosRutasPlanificadas datosRutasPlanificadas) {
-        if (datosRutasPlanificadas == null || datosRutasPlanificadas.getRutas().isEmpty()) {
-            return List.of();
-        }
-
-        return datosRutasPlanificadas.getRutas().stream()
-                .map(ruta -> new CamionEntregaPlanificada(
-                        getCamionOrThrow(ruta.getCamionId()),
-                        ruta.getEntregasIds().stream()
-                                .map(this::getEntregaOrThrow)
-                                .toList()
-                ))
-                .toList();
-    }
-
-    private Camion getCamionOrThrow(Long camionId) {
-        return camionRepository.findById(camionId)
-                .orElseThrow(() -> new ResourceNotFoundException("No se encontro camion con id " + camionId));
-    }
-
-    private Entrega getEntregaOrThrow(Long entregaId) {
-        return entregaRepository.findById(entregaId)
-                .orElseThrow(() -> new ResourceNotFoundException("No se encontro entrega con id " + entregaId));
+    private ResponseEntity<WebhookErrorResponse> badRequest(String code, String message) {
+        return ResponseEntity.badRequest().body(new WebhookErrorResponse(code, message));
     }
 }

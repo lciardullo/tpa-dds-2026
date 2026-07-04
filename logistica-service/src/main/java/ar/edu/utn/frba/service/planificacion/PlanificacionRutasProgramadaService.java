@@ -1,17 +1,10 @@
 package ar.edu.utn.frba.service.planificacion;
 
-import ar.edu.utn.frba.domain.adapter.CamionEntregaPlanificada;
-import ar.edu.utn.frba.domain.adapter.DatosRutasPlanificadas;
-import ar.edu.utn.frba.domain.adapter.PlanificacionRutas;
 import ar.edu.utn.frba.domain.adapter.EstadoSolicitudPlanificacion;
-import ar.edu.utn.frba.domain.adapter.TransformadorPlanificacion;
+import ar.edu.utn.frba.domain.adapter.PlanificacionRutas;
 import ar.edu.utn.frba.domain.camion.Camion;
 import ar.edu.utn.frba.domain.entrega.Entrega;
 import ar.edu.utn.frba.domain.planificacion.PartidorDeEntregas;
-import ar.edu.utn.frba.domain.resultadoPlanificacion.RutaPlanificada;
-import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
-import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
-import ar.edu.utn.frba.repositories.entrega.Interface.EntregaRepository;
 import ar.edu.utn.frba.repositories.planificacion.Interface.SolicitudPlanificacionPendienteRepository;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -25,30 +18,21 @@ public class PlanificacionRutasProgramadaService {
 
     private final PlanificacionDataProvider dataProvider;
     private final PlanificacionRutas planificacionRutas;
-    private final TransformadorPlanificacion transformadorPlanificacion;
-    private final CamionRepository camionRepository;
-    private final EntregaRepository entregaRepository;
     private final SolicitudPlanificacionPendienteRepository solicitudPlanificacionPendienteRepository;
-    private final MaterializacionRutasPlanificadasService materializacionRutasPlanificadasService;
     private final PartidorDeEntregas partidorDeEntregas;
+    private final ProcesamientoResultadoPlanificacionService procesamientoResultadoPlanificacionService;
 
     public PlanificacionRutasProgramadaService(
             PlanificacionDataProvider dataProvider,
             PlanificacionRutas planificacionRutas,
-            TransformadorPlanificacion transformadorPlanificacion,
-            CamionRepository camionRepository,
-            EntregaRepository entregaRepository,
             SolicitudPlanificacionPendienteRepository solicitudPlanificacionPendienteRepository,
-            MaterializacionRutasPlanificadasService materializacionRutasPlanificadasService,
-            PartidorDeEntregas partidorDeEntregas) {
+            PartidorDeEntregas partidorDeEntregas,
+            ProcesamientoResultadoPlanificacionService procesamientoResultadoPlanificacionService) {
         this.dataProvider = dataProvider;
         this.planificacionRutas = planificacionRutas;
-        this.transformadorPlanificacion = transformadorPlanificacion;
-        this.camionRepository = camionRepository;
-        this.entregaRepository = entregaRepository;
         this.solicitudPlanificacionPendienteRepository = solicitudPlanificacionPendienteRepository;
-        this.materializacionRutasPlanificadasService = materializacionRutasPlanificadasService;
         this.partidorDeEntregas = partidorDeEntregas;
+        this.procesamientoResultadoPlanificacionService = procesamientoResultadoPlanificacionService;
     }
 
     @Scheduled(cron = "${logistica.planificacion.cron:0 0 2 * * *}")
@@ -72,38 +56,10 @@ public class PlanificacionRutasProgramadaService {
             EstadoSolicitudPlanificacion estado = planificacionRutas.consultarEstado(requestId);
 
             if ("COMPLETED".equalsIgnoreCase(estado.getStatus())) {
-                List<CamionEntregaPlanificada> asignaciones = completarAsignacionesPlanificadas(estado.getDatosRutasPlanificadas());
-                List<RutaPlanificada> rutasPlanificadas = transformadorPlanificacion.transformar(asignaciones);
-                materializacionRutasPlanificadasService.materializar(rutasPlanificadas);
-                solicitudPlanificacionPendienteRepository.deleteByRequestId(requestId);
+                procesamientoResultadoPlanificacionService.procesarResultadoExitoso(requestId, estado.getDatosRutasPlanificadas());
             } else if ("FAILED".equalsIgnoreCase(estado.getStatus())) {
-                solicitudPlanificacionPendienteRepository.deleteByRequestId(requestId);
+                procesamientoResultadoPlanificacionService.procesarResultadoFallido(requestId);
             }
         }
-    }
-
-    private List<CamionEntregaPlanificada> completarAsignacionesPlanificadas(DatosRutasPlanificadas datosRutasPlanificadas) {
-        if (datosRutasPlanificadas == null || datosRutasPlanificadas.getRutas().isEmpty()) {
-            return List.of();
-        }
-
-        return datosRutasPlanificadas.getRutas().stream()
-                .map(ruta -> new CamionEntregaPlanificada(
-                        getCamionOrThrow(ruta.getCamionId()),
-                        ruta.getEntregasIds().stream()
-                                .map(this::getEntregaOrThrow)
-                                .toList()
-                ))
-                .toList();
-    }
-
-    private Camion getCamionOrThrow(Long camionId) {
-        return camionRepository.findById(camionId)
-                .orElseThrow(() -> new ResourceNotFoundException("No se encontro camion con id " + camionId));
-    }
-
-    private Entrega getEntregaOrThrow(Long entregaId) {
-        return entregaRepository.findById(entregaId)
-                .orElseThrow(() -> new ResourceNotFoundException("No se encontro entrega con id " + entregaId));
     }
 }

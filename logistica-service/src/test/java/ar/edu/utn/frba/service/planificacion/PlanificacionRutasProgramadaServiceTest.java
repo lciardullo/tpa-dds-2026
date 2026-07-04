@@ -1,14 +1,11 @@
 package ar.edu.utn.frba.service.planificacion;
 
 import ar.edu.utn.frba.domain.adapter.PlanificacionRutas;
-import ar.edu.utn.frba.domain.adapter.TransformadorPlanificacion;
 import ar.edu.utn.frba.domain.camion.Camion;
 import ar.edu.utn.frba.domain.direccion.Direccion;
 import ar.edu.utn.frba.domain.entrega.Entrega;
 import ar.edu.utn.frba.domain.enumeracion.EstadoEntrega;
 import ar.edu.utn.frba.domain.planificacion.PartidorDeEntregas;
-import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
-import ar.edu.utn.frba.repositories.entrega.Interface.EntregaRepository;
 import ar.edu.utn.frba.repositories.planificacion.Interface.SolicitudPlanificacionPendienteRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,7 +15,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 import java.util.stream.IntStream;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -34,34 +30,22 @@ class PlanificacionRutasProgramadaServiceTest {
     private PlanificacionRutas planificacionRutas;
 
     @Mock
-    private TransformadorPlanificacion transformadorPlanificacion;
-
-    @Mock
-    private CamionRepository camionRepository;
-
-    @Mock
-    private EntregaRepository entregaRepository;
-
-    @Mock
     private SolicitudPlanificacionPendienteRepository solicitudPlanificacionPendienteRepository;
 
     @Mock
-    private MaterializacionRutasPlanificadasService materializacionRutasPlanificadasService;
+    private PartidorDeEntregas partidorDeEntregas;
 
     @Mock
-    private PartidorDeEntregas partidorDeEntregas;
+    private ProcesamientoResultadoPlanificacionService procesamientoResultadoPlanificacionService;
 
     @Test
     void deberiaEnviarLasDonacionesAlPlanificadorEnLotesDeHastaCien() {
         PlanificacionRutasProgramadaService service = new PlanificacionRutasProgramadaService(
                 dataProvider,
                 planificacionRutas,
-                transformadorPlanificacion,
-                camionRepository,
-                entregaRepository,
                 solicitudPlanificacionPendienteRepository,
-                materializacionRutasPlanificadasService,
-                partidorDeEntregas
+                partidorDeEntregas,
+                procesamientoResultadoPlanificacionService
         );
 
         List<Entrega> entregas = IntStream.rangeClosed(1, 250)
