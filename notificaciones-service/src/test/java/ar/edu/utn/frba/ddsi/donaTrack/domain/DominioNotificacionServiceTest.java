@@ -49,7 +49,8 @@ public class DominioNotificacionServiceTest {
                 "1",
                 "Lucas",
                 medio,
-                TipoNotificacion.DONANTE_SIN_INTERACCION
+                TipoNotificacion.DONANTE_SIN_INTERACCION,
+                null
         );
 
         Notificacion notificacion = service.crearNotificacion(request);
@@ -74,7 +75,8 @@ public class DominioNotificacionServiceTest {
                 "2",
                 "Fundacion",
                 medio,
-                TipoNotificacion.ENTIDAD_DONACION_ASIGNADA
+                TipoNotificacion.ENTIDAD_DONACION_ASIGNADA,
+                null
         );
 
         Notificacion notificacion = service.crearNotificacion(request);
@@ -99,7 +101,8 @@ public class DominioNotificacionServiceTest {
                 "3",
                 "Maria",
                 medio,
-                TipoNotificacion.DONANTE_DONACION_ASIGNADA
+                TipoNotificacion.DONANTE_DONACION_ASIGNADA,
+                null
         );
 
         Notificacion notificacion = service.crearNotificacion(request);
@@ -124,7 +127,8 @@ public class DominioNotificacionServiceTest {
                 "4",
                 "Pedro",
                 medio,
-                TipoNotificacion.DONANTE_MISION_CUMPLIDA
+                TipoNotificacion.DONANTE_MISION_CUMPLIDA,
+                null
         );
 
         Notificacion notificacion = service.crearNotificacion(request);
@@ -149,7 +153,8 @@ public class DominioNotificacionServiceTest {
                 "5",
                 "Ana",
                 medio,
-                TipoNotificacion.DONANTE_CAMBIO_CATEGORIA
+                TipoNotificacion.DONANTE_CAMBIO_CATEGORIA,
+                null
         );
 
         Notificacion notificacion = service.crearNotificacion(request);

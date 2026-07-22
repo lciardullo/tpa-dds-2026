@@ -1,10 +1,10 @@
 package ar.edu.utn.frba.ddsi.donaTrack.service;
 
-import ar.edu.utn.frba.client.notificacion.NotificacionClient;
-import ar.edu.utn.frba.client.notificacion.NotificationCreateRequest;
 import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
+import ar.edu.utn.frba.event.DonanteInactivoPublisher;
+import ar.edu.utn.frba.event.dto.DonanteInactivoEvent;
 import ar.edu.utn.frba.repositories.donante.Interface.DonanteRepository;
 import ar.edu.utn.frba.service.donanteService.imp.DonanteServiceImp;
 import org.junit.jupiter.api.Test;
@@ -26,8 +26,8 @@ class DonanteServiceImpTest {
     @Test
     void deberiaNotificarDonanteConMasDe20DiasSinInteraccion() {
         DonanteRepository donanteRepository = mock(DonanteRepository.class);
-        NotificacionClient notificacionClient = mock(NotificacionClient.class);
-        DonanteServiceImp donanteService = new DonanteServiceImp(donanteRepository, notificacionClient);
+        DonanteInactivoPublisher publisher = mock(DonanteInactivoPublisher.class);
+        DonanteServiceImp donanteService = new DonanteServiceImp(donanteRepository, publisher);
 
         MedioContacto email = new MedioContacto(TipoMedio.EMAIL, "donante@test.com");
         Donante donante = new Donante("Juan Perez", email);
@@ -41,6 +41,6 @@ class DonanteServiceImpTest {
 
         assertEquals(1, donantesSinInteraccion.size());
         assertEquals(donante, donantesSinInteraccion.getFirst());
-        verify(notificacionClient, times(1)).crearNotificacion(any(NotificationCreateRequest.class));
+        verify(publisher, times(1)).publicarDonanteInactivo(any(DonanteInactivoEvent.class));
     }
 }

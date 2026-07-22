@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.dtos.commonDto.MedioContactoResponse;
 import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaCreateRequest;
 import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
@@ -27,6 +28,11 @@ public class EntidadBeneficiariaController {
     @GetMapping({"/{id}"})
     public EntidadBeneficiariaResponse getById(@PathVariable Long id) {
         return entidadBeneficiariaService.findById(id);
+    }
+
+    @GetMapping("/{id}/medio-contacto")
+    public MedioContactoResponse getMediosContactoById(@PathVariable Long id) {
+        return entidadBeneficiariaService.findMediosContactoById(id);
     }
 
     @PostMapping

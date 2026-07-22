@@ -2,15 +2,12 @@ package ar.edu.utn.frba.domain.estadoDonaciones;
 
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
 
-public class Asignada implements EstadoDonacion {
+import java.util.Arrays;
+import java.util.List;
 
-    @Override
-    public void planificarRuta(DonacionSegmentada donacion) {
-        donacion.transicionarA(new ListaParaEntregar(), null);
-    }
-
-    @Override
-    public void marcarVencida(DonacionSegmentada donacion) {
-        donacion.transicionarA(new Vencida(), null);
+public class Asignada extends EstadoDonacion {
+    public Asignada() {
+        this.nombre = "Asignada";
+        this.estadosFuturos = List.of(ListaParaEntregar.class);
     }
 }

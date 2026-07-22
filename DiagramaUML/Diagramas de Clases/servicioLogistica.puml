@@ -1,0 +1,227 @@
+@startuml
+
+enum EstadoEntrega {
+  PENDIENTE
+  EN_RUTA
+  NO_RECIBIDA
+  ENTREGADA
+  FALLIDA
+  REPLANIFICABLE
+}
+
+enum EstadoRuta {
+  PENDIENTE
+  EN_CURSO
+  FINALIZADA
+}
+
+class Camion {
+  - id : Long
+  - patente : String
+  - capacidadVolumenM3 : int
+  - alturaM : int
+  - capacidadCargaKg : int
+  - activo : boolean
+}
+
+class Chofer {
+  - id : Long
+  - nombre : String
+  - apellido : String
+  - dni : String
+  - telefono : String
+  - activo : boolean
+}
+
+class Direccion {
+  - calle : String
+  - numero : String
+  - ciudad : String
+  - provincia : String
+  - latitud : Double
+  - longitud : Double
+}
+
+class Entrega {
+  - id : Long
+  - idEntidadBeneficiaria : String
+  - idDonacion : String
+  - direccion : Direccion
+  - pesoKg : double
+  - volumenM3 : double
+  - estado : EstadoEntrega
+  - fechaEntrega : LocalDateTime
+  - motivoFallida : String
+  - replanificable : boolean
+  + marcarComoNoRecibida(motivo : String)
+  + volverAPendiente()
+}
+
+class RutaPlanificada {
+  - id : Long
+  - descripcion : String
+  - camion : Camion
+  - chofer : Chofer
+  - entregas : List<Entrega>
+  - estado : EstadoRuta
+  - fechaInicio : LocalDateTime
+  - fechaFin : LocalDateTime
+  + validarConsistencia()
+  + iniciar()
+  + finalizar()
+  + marcarEntregasComoReplanificables()
+  + marcarEntregaComoNoRecibida(entregaId : Long, motivo : String)
+  + volverEntregaAPendiente(entregaId : Long)
+}
+
+interface PlanificacionRutas {
+  + solicitarPlanificacion(camiones : List<Camion>, entregas : List<Entrega>) : String
+  + consultarEstado(requestId : String) : EstadoSolicitudPlanificacion
+}
+
+class PlanificadorRutasAdapter {
+  - deposito : WarehousePlanificacion
+  + solicitarPlanificacion(camiones : List<Camion>, entregas : List<Entrega>) : String
+  + consultarEstado(requestId : String) : EstadoSolicitudPlanificacion
+  + adaptarDatosRutasPlanificadas(resultado : PlanningResultDto) : DatosRutasPlanificadas
+}
+
+class PlanificadorRutasHelper {
+  + toPlanRouteRequestDto(requestId : String, timeWindow : TimeWindowPlanificacion, warehouse : WarehousePlanificacion, entregas : List<Entrega>, camiones : List<Camion>) : PlanRouteRequestDto
+  + toEstadoSolicitudPlanificacion(requestId : String, response : GetRouteStatusResponseDto) : EstadoSolicitudPlanificacion
+  + toDatosRutasPlanificadas(resultado : PlanningResultDto) : DatosRutasPlanificadas
+}
+
+class PlanificadorRutasClient {
+  + solicitarPlanificacion(request : PlanRouteRequestDto) : PlanRouteResponseDto
+  + consultarEstado(requestId : String) : GetRouteStatusResponseDto
+}
+
+class TransformadorPlanificacion {
+  + transformar(asignaciones : List<CamionEntregaPlanificada>) : List<RutaPlanificada>
+}
+
+class PartidorDeEntregas {
+  + partir(entregas : List<Entrega>, tamanioLote : int) : List<List<Entrega>>
+}
+
+class EstadoSolicitudPlanificacion {
+  - requestId : String
+  - status : String
+  - datosRutasPlanificadas : DatosRutasPlanificadas
+  - error : String
+}
+
+class DatosRutasPlanificadas {
+  - rutas : List<RutaPlanificadaDatos>
+}
+
+class RutaPlanificadaDatos {
+  - camionId : Long
+  - entregasIds : List<Long>
+}
+
+class CamionEntregaPlanificada {
+  - camion : Camion
+  - entregas : List<Entrega>
+}
+
+'interface UbicacionAdapter
+'
+'class GpsAdapter
+'class AppAdapter
+'
+'class ReporteUbicacion
+'
+'class ProcesadorUbicacion
+
+
+class UbicacionCamion {
+  - id : Long
+  - camionId : Long
+  - latitud : Double
+  - longitud : Double
+  - velocidadKmh : Double
+  - fechaHoraRecepcion : LocalDateTime
+  - fechaHoraReporte : LocalDateTime
+}
+
+PlanificadorRutasAdapter --|> PlanificacionRutas
+'GpsAdapter --|> UbicacionAdapter
+'AppAdapter --|> UbicacionAdapter
+
+PlanificadorRutasAdapter --> PlanificadorRutasClient
+PlanificadorRutasAdapter --> PlanificadorRutasHelper
+PlanificadorRutasAdapter --> EstadoSolicitudPlanificacion
+PartidorDeEntregas ..> Entrega
+
+
+Camion --> UbicacionCamion
+RutaPlanificada --> Entrega
+RutaPlanificada --> Camion
+RutaPlanificada --> Chofer
+Entrega --> Direccion
+Entrega --> EstadoEntrega
+RutaPlanificada --> EstadoRuta
+
+EstadoSolicitudPlanificacion --> DatosRutasPlanificadas
+DatosRutasPlanificadas --> RutaPlanificadaDatos
+TransformadorPlanificacion ..> CamionEntregaPlanificada
+TransformadorPlanificacion ..> RutaPlanificada
+CamionEntregaPlanificada --> Camion
+CamionEntregaPlanificada --> Entrega
+
+
+interface DonacionesAdapter {
+  + obtenerDonacionesAsignadas() : List<Donacion>
+  + obtenerEntidadBeneficiaria(idEntidadBeneficiaria : Long) : EntidadBeneficiaria
+  + obtenerDonacion(idDonacion : Long) : Donacion
+  + marcarListaParaEntregar(idDonacion : Long)
+  + marcarEnTraslado(idDonacion : Long)
+  + marcarEnDeposito(idDonacion : Long)
+}
+
+class DonacionesServiceAdapter {
+  + obtenerDonacionesAsignadas() : List<Donacion>
+  + obtenerEntidadBeneficiaria(idEntidadBeneficiaria : Long) : EntidadBeneficiaria
+  + obtenerDonacion(idDonacion : Long) : Donacion
+  + marcarListaParaEntregar(idDonacion : Long)
+  + marcarEnTraslado(idDonacion : Long)
+  + marcarEnDeposito(idDonacion : Long)
+}
+
+class EntidadBeneficiaria {
+  - id : Long
+  - razonSocial : String
+  - direccion : Direccion
+  - telefono : String
+  - mails : List<String>
+}
+
+class Donacion {
+  - id : Long
+  - descripcion : String
+  - donante : Donante
+  - entidadBeneficiaria : EntidadBeneficiaria
+  - direccionEntrega : Direccion
+  - pesoKg : Double
+  - volumenM3 : Double
+}
+
+class Donante {
+  - id : Long
+  - nombre : String
+  - medioContacto : String
+}
+
+DonacionesServiceAdapter --|> DonacionesAdapter
+DonacionesServiceAdapter ..> EntidadBeneficiaria
+DonacionesServiceAdapter ..> Donacion
+Donacion --> Donante
+Donacion --> EntidadBeneficiaria
+'ProcesadorUbicacion ..> ReporteUbicacion
+'ProcesadorUbicacion ..> UbicacionCamion
+'GpsAdapter ..> ReporteUbicacion
+'AppAdapter ..> ReporteUbicacion
+
+@enduml

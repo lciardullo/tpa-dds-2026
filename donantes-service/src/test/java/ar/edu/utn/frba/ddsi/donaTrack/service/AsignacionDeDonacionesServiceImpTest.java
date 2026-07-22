@@ -58,12 +58,12 @@ class AsignacionDeDonacionesServiceImpTest {
         RankingAsignacionResponse response = service.obtenerRankingDeAsignacion(30L, TipoAlgoritmoAsignacion.TODOS);
 
         assertEquals(TipoAlgoritmoAsignacion.TODOS, response.algoritmoSolicitado());
-        assertEquals(1, response.candidatosCompatibilidadSemantica().size());
-        assertEquals(2, response.candidatosPrioridadSubAtendidos().size());
+        assertEquals(1, response.compatibilidadSemantica().size());
+        assertEquals(2, response.prioridadSubAtendidos().size());
         assertEquals(1, response.coincidencias().size());
         assertEquals(1, response.candidatosParaSeleccionFinal().size());
-        assertEquals(1L, response.candidatosParaSeleccionFinal().getFirst().id());
-        assertTrue(donacion.getListaCandidatos().stream().allMatch(candidato -> candidato.getId().equals(1L)));
+        assertEquals(1L, response.candidatosParaSeleccionFinal().getFirst().entidad().id());
+        assertTrue(donacion.getListaCandidatos().stream().allMatch(candidato -> candidato.getEntidad().getId().equals(1L)));
         verify(donacionRepository).saveSegmentadaIndividual(donacion);
     }
 

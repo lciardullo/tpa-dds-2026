@@ -1,8 +1,7 @@
 package ar.edu.utn.frba.domain.donacion;
 
+import ar.edu.utn.frba.domain.asignacion.ResultadoAsignacion;
 import ar.edu.utn.frba.domain.bien.BienDonado;
-import ar.edu.utn.frba.domain.categoria.SubCategoria;
-import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
 import ar.edu.utn.frba.domain.estadoDonaciones.EnDeposito;
 import ar.edu.utn.frba.domain.estadoDonaciones.EstadoDonacion;
 import ar.edu.utn.frba.domain.historialDeEstado.HistorialDeEstado;
@@ -22,7 +21,8 @@ public class DonacionSegmentada {
     private BienDonado bienDonado;
     private List<HistorialDeEstado> historialDeEstados;
     private Date fechaAsignacion;
-    private List<EntidadBeneficiaria> listaCandidatos;
+    private List<ResultadoAsignacion> listaCandidatos;
+    private EstadoDonacion estadoActual;
 
 
     public DonacionSegmentada(BienDonado bienInicial, long iddonante) {
@@ -31,7 +31,9 @@ public class DonacionSegmentada {
         this.idDonante = iddonante;
         this.fechaAsignacion = null;
         this.listaCandidatos = null;
+        this.estadoActual= null;
         this.transicionarA(new EnDeposito(), null);
+
     }
 
 //    public boolean puedeAgruparA(BienDonado unBien) {
@@ -57,9 +59,15 @@ public class DonacionSegmentada {
 //    }
 //
     public void transicionarA(EstadoDonacion nuevoEstado, String justificacion) {
+        if (this.estadoActual != null) {
+            this.estadoActual.validarTransicion(nuevoEstado);
+        }
+
+        this.setEstadoActual(nuevoEstado);
         HistorialDeEstado nuevoRegistro = new HistorialDeEstado(nuevoEstado, justificacion);
-        this.historialDeEstados.add(nuevoRegistro);
+        this.historialDeEstados.add(new HistorialDeEstado(nuevoEstado, justificacion));
     }
+
 
     public EstadoDonacion getEstadoActual() {
         if (this.historialDeEstados.isEmpty()) {
@@ -68,7 +76,7 @@ public class DonacionSegmentada {
         return this.historialDeEstados.getLast().getEstadoDonacion();
    }
 
-    public void asignar() {
+    /*public void asignar() {
         this.getEstadoActual().asignar(this);
     }
 
@@ -90,6 +98,6 @@ public class DonacionSegmentada {
 
     public void marcarVencida() {
         this.getEstadoActual().marcarVencida(this);
-    }
+    }*/
 
 }

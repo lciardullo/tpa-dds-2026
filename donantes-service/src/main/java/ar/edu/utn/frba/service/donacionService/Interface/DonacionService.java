@@ -1,9 +1,6 @@
 package ar.edu.utn.frba.service.donacionService.Interface;
 
-import ar.edu.utn.frba.dtos.donacion.DonacionCreateRequest;
-import ar.edu.utn.frba.dtos.donacion.DonacionResponse;
-import ar.edu.utn.frba.dtos.donacion.DonacionSegmentadaResponse;
-import ar.edu.utn.frba.dtos.donacion.DonacionUpdateRequest;
+import ar.edu.utn.frba.dtos.donacion.*;
 
 import java.util.List;
 
@@ -17,4 +14,14 @@ public interface DonacionService {
     DonacionResponse update(DonacionUpdateRequest request);
 
     void deleteById(Long id);
+
+    void marcarListaParaEntregar (Long id);
+
+    void marcarEnTraslado(Long id);
+
+    void marcarEntregaFallida(Long id);
+
+    void marcarEnDeposito(Long id);
+
+    List<DonacionAsignadaResponse> findSegmentadasAsignadas();
 }

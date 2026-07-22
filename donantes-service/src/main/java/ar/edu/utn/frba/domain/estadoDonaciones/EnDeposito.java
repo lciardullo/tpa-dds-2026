@@ -2,10 +2,13 @@ package ar.edu.utn.frba.domain.estadoDonaciones;
 
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
 
-public class EnDeposito implements EstadoDonacion {
+import java.util.Arrays;
+import java.util.List;
 
-    @Override
-    public void asignar(DonacionSegmentada donacion) {
-        donacion.transicionarA(new Asignada(), null);
+public class EnDeposito extends EstadoDonacion {
+
+    public EnDeposito() {
+        this.nombre = "En Depósito";
+        this.estadosFuturos = Arrays.asList(Asignada.class, Vencida.class);
     }
 }

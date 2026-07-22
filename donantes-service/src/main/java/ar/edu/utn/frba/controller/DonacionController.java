@@ -1,9 +1,6 @@
 package ar.edu.utn.frba.controller;
 
-import ar.edu.utn.frba.dtos.donacion.DonacionCreateRequest;
-import ar.edu.utn.frba.dtos.donacion.DonacionResponse;
-import ar.edu.utn.frba.dtos.donacion.DonacionSegmentadaResponse;
-import ar.edu.utn.frba.dtos.donacion.DonacionUpdateRequest;
+import ar.edu.utn.frba.dtos.donacion.*;
 import ar.edu.utn.frba.service.donacionService.Interface.DonacionService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -51,4 +48,34 @@ public class DonacionController {
   public String saludar() {
     return "Hola desde el servicio de Donaciones.";
   }
+
+  @PatchMapping("/segmentadas/{id}/lista-para-entregar")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void marcarListaParaEntregar(@PathVariable Long id) {
+    donacionService.marcarListaParaEntregar(id);
+  }
+
+  @PatchMapping("/segmentadas/{id}/en-traslado")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void marcarEnTraslado(@PathVariable Long id) {
+    donacionService.marcarEnTraslado(id);
+  }
+
+  @PatchMapping("/segmentadas/{id}/entrega-fallida")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void marcarEntregaFallida(@PathVariable Long id) {
+    donacionService.marcarEntregaFallida(id);
+  }
+
+  @PatchMapping("/segmentadas/{id}/en-deposito")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void marcarEnDeposito(@PathVariable Long id) {
+    donacionService.marcarEnDeposito(id);
+  }
+
+  @GetMapping("/segmentadas/asignadas")
+  public List<DonacionAsignadaResponse> getSegmentadasAsignadas() {
+    return donacionService.findSegmentadasAsignadas();
+  }
+
 }

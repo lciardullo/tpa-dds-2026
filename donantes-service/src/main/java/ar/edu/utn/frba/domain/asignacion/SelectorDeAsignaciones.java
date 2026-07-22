@@ -6,11 +6,8 @@ import ar.edu.utn.frba.domain.enumeracion.TipoAlgoritmoAsignacion;
 import lombok.Getter;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
-import java.util.EnumMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
+import java.math.BigDecimal;
+import java.util.*;
 
 @Getter
 @Component
@@ -27,19 +24,17 @@ public class SelectorDeAsignaciones {
             List<EntidadBeneficiaria> todasLasEntidades
     ) {
         List<AlgoritmoDeAsignacion> algoritmosAEjecutar = obtenerAlgoritmosAEjecutar(algoritmoSolicitado);
-        Map<TipoAlgoritmoAsignacion, List<EntidadBeneficiaria>> candidatosPorAlgoritmo =
+
+        Map<TipoAlgoritmoAsignacion, List<ResultadoAsignacion>> candidatosPorAlgoritmo =
                 new EnumMap<>(TipoAlgoritmoAsignacion.class);
 
         for (AlgoritmoDeAsignacion algoritmo : algoritmosAEjecutar) {
-            List<EntidadBeneficiaria> entidadesSugeridas = algoritmo.obtenerCandidatos(donacion, todasLasEntidades)
-                    .stream()
-                    .map(ResultadoAsignacion::getEntidad)
-                    .toList();
-            candidatosPorAlgoritmo.put(algoritmo.getTipo(), deduplicar(entidadesSugeridas));
+            List<ResultadoAsignacion> resultadosAlgoritmo = algoritmo.obtenerCandidatos(donacion, todasLasEntidades);
+            candidatosPorAlgoritmo.put(algoritmo.getTipo(), deDuplicar(resultadosAlgoritmo));
         }
 
-        List<EntidadBeneficiaria> coincidencias = obtenerCoincidencias(candidatosPorAlgoritmo);
-        List<EntidadBeneficiaria> candidatosParaSeleccionFinal =
+        List<ResultadoAsignacion> coincidencias = obtenerCoincidencias(candidatosPorAlgoritmo);
+        List<ResultadoAsignacion> candidatosParaSeleccionFinal =
                 !coincidencias.isEmpty() ? coincidencias : unirCandidatos(candidatosPorAlgoritmo);
 
         return new ResultadoEjecucionAsignacion(
@@ -50,7 +45,7 @@ public class SelectorDeAsignaciones {
         );
     }
 
-    public List<EntidadBeneficiaria> buscarCandidatos(DonacionSegmentada donacion, List<EntidadBeneficiaria> todasLasEntidades) {
+    public List<ResultadoAsignacion> buscarCandidatos(DonacionSegmentada donacion, List<EntidadBeneficiaria> todasLasEntidades) {
         return ejecutarMatchmaking(TipoAlgoritmoAsignacion.TODOS, donacion, todasLasEntidades)
                 .getCandidatosParaSeleccionFinal();
     }
@@ -65,36 +60,65 @@ public class SelectorDeAsignaciones {
                 .toList();
     }
 
-    private List<EntidadBeneficiaria> obtenerCoincidencias(
-            Map<TipoAlgoritmoAsignacion, List<EntidadBeneficiaria>> candidatosPorAlgoritmo
+    private List<ResultadoAsignacion> obtenerCoincidencias(
+            Map<TipoAlgoritmoAsignacion, List<ResultadoAsignacion>> candidatosPorAlgoritmo
     ) {
         if (candidatosPorAlgoritmo.size() < 2) {
             return List.of();
         }
 
-        List<EntidadBeneficiaria> coincidencias = null;
-        for (List<EntidadBeneficiaria> candidatos : candidatosPorAlgoritmo.values()) {
-            if (coincidencias == null) {
-                coincidencias = new ArrayList<>(candidatos);
-                continue;
+        List<Long> candidatoCoincidentes = null;
+        for (List<ResultadoAsignacion> candidatos : candidatosPorAlgoritmo.values()) {
+            List<Long> idsAlgoritmo = candidatos.stream().map(r -> r.getEntidad().getId()).toList();
+            if (candidatoCoincidentes == null) {
+                candidatoCoincidentes = new ArrayList<>(idsAlgoritmo);
+            } else {
+                candidatoCoincidentes.retainAll(idsAlgoritmo);
             }
-
-            List<Long> ids = candidatos.stream().map(EntidadBeneficiaria::getId).toList();
-            coincidencias.removeIf(entidad -> !ids.contains(entidad.getId()));
         }
 
-        return coincidencias == null ? List.of() : coincidencias;
+        if (candidatoCoincidentes == null || candidatoCoincidentes.isEmpty()) {
+            return List.of();
+        }
+
+
+        List<ResultadoAsignacion> aparicionesCoincidentes = new ArrayList<>();
+        for (List<ResultadoAsignacion> candidatos : candidatosPorAlgoritmo.values()) {
+            for (ResultadoAsignacion resultado : candidatos) {
+                if (candidatoCoincidentes.contains(resultado.getEntidad().getId())) {
+                    aparicionesCoincidentes.add(resultado);
+                }
+            }
+        }
+
+        return deDuplicar(aparicionesCoincidentes);
     }
 
-    private List<EntidadBeneficiaria> unirCandidatos(
-            Map<TipoAlgoritmoAsignacion, List<EntidadBeneficiaria>> candidatosPorAlgoritmo
+    private List<ResultadoAsignacion> unirCandidatos(
+            Map<TipoAlgoritmoAsignacion, List<ResultadoAsignacion>> candidatosPorAlgoritmo
     ) {
-        List<EntidadBeneficiaria> todosLosCandidatos = new ArrayList<>();
+        List<ResultadoAsignacion> todosLosCandidatos = new ArrayList<>();
         candidatosPorAlgoritmo.values().forEach(todosLosCandidatos::addAll);
-        return deduplicar(todosLosCandidatos);
+        return deDuplicar(todosLosCandidatos);
     }
 
-    private List<EntidadBeneficiaria> deduplicar(List<EntidadBeneficiaria> entidades) {
-        return new ArrayList<>(new LinkedHashSet<>(entidades));
+    private List<ResultadoAsignacion> deDuplicar(List<ResultadoAsignacion> resultados) {
+        Map<Long, ResultadoAsignacion> mapeoUnico = new LinkedHashMap<>();
+
+        for (ResultadoAsignacion resultado : resultados) {
+            Long entidadId = resultado.getEntidad().getId();
+
+            if (mapeoUnico.containsKey(entidadId)) {
+                ResultadoAsignacion existente = mapeoUnico.get(entidadId);
+                BigDecimal nuevaPuntuacion = existente.getPuntuacion().add(resultado.getPuntuacion());
+                mapeoUnico.put(entidadId, new ResultadoAsignacion(existente.getEntidad(), nuevaPuntuacion));
+            } else {
+                mapeoUnico.put(entidadId, resultado);
+            }
+        }
+
+        return mapeoUnico.values().stream()
+                .sorted((r1, r2) -> r2.getPuntuacion().compareTo(r1.getPuntuacion()))
+                .toList();
     }
 }

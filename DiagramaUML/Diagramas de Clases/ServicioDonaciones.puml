@@ -105,16 +105,10 @@ class DonacionSegmentada {
     - bien : BienDonado
     - historialDeEstados : HistorialDeEstado[]
     - fechaDeAsignacion : Date
-    - listaCandidatos : List<EntidadBeneficiaria>
+    - listaCandidatos : List<ResultadoAsignacion>
+    - estadoActual : EstadoDonacion
     + obtenerCantidadTotal() : Double
     + transicionarA(EstadoDonacion nuevoEstado, String justificacion) : void
-    + getEstadoActual() : EstadoDonacion
-    + asignar() : void
-    + planificarRuta(): void
-    + ponerEnTraslado() : void
-    + marcarEntregada() : void
-    + fallarEntrega(String justificacion): void
-    + marcarVencida() : void
 }
 
 class HistorialDeEstado {
@@ -123,22 +117,33 @@ class HistorialDeEstado {
   - justificacion : String
 }
 
-interface EstadoDonacion{
-    + asignar(donacion: DonacionSegmentada) : void
-    + planificarRuta(donacion: DonacionSegmentada) : void
-    + ponerEnTraslado(donacion: DonacionSegmentada) : void
-    + marcarEntregada(donacion: DonacionSegmentada) : void
-    + fallarEntrega(donacion: DonacionSegmentada, justificacion: String) : void
-    + marcarVencida(donacion: DonacionSegmentada) : void
-    + volverADeposito(donacion: DonacionSegmentada) : void
+abstract class  EstadoDonacion{
+    - nombre : String
+    - futurosEstados : List<EstadoDonacion>
+    + validarTransicion(nuevoEstado : EstadoDonacion) : void
 }
-class EnDeposito
-class Asignada
-class ListaParaEntregar
-class EnTraslado
-class Entregada
-class EntregaFallida
-class Vencida
+class EnDeposito{
+    + EnDeposito()
+}
+class Asignada{
+    + Asignada()
+}
+
+class ListaParaEntregar{
+    + ListaParaEntregar()
+}
+class EnTraslado{
+    + EnTraslado()
+}
+class Entregada{
+    + Entregada()
+}
+class EntregaFallida{
+    + EntregaFallida()
+}
+class Vencida{
+    + Vencida()
+}
 
 
 class Categoria{
@@ -158,6 +163,39 @@ class SubCategoria{
 class MedioContacto {
     - tipo : TipoMedio
     - valor : String
+}
+
+interface IncentivosAdapter {
+    + sincronizarDonante(donanteId : Long, nombre : String, tipoDonante : String, medioPreferido : MedioContacto) : void
+    + procesarDonacion(donacionId : Long, donanteId : Long, organizacionId : Long, categoriaDonacion : String, cantidadBienes : int, valorEstimado : BigDecimal, estado : String, fechaDonacion : LocalDateTime) : void
+}
+
+class IncentivosServiceAdapter {
+    + sincronizarDonante(donanteId : Long, nombre : String, tipoDonante : String, medioPreferido : MedioContacto) : void
+    + procesarDonacion(donacionId : Long, donanteId : Long, organizacionId : Long, categoriaDonacion : String, cantidadBienes : int, valorEstimado : BigDecimal, estado : String, fechaDonacion : LocalDateTime) : void
+}
+
+class IncentivosClient {
+    + sincronizarDonante(request : DonantePerfilSyncRequest) : void
+    + procesarDonacion(request : DonacionProcesadaRequest) : void
+}
+
+class DonantePerfilSyncRequest {
+    - donanteId : Long
+    - nombre : String
+    - tipoDonante : String
+    - medioPreferido : MedioContacto
+}
+
+class DonacionProcesadaRequest {
+    - donacionId : Long
+    - donanteId : Long
+    - organizacionId : Long
+    - categoriaDonacion : String
+    - cantidadBienes : int
+    - valorEstimado : BigDecimal
+    - estado : String
+    - fechaDonacion : LocalDateTime
 }
 
 
@@ -214,22 +252,22 @@ class ResultadoAsignacion {
 
 class SelectorDeAsignaciones{
 - algoritmos : List<AlgoritmoDeAsignacion>
-+ buscarCandidatos(donacion : DonacionSegmentada, todasLasEntidades : List<EntidadBeneficiaria>)
++ buscarCandidatos(donacion : DonacionSegmentada, todasLasEntidades : List<EntidadBeneficiaria>) : List<ResultadoAsignacion>
 + ejecutarMatchmaking(algoritmoSolicitado : TipoAlgoritmoAsignacion, donacion : DonacionSegmentada, todasLasEntidades :  List<EntidadBeneficiaria>) : ResultadoEjecucionAsignacion
 }
 
 class ResultadoEjecucionAsignacion{
 - algoritmoSolicitado : TipoAlgoritmoAsignacion
-- candidatosPorAlgoritmo : Map<TipoAlgoritmoAsignacion, List<EntidadBeneficiaria>>
-- coincidencias : List<EntidadBeneficiaria>
-- candidatosParaSeleccionFinal : List<EntidadBeneficiaria>
+- candidatosPorAlgoritmo : Map<TipoAlgoritmoAsignacion, List<ResultadoAsignacion>>
+- coincidencias : List<ResultadoAsignacion>
+- candidatosParaSeleccionFinal : List<ResultadoAsignacion>
 }
 SelectorDeAsignaciones --> "*" AlgoritmoAsignacion
 AlgoritmoCompatibilidadSemantica ..|> AlgoritmoAsignacion
 AlgoritmoPrioridadSubAtendidos ..|> AlgoritmoAsignacion
 AlgoritmoAsignacion --> ResultadoAsignacion
 SelectorDeAsignaciones ..> ResultadoEjecucionAsignacion
-
+ResultadoEjecucionAsignacion--> "*"ResultadoAsignacion
 Donacion --> Donante
 
 DonantePersonaJuridica o--> Rubro
@@ -268,17 +306,22 @@ SubCategoria --> Categoria
 
 DonacionSegmentada *--> "*" HistorialDeEstado
 HistorialDeEstado --> EstadoDonacion
-
-EstadoDonacion <|.. EnDeposito
-EstadoDonacion <|.. Asignada
-EstadoDonacion <|.. ListaParaEntregar
-EstadoDonacion <|.. EnTraslado
-EstadoDonacion <|.. Entregada
-EstadoDonacion <|.. EntregaFallida
-EstadoDonacion <|.. Vencida
+DonacionSegmentada  o-->  EstadoDonacion
+EstadoDonacion <|-- EnDeposito
+EstadoDonacion <|-- Asignada
+EstadoDonacion <|-- ListaParaEntregar
+EstadoDonacion <|-- EnTraslado
+EstadoDonacion <|-- Entregada
+EstadoDonacion <|-- EntregaFallida
+EstadoDonacion <|-- Vencida
 
 MedioContacto --> TipoMedio
 DonantePersonaJuridica --> TIPOASOCIACION
 DonantePersona --> GENERO
 Donante --> TipoMedio
+
+IncentivosServiceAdapter ..|> IncentivosAdapter
+IncentivosServiceAdapter --> IncentivosClient
+IncentivosServiceAdapter --> DonantePerfilSyncRequest
+IncentivosServiceAdapter --> DonacionProcesadaRequest
 @enduml

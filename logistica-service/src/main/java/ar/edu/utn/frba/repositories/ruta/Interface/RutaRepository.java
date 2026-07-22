@@ -1,0 +1,25 @@
+package ar.edu.utn.frba.repositories.ruta.Interface;
+
+import ar.edu.utn.frba.domain.resultadoPlanificacion.RutaPlanificada;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface RutaRepository {
+
+    List<RutaPlanificada> findAllRutas();
+
+    Optional<RutaPlanificada> findRutaById(Long id);
+
+    RutaPlanificada saveRuta(RutaPlanificada rutaPlanificada);
+
+    void deleteRuta(RutaPlanificada rutaPlanificada);
+
+    boolean existsRutaByCamionId(Long camionId);
+
+    boolean existsRutaByChoferId(Long choferId);
+
+    boolean existsRutaActivaByCamionId(Long camionId);
+
+    boolean existsRutaActivaByChoferId(Long choferId);
+}

@@ -1,0 +1,65 @@
+package ar.edu.utn.frba.service.planificacion;
+
+import ar.edu.utn.frba.domain.adapter.EstadoSolicitudPlanificacion;
+import ar.edu.utn.frba.domain.adapter.PlanificacionRutas;
+import ar.edu.utn.frba.domain.camion.Camion;
+import ar.edu.utn.frba.domain.entrega.Entrega;
+import ar.edu.utn.frba.domain.planificacion.PartidorDeEntregas;
+import ar.edu.utn.frba.repositories.planificacion.Interface.SolicitudPlanificacionPendienteRepository;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class PlanificacionRutasProgramadaService {
+
+    private static final int TAMANIO_MAXIMO_LOTE = 100;
+
+    private final PlanificacionDataProvider dataProvider;
+    private final PlanificacionRutas planificacionRutas;
+    private final SolicitudPlanificacionPendienteRepository solicitudPlanificacionPendienteRepository;
+    private final PartidorDeEntregas partidorDeEntregas;
+    private final ProcesamientoResultadoPlanificacionService procesamientoResultadoPlanificacionService;
+
+    public PlanificacionRutasProgramadaService(
+            PlanificacionDataProvider dataProvider,
+            PlanificacionRutas planificacionRutas,
+            SolicitudPlanificacionPendienteRepository solicitudPlanificacionPendienteRepository,
+            PartidorDeEntregas partidorDeEntregas,
+            ProcesamientoResultadoPlanificacionService procesamientoResultadoPlanificacionService) {
+        this.dataProvider = dataProvider;
+        this.planificacionRutas = planificacionRutas;
+        this.solicitudPlanificacionPendienteRepository = solicitudPlanificacionPendienteRepository;
+        this.partidorDeEntregas = partidorDeEntregas;
+        this.procesamientoResultadoPlanificacionService = procesamientoResultadoPlanificacionService;
+    }
+
+    @Scheduled(cron = "${logistica.planificacion.cron:0 0 2 * * *}")
+    public void planificarRutasDelDiaSiguiente() {
+        List<Entrega> entregas = dataProvider.obtenerDonacionesAsignadasParaPlanificar();
+        List<Camion> camiones = dataProvider.obtenerCamionesDisponibles();
+
+        if (entregas.isEmpty() || camiones.isEmpty()) {
+            return;
+        }
+
+        for (List<Entrega> lote : partidorDeEntregas.partir(entregas, TAMANIO_MAXIMO_LOTE)) {
+            String requestId = planificacionRutas.solicitarPlanificacion(camiones, lote);
+            solicitudPlanificacionPendienteRepository.save(requestId);
+        }
+    }
+
+    @Scheduled(cron = "${logistica.planificacion.polling-cron:0 */5 * * * *}")
+    public void materializarRutasPlanificadasCompletadas() {
+        for (String requestId : solicitudPlanificacionPendienteRepository.findAllRequestIds()) {
+            EstadoSolicitudPlanificacion estado = planificacionRutas.consultarEstado(requestId);
+
+            if ("COMPLETED".equalsIgnoreCase(estado.getStatus())) {
+                procesamientoResultadoPlanificacionService.procesarResultadoExitoso(requestId, estado.getDatosRutasPlanificadas());
+            } else if ("FAILED".equalsIgnoreCase(estado.getStatus())) {
+                procesamientoResultadoPlanificacionService.procesarResultadoFallido(requestId);
+            }
+        }
+    }
+}

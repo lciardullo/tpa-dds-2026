@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.service.asignacionDeDonacionesService.imp;
 
+import ar.edu.utn.frba.domain.asignacion.ResultadoAsignacion;
 import ar.edu.utn.frba.domain.asignacion.ResultadoEjecucionAsignacion;
 import ar.edu.utn.frba.domain.asignacion.SelectorDeAsignaciones;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
@@ -7,6 +8,7 @@ import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
 import ar.edu.utn.frba.domain.enumeracion.TipoAlgoritmoAsignacion;
 import ar.edu.utn.frba.domain.estadoDonaciones.EnDeposito;
 import ar.edu.utn.frba.dtos.asignacion.RankingAsignacionResponse;
+import ar.edu.utn.frba.dtos.asignacion.CandidatoResponse;
 import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
@@ -53,15 +55,16 @@ public class AsignacionDeDonacionesServiceImp implements AsignacionDeDonacionesS
                 entidadRepository.findAll()
         );
 
-        donacion.setListaCandidatos(resultado.getCandidatosParaSeleccionFinal());
+        List<ResultadoAsignacion> entidadesCandidatas = resultado.getCandidatosParaSeleccionFinal();
+        donacion.setListaCandidatos(entidadesCandidatas);
         donacionRepository.saveSegmentadaIndividual(donacion);
 
         return new RankingAsignacionResponse(
                 resultado.getAlgoritmoSolicitado(),
-                toResponses(resultado.getCandidatosPorAlgoritmo().get(TipoAlgoritmoAsignacion.COMPATIBILIDAD_SEMANTICA)),
-                toResponses(resultado.getCandidatosPorAlgoritmo().get(TipoAlgoritmoAsignacion.PRIORIDAD_SUB_ATENDIDOS)),
-                toResponses(resultado.getCoincidencias()),
-                toResponses(resultado.getCandidatosParaSeleccionFinal())
+                toCandidatoResponses(resultado.getCandidatosPorAlgoritmo().get(TipoAlgoritmoAsignacion.COMPATIBILIDAD_SEMANTICA)),
+                toCandidatoResponses(resultado.getCandidatosPorAlgoritmo().get(TipoAlgoritmoAsignacion.PRIORIDAD_SUB_ATENDIDOS)),
+                toCandidatoResponses(resultado.getCoincidencias()),
+                toCandidatoResponses(resultado.getCandidatosParaSeleccionFinal())
         );
     }
 
@@ -71,7 +74,7 @@ public class AsignacionDeDonacionesServiceImp implements AsignacionDeDonacionesS
         List<EntidadBeneficiaria> todasLasEntidades = entidadRepository.findAll();
 
         for (DonacionSegmentada donacion : donacionesPendientes) {
-            List<EntidadBeneficiaria> candidatos = selectorDeAsignaciones.buscarCandidatos(donacion, todasLasEntidades);
+            List<ResultadoAsignacion> candidatos = selectorDeAsignaciones.buscarCandidatos(donacion, todasLasEntidades);
             donacion.setListaCandidatos(candidatos);
             donacionRepository.saveSegmentadaIndividual(donacion);
         }
@@ -82,13 +85,16 @@ public class AsignacionDeDonacionesServiceImp implements AsignacionDeDonacionesS
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro donacion segmentada con id " + id));
     }
 
-    private EntidadBeneficiariaResponse toResponse(EntidadBeneficiaria entidadBeneficiaria) {
+    /*private EntidadBeneficiariaResponse toResponse(ResultadoAsignacion resultadoAsignacion) {
+        EntidadBeneficiaria entidad = resultadoAsignacion.getEntidad();
+
         return new EntidadBeneficiariaResponse(
-                entidadBeneficiaria.getId(),
-                entidadBeneficiaria.getRazonSocial(),
-                toTelefonoResponse(entidadBeneficiaria.getTelefono()),
-                entidadBeneficiaria.getMails().stream().map(CommonDtoMapper::toEmailResponse).toList(),
-                toDireccionResponse(entidadBeneficiaria.getDireccion())
+                entidad.getId(),
+                entidad.getRazonSocial(),
+                toTelefonoResponse(entidad.getTelefono()),
+                entidad.getMails().stream().map(CommonDtoMapper::toEmailResponse).toList(),
+                toDireccionResponse(entidad.getDireccion()),
+                resultadoAsignacion.getPuntuacion()
         );
     }
 
@@ -97,5 +103,27 @@ public class AsignacionDeDonacionesServiceImp implements AsignacionDeDonacionesS
             return List.of();
         }
         return entidades.stream().map(this::toResponse).toList();
+    }
+*/
+    private EntidadBeneficiariaResponse toEntidadResponse(EntidadBeneficiaria entidad) {
+        return new EntidadBeneficiariaResponse(
+                entidad.getId(),
+                entidad.getRazonSocial(),
+                toTelefonoResponse(entidad.getTelefono()),
+                entidad.getMails().stream().map(CommonDtoMapper::toEmailResponse).toList(),
+                toDireccionResponse(entidad.getDireccion())
+        );
+    }
+
+    private CandidatoResponse toCandidatoResponse(ResultadoAsignacion res) {
+        EntidadBeneficiariaResponse entidadDto = this.toEntidadResponse(res.getEntidad());
+        return new CandidatoResponse(entidadDto, res.getPuntuacion());
+    }
+
+    private List<CandidatoResponse> toCandidatoResponses(List<ResultadoAsignacion> resultados) {
+        if (resultados == null) {
+            return List.of();
+        }
+        return resultados.stream().map(this::toCandidatoResponse).toList();
     }
 }

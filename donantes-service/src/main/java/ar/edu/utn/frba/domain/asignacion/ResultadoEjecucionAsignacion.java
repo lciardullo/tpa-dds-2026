@@ -10,15 +10,15 @@ import java.util.Map;
 @Getter
 public class ResultadoEjecucionAsignacion {
     private final TipoAlgoritmoAsignacion algoritmoSolicitado;
-    private final Map<TipoAlgoritmoAsignacion, List<EntidadBeneficiaria>> candidatosPorAlgoritmo;
-    private final List<EntidadBeneficiaria> coincidencias;
-    private final List<EntidadBeneficiaria> candidatosParaSeleccionFinal;
+    private final Map<TipoAlgoritmoAsignacion, List<ResultadoAsignacion>> candidatosPorAlgoritmo;
+    private final List<ResultadoAsignacion> coincidencias;
+    private final List<ResultadoAsignacion> candidatosParaSeleccionFinal;
 
     public ResultadoEjecucionAsignacion(
             TipoAlgoritmoAsignacion algoritmoSolicitado,
-            Map<TipoAlgoritmoAsignacion, List<EntidadBeneficiaria>> candidatosPorAlgoritmo,
-            List<EntidadBeneficiaria> coincidencias,
-            List<EntidadBeneficiaria> candidatosParaSeleccionFinal
+            Map<TipoAlgoritmoAsignacion, List<ResultadoAsignacion>> candidatosPorAlgoritmo,
+            List<ResultadoAsignacion> coincidencias,
+            List<ResultadoAsignacion> candidatosParaSeleccionFinal
     ) {
         this.algoritmoSolicitado = algoritmoSolicitado;
         this.candidatosPorAlgoritmo = candidatosPorAlgoritmo;

@@ -23,7 +23,5 @@ public class HistorialDeEstado {
         this.justificacion = null;
     }
 
-
-
 }
 

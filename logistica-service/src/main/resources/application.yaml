@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: logistica-service
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:guest}
+    password: ${SPRING_RABBITMQ_PASSWORD:guest}
+
+server:
+  port: 8082
+
+services:
+  notificaciones:
+    base-url: ${NOTIFICACIONES_SERVICE_URL:http://localhost:8080}
+  donaciones:
+    base-url: ${DONACIONES_SERVICE_URL:http://localhost:8083}
+  planificador-rutas:
+    base-url: ${PLANIFICADOR_RUTAS_URL:https://api-ddsi-route-generator.dds.apps.disilab.ar}
+    plan-endpoint: ${PLANIFICADOR_RUTAS_PLAN_ENDPOINT:/api/v1/plan-route}
+    status-endpoint: ${PLANIFICADOR_RUTAS_STATUS_ENDPOINT:/api/v1/plan-route/{id}}
+    api-key: ${ROUTE_GENERATOR_API_KEY:}
+    client-secret: ${ROUTE_GENERATOR_CLIENT_SECRET:a138212ee45374d104cb9b44f5a1d450b027fdbee1f25b37de3c3732b55f76f1}
+  logistica:
+    tracking-base-url: ${LOGISTICA_TRACKING_BASE_URL:http://localhost:8082/api/v1/rutas}
+    public-base-url: ${LOGISTICA_PUBLIC_BASE_URL:http://localhost:8082}
+    planificador-callback-path: ${LOGISTICA_PLANIFICADOR_CALLBACK_PATH:/api/v1/logistica/planificador/callback}
+
+donnatrack:
+  events:
+    exchange: eventos
+    routing-keys:
+      donacion-asignada: donacion.asignada
+      notificacion-logistica: notificacion.logistica

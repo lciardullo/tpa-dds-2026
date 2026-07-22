@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.service.donanteService.imp;
 
-import ar.edu.utn.frba.client.notificacion.NotificacionClient;
-import ar.edu.utn.frba.client.notificacion.NotificationCreateRequest;
 import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
+import ar.edu.utn.frba.event.DonanteInactivoPublisher;
+import ar.edu.utn.frba.event.dto.DonanteInactivoEvent;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.repositories.donante.Interface.DonanteRepository;
 import ar.edu.utn.frba.service.donanteService.Interface.DonanteService;
@@ -18,12 +18,11 @@ import java.util.List;
 public class DonanteServiceImp implements DonanteService {
 
     private final DonanteRepository donanteRepository;
-    private final NotificacionClient notificacionClient;
+    private final DonanteInactivoPublisher donanteInactivoPublisher;
 
-
-    public DonanteServiceImp(DonanteRepository donanteRepository, NotificacionClient notificacionClient) {
+    public DonanteServiceImp(DonanteRepository donanteRepository, DonanteInactivoPublisher donanteInactivoPublisher) {
         this.donanteRepository = donanteRepository;
-        this.notificacionClient = notificacionClient;
+        this.donanteInactivoPublisher = donanteInactivoPublisher;
     }
 
     @Override
@@ -46,23 +45,21 @@ public class DonanteServiceImp implements DonanteService {
         }
 
         Instant haceNDias = Instant.now().minus(nDias, ChronoUnit.DAYS);
-
         return ultimaInteraccion.toInstant().isAfter(haceNDias);
     }
 
     @Override
     public void notificarDonanteSinInteraccion(Donante donante) {
-        notificacionClient.crearNotificacion(toNotificationRequest(donante));
+        donanteInactivoPublisher.publicarDonanteInactivo(toDonanteInactivoEvent(donante));
     }
 
-    private NotificationCreateRequest toNotificationRequest(Donante donante) {
+    private DonanteInactivoEvent toDonanteInactivoEvent(Donante donante) {
         MedioContacto medioContacto = getMedioContactoNotificacion(donante);
-
-        return new NotificationCreateRequest(
+        return new DonanteInactivoEvent(
                 donante.getId().toString(),
                 donante.getNombre(),
                 medioContacto,
-                "DONANTE_SIN_INTERACCION"
+                20
         );
     }
 
@@ -70,10 +67,6 @@ public class DonanteServiceImp implements DonanteService {
         if (donante.getMedioPreferido() != null) {
             return donante.getMedioPreferido();
         }
-
         throw new BusinessException("El donante no tiene un medio de contacto para notificaciones");
     }
-
-
-
 }
