@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaTrack.service;
 
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
+import ar.edu.utn.frba.domain.categoria.Categoria;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.domain.estadoDonaciones.Asignada;
 import ar.edu.utn.frba.domain.estadoDonaciones.EnDeposito;
@@ -12,6 +13,7 @@ import ar.edu.utn.frba.domain.enumeracion.UnidadMedida;
 import ar.edu.utn.frba.repositories.donacion.Interface.DonacionRepository;
 import ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.service.donacionService.imp.DonacionServiceImp;
+import ar.edu.utn.frba.service.categoria.CategoriaService;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -27,7 +29,8 @@ class DonacionServiceImpTest {
     void deberiaMarcarDonacionComoEnDeposito() {
         DonacionRepository donacionRepository = mock(DonacionRepository.class);
         EntidadBeneficiariaRepository entidadBeneficiariaRepository = mock(EntidadBeneficiariaRepository.class);
-        DonacionServiceImp service = new DonacionServiceImp(donacionRepository, entidadBeneficiariaRepository);
+        DonacionServiceImp service = new DonacionServiceImp(donacionRepository,
+                entidadBeneficiariaRepository, mock(CategoriaService.class));
 
         DonacionSegmentada donacion = crearDonacionSegmentada(20L);
         donacion.transicionarA(new Asignada(), null);
@@ -44,7 +47,7 @@ class DonacionServiceImpTest {
     }
 
     private DonacionSegmentada crearDonacionSegmentada(Long id) {
-        SubCategoria subCategoria = new SubCategoria("Abrigo", false, false);
+        SubCategoria subCategoria = new Categoria("Vestimenta", false, false).agregarSubCategoria("Abrigo");
         BienDonado bienDonado = new BienDonado("Campera", 2.0, "foto", null, null, UnidadMedida.KG, subCategoria);
         DonacionSegmentada donacion = new DonacionSegmentada(bienDonado, 1L);
         donacion.setId(id);

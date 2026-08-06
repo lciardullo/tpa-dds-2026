@@ -1,13 +1,13 @@
 package ar.edu.utn.frba.service.entidadService.Interface;
 
-import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteCreateResponse;
+import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteCreateRequest;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteResponse;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteUpdateRequest;
 
 import java.util.List;
 
 public interface NecesidadRecurrenteService {
-    NecesidadRecurrenteResponse crearNecesidadRecurrente(NecesidadRecurrenteCreateResponse necesidadRecurrente);
+    NecesidadRecurrenteResponse crearNecesidadRecurrente(NecesidadRecurrenteCreateRequest necesidadRecurrente);
 
     List<NecesidadRecurrenteResponse> findAll();
 

@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.controller;
 
-import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteCreateResponse;
+import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteCreateRequest;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteResponse;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteUpdateRequest;
 import ar.edu.utn.frba.service.entidadService.Interface.NecesidadRecurrenteService;
@@ -31,7 +31,7 @@ public class NecesidadRecurrenteController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public void create(@RequestBody NecesidadRecurrenteCreateResponse necesidadRecurrente) {
+    public void create(@RequestBody NecesidadRecurrenteCreateRequest necesidadRecurrente) {
         necesidadRecurrenteService.crearNecesidadRecurrente(necesidadRecurrente);
     }
 

@@ -5,6 +5,7 @@ import ar.edu.utn.frba.domain.asignacion.AlgoritmoPrioridadSubAtendidos;
 import ar.edu.utn.frba.domain.asignacion.SelectorDeAsignaciones;
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
+import ar.edu.utn.frba.domain.categoria.Categoria;
 import ar.edu.utn.frba.domain.direccion.Direccion;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
@@ -12,6 +13,7 @@ import ar.edu.utn.frba.domain.entidad.NecesidadExtraordinaria;
 import ar.edu.utn.frba.domain.enumeracion.TipoAlgoritmoAsignacion;
 import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.enumeracion.UnidadMedida;
+import ar.edu.utn.frba.domain.enumeracion.Estado;
 import ar.edu.utn.frba.domain.estadoDonaciones.EnDeposito;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.dtos.asignacion.RankingAsignacionResponse;
@@ -43,7 +45,7 @@ class AsignacionDeDonacionesServiceImpTest {
                 donacionRepository, entidadRepository, selector
         );
 
-        SubCategoria subCategoriaAbrigo = new SubCategoria("Abrigo", false, false);
+        SubCategoria subCategoriaAbrigo = new Categoria("Vestimenta", true, false).agregarSubCategoria("Abrigo");
         EntidadBeneficiaria entidadCoincidente = crearEntidad(1L, "Fundacion Abrigo");
         entidadCoincidente.agregarNecesidadesExtraordinarias(new NecesidadExtraordinaria(
                 subCategoriaAbrigo, "Camperas", 10.0
@@ -79,7 +81,7 @@ class AsignacionDeDonacionesServiceImpTest {
     }
 
     private DonacionSegmentada crearDonacionSegmentadaEnDeposito(Long id, SubCategoria subCategoria) {
-        BienDonado bienDonado = new BienDonado("Campera", 2.0, "foto", null, null, UnidadMedida.KG, subCategoria);
+        BienDonado bienDonado = new BienDonado("Campera", 2.0, "foto", null, Estado.USADO, UnidadMedida.UNIDAD, subCategoria);
         DonacionSegmentada donacion = new DonacionSegmentada(bienDonado, 1L);
         donacion.setId(id);
         return donacion;

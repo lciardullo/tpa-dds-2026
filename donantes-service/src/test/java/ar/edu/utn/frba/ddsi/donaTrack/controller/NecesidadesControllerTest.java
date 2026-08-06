@@ -2,14 +2,11 @@ package ar.edu.utn.frba.ddsi.donaTrack.controller;
 
 import ar.edu.utn.frba.controller.NecesidadExtraordinariaController;
 import ar.edu.utn.frba.controller.NecesidadRecurrenteController;
-import ar.edu.utn.frba.domain.categoria.SubCategoria;
 import ar.edu.utn.frba.domain.enumeracion.Frecuencia;
-import ar.edu.utn.frba.dtos.Necesidad.NecesidadExtraordinariaCreateResponse;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadExtraordinariaResponse;
-import ar.edu.utn.frba.dtos.Necesidad.NecesidadExtraordinariaUpdateRequest;
-import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteCreateResponse;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteResponse;
-import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteUpdateRequest;
+import ar.edu.utn.frba.dtos.categoria.CategoriaSummaryResponse;
+import ar.edu.utn.frba.dtos.donacion.SubCategoriaResponse;
 import ar.edu.utn.frba.service.entidadService.Interface.NecesidadExtraordinariaService;
 import ar.edu.utn.frba.service.entidadService.Interface.NecesidadRecurrenteService;
 import org.junit.jupiter.api.Test;
@@ -46,7 +43,7 @@ class NecesidadesControllerTest {
 
     @Test
     void getNecesidadesRecurrentesRetornaLista() throws Exception {
-        SubCategoria subCategoria = new SubCategoria("Ropa de abrigo", false, false);
+        SubCategoriaResponse subCategoria = subCategoria("Ropa de abrigo", "Vestimenta");
         NecesidadRecurrenteResponse response = new NecesidadRecurrenteResponse(
                 "Camperas para invierno",
                 subCategoria,
@@ -66,7 +63,7 @@ class NecesidadesControllerTest {
 
     @Test
     void getNecesidadRecurrentePorIdRetornaElemento() throws Exception {
-        SubCategoria subCategoria = new SubCategoria("Alimentos", false, true);
+        SubCategoriaResponse subCategoria = subCategoria("Leche", "Alimentos");
         NecesidadRecurrenteResponse response = new NecesidadRecurrenteResponse(
                 "Leche larga vida",
                 subCategoria,
@@ -79,7 +76,7 @@ class NecesidadesControllerTest {
         mockMvc.perform(get("/api/v1/necesidades/recurrentes/7"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.descripcion").value("Leche larga vida"))
-                .andExpect(jsonPath("$.subCategoria.nombre").value("Alimentos"))
+                .andExpect(jsonPath("$.subCategoria.nombre").value("Leche"))
                 .andExpect(jsonPath("$.frecuencia").value("SEMANAL"));
     }
 
@@ -88,11 +85,7 @@ class NecesidadesControllerTest {
         String request = """
                 {
                   "idEntidadBeneficiaria": 1,
-                  "subCategoria": {
-                    "nombre": "Higiene",
-                    "requiereEstado": false,
-                    "esPerecedero": false
-                  },
+                  "subCategoriaId": 5,
                   "descripcion": "Jabon y shampoo",
                   "cantRequerida": 15.0,
                   "frecuencia": "MENSUAL"
@@ -114,11 +107,7 @@ class NecesidadesControllerTest {
         String request = """
                 {
                   "id": 3,
-                  "subCategoria": {
-                    "nombre": "Medicamentos",
-                    "requiereEstado": false,
-                    "esPerecedero": false
-                  },
+                  "subCategoriaId": 6,
                   "descripcion": "Paracetamol",
                   "cantRequerida": 30.0,
                   "frecuencia": "MENSUAL"
@@ -126,7 +115,7 @@ class NecesidadesControllerTest {
                 """;
         NecesidadRecurrenteResponse response = new NecesidadRecurrenteResponse(
                 "Paracetamol",
-                new SubCategoria("Medicamentos", false, false),
+                subCategoria("Medicamentos", "Salud"),
                 30.0,
                 Frecuencia.MENSUAL
         );
@@ -154,7 +143,7 @@ class NecesidadesControllerTest {
 
     @Test
     void getNecesidadesExtraordinariasRetornaLista() throws Exception {
-        SubCategoria subCategoria = new SubCategoria("Colchones", false, false);
+        SubCategoriaResponse subCategoria = subCategoria("Colchones", "Mobiliario");
         NecesidadExtraordinariaResponse response = new NecesidadExtraordinariaResponse(
                 "Colchones por inundacion",
                 subCategoria,
@@ -175,11 +164,7 @@ class NecesidadesControllerTest {
         String request = """
                 {
                   "idEntidadBeneficiaria": 2,
-                  "subCategoria": {
-                    "nombre": "Frazadas",
-                    "requiereEstado": false,
-                    "esPerecedero": false
-                  },
+                  "subCategoriaId": 7,
                   "descripcion": "Frazadas por emergencia climatica",
                   "cantRequerida": 25.0
                 }
@@ -200,18 +185,14 @@ class NecesidadesControllerTest {
         String request = """
                 {
                   "id": 4,
-                  "subCategoria": {
-                    "nombre": "Agua",
-                    "requiereEstado": false,
-                    "esPerecedero": false
-                  },
+                  "subCategoriaId": 8,
                   "descripcion": "Bidones de agua",
                   "cantRequerida": 40.0
                 }
                 """;
         NecesidadExtraordinariaResponse response = new NecesidadExtraordinariaResponse(
                 "Bidones de agua",
-                new SubCategoria("Agua", false, false),
+                subCategoria("Agua", "Alimentos"),
                 40.0
         );
 
@@ -234,5 +215,10 @@ class NecesidadesControllerTest {
                 .andExpect(status().isNoContent());
 
         verify(necesidadExtraordinariaService).deleteById(11L);
+    }
+
+    private SubCategoriaResponse subCategoria(String nombre, String categoria) {
+        return new SubCategoriaResponse(1L, nombre,
+                new CategoriaSummaryResponse(1L, categoria, false, false));
     }
 }

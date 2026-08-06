@@ -2,6 +2,7 @@ package ar.edu.utn.frba.ddsi.donaTrack.domain;
 
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
+import ar.edu.utn.frba.domain.categoria.Categoria;
 import ar.edu.utn.frba.domain.entidad.NecesidadExtraordinaria;
 import ar.edu.utn.frba.domain.enumeracion.Estado;
 import ar.edu.utn.frba.domain.enumeracion.UnidadMedida;
@@ -12,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 
 class NecesidadExtraordinariaTest {
-    private final SubCategoria unaSubCategoria = new SubCategoria("", false, false);
+    private final SubCategoria unaSubCategoria = new Categoria("General", false, false).agregarSubCategoria("Varios");
     private final LocalDate unaFecha = LocalDate.now();
 
     private final BienDonado unBienDonado = new BienDonado("", 5.0, "", unaFecha, Estado.NUEVO, UnidadMedida.KG, unaSubCategoria);

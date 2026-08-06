@@ -2,13 +2,15 @@ package ar.edu.utn.frba.service.entidadService.imp;
 
 import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
 import ar.edu.utn.frba.domain.entidad.NecesidadRecurrente;
-import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteCreateResponse;
+import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteCreateRequest;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteResponse;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteUpdateRequest;
 import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.NecesidadRecurrenteRepository;
 import ar.edu.utn.frba.service.entidadService.Interface.EntidadBeneficiariaService;
 import ar.edu.utn.frba.service.entidadService.Interface.NecesidadRecurrenteService;
+import ar.edu.utn.frba.service.categoria.CategoriaService;
+import ar.edu.utn.frba.mappers.CategoriaDtoMapper;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,17 +20,19 @@ public class NecesidadRecurrenteServiceImp implements NecesidadRecurrenteService
 
     private final NecesidadRecurrenteRepository necesidadRecurrenteRepository;
     private final EntidadBeneficiariaService entidadBeneficiariaService;
+    private final CategoriaService categoriaService;
 
     public NecesidadRecurrenteServiceImp(NecesidadRecurrenteRepository necesidadRecurrenteRepository,
-        EntidadBeneficiariaService entidadBeneficiariaService){
+        EntidadBeneficiariaService entidadBeneficiariaService, CategoriaService categoriaService){
         this.necesidadRecurrenteRepository = necesidadRecurrenteRepository;
         this.entidadBeneficiariaService = entidadBeneficiariaService;
+        this.categoriaService = categoriaService;
 
     }
     @Override
-    public NecesidadRecurrenteResponse crearNecesidadRecurrente(NecesidadRecurrenteCreateResponse request){
+    public NecesidadRecurrenteResponse crearNecesidadRecurrente(NecesidadRecurrenteCreateRequest request){
         EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaService.getEntidadOrThrow(request.idEntidadBeneficiaria());
-        NecesidadRecurrente necesidadRecurrente = new NecesidadRecurrente(request.subCategoria(), request.descripcion(), request.cantRequerida(), request.frecuencia());
+        NecesidadRecurrente necesidadRecurrente = new NecesidadRecurrente(categoriaService.getSubCategoria(request.subCategoriaId()), request.descripcion(), request.cantRequerida(), request.frecuencia());
         entidadBeneficiaria.getNecesidadesRecurrentes().add(necesidadRecurrente);
         entidadBeneficiariaService.save(entidadBeneficiaria);
         necesidadRecurrenteRepository.save(necesidadRecurrente);
@@ -48,7 +52,7 @@ public class NecesidadRecurrenteServiceImp implements NecesidadRecurrenteService
     @Override
     public NecesidadRecurrenteResponse update(NecesidadRecurrenteUpdateRequest request) {
         NecesidadRecurrente necesidadRecurrente = getEntidadOrThrow(request.id());
-        necesidadRecurrente.setSubCategoria(request.subCategoria());
+        necesidadRecurrente.setSubCategoria(categoriaService.getSubCategoria(request.subCategoriaId()));
         necesidadRecurrente.setDescripcion(request.descripcion());
         necesidadRecurrente.setCantRequerida(request.cantRequerida());
         necesidadRecurrente.setFrecuencia(request.frecuencia());
@@ -65,7 +69,7 @@ public class NecesidadRecurrenteServiceImp implements NecesidadRecurrenteService
     private NecesidadRecurrenteResponse toResponse(NecesidadRecurrente necesidadRecurrente){
         return new NecesidadRecurrenteResponse(
                 necesidadRecurrente.getDescripcion(),
-                necesidadRecurrente.getSubCategoria(),
+                CategoriaDtoMapper.toResponse(necesidadRecurrente.getSubCategoria()),
                 necesidadRecurrente.getCantRequerida(),
                 necesidadRecurrente.getFrecuencia()
         );

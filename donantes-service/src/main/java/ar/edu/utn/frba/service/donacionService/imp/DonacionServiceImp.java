@@ -1,7 +1,6 @@
 package ar.edu.utn.frba.service.donacionService.imp;
 
 import ar.edu.utn.frba.domain.bien.BienDonado;
-import ar.edu.utn.frba.domain.categoria.SubCategoria;
 import ar.edu.utn.frba.domain.donacion.Donacion;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.domain.donacion.Segmentador;
@@ -18,6 +17,8 @@ import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.repositories.donacion.Interface.DonacionRepository;
 import ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.service.donacionService.Interface.DonacionService;
+import ar.edu.utn.frba.service.categoria.CategoriaService;
+import ar.edu.utn.frba.mappers.CategoriaDtoMapper;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -27,10 +28,13 @@ public class DonacionServiceImp implements DonacionService {
 
     private final DonacionRepository donacionRepository;
     private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
+    private final CategoriaService categoriaService;
 
-    public DonacionServiceImp(DonacionRepository donacionRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository) {
+    public DonacionServiceImp(DonacionRepository donacionRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository,
+                              CategoriaService categoriaService) {
         this.donacionRepository = donacionRepository;
         this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
+        this.categoriaService = categoriaService;
     }
 
     @Override
@@ -111,7 +115,7 @@ public class DonacionServiceImp implements DonacionService {
                 request.fechaVencimiento(),
                 request.estadoArticulo(),
                 request.unidad(),
-                toSubCategoria(request.subCategoria())
+                categoriaService.getSubCategoria(request.subCategoriaId())
         );
     }
 
@@ -135,22 +139,11 @@ public class DonacionServiceImp implements DonacionService {
         );
     }
 
-    private SubCategoria toSubCategoria(SubCategoriaRequest request) {
-        if (request == null) {
-            return null;
-        }
-        return new SubCategoria(request.nombre(), request.requiereEstado(), request.esPerecedero());
-    }
-
-    private SubCategoriaResponse toSubCategoriaResponse(SubCategoria subCategoria) {
+    private SubCategoriaResponse toSubCategoriaResponse(ar.edu.utn.frba.domain.categoria.SubCategoria subCategoria) {
         if (subCategoria == null) {
             return null;
         }
-        return new SubCategoriaResponse(
-                subCategoria.getNombre(),
-                subCategoria.getRequiereEstado(),
-                subCategoria.getEsPerecedero()
-        );
+        return CategoriaDtoMapper.toResponse(subCategoria);
     }
 
     private void validateCreateRequest(DonacionCreateRequest request) {

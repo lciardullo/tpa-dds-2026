@@ -4,6 +4,7 @@ import ar.edu.utn.frba.domain.adapter.adapterIncentivos.IncentivosAdapter;
 import ar.edu.utn.frba.domain.asignacion.ResultadoAsignacion;
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
+import ar.edu.utn.frba.domain.categoria.Categoria;
 import ar.edu.utn.frba.domain.direccion.Direccion;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.domain.donante.Donante;
@@ -32,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -71,7 +73,7 @@ class EntidadBeneficiariaServiceImpTest {
         verify(entidadRepository).save(entidad);
         verify(publisher).publicarAsignacionAEntidad(any(EntidadDonacionAsignadaEvent.class));
         verify(publisher).publicarAvisoADonante(any(DonanteDonacionAsignadaEvent.class));
-        verify(incentivosAdapter).procesarDonacion(any(), any(), any(), any(), anyInt(), any(), any(), any());
+        verify(incentivosAdapter).procesarDonacion(any(), any(), any(), eq("Vestimenta"), anyInt(), any(), any(), any());
     }
 
     @Test
@@ -117,7 +119,7 @@ class EntidadBeneficiariaServiceImpTest {
     }
 
     private DonacionSegmentada crearDonacionSegmentadaEnDeposito(Long id) {
-        SubCategoria subCategoria = new SubCategoria("Abrigo", false, false);
+        SubCategoria subCategoria = new Categoria("Vestimenta", false, false).agregarSubCategoria("Abrigo");
         BienDonado bienDonado = new BienDonado("Campera", 2.0, "foto", null, null, UnidadMedida.KG, subCategoria);
         DonacionSegmentada donacion = new DonacionSegmentada(bienDonado, 1L);
         donacion.setId(id);

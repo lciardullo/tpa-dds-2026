@@ -36,28 +36,6 @@ public class DonacionSegmentada {
 
     }
 
-//    public boolean puedeAgruparA(BienDonado unBien) {
-//        if (!this.subCategoria.equals(unBien.getSubCategoria())) {
-//            return false;
-//        }
-//
-//        if (this.subCategoria.getEsPerecedero()) {
-//            if (!this.fechaVencimiento.equals(unBien.getFechaVencimiento())) {
-//                return false;
-//            }
-//        }
-//        if (this.subCategoria.getRequiereEstado()) {
-//            if (this.estadoArticulo != unBien.getEstadoArticulo()) {
-//                return false;
-//            }
-//        }
-//        return true;
-//    }
-//
-//    public void sumarCantidad(BigDecimal cantidadExtra) {
-//        this.cantidad = this.cantidad.add(cantidadExtra);
-//    }
-//
     public void transicionarA(EstadoDonacion nuevoEstado, String justificacion) {
         if (this.estadoActual != null) {
             this.estadoActual.validarTransicion(nuevoEstado);
