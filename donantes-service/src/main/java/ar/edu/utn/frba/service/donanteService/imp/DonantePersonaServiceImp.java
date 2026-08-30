@@ -13,6 +13,7 @@ import ar.edu.utn.frba.repositories.donante.Interface.DonantePersonaRepository;
 import ar.edu.utn.frba.repositories.donante.Interface.DonanteRepository;
 import ar.edu.utn.frba.service.donanteService.Interface.DonantePersonaService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -22,6 +23,7 @@ import static ar.edu.utn.frba.mappers.CommonDtoMapper.toMedioContacto;
 import static ar.edu.utn.frba.mappers.CommonDtoMapper.toMedioContactoResponse;
 
 @Service
+@Transactional
 public class DonantePersonaServiceImp implements DonantePersonaService {
 
     private final DonantePersonaRepository donantePersonaRepository;

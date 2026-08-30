@@ -4,7 +4,19 @@ import ar.edu.utn.frba.domain.direccion.Direccion;
 import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.domain.usuario.Usuario;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import lombok.AccessLevel;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.ArrayList;
@@ -13,15 +25,27 @@ import java.util.List;
 
 @Getter
 @Setter
+@Entity
+@Table(name = "donante")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Donante {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "medio_preferido_id")
     private MedioContacto medioPreferido;
     private String nombre;
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "donante_id")
     private List<MedioContacto> mediosContacto = new ArrayList<>();
 
+    @Transient
     private Usuario usuario;
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "direccion_id")
     private Direccion direccion;
     private Date UltimaInteraccion;
 
@@ -33,6 +57,12 @@ public class Donante {
         this.mediosContacto.add(email);
         this.medioPreferido = email;
         this.UltimaInteraccion = new Date();
+    }
+
+    public static Donante referencia(Long id) {
+        Donante donante = new Donante();
+        donante.id = id;
+        return donante;
     }
 
     public void elegirMedioPreferido(MedioContacto tipoMedio) {

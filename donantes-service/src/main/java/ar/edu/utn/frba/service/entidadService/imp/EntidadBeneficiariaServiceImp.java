@@ -22,6 +22,7 @@ import ar.edu.utn.frba.repositories.donante.Interface.DonanteRepository;
 import ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.service.entidadService.Interface.EntidadBeneficiariaService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -32,6 +33,7 @@ import java.util.stream.Stream;
 import static ar.edu.utn.frba.mappers.CommonDtoMapper.*;
 
 @Service
+@Transactional
 public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService {
 
     private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;

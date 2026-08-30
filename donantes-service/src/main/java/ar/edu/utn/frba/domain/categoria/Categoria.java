@@ -1,5 +1,13 @@
 package ar.edu.utn.frba.domain.categoria;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 import java.util.ArrayList;
@@ -8,12 +16,23 @@ import java.util.Objects;
 import java.util.Collections;
 
 @Getter
+@Entity
+@Table(name = "categoria")
 public class Categoria {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Setter private Long id;
-    private final String nombre;
-    private final boolean requiereEstado;
-    private final boolean requiereFechaVencimiento;
-    private final List<SubCategoria> subCategorias = new ArrayList<>();
+    @Column(nullable = false, unique = true)
+    private String nombre;
+    @Column(nullable = false)
+    private boolean requiereEstado;
+    @Column(nullable = false)
+    private boolean requiereFechaVencimiento;
+    @OneToMany(mappedBy = "categoria", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<SubCategoria> subCategorias = new ArrayList<>();
+
+    protected Categoria() {
+    }
 
     public Categoria(String nombre, boolean requiereEstado, boolean requiereFechaVencimiento) {
         if (nombre == null || nombre.isBlank())

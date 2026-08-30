@@ -16,4 +16,17 @@ public abstract class EstadoDonacion {
             throw new IllegalStateException("Transición inválida desde " + this.nombre + " hacia " + nuevoEstado.getNombre());
         }
     }
+
+    public static EstadoDonacion desdeNombre(String nombre) {
+        return switch (nombre) {
+            case "Asignada" -> new Asignada();
+            case "Lista Para Entregar" -> new ListaParaEntregar();
+            case "En Traslado" -> new EnTraslado();
+            case "Entregada" -> new Entregada();
+            case "Entrega Fallida" -> new EntregaFallida();
+            case "Vencida" -> new Vencida();
+            case "En Depósito" -> new EnDeposito();
+            default -> throw new IllegalArgumentException("Estado de donación desconocido: " + nombre);
+        };
+    }
 }

@@ -15,26 +15,31 @@ import ar.edu.utn.frba.dtos.donacion.*;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.repositories.donacion.Interface.DonacionRepository;
+import ar.edu.utn.frba.repositories.donante.Interface.DonanteRepository;
 import ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.service.donacionService.Interface.DonacionService;
 import ar.edu.utn.frba.service.categoria.CategoriaService;
 import ar.edu.utn.frba.mappers.CategoriaDtoMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Transactional
 public class DonacionServiceImp implements DonacionService {
 
     private final DonacionRepository donacionRepository;
     private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
     private final CategoriaService categoriaService;
+    private final DonanteRepository donanteRepository;
 
     public DonacionServiceImp(DonacionRepository donacionRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository,
-                              CategoriaService categoriaService) {
+                              CategoriaService categoriaService, DonanteRepository donanteRepository) {
         this.donacionRepository = donacionRepository;
         this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
         this.categoriaService = categoriaService;
+        this.donanteRepository = donanteRepository;
     }
 
     @Override
@@ -51,7 +56,9 @@ public class DonacionServiceImp implements DonacionService {
     public List<DonacionSegmentadaResponse>  create(DonacionCreateRequest request) {
         validateCreateRequest(request);
 
-        Donacion donacion = new Donacion(request.idDonante(), request.descripcion());
+        Donacion donacion = new Donacion(donanteRepository.findById(request.idDonante())
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontro donante con id " + request.idDonante())),
+                request.descripcion());
         toBienesDonados(request.bienesDonados()).forEach(donacion::agregarBien);
         donacionRepository.save(donacion);
         List<DonacionSegmentada> segmentadas = donacionRepository.saveSegmentadas(

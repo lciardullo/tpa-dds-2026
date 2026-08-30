@@ -1,6 +1,18 @@
 package ar.edu.utn.frba.domain.donacion;
 
 import ar.edu.utn.frba.domain.bien.BienDonado;
+import ar.edu.utn.frba.domain.donante.Donante;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -9,16 +21,37 @@ import java.util.List;
 
 @Getter
 @Setter
+@Entity
+@Table(name = "donacion")
 public class Donacion {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private Long idDonante;
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "donante_id", nullable = false)
+    private Donante donante;
+    @Column(nullable = false)
     private String descripcion;
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @JoinColumn(name = "donacion_id", nullable = false)
     private List<BienDonado> bienesDonados;
 
-    public Donacion(long idDonante, String descripcion) {
-        this.idDonante = idDonante;
+    protected Donacion() {
+        this.bienesDonados = new ArrayList<>();
+    }
+
+    public Donacion(Donante donante, String descripcion) {
+        this.donante = donante;
         this.descripcion = descripcion;
         this.bienesDonados = new ArrayList<>();
+    }
+
+    public Donacion(long idDonante, String descripcion) {
+        this(Donante.referencia(idDonante), descripcion);
+    }
+
+    public Long getIdDonante() {
+        return donante.getId();
     }
 
     public void agregarBien(BienDonado unBien) {

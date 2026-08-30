@@ -12,6 +12,7 @@ import ar.edu.utn.frba.domain.estadoDonaciones.ListaParaEntregar;
 import ar.edu.utn.frba.domain.enumeracion.UnidadMedida;
 import ar.edu.utn.frba.repositories.donacion.Interface.DonacionRepository;
 import ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.EntidadBeneficiariaRepository;
+import ar.edu.utn.frba.repositories.donante.Interface.DonanteRepository;
 import ar.edu.utn.frba.service.donacionService.imp.DonacionServiceImp;
 import ar.edu.utn.frba.service.categoria.CategoriaService;
 import org.junit.jupiter.api.Test;
@@ -30,7 +31,7 @@ class DonacionServiceImpTest {
         DonacionRepository donacionRepository = mock(DonacionRepository.class);
         EntidadBeneficiariaRepository entidadBeneficiariaRepository = mock(EntidadBeneficiariaRepository.class);
         DonacionServiceImp service = new DonacionServiceImp(donacionRepository,
-                entidadBeneficiariaRepository, mock(CategoriaService.class));
+                entidadBeneficiariaRepository, mock(CategoriaService.class), mock(DonanteRepository.class));
 
         DonacionSegmentada donacion = crearDonacionSegmentada(20L);
         donacion.transicionarA(new Asignada(), null);

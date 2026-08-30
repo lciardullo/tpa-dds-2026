@@ -8,9 +8,11 @@ import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.mappers.CategoriaDtoMapper;
 import ar.edu.utn.frba.repositories.categoria.CategoriaRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
+@Transactional
 public class CategoriaService {
     private final CategoriaRepository repository;
     public CategoriaService(CategoriaRepository repository) { this.repository = repository; }

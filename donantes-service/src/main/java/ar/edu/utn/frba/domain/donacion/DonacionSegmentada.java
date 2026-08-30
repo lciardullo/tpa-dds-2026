@@ -5,6 +5,20 @@ import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.estadoDonaciones.EnDeposito;
 import ar.edu.utn.frba.domain.estadoDonaciones.EstadoDonacion;
 import ar.edu.utn.frba.domain.historialDeEstado.HistorialDeEstado;
+import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -14,16 +28,34 @@ import java.util.List;
 
 @Getter
 @Setter
+@Entity
+@Table(name = "donacion_segmentada")
 public class DonacionSegmentada {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "donacion_id", nullable = false)
     private Long idDonacion;
+    @Column(name = "donante_id", nullable = false)
     private Long idDonante;
+    @ManyToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "bien_donado_id", nullable = false)
     private BienDonado bienDonado;
+    @OneToMany(mappedBy = "donacionSegmentada", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("fechaHora ASC")
     private List<HistorialDeEstado> historialDeEstados;
     private Date fechaAsignacion;
+    @Transient
     private List<ResultadoAsignacion> listaCandidatos;
+    @Transient
     private EstadoDonacion estadoActual;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "entidad_beneficiaria_id")
+    private EntidadBeneficiaria entidadBeneficiaria;
 
+    protected DonacionSegmentada() {
+        this.historialDeEstados = new ArrayList<>();
+    }
 
     public DonacionSegmentada(BienDonado bienInicial, long iddonante) {
         this.historialDeEstados = new ArrayList<>();
@@ -43,7 +75,8 @@ public class DonacionSegmentada {
 
         this.setEstadoActual(nuevoEstado);
         HistorialDeEstado nuevoRegistro = new HistorialDeEstado(nuevoEstado, justificacion);
-        this.historialDeEstados.add(new HistorialDeEstado(nuevoEstado, justificacion));
+        nuevoRegistro.asociarADonacionSegmentada(this);
+        this.historialDeEstados.add(nuevoRegistro);
     }
 
 
@@ -53,6 +86,10 @@ public class DonacionSegmentada {
         }
         return this.historialDeEstados.getLast().getEstadoDonacion();
    }
+
+    public void asociarAEntidadBeneficiaria(EntidadBeneficiaria entidadBeneficiaria) {
+        this.entidadBeneficiaria = entidadBeneficiaria;
+    }
 
     /*public void asignar() {
         this.getEstadoActual().asignar(this);

@@ -17,6 +17,7 @@ import ar.edu.utn.frba.repositories.donacion.Interface.DonacionRepository;
 import ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.service.asignacionDeDonacionesService.interfaces.AsignacionDeDonacionesService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -24,6 +25,7 @@ import static ar.edu.utn.frba.mappers.CommonDtoMapper.toDireccionResponse;
 import static ar.edu.utn.frba.mappers.CommonDtoMapper.toTelefonoResponse;
 
 @Service
+@Transactional
 public class AsignacionDeDonacionesServiceImp implements AsignacionDeDonacionesService {
 
     private final DonacionRepository donacionRepository;
