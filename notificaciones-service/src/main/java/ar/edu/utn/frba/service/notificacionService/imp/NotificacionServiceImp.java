@@ -4,18 +4,21 @@ import ar.edu.utn.frba.domain.enumeracion.TipoNotificacion;
 import ar.edu.utn.frba.domain.notificacion.*;
 import ar.edu.utn.frba.dtos.notificacion.NotificationCreateRequest;
 import ar.edu.utn.frba.service.notificacionService.Interface.NotificacionService;
+import jakarta.transaction.Transactional;
+import java.util.*;
 import org.springframework.stereotype.Service;
 
 import java.text.MessageFormat;
-import java.util.Locale;
-import java.util.Map;
-import java.util.ResourceBundle;
+import ar.edu.utn.frba.repositories.destinatario.Interface.DestinatarioRepository;
+import ar.edu.utn.frba.repositories.notificacion.Interface.NotificacionRepository;
 
 @Service
 public class NotificacionServiceImp implements NotificacionService {
 
     private final NotiSender notiSender;
     private final ResourceBundle messages;
+    private final NotificacionRepository notificacionRepository;
+    private final DestinatarioRepository destinatarioRepository;
 
     private final Map<TipoNotificacion, String> clavesMensajes = Map.ofEntries(
             Map.entry(TipoNotificacion.DONANTE_SIN_INTERACCION, "notificacion.mensaje.donante.veinteDiasSinInteraccion"),
@@ -31,26 +34,28 @@ public class NotificacionServiceImp implements NotificacionService {
             Map.entry(TipoNotificacion.DONANTE_CAMBIO_CATEGORIA, "notificacion.mensaje.donante.cambioCategoria")
     );
 
-    public NotificacionServiceImp() {
+    public NotificacionServiceImp(NotificacionRepository notificacionRepository,
+                                  DestinatarioRepository destinatarioRepository) {
         this.notiSender = new NotiSender();
         this.messages = ResourceBundle.getBundle("messages", Locale.of("es"));
+        this.notificacionRepository = notificacionRepository;
+        this.destinatarioRepository = destinatarioRepository;
     }
 
     @Override
+    @Transactional
     public Notificacion crearNotificacion(NotificationCreateRequest request) {
+        Destinatario destinatario = destinatarioRepository.findByIdExterno(request.idExterno())
+            .orElseGet(() -> destinatarioRepository.save(
+                new Destinatario(request.idExterno(), request.nombre())));
+
         String mensaje = obtenerMensajeSegunTipo(request.tipo(), request.nombre(), request.detalle());
 
-        Destinatario destinatario = new Destinatario(
-                request.idExterno(),
-                request.nombre()
-        );
-
-        return new Notificacion(
-                destinatario,
-                mensaje,
-                request.medioContacto()
-        );
+        Notificacion notificacion = new Notificacion(destinatario, mensaje, request.medioContacto());
+        return notificacionRepository.save(notificacion);
     }
+
+    @Override
     public void enviarNotificacion(Notificacion notificacion) {
         notiSender.enviarNotificacion(notificacion);
     }
@@ -63,5 +68,26 @@ public class NotificacionServiceImp implements NotificacionService {
         }
 
         return MessageFormat.format(messages.getString(clave), nombre, detalle == null ? "" : detalle);
+    }
+
+    @Override
+    public List<Notificacion> listarTodas() {
+        return notificacionRepository.findAll();
+    }
+
+    @Override
+    public List<Notificacion> listarPorDestinatario(String destinatarioId) {
+        return notificacionRepository.findByDestinatarioId(destinatarioId);
+    }
+    @Override
+    @Transactional
+    public Notificacion marcarComoLeida(String id) {
+        Notificacion notificacion = notificacionRepository.findById(id)
+            .orElseThrow(() -> new NoSuchElementException("Notificación no encontrada: " + id));
+
+        notificacion.marcarComoLeida();
+        notificacion.setFechaHoraLeida(new Date());
+
+        return notificacion; // dirty checking guarda el cambio
     }
 }
