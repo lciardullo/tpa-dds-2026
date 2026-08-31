@@ -4,6 +4,7 @@ import ar.edu.utn.frba.domain.Donante;
 import ar.edu.utn.frba.domain.insignia.InsigniaObtenida;
 import ar.edu.utn.frba.dto.response.InsigniaResponse;
 import ar.edu.utn.frba.repository.DonanteRepository;
+import ar.edu.utn.frba.repository.imp.DonanteJpaRepository;
 import ar.edu.utn.frba.service.insignia.Interface.InsigniaService;
 import org.springframework.stereotype.Service;
 
@@ -15,10 +16,10 @@ import java.util.List;
 public class InsigniaServiceImp
         implements InsigniaService {
 
-    private final DonanteRepository repository;
+    private final DonanteJpaRepository repository;
 
     public InsigniaServiceImp(
-            DonanteRepository repository
+            DonanteJpaRepository repository
     ) {
         this.repository = repository;
     }

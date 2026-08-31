@@ -3,6 +3,7 @@ package ar.edu.utn.frba.service.metrica.imp;
 import ar.edu.utn.frba.domain.Donante;
 import ar.edu.utn.frba.dto.response.MetricasResponse;
 import ar.edu.utn.frba.repository.DonanteRepository;
+import ar.edu.utn.frba.repository.imp.DonanteJpaRepository;
 import ar.edu.utn.frba.service.metrica.MetricaService;
 import org.springframework.stereotype.Service;
 
@@ -10,10 +11,10 @@ import org.springframework.stereotype.Service;
 public class MetricaServiceImp
         implements MetricaService {
 
-    private final DonanteRepository repository;
+    private final DonanteJpaRepository repository;
 
     public MetricaServiceImp(
-            DonanteRepository repository
+            DonanteJpaRepository repository
     ) {
         this.repository = repository;
     }

@@ -1,36 +1,40 @@
 ```mermaid
 erDiagram
     DONANTE {
-        uuid donante_id PK
-        uuid donante_externo_id UK
+        bigint donante_id_interno PK
+        bigint donante_id UK
         varchar tipo_donante
-        varchar categoria_donante
-        varchar medio_contacto_tipo
-        varchar medio_contacto_valor
+        varchar categoria_actual
+        varchar tipo
+        varchar valor
         varchar nombre
         int total_donaciones_historicas
         int total_organizaciones_ayudadas
-        datetime ultima_actualizacion
+        int total_misiones_cumplidas
         decimal impacto_acumulado
+        datetime ultima_actualizacion
     }
 
     DONACION_PROCESADA {
-        uuid donacion_procesada_id PK
-        uuid donacion_id
-        uuid donante_id FK
-        uuid organizacion_id
-        uuid categoria_donacion_id FK
+        bigint id PK
+        bigint donacion_id_externa
+        bigint donante_id_interno FK
+        bigint donante_id_externo
+        bigint organizacion_id_externa
+        varchar categoria_donacion
         int cantidad_bienes
         decimal valor_estimado
         varchar estado
-        datetime fecha
+        datetime fecha_donacion
     }
 
     METRICA_PERIODO_DONANTE {
-        uuid metrica_periodo_id PK
-        uuid donante_id FK
-        int anio
-        int mes
+        bigint id PK
+        bigint donante_id FK
+        int periodo_anio
+        int periodo_mes
+        date periodo_fecha_inicio
+        date periodo_fecha_fin
         int cantidad_donaciones
         int cantidad_organizaciones_ayudadas
         int cantidad_categorias_donadas
@@ -39,52 +43,53 @@ erDiagram
     }
 
     MISION {
-        uuid mision_id PK
+        bigint id PK
+        varchar tipo_mision
         varchar nombre
-        varchar descripcion
+        text descripcion
         varchar categoria_donante
         int orden
         int objetivo
         boolean activa
-        uuid insignia_id FK, UK
-        varchar tipo
+        bigint insignia_id FK, UK
     }
 
     PROGRESO_MISION {
-        uuid progreso_mision_id PK
-        uuid mision_id FK
-        uuid donante_id FK
+        bigint id PK
+        bigint mision_id FK
+        bigint donante_id FK
         int valor_actual
         int objetivo
         varchar estado
         datetime fecha_inicio
-        datetime fecha_fin
+        datetime fecha_completada
+        datetime ultima_actualizacion
     }
 
-    CATEGORIA_DONADA_X_PROGRESO {
-        uuid progreso_mision_id PK, FK
-        varchar categoria_donada PK
+    CATEGORIA_DONADA_PROGRESO_MISION {
+        bigint progreso_mision_id FK
+        varchar categoria_donada
     }
 
     INSIGNIA {
-        uuid insignia_id PK
+        bigint id PK
         varchar nombre
-        varchar descripcion
+        text descripcion
         varchar imagen_base_url
     }
 
     INSIGNIA_OBTENIDA {
-        uuid insignia_obtenida_id PK
-        uuid insignia_id FK
-        uuid donante_id FK
+        bigint id PK
+        bigint insignia_id FK
+        bigint donante_id FK
         boolean visible
         datetime fecha_obtencion
     }
 
     PUBLICACION_INSIGNIA {
-        uuid publicacion_insignia_id PK
-        uuid insignia_obtenida_id FK
-        varchar descripcion
+        bigint id PK
+        bigint insignia_obtenida_id FK
+        text texto_descriptivo
         varchar imagen_generada_url
         varchar red_social
         varchar estado
@@ -93,19 +98,21 @@ erDiagram
     }
 
     RANKING_DONANTES {
-        uuid ranking_id PK
-        int anio
-        int mes
+        bigint id PK
+        int periodo_anio
+        int periodo_mes
+        date periodo_fecha_inicio
+        date periodo_fecha_fin
         datetime fecha_generacion
     }
 
     POSICION_RANKING {
-        uuid posicion_ranking_id PK
-        uuid ranking_id FK
+        bigint id PK
+        bigint ranking_id FK
         int posicion
-        uuid donante_id FK
+        bigint donante_id FK
         varchar nombre_usuario
-        int misiones_cumplidas_periodo
+        int misiones_cumplidas_en_periodo
         varchar categoria_al_cierre
     }
 
@@ -113,11 +120,11 @@ erDiagram
     DONANTE ||--o{ METRICA_PERIODO_DONANTE : ""
     DONANTE ||--o{ PROGRESO_MISION : ""
     DONANTE ||--o{ INSIGNIA_OBTENIDA : ""
-    DONANTE ||--o{ POSICION_RANKING : ""
     MISION ||--o{ PROGRESO_MISION : ""
-    MISION |o--|| INSIGNIA : ""
-    PROGRESO_MISION ||--o{ CATEGORIA_DONADA_X_PROGRESO : ""
+    INSIGNIA ||--o| MISION : ""
     INSIGNIA ||--o{ INSIGNIA_OBTENIDA : ""
-    INSIGNIA_OBTENIDA |o--o| PUBLICACION_INSIGNIA : ""
+    INSIGNIA_OBTENIDA ||--o{ PUBLICACION_INSIGNIA : ""
+    PROGRESO_MISION ||--o{ CATEGORIA_DONADA_PROGRESO_MISION : ""
     RANKING_DONANTES ||--o{ POSICION_RANKING : ""
+    DONANTE ||--o{ POSICION_RANKING : ""
 ```

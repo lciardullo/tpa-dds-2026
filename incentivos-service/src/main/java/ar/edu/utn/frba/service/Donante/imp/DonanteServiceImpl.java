@@ -15,7 +15,11 @@ import ar.edu.utn.frba.event.IncentivoPublisher;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.repository.DonanteRepository;
 import ar.edu.utn.frba.repository.MisionRepository;
+import ar.edu.utn.frba.repository.imp.DonanteJpaRepository;
+import ar.edu.utn.frba.repository.imp.MisionJpaRepository;
 import ar.edu.utn.frba.service.Donante.DonanteService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -25,13 +29,14 @@ import java.time.LocalDateTime;
 @Service
 public class DonanteServiceImpl implements DonanteService {
 
-    private final DonanteRepository repository;
-    private final MisionRepository misionRepository;
+    private static final Logger log = LoggerFactory.getLogger(DonanteServiceImpl.class);
+    private final DonanteJpaRepository repository;
+    private final MisionJpaRepository misionRepository;
     private final IncentivoPublisher incentivoPublisher;
 
     public DonanteServiceImpl(
-            DonanteRepository repository,
-            MisionRepository misionRepository,
+        DonanteJpaRepository repository,
+            MisionJpaRepository misionRepository,
             IncentivoPublisher incentivoPublisher
     ) {
         this.repository = repository;
@@ -44,7 +49,7 @@ public class DonanteServiceImpl implements DonanteService {
     public void procesarDonacion(DonacionProcesada donacion) {
 
         Donante perfil =
-                repository.findById(
+                repository.findByDonanteId(
                         donacion.getDonanteId()
                 ).orElse(new Donante());
 
@@ -82,13 +87,18 @@ public class DonanteServiceImpl implements DonanteService {
     public boolean recalcularCategoria(Donante donante) {
         boolean categoriaActualizada = donante.recalcularCategoria();
 
-        repository.delete(donante);
+//        repository.delete(donante);
         repository.save(donante);
 
         if (categoriaActualizada) {
-            incentivoPublisher.publicarCambioCategoria(
+            try {
+                incentivoPublisher.publicarCambioCategoria(
                     toEvent(donante, "DONANTE_CAMBIO_CATEGORIA")
-            );
+                );
+            } catch (Exception e) {
+                log.warn("No se pudo publicar cambio de categoria para donante {}: {}",
+                    donante.getDonanteId(), e.getMessage());
+            }
         }
 
         return categoriaActualizada;
@@ -97,13 +107,13 @@ public class DonanteServiceImpl implements DonanteService {
     @Override
     public void verificarMisionesCompletadas(Donante donante){
         donante.verificarMisionesCompletadas();
-        repository.delete(donante);
+//        repository.delete(donante);
         repository.save(donante);
     }
 
     @Override
     public void sincronizarPerfil(Long donanteId, String nombre, TipoDonante tipoDonante, MedioContacto medioPreferido) {
-        Donante perfil = repository.findById(donanteId).orElse(new Donante());
+        Donante perfil = repository.findByDonanteId(donanteId).orElse(new Donante());
 
         perfil.setDonanteId(donanteId);
         perfil.setNombre(nombre);
@@ -126,7 +136,7 @@ public class DonanteServiceImpl implements DonanteService {
                 .filter(mision -> Boolean.TRUE.equals(mision.getActiva()))
                 .filter(mision -> !donanteYaTieneMision(perfil, mision))
                 .map(this::crearProgresoInicial)
-                .forEach(progreso -> perfil.getProgresosMisiones().add(progreso));
+                .forEach(perfil::agregarProgresoMision);
     }
 
     private boolean donanteYaTieneMision(Donante perfil, Mision mision) {

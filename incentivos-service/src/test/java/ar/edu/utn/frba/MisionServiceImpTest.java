@@ -12,6 +12,7 @@ import ar.edu.utn.frba.domain.mision.ProgresoMision;
 import ar.edu.utn.frba.event.DonanteIncentivoEvent;
 import ar.edu.utn.frba.event.IncentivoPublisher;
 import ar.edu.utn.frba.repository.DonanteRepository;
+import ar.edu.utn.frba.repository.imp.DonanteJpaRepository;
 import ar.edu.utn.frba.service.mision.imp.MisionServiceImp;
 import ar.edu.utn.frba.service.Donante.DonanteService;
 import org.junit.jupiter.api.Test;
@@ -26,7 +27,7 @@ public class MisionServiceImpTest {
 
     @Test
     public void deberiaNotificarDonanteCuandoCompletaUnaMision() {
-        DonanteRepository repository = mock(DonanteRepository.class);
+        DonanteJpaRepository repository = mock(DonanteJpaRepository.class);
         DonanteService donanteService = mock(DonanteService.class);
         IncentivoPublisher incentivoPublisher = mock(IncentivoPublisher.class);
 

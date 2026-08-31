@@ -2,9 +2,13 @@ package ar.edu.utn.frba.domain.mision;
 
 import ar.edu.utn.frba.domain.DonacionProcesada;
 
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 
+@Entity
+@DiscriminatorValue("RACHA")
 public class MisionRacha extends Mision {
 
     @Override

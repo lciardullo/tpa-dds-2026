@@ -6,8 +6,11 @@ import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
 import ar.edu.utn.frba.domain.insignia.InsigniaObtenida;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.domain.mision.ProgresoMision;
+import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -16,34 +19,62 @@ import java.util.ArrayList;
 
 @Getter
 @Setter
+@Entity
+@Table(name = "donante")
+@NoArgsConstructor
 public class Donante {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "donante_id_interno")
     private Long id;
+
+    @Column(name = "donante_id", unique = true, nullable = false)
     private Long donanteId;
+
+    @Enumerated(value=EnumType.STRING)
+    @Column(name = "tipo_donante", nullable = false)
     private TipoDonante tipoDonante;
+
+    @Enumerated(value=EnumType.STRING)
+    @Column(name = "categoria_actual", nullable = false)
     private CategoriaDonante categoriaActual;
 
+    @Embedded
     private MedioContacto medioPreferido;
+
+    @Column
     private String nombre;
 
+    @Column(name = "total_donaciones_historicas")
     private int totalDonacionesHistoricas;
+
+    @Column(name = "total_organizaciones_ayudadas")
     private int totalOrganizacionesAyudadas;
+
+    @Column(name = "total_misiones_cumplidas")
     private int totalMisionesCumplidas;
 
+    @Column(name = "impacto_acumulado")
     private BigDecimal impactoAcumulado;
 
+    @Column(name = "ultima_actualizacion")
     private LocalDateTime ultimaActualizacion;
 
+    @OneToMany(mappedBy = "donante", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<DonacionProcesada> donaciones
             = new ArrayList<>();
 
+    @OneToMany(mappedBy = "donante", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<MetricaPeriodoDonante> metricasPeriodo
             = new ArrayList<>();
 
+    @OneToMany(mappedBy = "donante", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<ProgresoMision>
             progresosMisiones
             = new ArrayList<>();
 
+    @OneToMany(mappedBy = "donante", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<InsigniaObtenida>
             insigniasObtenidas
             = new ArrayList<>();
@@ -52,7 +83,7 @@ public class Donante {
             DonacionProcesada donacion
     ) {
 
-        this.donaciones.add(donacion);
+        agregarDonacion(donacion);
 
         this.totalDonacionesHistoricas++;
         this.totalOrganizacionesAyudadas =
@@ -133,12 +164,31 @@ public class Donante {
 
                             nueva.setVisible(true);
 
-                            this.insigniasObtenidas
-                                    .add(nueva);
+                            agregarInsigniaObtenida(nueva);
                         }
                     }
                 }
         );
+    }
+
+    public void agregarDonacion(DonacionProcesada donacion) {
+        this.donaciones.add(donacion);
+        donacion.setDonante(this);
+    }
+
+    public void agregarMetricaPeriodo(MetricaPeriodoDonante metrica) {
+        this.metricasPeriodo.add(metrica);
+        metrica.setDonante(this);
+    }
+
+    public void agregarProgresoMision(ProgresoMision progreso) {
+        this.progresosMisiones.add(progreso);
+        progreso.setDonante(this);
+    }
+
+    public void agregarInsigniaObtenida(InsigniaObtenida insigniaObtenida) {
+        this.insigniasObtenidas.add(insigniaObtenida);
+        insigniaObtenida.setDonante(this);
     }
 
     public boolean recalcularCategoria() {

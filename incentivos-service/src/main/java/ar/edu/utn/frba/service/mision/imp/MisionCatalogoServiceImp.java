@@ -14,6 +14,7 @@ import ar.edu.utn.frba.dto.response.InsigniaResponse;
 import ar.edu.utn.frba.dto.response.MisionCatalogoResponse;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.repository.MisionRepository;
+import ar.edu.utn.frba.repository.imp.MisionJpaRepository;
 import ar.edu.utn.frba.service.mision.MisionCatalogoService;
 import org.springframework.stereotype.Service;
 
@@ -22,9 +23,9 @@ import java.util.List;
 @Service
 public class MisionCatalogoServiceImp implements MisionCatalogoService {
 
-    private final MisionRepository misionRepository;
+    private final MisionJpaRepository misionRepository;
 
-    public MisionCatalogoServiceImp(MisionRepository misionRepository) {
+    public MisionCatalogoServiceImp(MisionJpaRepository misionRepository) {
         this.misionRepository = misionRepository;
     }
 
