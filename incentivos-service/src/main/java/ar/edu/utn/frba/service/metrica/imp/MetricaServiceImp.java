@@ -24,7 +24,7 @@ public class MetricaServiceImp
     findMetricasByDonanteId(Long donanteId) {
 
         Donante perfil =
-                repository.findById(
+                repository.findByDonanteId(
                         donanteId
                 ).orElse(null);
 

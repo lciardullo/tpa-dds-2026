@@ -3,6 +3,7 @@ package ar.edu.utn.frba.domain;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.Embedded;
+import java.time.YearMonth;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -33,5 +34,13 @@ public class Periodo {
         this.mes = mes;
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
+    }
+
+    public Periodo(int anio, int mes) {
+        this.anio = anio;
+        this.mes = mes;
+        YearMonth ym = YearMonth.of(anio, mes);
+        this.fechaInicio = ym.atDay(1);
+        this.fechaFin = ym.atEndOfMonth();
     }
 }

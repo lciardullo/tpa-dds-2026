@@ -11,5 +11,4 @@ public interface DonanteService {
     boolean recalcularCategoria(Donante donante);
     void verificarMisionesCompletadas(Donante donante);
     void sincronizarPerfil(Long donanteId, String nombre, TipoDonante tipoDonante, MedioContacto medioPreferido);
-
 }

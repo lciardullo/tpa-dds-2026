@@ -11,7 +11,8 @@ import java.math.BigDecimal;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name="metrica_periodo_donante")
+@Table(name="metrica_periodo_donante",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"donante_id", "periodo_anio", "periodo_mes"}))
 public class MetricaPeriodoDonante {
 
     @Id
