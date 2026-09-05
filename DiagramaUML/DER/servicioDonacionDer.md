@@ -1,15 +1,15 @@
 ```mermaid
 erDiagram
     DONANTE {
-    uuid donante_id PK
-    uuid direccion_id FK
+    bigint donante_id PK
+    bigint direccion_id FK
     varchar tipo_donante
     varchar nombre
     datetime ultima_interaccion
     }
     
       DONANTE_PERSONA {
-          uuid donante_id PK, FK
+          bigint donante_id PK, FK
           varchar nombre
           varchar apellido
           date fecha_nacimiento
@@ -18,33 +18,33 @@ erDiagram
       }
     
       DONANTE_PERSONA_JURIDICA {
-          uuid donante_id PK, FK
-          uuid rubro_id FK
+          bigint donante_id PK, FK
+          bigint rubro_id FK
           varchar razon_social
           varchar tipo_asociacion
       }
     
       RUBRO {
-          uuid rubro_id PK
+          bigint rubro_id PK
           varchar nombre UK
       }
     
       REPRESENTANTE {
-          uuid representante_id PK
-          uuid donante_juridico_id FK
+          bigint representante_id PK
+          bigint donante_juridico_id FK
           varchar nombre
       }
     
       MEDIO_CONTACTO_DONANTE {
-          uuid medio_contacto_donante_id PK
-          uuid donante_id FK
+          bigint medio_contacto_donante_id PK
+          bigint donante_id FK
           varchar tipo_medio
           varchar valor
           boolean es_preferido
       }
     
       DIRECCION {
-          uuid direccion_id PK
+          bigint direccion_id PK
           varchar calle
           varchar numero
           varchar ciudad
@@ -52,16 +52,15 @@ erDiagram
       }
     
       DONACION {
-          uuid donacion_id PK
-          uuid donante_id FK
+          bigint donacion_id PK
+          bigint donante_id FK
           varchar descripcion
-          datetime fecha_creacion
       }
     
       BIEN_DONADO {
-          uuid bien_donado_id PK
-          uuid donacion_id FK
-          uuid subcategoria_id FK
+          bigint bien_donado_id PK
+          bigint donacion_id FK
+          bigint subcategoria_id FK
           varchar descripcion
           decimal cantidad
           varchar foto_url
@@ -71,58 +70,60 @@ erDiagram
       }
     
       DONACION_SEGMENTADA {
-          uuid donacion_segmentada_id PK
-          uuid donacion_id FK
-          uuid entidad_beneficiaria_id FK
-          uuid subcategoria_id FK
-          varchar descripcion
-          decimal cantidad
-          varchar foto_url
-          date fecha_vencimiento
-          varchar estado_articulo
-          varchar unidad_medida
-          varchar estado_actual
+          bigint donacion_segmentada_id PK
+          bigint donacion_id FK
+          bigint donante_id FK
+          bigint bien_donado_id FK
+          bigint entidad_beneficiaria_id FK
+          boolean ranking_generado
           datetime fecha_asignacion
+      }
+
+      RESULTADO_ASIGNACION {
+          bigint resultado_asignacion_id PK
+          bigint donacion_segmentada_id FK
+          bigint entidad_beneficiaria_id FK
+          decimal puntuacion
       }
     
       HISTORIAL_ESTADO_DONACION {
-          uuid historial_estado_id PK
-          uuid donacion_segmentada_id FK
+          bigint historial_estado_id PK
+          bigint donacion_segmentada_id FK
           datetime fecha_hora
           varchar estado_donacion
           varchar justificacion
       }
     
       CATEGORIA {
-          uuid categoria_id PK
+          bigint categoria_id PK
           varchar nombre UK
           boolean requiere_estado
           boolean requiere_fecha_vencimiento
       }
     
       SUBCATEGORIA {
-          uuid subcategoria_id PK
-          uuid categoria_id FK
+          bigint subcategoria_id PK
+          bigint categoria_id FK
           varchar nombre
       }
     
       ENTIDAD_BENEFICIARIA {
-          uuid entidad_beneficiaria_id PK
-          uuid direccion_id FK
+          bigint entidad_beneficiaria_id PK
+          bigint direccion_id FK
           varchar razon_social
       }
     
       MEDIO_CONTACTO_ENTIDAD {
-          uuid medio_contacto_entidad_id PK
-          uuid entidad_beneficiaria_id FK
+          bigint medio_contacto_entidad_id PK
+          bigint entidad_beneficiaria_id FK
           varchar tipo_medio
           varchar valor
       }
     
       NECESIDAD {
-          uuid necesidad_id PK
-          uuid entidad_beneficiaria_id FK
-          uuid subcategoria_id FK
+          bigint necesidad_id PK
+          bigint entidad_beneficiaria_id FK
+          bigint subcategoria_id FK
           varchar tipo_necesidad
           varchar descripcion
           decimal cantidad_requerida
@@ -142,16 +143,18 @@ erDiagram
       DONANTE ||--o{ DONACION : ""
       DONACION ||--|{ BIEN_DONADO : ""
       DONACION ||--o{ DONACION_SEGMENTADA : ""
-    
+      BIEN_DONADO ||--o{ DONACION_SEGMENTADA : ""
+
       CATEGORIA ||--o{ SUBCATEGORIA : ""
       SUBCATEGORIA ||--o{ BIEN_DONADO : ""
-      SUBCATEGORIA ||--o{ DONACION_SEGMENTADA : ""
     
       DIRECCION o|--o{ ENTIDAD_BENEFICIARIA : ""
       ENTIDAD_BENEFICIARIA ||--|{ MEDIO_CONTACTO_ENTIDAD : ""
     
       ENTIDAD_BENEFICIARIA o|--o{ DONACION_SEGMENTADA : ""
       DONACION_SEGMENTADA ||--|{ HISTORIAL_ESTADO_DONACION : ""
+      DONACION_SEGMENTADA ||--o{ RESULTADO_ASIGNACION : ""
+      ENTIDAD_BENEFICIARIA ||--o{ RESULTADO_ASIGNACION : ""
     
       ENTIDAD_BENEFICIARIA ||--o{ NECESIDAD : ""
       SUBCATEGORIA ||--o{ NECESIDAD : ""
