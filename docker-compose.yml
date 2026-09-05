@@ -37,6 +37,25 @@ services:
     networks:
       - donnatrack
 
+  mysql-incentivos:
+    image: mysql:8.4
+    container_name: donnatrack-mysql-incentivos
+    environment:
+      MYSQL_ROOT_PASSWORD: ${INCENTIVOS_DB_PASSWORD:-donatrack}
+      MYSQL_DATABASE: donatrack_incentivos
+    ports:
+      - "3308:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    volumes:
+      - mysql-incentivos-data:/var/lib/mysql
+    networks:
+      - donnatrack
+
   rabbitmq:
     image: rabbitmq:3-management
     container_name: donnatrack-rabbitmq
@@ -90,6 +109,8 @@ services:
         SERVICE_NAME: incentivos-service
     container_name: donnatrack-incentivos-service
     depends_on:
+      mysql-incentivos:
+        condition: service_healthy
       rabbitmq:
         condition: service_healthy
       notificaciones-service:
@@ -102,6 +123,9 @@ services:
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-incentivos:3306/donatrack_incentivos?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${INCENTIVOS_DB_PASSWORD:-donatrack}
     networks:
       - donnatrack
 
@@ -164,3 +188,4 @@ networks:
 volumes:
   mysql-donaciones-data:
   mysql-notificaciones-data:
+  mysql-incentivos-data:
