@@ -45,8 +45,11 @@ public class DonacionSegmentada {
     @OrderBy("fechaHora ASC")
     private List<HistorialDeEstado> historialDeEstados;
     private Date fechaAsignacion;
-    @Transient
-    private List<ResultadoAsignacion> listaCandidatos;
+    @OneToMany(mappedBy = "donacionSegmentada", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<ResultadoAsignacion> listaCandidatos = new ArrayList<>();
+
+    @Column(name = "ranking_generado", nullable = false)
+    private boolean rankingGenerado;
     @Transient
     private EstadoDonacion estadoActual;
     @ManyToOne(fetch = FetchType.LAZY)
@@ -62,7 +65,8 @@ public class DonacionSegmentada {
         this.bienDonado = bienInicial;
         this.idDonante = iddonante;
         this.fechaAsignacion = null;
-        this.listaCandidatos = null;
+        this.listaCandidatos = new ArrayList<>();
+        this.rankingGenerado = false;
         this.estadoActual= null;
         this.transicionarA(new EnDeposito(), null);
 
@@ -89,6 +93,17 @@ public class DonacionSegmentada {
 
     public void asociarAEntidadBeneficiaria(EntidadBeneficiaria entidadBeneficiaria) {
         this.entidadBeneficiaria = entidadBeneficiaria;
+    }
+
+    public void setListaCandidatos(List<ResultadoAsignacion> candidatos) {
+        this.listaCandidatos.clear();
+        if (candidatos != null) {
+            candidatos.forEach(candidato -> {
+                candidato.asociarADonacionSegmentada(this);
+                this.listaCandidatos.add(candidato);
+            });
+        }
+        this.rankingGenerado = true;
     }
 
     /*public void asignar() {

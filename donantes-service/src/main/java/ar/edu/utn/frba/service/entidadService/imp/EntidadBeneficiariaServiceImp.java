@@ -165,7 +165,7 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
                     + " no esta en deposito");
         }
 
-        if (donacionSegmentada.getListaCandidatos() == null || donacionSegmentada.getListaCandidatos().isEmpty()) {
+        if (!donacionSegmentada.isRankingGenerado()) {
             throw new BusinessException("La donacion segmentada con id " + donacionSegmentada.getId()
                     + " no tiene ranking generado");
         }

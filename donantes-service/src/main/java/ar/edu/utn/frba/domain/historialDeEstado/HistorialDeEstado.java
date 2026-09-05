@@ -11,8 +11,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PostLoad;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import lombok.Getter;
@@ -56,12 +54,6 @@ public class HistorialDeEstado {
 
     public void asociarADonacionSegmentada(DonacionSegmentada donacionSegmentada) {
         this.donacionSegmentada = donacionSegmentada;
-    }
-
-    @PrePersist
-    @PreUpdate
-    private void guardarNombreDeEstado() {
-        this.estadoDonacionNombre = estadoDonacion.getNombre();
     }
 
     @PostLoad
