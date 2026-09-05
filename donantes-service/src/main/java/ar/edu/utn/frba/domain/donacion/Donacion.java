@@ -32,8 +32,7 @@ public class Donacion {
     private Donante donante;
     @Column(nullable = false)
     private String descripcion;
-    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    @JoinColumn(name = "donacion_id", nullable = false)
+    @OneToMany(mappedBy = "donacion", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private List<BienDonado> bienesDonados;
 
     protected Donacion() {
@@ -55,11 +54,13 @@ public class Donacion {
     }
 
     public void agregarBien(BienDonado unBien) {
+        unBien.asignarDonacion(this);
         this.bienesDonados.add(unBien);
     }
 
     public void reemplazarBienes(List<BienDonado> bienesDonados) {
-        this.bienesDonados = new ArrayList<>(bienesDonados);
+        this.bienesDonados.clear();
+        bienesDonados.forEach(this::agregarBien);
     }
 
 //    public List<DonacionSegmentada> segmentarDonaciones() {

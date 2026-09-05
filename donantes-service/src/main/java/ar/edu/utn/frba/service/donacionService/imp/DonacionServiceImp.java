@@ -60,10 +60,10 @@ public class DonacionServiceImp implements DonacionService {
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro donante con id " + request.idDonante())),
                 request.descripcion());
         toBienesDonados(request.bienesDonados()).forEach(donacion::agregarBien);
-        donacionRepository.save(donacion);
+        Donacion donacionGuardada = donacionRepository.save(donacion);
         List<DonacionSegmentada> segmentadas = donacionRepository.saveSegmentadas(
-                donacion.getId(),
-                Segmentador.segmentarDonacion(donacion)
+                donacionGuardada.getId(),
+                Segmentador.segmentarDonacion(donacionGuardada)
         );
         return segmentadas.stream().map(this::toDonacionSegmentadaResponse).toList();
     }

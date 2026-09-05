@@ -20,7 +20,10 @@ public class Segmentador {
                     existente.conCantidad(existente.getCantidad().add(nuevo.getCantidad())));
         }
         return bienesAgrupados.values().stream()
-                .map(bien -> new DonacionSegmentada(bien, donacion.getIdDonante()))
+                .map(bien -> {
+                    bien.asignarDonacion(donacion);
+                    return new DonacionSegmentada(bien, donacion.getIdDonante());
+                })
                 .toList();
     }
 

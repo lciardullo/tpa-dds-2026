@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.domain.bien;
 
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
+import ar.edu.utn.frba.domain.donacion.Donacion;
 import ar.edu.utn.frba.domain.enumeracion.Estado;
 import ar.edu.utn.frba.domain.enumeracion.UnidadMedida;
 import jakarta.persistence.Column;
@@ -41,6 +42,9 @@ public class BienDonado {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "subcategoria_id", nullable = false)
     private SubCategoria subCategoria;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "donacion_id", nullable = false)
+    private Donacion donacion;
 
     protected BienDonado() {
     }
@@ -67,6 +71,10 @@ public class BienDonado {
             throw new IllegalArgumentException("La categoria requiere indicar el estado del articulo");
         if (subCategoria.requiereFechaVencimiento() && fechaVencimiento == null)
             throw new IllegalArgumentException("La categoria requiere indicar la fecha de vencimiento");
+    }
+
+    public void asignarDonacion(Donacion donacion) {
+        this.donacion = donacion;
     }
 
     public BienDonado conCantidad(BigDecimal nuevaCantidad) {
