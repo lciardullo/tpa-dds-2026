@@ -13,6 +13,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -31,7 +32,7 @@ class DonanteServiceImpTest {
 
         MedioContacto email = new MedioContacto(TipoMedio.EMAIL, "donante@test.com");
         Donante donante = new Donante("Juan Perez", email);
-        donante.setId(1L);
+        donante.setId(UUID.randomUUID());
         donante.setUltimaInteraccion(Date.from(Instant.now().minus(21, ChronoUnit.DAYS)));
 
         when(donanteRepository.findAll()).thenReturn(List.of(donante));

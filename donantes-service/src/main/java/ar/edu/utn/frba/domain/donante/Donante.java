@@ -22,6 +22,7 @@ import lombok.Setter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -31,8 +32,8 @@ import java.util.List;
 public class Donante {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "medio_preferido_id")
@@ -59,7 +60,7 @@ public class Donante {
         this.UltimaInteraccion = new Date();
     }
 
-    public static Donante referencia(Long id) {
+    public static Donante referencia(UUID id) {
         Donante donante = new Donante();
         donante.id = id;
         return donante;

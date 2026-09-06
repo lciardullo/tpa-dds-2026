@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -82,7 +83,7 @@ class AsignacionDeDonacionesServiceImpTest {
 
     private DonacionSegmentada crearDonacionSegmentadaEnDeposito(Long id, SubCategoria subCategoria) {
         BienDonado bienDonado = new BienDonado("Campera", 2.0, "foto", null, Estado.USADO, UnidadMedida.UNIDAD, subCategoria);
-        DonacionSegmentada donacion = new DonacionSegmentada(bienDonado, 1L);
+        DonacionSegmentada donacion = new DonacionSegmentada(bienDonado, UUID.randomUUID());
         donacion.setId(id);
         return donacion;
     }

@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/donantes/personas-juridicas")
@@ -26,14 +27,14 @@ public class DonantePersonaJuridicaController {
     }
 
     @GetMapping({"/{id}"})
-    public DonantePersonaJuridicaResponse getById(@PathVariable Long id) {
+    public DonantePersonaJuridicaResponse getById(@PathVariable UUID id) {
         return donantePersonaJuridicaService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public void create(@RequestBody DonantePersonaJuridicaCreateRequest donante) {
-        donantePersonaJuridicaService.crearDonante(donante);
+    public DonantePersonaJuridicaResponse create(@RequestBody DonantePersonaJuridicaCreateRequest donante) {
+        return donantePersonaJuridicaService.crearDonante(donante);
     }
 
     @PutMapping
@@ -42,14 +43,14 @@ public class DonantePersonaJuridicaController {
     }
 
     @PatchMapping("/{id}/mediopreferidos")
-    public DonantePersonaJuridicaResponse actualizarMedioPreferido(@PathVariable Long id,
+    public DonantePersonaJuridicaResponse actualizarMedioPreferido(@PathVariable UUID id,
                                                                    @RequestBody MedioContactoRequest request) {
         return donantePersonaJuridicaService.actualizarMedioPreferido(id, request);
     }
 
     @DeleteMapping({"/{id}"})
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable long id) {
+    public void delete(@PathVariable UUID id) {
         donantePersonaJuridicaService.deleteById(id);
     }
 }

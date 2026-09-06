@@ -6,17 +6,18 @@ import ar.edu.utn.frba.dtos.donante.DonantePersonaJuridicaResponse;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaJuridicaUpdateRequest;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface DonantePersonaJuridicaService {
     DonantePersonaJuridicaResponse crearDonante(DonantePersonaJuridicaCreateRequest donante);
 
     List<DonantePersonaJuridicaResponse> findAll();
 
-    DonantePersonaJuridicaResponse findById(Long id);
+    DonantePersonaJuridicaResponse findById(UUID id);
 
     DonantePersonaJuridicaResponse update(DonantePersonaJuridicaUpdateRequest request);
 
-    void deleteById(Long id);
+    void deleteById(UUID id);
 
-    DonantePersonaJuridicaResponse actualizarMedioPreferido(Long id, MedioContactoRequest request);
+    DonantePersonaJuridicaResponse actualizarMedioPreferido(UUID id, MedioContactoRequest request);
 }

@@ -18,6 +18,7 @@ import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -45,11 +46,11 @@ public class Donacion {
         this.bienesDonados = new ArrayList<>();
     }
 
-    public Donacion(long idDonante, String descripcion) {
+    public Donacion(UUID idDonante, String descripcion) {
         this(Donante.referencia(idDonante), descripcion);
     }
 
-    public Long getIdDonante() {
+    public UUID getIdDonante() {
         return donante.getId();
     }
 

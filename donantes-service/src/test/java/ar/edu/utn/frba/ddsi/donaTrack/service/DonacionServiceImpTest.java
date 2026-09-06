@@ -18,6 +18,7 @@ import ar.edu.utn.frba.service.categoria.CategoriaService;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.mockito.Mockito.mock;
@@ -50,7 +51,7 @@ class DonacionServiceImpTest {
     private DonacionSegmentada crearDonacionSegmentada(Long id) {
         SubCategoria subCategoria = new Categoria("Vestimenta", false, false).agregarSubCategoria("Abrigo");
         BienDonado bienDonado = new BienDonado("Campera", 2.0, "foto", null, null, UnidadMedida.KG, subCategoria);
-        DonacionSegmentada donacion = new DonacionSegmentada(bienDonado, 1L);
+        DonacionSegmentada donacion = new DonacionSegmentada(bienDonado, UUID.randomUUID());
         donacion.setId(id);
         donacion.setIdDonacion(id);
         return donacion;

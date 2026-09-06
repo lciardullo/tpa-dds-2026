@@ -11,6 +11,7 @@ import ar.edu.utn.frba.domain.enumeracion.UnidadMedida;
 import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CategoriaYSegmentacionTest {
@@ -41,7 +42,7 @@ class CategoriaYSegmentacionTest {
         SubCategoria arroz = new Categoria("Alimentos", false, true)
                 .agregarSubCategoria("Arroz");
         LocalDate vencimiento = LocalDate.of(2027, 1, 1);
-        Donacion donacion = new Donacion(1L, "Alimentos secos");
+        Donacion donacion = new Donacion(UUID.randomUUID(), "Alimentos secos");
         donacion.agregarBien(bien("Bolsa grande", 10, vencimiento, null, arroz, UnidadMedida.KG));
         donacion.agregarBien(bien("Bolsa chica", 5, vencimiento, null, arroz, UnidadMedida.KG));
 
@@ -55,14 +56,14 @@ class CategoriaYSegmentacionTest {
     void separaPerecederosPorVencimientoYArticulosPorEstado() {
         SubCategoria tomate = new Categoria("Alimentos", false, true)
                 .agregarSubCategoria("Tomate");
-        Donacion alimentos = new Donacion(1L, "Tomates");
+        Donacion alimentos = new Donacion(UUID.randomUUID(), "Tomates");
         alimentos.agregarBien(bien("Caja", 2, LocalDate.of(2027, 1, 1), null, tomate, UnidadMedida.UNIDAD));
         alimentos.agregarBien(bien("Caja", 2, LocalDate.of(2027, 2, 1), null, tomate, UnidadMedida.UNIDAD));
         assertEquals(2, Segmentador.segmentarDonacion(alimentos).size());
 
         SubCategoria silla = new Categoria("Mobiliario", true, false)
                 .agregarSubCategoria("Sillas");
-        Donacion muebles = new Donacion(1L, "Sillas");
+        Donacion muebles = new Donacion(UUID.randomUUID(), "Sillas");
         muebles.agregarBien(bien("Silla", 2, null, Estado.NUEVO, silla, UnidadMedida.UNIDAD));
         muebles.agregarBien(bien("Silla", 3, null, Estado.USADO, silla, UnidadMedida.UNIDAD));
         assertEquals(2, Segmentador.segmentarDonacion(muebles).size());

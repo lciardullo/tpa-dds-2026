@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 import static ar.edu.utn.frba.mappers.CommonDtoMapper.toDireccion;
 import static ar.edu.utn.frba.mappers.CommonDtoMapper.toDireccionResponse;
@@ -66,7 +67,7 @@ public class DonantePersonaJuridicaServiceImp implements DonantePersonaJuridicaS
     }
 
     @Override
-    public DonantePersonaJuridicaResponse findById(Long id) {
+    public DonantePersonaJuridicaResponse findById(UUID id) {
         return toResponse(getDonanteOrThrow(id));
     }
 
@@ -111,13 +112,13 @@ public class DonantePersonaJuridicaServiceImp implements DonantePersonaJuridicaS
     }
 
     @Override
-    public void deleteById(Long id) {
+    public void deleteById(UUID id) {
         DonantePersonaJuridica donantePersonaJuridica = getDonanteOrThrow(id);
         donantePersonaJuridicaRepository.delete(donantePersonaJuridica);
     }
 
     @Override
-    public DonantePersonaJuridicaResponse actualizarMedioPreferido(Long id, MedioContactoRequest request) {
+    public DonantePersonaJuridicaResponse actualizarMedioPreferido(UUID id, MedioContactoRequest request) {
         if (request == null) {
             throw new BusinessException("El medio de contacto es obligatorio");
         }
@@ -131,13 +132,14 @@ public class DonantePersonaJuridicaServiceImp implements DonantePersonaJuridicaS
         return toResponse(donantePersonaJuridica);
     }
 
-    private DonantePersonaJuridica getDonanteOrThrow(Long donanteId) {
-        return donantePersonaJuridicaRepository.findById(donanteId)
+    private DonantePersonaJuridica getDonanteOrThrow(UUID donanteId) {
+        return donantePersonaJuridicaRepository.findByDonanteId(donanteId)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro donante persona juridica con id " + donanteId));
     }
 
     public DonantePersonaJuridicaResponse toResponse(DonantePersonaJuridica donantePersonaJuridica) {
         return new DonantePersonaJuridicaResponse(
+                donantePersonaJuridica.getDonante().getId(),
                 donantePersonaJuridica.getRazonSocial(),
                 donantePersonaJuridica.getTipo(),
                 toRubroResponse(donantePersonaJuridica.getRubro()),
