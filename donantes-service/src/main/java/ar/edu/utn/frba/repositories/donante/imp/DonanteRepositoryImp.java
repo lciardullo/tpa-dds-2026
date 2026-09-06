@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @Repository
 public class DonanteRepositoryImp implements DonanteRepository {
@@ -21,7 +22,7 @@ public class DonanteRepositoryImp implements DonanteRepository {
     }
 
     @Override
-    public Optional<Donante> findById(Long id) {
+    public Optional<Donante> findById(UUID id) {
         return donanteJpaRepository.findById(id);
     }
 

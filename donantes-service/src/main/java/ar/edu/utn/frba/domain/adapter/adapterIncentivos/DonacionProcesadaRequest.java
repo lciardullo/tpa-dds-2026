@@ -2,10 +2,11 @@ package ar.edu.utn.frba.domain.adapter.adapterIncentivos;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 public record DonacionProcesadaRequest(
         Long donacionId,
-        Long donanteId,
+        UUID donanteId,
         Long organizacionId,
         String categoriaDonacion,
         int cantidadBienes,

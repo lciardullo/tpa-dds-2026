@@ -5,9 +5,10 @@ import ar.edu.utn.frba.dtos.commonDto.DireccionRequest;
 import ar.edu.utn.frba.dtos.commonDto.MedioContactoRequest;
 
 import java.util.List;
+import java.util.UUID;
 
 public record DonantePersonaJuridicaUpdateRequest(
-        long id,
+        UUID id,
         String razonSocial,
         TipoAsociacion tipo,
         RubroRequest rubro,

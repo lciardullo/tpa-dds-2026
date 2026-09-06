@@ -1,14 +1,20 @@
 package ar.edu.utn.frba.domain.monitoreo;
 
+import dev.morphia.annotations.Entity;
+import dev.morphia.annotations.Id;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+@Entity("ubicaciones_camion")
 @Getter
 @Setter
+@NoArgsConstructor
 public class UbicacionCamion {
 
+    @Id
     private Long id;
     private Long camionId;
     private Double latitud;

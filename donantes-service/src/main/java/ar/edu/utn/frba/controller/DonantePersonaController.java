@@ -9,6 +9,7 @@ import ar.edu.utn.frba.service.donanteService.Interface.DonantePersonaService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/donantes/personas")
@@ -26,14 +27,14 @@ public class DonantePersonaController {
     }
 
     @GetMapping({"/{id}"})
-    public DonantePersonaResponse getById(@PathVariable Long id) {
+    public DonantePersonaResponse getById(@PathVariable UUID id) {
         return donantePersonaService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public void create(@RequestBody DonantePersonaCreateRequest donante) {
-        donantePersonaService.crearDonante(donante);
+    public DonantePersonaResponse create(@RequestBody DonantePersonaCreateRequest donante) {
+        return donantePersonaService.crearDonante(donante);
     }
 
     @PutMapping
@@ -42,14 +43,14 @@ public class DonantePersonaController {
     }
 
     @PatchMapping("/{id}/mediopreferidos")
-    public DonantePersonaResponse actualizarMedioPreferido(@PathVariable Long id,
+    public DonantePersonaResponse actualizarMedioPreferido(@PathVariable UUID id,
                                                            @RequestBody MedioContactoRequest request) {
         return donantePersonaService.actualizarMedioPreferido(id, request);
     }
 
     @DeleteMapping({"/{id}"})
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable long id) {
+    public void delete(@PathVariable UUID id) {
         donantePersonaService.deleteById(id);
     }
 }

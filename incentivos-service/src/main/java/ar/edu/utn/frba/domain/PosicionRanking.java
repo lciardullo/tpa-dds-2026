@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -21,7 +22,7 @@ public class PosicionRanking {
     private int posicion;
 
     @Column(name="donante_id", nullable = false)
-    private Long donanteId;
+    private UUID donanteId;
 
     @Column(name="nombre_usuario")
     private String nombreUsuario;
@@ -39,7 +40,7 @@ public class PosicionRanking {
 
     public PosicionRanking(
             int posicion,
-            Long donanteId,
+            UUID donanteId,
             String nombreUsuario,
             int misionesCumplidasEnPeriodo,
             CategoriaDonante categoriaAlCierre

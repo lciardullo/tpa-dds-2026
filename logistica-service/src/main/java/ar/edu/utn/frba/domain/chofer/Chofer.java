@@ -1,12 +1,18 @@
 package ar.edu.utn.frba.domain.chofer;
 
+import dev.morphia.annotations.Entity;
+import dev.morphia.annotations.Id;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+@Entity("choferes")
 @Getter
 @Setter
+@NoArgsConstructor
 public class Chofer {
 
+    @Id
     private Long id;
     private String nombre;
     private String apellido;

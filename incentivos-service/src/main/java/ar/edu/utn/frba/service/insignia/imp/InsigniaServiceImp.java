@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 
 @Service
@@ -26,10 +27,10 @@ public class InsigniaServiceImp
 
     @Override
     public List<InsigniaResponse>
-    findByDonanteId(Long donanteId) {
+    findByDonanteId(UUID donanteId) {
 
         Donante perfil =
-                repository.findById(
+                repository.findByDonanteId(
                         donanteId
                 ).orElse(null);
 

@@ -20,6 +20,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class MisionServiceImp implements MisionService {
@@ -36,13 +37,13 @@ public class MisionServiceImp implements MisionService {
     }
 
     @Override
-    public List<MisionResponse> findMisionesByDonanteId(Long donanteId) {
+    public List<MisionResponse> findMisionesByDonanteId(UUID donanteId) {
         Donante donante = getDonanteOrThrow(donanteId);
         return donante.getProgresosMisiones().stream().map(this::toResponse).toList();
     }
 
     @Override
-    public MisionResponse completarMisionDeUnDonante(Long donanteId, Long misionId){
+    public MisionResponse completarMisionDeUnDonante(UUID donanteId, Long misionId){
         Donante donante = getDonanteOrThrow(donanteId);
         ProgresoMision progreso = donante.getProgresosMisiones().stream()
             .filter(p -> p.getMision().getId().equals(misionId))
@@ -58,8 +59,6 @@ public class MisionServiceImp implements MisionService {
         progreso.completar();
         donanteService.verificarMisionesCompletadas(donante);
         donanteService.recalcularCategoria(donante);
-        incentivoPublisher.publicarMisionCumplida(toEvent(donante, "DONANTE_MISION_CUMPLIDA"));
-
         try {
             incentivoPublisher.publicarMisionCumplida(toEvent(donante, "DONANTE_MISION_CUMPLIDA"));
         } catch (Exception e) {
@@ -91,13 +90,13 @@ public class MisionServiceImp implements MisionService {
         throw new BusinessException("El donante no tiene un medio de contacto para notificaciones");
     }
 
-    private Donante getDonanteOrThrow(Long donanteId) {
+    private Donante getDonanteOrThrow(UUID donanteId) {
         return this.donanteRepository.findByDonanteId(donanteId).orElseThrow(()
             -> new ResourceNotFoundException("No se encontro donante con id " + donanteId));
     }
 
-    private Long obtenerIdExterno(Donante donante) {
-        return donante.getDonanteId() != null ? donante.getDonanteId() : donante.getId();
+    private UUID obtenerIdExterno(Donante donante) {
+        return donante.getDonanteId();
     }
 
     private MisionResponse toResponse(ProgresoMision progreso) {

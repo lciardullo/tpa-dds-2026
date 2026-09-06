@@ -32,6 +32,10 @@ public class BienDonado {
     private String descripcion;
     @Column(nullable = false, precision = 19, scale = 4)
     private BigDecimal cantidad;
+    @Column(precision = 19, scale = 4)
+    private BigDecimal pesoKg;
+    @Column(precision = 19, scale = 4)
+    private BigDecimal volumenM3;
     private String fotoUrl;
     private LocalDate fechaVencimiento;
     @Enumerated(EnumType.STRING)
@@ -50,10 +54,18 @@ public class BienDonado {
     }
 
     public BienDonado(String descripcion, BigDecimal cantidad, String fotoUrl, LocalDate fechaVencimiento, Estado estadoArticulo, UnidadMedida unidad, SubCategoria subCategoria) {
+        this(descripcion, cantidad, fotoUrl, fechaVencimiento, estadoArticulo, unidad, subCategoria, null, null);
+    }
+
+    public BienDonado(String descripcion, BigDecimal cantidad, String fotoUrl, LocalDate fechaVencimiento,
+                      Estado estadoArticulo, UnidadMedida unidad, SubCategoria subCategoria,
+                      BigDecimal pesoKg, BigDecimal volumenM3) {
         this.descripcion = descripcion;
         if (cantidad == null || cantidad.signum() <= 0)
             throw new IllegalArgumentException("La cantidad debe ser mayor a cero");
         this.cantidad = cantidad;
+        this.pesoKg = pesoKg;
+        this.volumenM3 = volumenM3;
         this.fotoUrl = fotoUrl;
         this.fechaVencimiento = fechaVencimiento;
         this.estadoArticulo = estadoArticulo;
@@ -79,6 +91,17 @@ public class BienDonado {
 
     public BienDonado conCantidad(BigDecimal nuevaCantidad) {
         return new BienDonado(descripcion, nuevaCantidad, fotoUrl, fechaVencimiento,
-                estadoArticulo, unidad, subCategoria);
+                estadoArticulo, unidad, subCategoria, pesoKg, volumenM3);
+    }
+
+    public BienDonado combinarCon(BienDonado otro) {
+        return new BienDonado(descripcion, cantidad.add(otro.cantidad), fotoUrl, fechaVencimiento,
+                estadoArticulo, unidad, subCategoria,
+                sumarSiAmbosExisten(pesoKg, otro.pesoKg),
+                sumarSiAmbosExisten(volumenM3, otro.volumenM3));
+    }
+
+    private BigDecimal sumarSiAmbosExisten(BigDecimal primero, BigDecimal segundo) {
+        return primero == null || segundo == null ? null : primero.add(segundo);
     }
 }

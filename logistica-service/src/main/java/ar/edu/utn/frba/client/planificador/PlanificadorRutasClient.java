@@ -9,9 +9,13 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Component
 public class PlanificadorRutasClient {
+
+    private static final Logger log = LoggerFactory.getLogger(PlanificadorRutasClient.class);
 
     private final RestClient restClient;
     private final String planEndpoint;
@@ -33,25 +37,37 @@ public class PlanificadorRutasClient {
 
     public PlanRouteResponseDto solicitarPlanificacion(PlanRouteRequestDto request) {
         try {
-            return restClient.post()
+            log.info("Planificador: enviando solicitud requestId={} entregas={} camiones={}",
+                    request.requestId(), request.deliveries().size(), request.trucks().size());
+            PlanRouteResponseDto response = restClient.post()
                     .uri(planEndpoint)
                     .header(HttpHeaders.AUTHORIZATION, bearerToken())
                     .body(request)
                     .retrieve()
                     .body(PlanRouteResponseDto.class);
+            log.info("Planificador: respuesta solicitud requestId={} status={}",
+                    response == null ? request.requestId() : response.requestId(),
+                    response == null ? "SIN_BODY" : response.status());
+            return response;
         } catch (RestClientException e) {
+            log.warn("Planificador: fallo al enviar solicitud requestId={}", request.requestId(), e);
             throw new BusinessException("No se pudo enviar el lote de donaciones al planificador externo");
         }
     }
 
     public GetRouteStatusResponseDto consultarEstado(String requestId) {
         try {
-            return restClient.get()
+            log.info("Planificador: consultando estado requestId={}", requestId);
+            GetRouteStatusResponseDto response = restClient.get()
                     .uri(statusEndpoint, requestId)
                     .header(HttpHeaders.AUTHORIZATION, bearerToken())
                     .retrieve()
                     .body(GetRouteStatusResponseDto.class);
+            log.info("Planificador: estado recibido requestId={} status={}", requestId,
+                    response == null ? "SIN_BODY" : response.status());
+            return response;
         } catch (RestClientException e) {
+            log.warn("Planificador: fallo al consultar estado requestId={}", requestId, e);
             throw new BusinessException("No se pudo consultar el estado de la planificacion " + requestId);
         }
     }

@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/misiones")
@@ -39,7 +40,7 @@ public class MisionController {
     @GetMapping("/{donanteId}")
     public List<MisionResponse>
     getMisionesByDonanteId(
-            @PathVariable Long donanteId
+            @PathVariable UUID donanteId
     ) {
 
         return misionService
@@ -47,7 +48,7 @@ public class MisionController {
     }
 
     @PutMapping("/{donanteId}/completar/{idMision}")
-    public MisionResponse completarMisionDeUnDonante(@PathVariable Long donanteId, @PathVariable Long idMision){
+    public MisionResponse completarMisionDeUnDonante(@PathVariable UUID donanteId, @PathVariable Long idMision){
         return misionService.completarMisionDeUnDonante(donanteId, idMision);
     }
 

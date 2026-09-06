@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Component
 public class IncentivosServiceAdapter implements IncentivosAdapter {
@@ -16,7 +17,7 @@ public class IncentivosServiceAdapter implements IncentivosAdapter {
     }
 
     @Override
-    public void sincronizarDonante(Long donanteId, String nombre, String tipoDonante, MedioContacto medioPreferido) {
+    public void sincronizarDonante(UUID donanteId, String nombre, String tipoDonante, MedioContacto medioPreferido) {
         incentivosClient.sincronizarDonante(new DonantePerfilSyncRequest(
                 donanteId,
                 nombre,
@@ -27,7 +28,7 @@ public class IncentivosServiceAdapter implements IncentivosAdapter {
 
     @Override
     public void procesarDonacion(Long donacionId,
-                                 Long donanteId,
+                                 UUID donanteId,
                                  Long organizacionId,
                                  String categoriaDonacion,
                                  int cantidadBienes,

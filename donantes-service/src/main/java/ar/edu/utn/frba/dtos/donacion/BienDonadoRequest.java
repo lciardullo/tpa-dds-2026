@@ -13,6 +13,8 @@ public record BienDonadoRequest(
         LocalDate fechaVencimiento,
         Estado estadoArticulo,
         UnidadMedida unidad,
-        Long subCategoriaId
+        Long subCategoriaId,
+        BigDecimal pesoKg,
+        BigDecimal volumenM3
 ) {
 }

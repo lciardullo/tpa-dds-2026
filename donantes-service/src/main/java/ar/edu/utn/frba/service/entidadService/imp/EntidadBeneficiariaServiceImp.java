@@ -29,6 +29,7 @@ import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Stream;
+import java.util.UUID;
 
 import static ar.edu.utn.frba.mappers.CommonDtoMapper.*;
 
@@ -154,7 +155,7 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro donacion segmentada con id " + id));
     }
 
-    private Donante getDonanteOrThrow(Long id) {
+    private Donante getDonanteOrThrow(UUID id) {
         return donanteRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro el donante con id " + id));
     }

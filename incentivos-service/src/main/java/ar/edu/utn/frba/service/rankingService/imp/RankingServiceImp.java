@@ -23,6 +23,7 @@ import java.time.YearMonth;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 @Service
 public class RankingServiceImp implements RankingService {
@@ -161,13 +162,13 @@ public class RankingServiceImp implements RankingService {
     }
 
     private BigDecimal impactoDelDonante(PosicionRanking posicionRanking) {
-        return donanteRepository.findById(posicionRanking.getDonanteId())
+        return donanteRepository.findByDonanteId(posicionRanking.getDonanteId())
                 .map(Donante::getImpactoAcumulado)
                 .orElse(BigDecimal.ZERO);
     }
 
-    private Long obtenerIdExterno(Donante donante) {
-        return donante.getDonanteId() != null ? donante.getDonanteId() : donante.getId();
+    private UUID obtenerIdExterno(Donante donante) {
+        return donante.getDonanteId();
     }
 
     private RankingDonantesResponse toResponse(RankingDonantes ranking) {

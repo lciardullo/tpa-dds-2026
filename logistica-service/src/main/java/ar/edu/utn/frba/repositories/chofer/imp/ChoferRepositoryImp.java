@@ -1,47 +1,44 @@
 package ar.edu.utn.frba.repositories.chofer.imp;
 
 import ar.edu.utn.frba.domain.chofer.Chofer;
+import ar.edu.utn.frba.config.MongoSequenceService;
 import ar.edu.utn.frba.repositories.chofer.Interface.ChoferRepository;
-import ar.edu.utn.frba.utils.GeneradorIdSecuencial;
+import dev.morphia.Datastore;
+import dev.morphia.query.filters.Filters;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Repository
+@RequiredArgsConstructor
 public class ChoferRepositoryImp implements ChoferRepository {
 
-    private final List<Chofer> choferes = new ArrayList<>();
-    private final GeneradorIdSecuencial generadorIdChofer = new GeneradorIdSecuencial();
+    private final Datastore datastore;
+    private final MongoSequenceService sequenceService;
 
     @Override
     public List<Chofer> findAll() {
-        return new ArrayList<>(choferes);
+        return datastore.find(Chofer.class).iterator().toList();
     }
 
     @Override
     public Optional<Chofer> findById(Long id) {
-        return choferes.stream().filter(chofer -> chofer.getId().equals(id)).findFirst();
+        return Optional.ofNullable(datastore.find(Chofer.class).filter(Filters.eq("_id", id)).first());
     }
 
     @Override
     public Chofer save(Chofer chofer) {
         if (chofer.getId() == null) {
-            chofer.setId(generadorIdChofer.siguiente());
-            choferes.add(chofer);
-            return chofer;
+            chofer.setId(sequenceService.next("choferes"));
         }
-        delete(chofer);
-        choferes.add(chofer);
+        datastore.save(chofer);
         return chofer;
     }
 
     @Override
     public void delete(Chofer chofer) {
-        if (chofer.getId() == null) {
-            return;
-        }
-        choferes.removeIf(actual -> actual.getId().equals(chofer.getId()));
+        datastore.delete(chofer);
     }
 }

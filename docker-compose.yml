@@ -74,6 +74,27 @@ services:
     networks:
       - donnatrack
 
+  mongo-logistica:
+    image: mongo:8.0
+    container_name: donnatrack-mongo-logistica
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${LOGISTICA_MONGO_USERNAME:-logistica}
+      MONGO_INITDB_ROOT_PASSWORD: ${LOGISTICA_MONGO_PASSWORD:-logistica}
+      MONGO_INITDB_DATABASE: donatrack_logistica
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --username $$MONGO_INITDB_ROOT_USERNAME --password $$MONGO_INITDB_ROOT_PASSWORD --authenticationDatabase admin --eval \"db.runCommand({ ping: 1 }).ok\" | grep 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    volumes:
+      - mongo-logistica-data:/data/db
+    networks:
+      - donnatrack
+
   notificaciones-service:
     build:
       context: .
@@ -137,6 +158,8 @@ services:
         SERVICE_NAME: logistica-service
     container_name: donnatrack-logistica-service
     depends_on:
+      mongo-logistica:
+        condition: service_healthy
       rabbitmq:
         condition: service_healthy
     ports:
@@ -147,6 +170,10 @@ services:
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
+      LOGISTICA_MONGO_URI: mongodb://${LOGISTICA_MONGO_USERNAME:-logistica}:${LOGISTICA_MONGO_PASSWORD:-logistica}@mongo-logistica:27017/donatrack_logistica?authSource=admin
+      LOGISTICA_MONGO_DATABASE: donatrack_logistica
+      ROUTE_GENERATOR_API_KEY: ${ROUTE_GENERATOR_API_KEY}
+      ROUTE_GENERATOR_CLIENT_SECRET: ${ROUTE_GENERATOR_CLIENT_SECRET}
     networks:
       - donnatrack
 
@@ -189,3 +216,4 @@ volumes:
   mysql-donaciones-data:
   mysql-notificaciones-data:
   mysql-incentivos-data:
+  mongo-logistica-data:

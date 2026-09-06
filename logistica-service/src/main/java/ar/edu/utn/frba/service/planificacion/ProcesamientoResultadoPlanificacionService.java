@@ -14,12 +14,16 @@ import ar.edu.utn.frba.repositories.entrega.Interface.EntregaRepository;
 import ar.edu.utn.frba.repositories.planificacion.Interface.SolicitudPlanificacionPendienteRepository;
 import ar.edu.utn.frba.service.callback.PlanificadorCallbackService;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.Optional;
 
 @Service
 public class ProcesamientoResultadoPlanificacionService {
+
+    private static final Logger log = LoggerFactory.getLogger(ProcesamientoResultadoPlanificacionService.class);
 
     private final PlanificadorRutasAdapter planificadorRutasAdapter;
     private final TransformadorPlanificacion transformadorPlanificacion;
@@ -50,21 +54,39 @@ public class ProcesamientoResultadoPlanificacionService {
     }
 
     public ResultadoPlanificacion procesarResultadoExitoso(String requestId, DatosRutasPlanificadas datosRutasPlanificadas) {
-        List<CamionEntregaPlanificada> asignaciones = completarAsignacionesPlanificadas(datosRutasPlanificadas);
-        List<RutaPlanificada> rutasPlanificadas = transformadorPlanificacion.transformar(asignaciones);
-
-        if (!rutasPlanificadas.isEmpty()) {
-            materializacionRutasPlanificadasService.materializar(rutasPlanificadas);
+        if (!solicitudPlanificacionPendienteRepository.claimByRequestId(requestId)) {
+            log.warn("Resultado ignorado: no hay solicitud pendiente para requestId={}", requestId);
+            return new ResultadoPlanificacion();
         }
 
-        ResultadoPlanificacion resultadoPlanificacion = new ResultadoPlanificacion();
-        rutasPlanificadas.forEach(resultadoPlanificacion::agregarRutaPlanificada);
-        eliminarSolicitudPendiente(requestId);
-        return planificadorCallbackService.registrarResultado(resultadoPlanificacion);
+        try {
+            List<CamionEntregaPlanificada> asignaciones = completarAsignacionesPlanificadas(datosRutasPlanificadas);
+            List<RutaPlanificada> rutasPlanificadas = transformadorPlanificacion.transformar(asignaciones);
+            log.info("Resultado adaptado requestId={}: asignacionesValidas={} rutasMaterializables={}",
+                    requestId, asignaciones.size(), rutasPlanificadas.size());
+
+            if (!rutasPlanificadas.isEmpty()) {
+                materializacionRutasPlanificadasService.materializar(rutasPlanificadas);
+            }
+
+            ResultadoPlanificacion resultadoPlanificacion = new ResultadoPlanificacion();
+            rutasPlanificadas.forEach(resultadoPlanificacion::agregarRutaPlanificada);
+            ResultadoPlanificacion resultadoRegistrado = planificadorCallbackService.registrarResultado(resultadoPlanificacion);
+            eliminarSolicitudPendiente(requestId);
+            log.info("Resultado persistido requestId={}: resultadoId={} rutas={}",
+                    requestId, resultadoRegistrado.getId(), rutasPlanificadas.size());
+            return resultadoRegistrado;
+        } catch (RuntimeException e) {
+            solicitudPlanificacionPendienteRepository.releaseClaim(requestId);
+            log.error("Error al materializar rutas requestId={}", requestId, e);
+            throw e;
+        }
     }
 
     public void procesarResultadoFallido(String requestId) {
-        eliminarSolicitudPendiente(requestId);
+        if (solicitudPlanificacionPendienteRepository.claimByRequestId(requestId)) {
+            eliminarSolicitudPendiente(requestId);
+        }
     }
 
     private List<CamionEntregaPlanificada> completarAsignacionesPlanificadas(DatosRutasPlanificadas datosRutasPlanificadas) {

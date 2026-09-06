@@ -4,6 +4,7 @@ import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
 import ar.edu.utn.frba.dto.request.DonanteSyncRequest;
 import ar.edu.utn.frba.service.Donante.DonanteService;
 import org.springframework.web.bind.annotation.*;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/donantes")
@@ -16,7 +17,7 @@ public class DonanteController {
     }
 
     @PutMapping("/{donanteId}/sincronizacion")
-    public void sincronizarDonante(@PathVariable Long donanteId, @RequestBody DonanteSyncRequest request) {
+    public void sincronizarDonante(@PathVariable UUID donanteId, @RequestBody DonanteSyncRequest request) {
         donanteService.sincronizarPerfil(
                 donanteId,
                 request.nombre(),

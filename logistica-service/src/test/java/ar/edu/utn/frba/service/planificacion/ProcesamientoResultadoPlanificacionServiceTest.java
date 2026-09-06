@@ -69,6 +69,7 @@ class ProcesamientoResultadoPlanificacionServiceTest {
         ));
         ArgumentCaptor<ResultadoPlanificacion> captor = ArgumentCaptor.forClass(ResultadoPlanificacion.class);
         when(transformadorPlanificacion.transformar(List.of())).thenReturn(List.of());
+        when(solicitudPlanificacionPendienteRepository.claimByRequestId("req-123")).thenReturn(true);
         when(planificadorCallbackService.registrarResultado(any(ResultadoPlanificacion.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
@@ -102,6 +103,7 @@ class ProcesamientoResultadoPlanificacionServiceTest {
 
         when(camionRepository.findById(1L)).thenReturn(Optional.of(camion));
         when(entregaRepository.findById(2L)).thenReturn(Optional.of(entrega));
+        when(solicitudPlanificacionPendienteRepository.claimByRequestId("req-456")).thenReturn(true);
         when(transformadorPlanificacion.transformar(any())).thenReturn(rutas);
         when(planificadorCallbackService.registrarResultado(any(ResultadoPlanificacion.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));

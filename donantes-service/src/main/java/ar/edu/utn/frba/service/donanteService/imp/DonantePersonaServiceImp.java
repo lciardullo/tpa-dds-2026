@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 import static ar.edu.utn.frba.mappers.CommonDtoMapper.toDireccion;
 import static ar.edu.utn.frba.mappers.CommonDtoMapper.toDireccionResponse;
@@ -53,7 +54,7 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
     }
 
     @Override
-    public DonantePersonaResponse findById(Long id) {
+    public DonantePersonaResponse findById(UUID id) {
         return toResponse(getDonanteOrThrow(id));
     }
 
@@ -98,13 +99,13 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
     }
 
     @Override
-    public void deleteById(Long id) {
+    public void deleteById(UUID id) {
         DonantePersona donantePersona = getDonanteOrThrow(id);
         donantePersonaRepository.delete(donantePersona);
     }
 
     @Override
-    public DonantePersonaResponse actualizarMedioPreferido(Long id, MedioContactoRequest request) {
+    public DonantePersonaResponse actualizarMedioPreferido(UUID id, MedioContactoRequest request) {
         if (request == null) {
             throw new BusinessException("El medio de contacto es obligatorio");
         }
@@ -118,13 +119,14 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
         return toResponse(donantePersona);
     }
 
-    private DonantePersona getDonanteOrThrow(Long donanteId) {
-        return donantePersonaRepository.findById(donanteId)
+    private DonantePersona getDonanteOrThrow(UUID donanteId) {
+        return donantePersonaRepository.findByDonanteId(donanteId)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro donante persona con id " + donanteId));
     }
 
     public DonantePersonaResponse toResponse(DonantePersona donantePersona) {
         return new DonantePersonaResponse(
+                donantePersona.getDonante().getId(),
                 donantePersona.getNombre(),
                 donantePersona.getApellido(),
                 donantePersona.getEdad(),
