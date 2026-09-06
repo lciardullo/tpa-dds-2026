@@ -5,6 +5,7 @@ import ar.edu.utn.frba.service.insignia.Interface.InsigniaService;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/insignias")
@@ -21,7 +22,7 @@ public class InsigniaController {
     @GetMapping("/{donanteId}")
     public List<InsigniaResponse>
     getByDonanteId(
-            @PathVariable Long donanteId
+            @PathVariable UUID donanteId
     ) {
 
         return insigniaService

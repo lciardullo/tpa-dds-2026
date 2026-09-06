@@ -30,6 +30,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 public class DonanteServiceImpl implements DonanteService {
@@ -124,7 +125,7 @@ public class DonanteServiceImpl implements DonanteService {
     }
 
     @Override
-    public void sincronizarPerfil(Long donanteId, String nombre, TipoDonante tipoDonante, MedioContacto medioPreferido) {
+    public void sincronizarPerfil(UUID donanteId, String nombre, TipoDonante tipoDonante, MedioContacto medioPreferido) {
         Donante perfil = repository.findByDonanteId(donanteId).orElse(this.crearPerfilVacio());
 
         perfil.setDonanteId(donanteId);
@@ -194,8 +195,8 @@ public class DonanteServiceImpl implements DonanteService {
         );
     }
 
-    private Long obtenerIdExterno(Donante donante) {
-        return donante.getDonanteId() != null ? donante.getDonanteId() : donante.getId();
+    private UUID obtenerIdExterno(Donante donante) {
+        return donante.getDonanteId();
     }
 
     private DonanteIncentivoEvent toEvent(Donante donante, String tipo) {
@@ -237,5 +238,4 @@ public class DonanteServiceImpl implements DonanteService {
         return nuevo;
     }
 }
-
 

@@ -8,6 +8,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -28,7 +29,7 @@ public class DonacionProcesada {
     private Donante donante;
 
     @Column(name = "donante_id_externo", nullable = false)
-    private Long donanteId;
+    private UUID donanteId;
 
     @Column(name = "organizacion_id_externa")
     private Long organizacionId;

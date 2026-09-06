@@ -16,6 +16,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -30,7 +31,7 @@ public class Donante {
     private Long id;
 
     @Column(name = "donante_id", unique = true, nullable = false)
-    private Long donanteId;
+    private UUID donanteId;
 
     @Enumerated(value=EnumType.STRING)
     @Column(name = "tipo_donante", nullable = false)
