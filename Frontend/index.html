@@ -4,15 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Iniciar sesión · DonaTrack</title>
-<meta name="description" content="Acceso a DonaTrack para personas donantes, entidades beneficiarias y administración.">
+<meta name="description" content="Acceso a DonaTrack para personas donantes y entidades beneficiarias.">
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Saltar al contenido</a>
 
 <div class="auth-shell">
-
-  <!-- Panel de marca -->
   <section class="auth-brand" aria-label="Presentación de DonaTrack">
     <div class="auth-brand-top">
       <div class="brand-mark"><span class="dot" aria-hidden="true"></span> DonaTrack</div>
@@ -24,55 +22,38 @@
       <div class="route-stepper">
         <div class="stop is-done">
           <div class="stop-track"><div class="stop-node">01</div><div class="stop-line"></div></div>
-          <div class="stop-body">
-            <h4 >Depósito</h4>
-            <p class="stop-meta" >La donación queda registrada y a la espera de asignación.</p>
-          </div>
+          <div class="stop-body"><h4>Depósito</h4><p class="stop-meta">La donación queda registrada y a la espera de asignación.</p></div>
         </div>
         <div class="stop is-current">
           <div class="stop-track"><div class="stop-node">02</div><div class="stop-line"></div></div>
-          <div class="stop-body">
-            <h4 >En tránsito</h4>
-            <p class="stop-meta" >Un camión de la flota la traslada. Se puede seguir en el mapa en vivo.</p>
-          </div>
+          <div class="stop-body"><h4>En tránsito</h4><p class="stop-meta">Un camión de la flota la traslada. Se puede seguir en el mapa en vivo.</p></div>
         </div>
         <div class="stop">
           <div class="stop-track"><div class="stop-node">03</div></div>
-          <div class="stop-body">
-            <h4 >Entregada</h4>
-            <p class="stop-meta" >La entidad confirma la recepción y carga fotos como respaldo.</p>
-          </div>
+          <div class="stop-body"><h4>Entregada</h4><p class="stop-meta">La entidad confirma la recepción y carga fotos como respaldo.</p></div>
         </div>
       </div>
     </div>
 
     <div class="auth-foot">
-      Iniciativa de la Subsecretaría de Asuntos Estudiantiles · <a href="placeholder.html">Información legal y de privacidad</a>
+      Iniciativa de la Subsecretaría de Asuntos Estudiantiles · <a href="#">Información legal y de privacidad</a>
     </div>
   </section>
 
-  <!-- Panel de formulario -->
   <main id="main-content" class="auth-panel">
     <div class="auth-form-card">
       <p class="eyebrow">Acceso a la plataforma</p>
-      <h1 class="mb-5">Iniciá sesión</h1>
+      <h1 style="margin-bottom: var(--sp-5)">Iniciá sesión</h1>
 
-      <div class="toggle-stack" role="radiogroup" aria-label="Tipo de cuenta">
+      <div class="toggle-stack" role="radiogroup" aria-label="Tipo de cuenta" style="margin-bottom: var(--sp-5)">
         <input type="radio" name="rol" id="rol-donante" checked>
         <label class="toggle-option" for="rol-donante">Persona donante</label>
 
         <input type="radio" name="rol" id="rol-beneficiaria">
         <label class="toggle-option" for="rol-beneficiaria">Entidad beneficiaria</label>
-
-        <input type="radio" name="rol" id="rol-admin">
-        <label class="toggle-option" for="rol-admin">Administración</label>
       </div>
 
-      <p class="role-hint hint-donante">Accedé para ver el estado de tus donaciones, seguir las entregas en el mapa y consultar tus misiones e insignias.</p>
-      <p class="role-hint hint-beneficiaria">Accedé para revisar las donaciones asignadas a tu organización y confirmar la recepción de las entregas.</p>
-      <p class="role-hint hint-admin">Accedé al panel de administración para gestionar el depósito, la flota de camiones y la planificación de rutas.</p>
-
-      <form id="form-login" class="mt-5">
+      <form id="form-login">
         <div class="field">
           <label for="email">Correo electrónico</label>
           <div class="input-with-icon">
@@ -87,26 +68,22 @@
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
             <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required minlength="8">
           </div>
-          <p class="hint">Mínimo 8 caracteres.</p>
         </div>
 
         <div class="auth-links">
           <label class="checkbox-row"><input type="checkbox" id="remember"> <span>Recordarme</span></label>
-          <a href="placeholder.html">¿Olvidaste tu contraseña?</a>
+          <a href="#">¿Olvidaste tu contraseña?</a>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-block mt-6">
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top: var(--sp-6)">
           Iniciar sesión
         </button>
       </form>
 
       <div class="divider-or">o</div>
 
-      <p class="text-center text-sm">
-        ¿No tenés cuenta todavía? <a href="placeholder.html">Registrate como donante o entidad beneficiaria</a>
-      </p>
-      <p class="text-center text-xs mt-2">
-        <a href="placeholder.html">Ver donaciones entregadas sin iniciar sesión →</a>
+      <p style="text-align:center; font-size:0.9rem;">
+        ¿No tenés cuenta todavía? <a href="registro.html">Registrate acá</a>
       </p>
     </div>
   </main>

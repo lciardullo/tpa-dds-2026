@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi ruta de hoy · DonaTrack Chofer</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+
+<body>
+  <a class="skip-link" href="#main-content">Saltar al contenido</a>
+
+  <div class="driver-shell">
+    <header class="driver-topbar">
+      <div style="display:flex; align-items:center; justify-content:space-between">
+        <a href="dashboard.html" class="btn btn-icon tap-target" style="color:#fff; background:rgba(255,255,255,0.1)"
+          aria-label="Volver al panel de administración">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 12H5M11 18l-6-6 6-6" />
+          </svg>
+        </a>
+        <span class="chip" style="background:rgba(255,255,255,0.12); color:#fff" id="ruta-estado-flag"
+          data-status-flag>Lista para salir</span>
+      </div>
+      <p class="eyebrow" style="margin-top:var(--sp-4)">App del chofer</p>
+      <h1 style="color:#fff; margin-bottom:2px">Hola, Rubén</h1>
+      <p style="color:#CBDDFC; margin:0">Camión <span class="mono">AB 123 CD</span> · 5 paradas hoy</p>
+      <div class="driver-stat-row">
+        <div class="driver-stat">
+          <div class="num" style="color:#fff">5</div>
+          <div class="lbl">Paradas</div>
+        </div>
+        <div class="driver-stat">
+          <div class="num" style="color:#fff">0</div>
+          <div class="lbl">Entregadas</div>
+        </div>
+        <div class="driver-stat">
+          <div class="num" style="color:#fff">08:40</div>
+          <div class="lbl">Salida estimada</div>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="driver-main">
+      <button class="btn btn-primary btn-block" id="btn-iniciar-ruta" style="margin-bottom:var(--sp-5)">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m5 3 14 9-14 9V3Z" />
+        </svg>
+        Iniciar ruta
+      </button>
+
+      <h2 style="font-size:1rem; margin-bottom:var(--sp-4)">Paradas de hoy</h2>
+
+      <div class="route-stepper" id="ruta-stops">
+        <div class="stop" data-stop-id="1">
+          <div class="stop-track">
+            <div class="stop-node">1</div>
+            <div class="stop-line"></div>
+          </div>
+          <div class="stop-body">
+            <h4>Comedor Escobar Sonrisas</h4>
+            <p class="stop-meta">Av. Escobar 1420 · 100 paquetes de fideos</p>
+            <span class="chip chip-route">Lista para entregar</span>
+            <div class="stop-actions">
+              <button class="btn btn-primary btn-sm" data-mark-delivered>Marcar como entregada</button>
+              <button class="btn btn-secondary btn-sm" data-mark-failed>No se pudo entregar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stop" data-stop-id="2">
+          <div class="stop-track">
+            <div class="stop-node">2</div>
+            <div class="stop-line"></div>
+          </div>
+          <div class="stop-body">
+            <h4>Hospital Gandulfo</h4>
+            <p class="stop-meta">Almirante Brown 240 · 12 frazadas</p>
+            <span class="chip chip-route">Lista para entregar</span>
+            <div class="stop-actions">
+              <button class="btn btn-primary btn-sm" data-mark-delivered>Marcar como entregada</button>
+              <button class="btn btn-secondary btn-sm" data-mark-failed>No se pudo entregar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stop" data-stop-id="3">
+          <div class="stop-track">
+            <div class="stop-node">3</div>
+            <div class="stop-line"></div>
+          </div>
+          <div class="stop-body">
+            <h4>Hogar de Niños Esperanza</h4>
+            <p class="stop-meta">Rivadavia 3310 · 30 prendas de abrigo</p>
+            <span class="chip chip-route">Lista para entregar</span>
+            <div class="stop-actions">
+              <button class="btn btn-primary btn-sm" data-mark-delivered>Marcar como entregada</button>
+              <button class="btn btn-secondary btn-sm" data-mark-failed>No se pudo entregar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stop" data-stop-id="4">
+          <div class="stop-track">
+            <div class="stop-node">4</div>
+            <div class="stop-line"></div>
+          </div>
+          <div class="stop-body">
+            <h4>Escuela Rural N°10</h4>
+            <p class="stop-meta">Camino Real Km 34 · 10 sillas</p>
+            <span class="chip chip-route">Lista para entregar</span>
+            <div class="stop-actions">
+              <button class="btn btn-primary btn-sm" data-mark-delivered>Marcar como entregada</button>
+              <button class="btn btn-secondary btn-sm" data-mark-failed>No se pudo entregar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stop" data-stop-id="5">
+          <div class="stop-track">
+            <div class="stop-node">5</div>
+          </div>
+          <div class="stop-body">
+            <h4>Escuela Rural N°10</h4>
+            <p class="stop-meta">Camino Real Km 34 · 8 bancos</p>
+            <span class="chip chip-route">Lista para entregar</span>
+            <div class="stop-actions">
+              <button class="btn btn-primary btn-sm" data-mark-delivered>Marcar como entregada</button>
+              <button class="btn btn-secondary btn-sm" data-mark-failed>No se pudo entregar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="hint" style="margin-top:var(--sp-5)">Al iniciar la ruta, se notifica automáticamente a las entidades y a
+        las personas donantes con un enlace al mapa en vivo.</p>
+    </main>
+  </div>
+
+  <!-- Modal: justificación de entrega fallida -->
+  <div class="modal-overlay" id="modal-justificacion">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-just-title">
+      <div class="modal-header">
+        <h2 id="modal-just-title">¿Por qué no se pudo entregar?</h2>
+        <button class="modal-close tap-target" data-close-modal aria-label="Cerrar">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="form-justificacion">
+        <div class="field">
+          <label for="justificacion">Contanos qué pasó</label>
+          <textarea id="justificacion" placeholder='Por ejemplo: "Tocamos timbre pero nadie respondió"'
+            required></textarea>
+          <p class="hint">La donación vuelve al depósito y queda disponible para reprogramarse.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn btn-danger">Registrar entrega fallida</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+
+</html>

@@ -506,56 +506,105 @@ td.mono { font-family: var(--font-mono); font-size: 0.85rem; }
 .mt-6 { margin-top: var(--sp-6); }
 
 /* ==========================================================================
-   Utilidades inyectadas (Migración de estilos inline)
+   Barra de progreso (necesidades materiales, misiones)
    ========================================================================== */
-.d-flex { display: flex; }
-.flex-1 { flex: 1; min-width: 0; }
-.align-center { align-items: center; }
-.align-start { align-items: flex-start; }
-.justify-between { justify-content: space-between; }
-.flex-wrap { flex-wrap: wrap; }
-.gap-3 { gap: var(--sp-3); }
+.progress-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-2); font-size: 0.85rem; font-weight: 600; }
+.progress-row .value { color: var(--mist); font-weight: 500; }
+.progress-track { height: 10px; border-radius: var(--radius-pill); background: var(--surface-2); overflow: hidden; }
+.progress-fill { height: 100%; border-radius: var(--radius-pill); background: var(--route); transition: width .3s ease; }
+.progress-fill.cargo { background: var(--cargo); }
+.progress-fill.alert { background: var(--alert); }
 
-.pos-static { position: static; }
-.w-100 { width: 100%; }
-.max-w-420 { max-width: 420px; }
-.max-w-640 { max-width: 640px; }
-.max-w-1400 { max-width: 1400px; }
-.icon-sm { width: 16px; height: 16px; }
+/* ==========================================================================
+   Categoría de donante (Colaborador / Sostenedor / Transformador)
+   ========================================================================== */
+.category-badge {
+  display: inline-flex; align-items: center; gap: var(--sp-2); font-family: var(--font-display);
+  font-weight: 700; font-size: 0.85rem; padding: 7px 16px; border-radius: var(--radius-pill);
+  background: var(--cargo-tint); color: var(--cargo-dark); border: 1.5px solid #D8D2FA;
+}
+.category-badge .icon { width: 16px; height: 16px; }
+.category-track { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-4) 0; }
+.category-step { flex: 1; text-align: center; padding: var(--sp-3) var(--sp-2); border-radius: var(--radius-md); font-size: 0.8rem; font-weight: 700; background: var(--surface-2); color: var(--mist); border: 1.5px solid var(--line); }
+.category-step.is-current { background: var(--cargo); color: #fff; border-color: var(--cargo); }
+.category-step.is-done { background: var(--route-tint); color: var(--route-dark); border-color: var(--route-tint); }
 
-.m-0 { margin: 0; }
-.mb-1 { margin-bottom: 4px; }
-.mb-2 { margin-bottom: var(--sp-2); }
-.mb-3 { margin-bottom: var(--sp-3); }
-.mb-5 { margin-bottom: var(--sp-5); }
-.mt-2 { margin-top: var(--sp-2); }
-.mt-3 { margin-top: var(--sp-3); }
-.mt-5 { margin-top: var(--sp-5); }
-.mt-neg-2 { margin-top: -8px; }
-.py-9 { padding-top: var(--sp-9); padding-bottom: var(--sp-9); }
-.px-4 { padding-left: var(--sp-4); padding-right: var(--sp-4); }
+/* ==========================================================================
+   Misiones e insignias
+   ========================================================================== */
+.mission-card { display: flex; gap: var(--sp-4); align-items: flex-start; padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+.mission-card.is-locked { opacity: 0.55; }
+.mission-icon {
+  width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--route-tint); color: var(--route-dark);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.mission-card.is-locked .mission-icon { background: var(--surface-2); color: var(--mist-2); }
+.mission-card.is-done .mission-icon { background: var(--route); color: #fff; }
+.mission-body { flex: 1; min-width: 0; }
+.mission-body h4 { margin-bottom: 2px; }
 
-.fw-bold { font-weight: 700; }
-.text-center { text-align: center; }
-.text-sm { font-size: 0.9rem; }
-.text-xs { font-size: 0.85rem; }
-.text-white { color: #fff; }
+.badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: var(--sp-4); }
+.badge-item { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); text-align: center; }
+.badge-icon {
+  width: 60px; height: 60px; border-radius: 50%; background: var(--cargo-tint); color: var(--cargo-dark);
+  display: flex; align-items: center; justify-content: center; border: 2px solid #E3DEFC;
+}
+.badge-icon.is-locked { background: var(--surface-2); color: var(--mist-2); border-color: var(--line); }
+.badge-item .label { font-size: 0.75rem; font-weight: 600; color: var(--mist); }
 
-.bg-cargo { background: var(--cargo); }
-.bg-route { background: var(--route); }
-.bg-ink { background: var(--ink); }
-.border-none { border: none; }
+/* ==========================================================================
+   Gráfico de barras simple (evolución de donaciones)
+   ========================================================================== */
+.bar-chart { display: flex; align-items: flex-end; gap: var(--sp-3); height: 160px; padding-top: var(--sp-4); }
+.bar-chart .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: var(--sp-2); }
+.bar-chart .bar { width: 100%; max-width: 36px; border-radius: 6px 6px 0 0; background: var(--route); }
+.bar-chart .bar.is-peak { background: var(--cargo); }
+.bar-chart .bar-label { font-size: 0.72rem; color: var(--mist); font-weight: 600; }
 
-/* Clases específicas extraídas */
-.map-preview-link { display: block; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--line); }
-.map-preview-img { display: block; width: 100%; background: #E9F0FB; }
-.banner-route { background: var(--route-tint); color: var(--route-dark); border-color: #BFD3F5; }
-.mx-auto { margin-left: auto; margin-right: auto; }
-.btn-translucent { color: #fff; background: rgba(255,255,255,0.1); }
-.chip-translucent { background: rgba(255,255,255,0.12); color: #fff; }
-.text-light { color: #CBDDFC; }
-.text-base { font-size: 1rem; }
-.mb-4 { margin-bottom: var(--sp-4); }
-.pt-6 { padding-top: var(--sp-6); }
-.pb-9 { padding-bottom: var(--sp-9); }
-.text-ink { color: var(--ink); }
+/* ==========================================================================
+   Notificaciones
+   ========================================================================== */
+.notif-item { display: flex; gap: var(--sp-3); padding: var(--sp-4); border-bottom: 1px solid var(--line); }
+.notif-item:last-child { border-bottom: none; }
+.notif-item.is-unread { background: var(--route-tint); border-radius: var(--radius-md); }
+.notif-icon { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--surface-2); color: var(--mist); }
+.notif-icon.route { background: var(--route-tint); color: var(--route-dark); }
+.notif-icon.cargo { background: var(--cargo-tint); color: var(--cargo-dark); }
+.notif-icon.alert { background: var(--alert-tint); color: var(--alert-dark); }
+.notif-body { flex: 1; min-width: 0; }
+.notif-time { font-size: 0.75rem; color: var(--mist-2); white-space: nowrap; }
+
+/* ==========================================================================
+   Necesidad material (entidad beneficiaria)
+   ========================================================================== */
+.necesidad-card { border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--sp-5); background: var(--surface); }
+.necesidad-card .card-header { margin-bottom: var(--sp-3); }
+
+/* Bell / notificación con contador */
+.bell-wrap { position: relative; }
+.bell-dot { position: absolute; top: 6px; right: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--alert); border: 2px solid var(--surface); }
+
+/* ==========================================================================
+   Selección de entidad beneficiaria (algoritmos de asignación)
+   ========================================================================== */
+.candidate-row {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4); border: 1.5px solid var(--line); border-radius: var(--radius-md);
+  margin-bottom: var(--sp-2); background: var(--surface);
+}
+.candidate-row.is-match { border-color: var(--route); background: var(--route-tint); }
+.candidate-rank { font-family: var(--font-mono); font-weight: 700; color: var(--mist); width: 28px; flex-shrink: 0; }
+.candidate-name { flex: 1; font-weight: 600; }
+.match-badge { font-size: 0.72rem; font-weight: 700; color: var(--route-dark); background: var(--surface); padding: 2px 9px; border-radius: var(--radius-pill); border: 1px solid var(--route); }
+
+/* ==========================================================================
+   Línea de bien dentro de una donación (registrar donación)
+   ========================================================================== */
+.line-item { border: 1.5px solid var(--line); border-radius: var(--radius-lg); padding: var(--sp-4); position: relative; background: var(--surface-2); }
+.line-item .remove-line { position: absolute; top: var(--sp-3); right: var(--sp-3); }
+
+/* Zona de carga de archivos (CSV) reutiliza .uploader; icono de archivo */
+.file-chip {
+  display: inline-flex; align-items: center; gap: var(--sp-2); background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: var(--radius-md); padding: var(--sp-2) var(--sp-4); font-size: 0.88rem; font-weight: 600;
+}

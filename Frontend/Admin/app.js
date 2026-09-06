@@ -285,6 +285,148 @@
     });
   }
 
+  /* ---------- Registrar donante (admin): alternar Persona Física / Jurídica ---------- */
+  const regTipoFisica = document.querySelector('#reg-tipo-fisica');
+  const regTipoJuridica = document.querySelector('#reg-tipo-juridica');
+  const camposFisica = document.querySelector('#campos-fisica');
+  const camposJuridica = document.querySelector('#campos-juridica');
+  function actualizarTipoPersona() {
+    if (!regTipoFisica || !camposFisica || !camposJuridica) return;
+    const esFisica = regTipoFisica.checked;
+    camposFisica.hidden = !esFisica;
+    camposJuridica.hidden = esFisica;
+  }
+  if (regTipoFisica && regTipoJuridica) {
+    regTipoFisica.addEventListener('change', actualizarTipoPersona);
+    regTipoJuridica.addEventListener('change', actualizarTipoPersona);
+    actualizarTipoPersona();
+  }
+  const donanteForm = document.querySelector('#form-registrar-donante');
+  if (donanteForm) {
+    donanteForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const btn = donanteForm.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Guardando…';
+      setTimeout(() => { window.location.href = 'donaciones.html'; }, 900);
+    });
+  }
+
+  /* ---------- Registrar donación: agregar/quitar bienes dinámicamente ---------- */
+  let bienCounter = 1;
+  const bienesContainer = document.querySelector('#bienes-container');
+  const btnAgregarBien = document.querySelector('#btn-agregar-bien');
+  if (btnAgregarBien && bienesContainer) {
+    btnAgregarBien.addEventListener('click', () => {
+      bienCounter += 1;
+      const original = bienesContainer.querySelector('.line-item');
+      const clone = original.cloneNode(true);
+      clone.querySelectorAll('input, select, textarea').forEach((el) => {
+        if (el.type === 'checkbox' || el.type === 'radio') { el.checked = false; }
+        else { el.value = ''; }
+        if (el.id) el.id = el.id + '-' + bienCounter;
+      });
+      clone.querySelectorAll('label[for]').forEach((lab) => {
+        lab.setAttribute('for', lab.getAttribute('for') + '-' + bienCounter);
+      });
+      const heading = clone.querySelector('.line-item-title');
+      if (heading) heading.textContent = 'Bien #' + bienCounter;
+      bienesContainer.appendChild(clone);
+    });
+    bienesContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('.remove-line');
+      if (btn && bienesContainer.querySelectorAll('.line-item').length > 1) {
+        btn.closest('.line-item').remove();
+      } else if (btn) {
+        window.showToast('La donación necesita al menos un bien.', 'caution');
+      }
+    });
+  }
+  const donacionForm = document.querySelector('#form-registrar-donacion');
+  if (donacionForm) {
+    donacionForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const btn = donacionForm.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Registrando…';
+      setTimeout(() => { window.location.href = 'donaciones.html'; }, 900);
+    });
+  }
+
+  /* ---------- Importar CSV de donantes ---------- */
+  const csvInput = document.querySelector('#csv-input');
+  const csvUploader = document.querySelector('#csv-uploader');
+  const csvFileChip = document.querySelector('#csv-file-chip');
+  const btnProcesarCsv = document.querySelector('#btn-procesar-csv');
+  if (csvUploader && csvInput) {
+    csvUploader.addEventListener('click', () => csvInput.click());
+    csvInput.addEventListener('change', () => {
+      const file = csvInput.files && csvInput.files[0];
+      if (file && csvFileChip) {
+        csvFileChip.hidden = false;
+        csvFileChip.querySelector('.file-name').textContent = file.name;
+        if (btnProcesarCsv) btnProcesarCsv.disabled = false;
+      }
+    });
+  }
+  if (btnProcesarCsv) {
+    btnProcesarCsv.addEventListener('click', () => {
+      btnProcesarCsv.disabled = true;
+      btnProcesarCsv.innerHTML = '<span class="spinner" aria-hidden="true"></span> Procesando 20.412 filas en lotes…';
+      const skeleton = document.querySelector('#csv-resultado-skeleton');
+      const resultado = document.querySelector('#csv-resultado');
+      if (skeleton) skeleton.hidden = false;
+      setTimeout(() => {
+        if (skeleton) skeleton.hidden = true;
+        if (resultado) resultado.hidden = false;
+        window.showToast('Importación completa: 18.940 creados, 1.402 actualizados, 70 con errores.');
+      }, 2200);
+    });
+  }
+
+  /* ---------- Asignar entidad beneficiaria final (algoritmos de selección) ---------- */
+  document.querySelectorAll('[data-open-modal="modal-asignar"]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const contexto = document.querySelector('#asignar-contexto');
+      if (contexto && btn.dataset.bien) {
+        contexto.textContent = btn.dataset.bien + ' · donado por ' + btn.dataset.donante;
+      }
+      const confirmBtn = document.querySelector('#btn-confirmar-asignacion');
+      if (confirmBtn) { confirmBtn.disabled = true; delete confirmBtn.dataset.entidad; }
+      document.querySelectorAll('.candidate-row').forEach((r) => { r.style.outline = 'none'; });
+    });
+  });
+  document.querySelectorAll('.candidate-row').forEach((row) => {
+    row.addEventListener('click', () => {
+      document.querySelectorAll('.candidate-row').forEach((r) => r.classList.remove('is-selected'));
+      row.style.outline = '2.5px solid var(--cargo)';
+      document.querySelectorAll('.candidate-row').forEach((r) => { if (r !== row) r.style.outline = 'none'; });
+      const confirmBtn = document.querySelector('#btn-confirmar-asignacion');
+      if (confirmBtn) {
+        confirmBtn.disabled = false;
+        confirmBtn.dataset.entidad = row.querySelector('.candidate-name').textContent;
+      }
+    });
+  });
+  const confirmAsignacionBtn = document.querySelector('#btn-confirmar-asignacion');
+  if (confirmAsignacionBtn) {
+    confirmAsignacionBtn.addEventListener('click', () => {
+      const modal = document.querySelector('#modal-asignar');
+      if (modal) modal.classList.remove('is-open');
+      window.showToast('Donación asignada a ' + (confirmAsignacionBtn.dataset.entidad || 'la entidad seleccionada') + '.');
+    });
+  }
+
+  /* ---------- Marcar donación como vencida ---------- */
+  document.querySelectorAll('[data-marcar-vencida]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const row = btn.closest('tr');
+      const chip = row.querySelector('.chip');
+      if (chip) { chip.textContent = 'Vencida'; chip.className = 'chip chip-alert'; }
+      window.showToast('La donación se marcó como vencida.', 'caution');
+    });
+  });
+
   /* ---------- Login demo ---------- */
   const loginForm = document.querySelector('#form-login');
   if (loginForm) {

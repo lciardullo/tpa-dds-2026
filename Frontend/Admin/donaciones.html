@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de donaciones · DonaTrack Administración</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+
+<body>
+  <a class="skip-link" href="#main-content">Saltar al contenido</a>
+  <div class="overlay-scrim"></div>
+
+  <div class="app-shell">
+    <nav class="sidebar" aria-label="Navegación principal">
+      <div class="sidebar-brand"><span class="dot" aria-hidden="true"></span> DonaTrack</div>
+      <div class="sidebar-nav">
+        <ul>
+          <li><a class="sidebar-link" href="dashboard.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="9" rx="1.5" />
+                <rect x="14" y="3" width="7" height="5" rx="1.5" />
+                <rect x="14" y="12" width="7" height="9" rx="1.5" />
+                <rect x="3" y="16" width="7" height="5" rx="1.5" />
+              </svg>
+              Panel general</a></li>
+        </ul>
+        <div class="sidebar-section">Depósito y donaciones</div>
+        <ul>
+          <li><a class="sidebar-link" href="donaciones.html" aria-current="page">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 7H9l-2-2H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Z" />
+              </svg>
+              Gestión de donaciones</a></li>
+          <li><a class="sidebar-link" href="donantes-registrar.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="9" cy="8" r="4" />
+                <path d="M2 21c0-4 3-7 7-7s7 3 7 7" />
+                <path d="M19 8v6M22 11h-6" />
+              </svg>
+              Registrar donante</a></li>
+          <li><a class="sidebar-link" href="importar-csv.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+              </svg>
+              Importar CSV</a></li>
+        </ul>
+        <div class="sidebar-section">Logística</div>
+        <ul>
+          <li><a class="sidebar-link" href="camiones.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 8h11v9H2z" />
+                <path d="M13 11h4l4 3v3h-8z" />
+                <circle cx="6.5" cy="19" r="1.8" />
+                <circle cx="16.5" cy="19" r="1.8" />
+              </svg>
+              Camiones</a></li>
+          <li><a class="sidebar-link" href="rutas.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="6" cy="6" r="2.3" />
+                <circle cx="18" cy="18" r="2.3" />
+                <path d="M8 6h6a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4h-6" stroke-dasharray="2.4 2.4" />
+              </svg>
+              Rutas y entregas</a></li>
+          <li><a class="sidebar-link" href="mapa.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 3 3 5.5v15L9 18l6 2.5 6-2.5v-15L15 5.5 9 3Z" />
+                <path d="M9 3v15M15 5.5v15" />
+              </svg>
+              Mapa en vivo</a></li>
+        </ul>
+        <div class="sidebar-section">Incentivos</div>
+        <ul>
+          <li><a class="sidebar-link" href="ranking.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m12 2 2.6 6.6L22 9l-5.4 4.6L18 21l-6-3.8L6 21l1.4-7.4L2 9l7.4-.4L12 2Z" />
+              </svg>
+              Ranking de donantes</a></li>
+        </ul>
+        <div class="sidebar-section">Vistas de campo</div>
+        <ul>
+          <li><a class="sidebar-link" href="chofer.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.2" />
+                <path d="M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5" />
+              </svg>
+              App del chofer</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-foot">Sesión: Administración<br>Depósito Sede Medrano</div>
+    </nav>
+
+    <div style="flex:1; min-width:0;">
+      <header class="topbar">
+        <div style="display:flex; align-items:center; gap:var(--sp-3)">
+          <button class="btn btn-icon btn-secondary menu-toggle tap-target" aria-label="Abrir menú de navegación"
+            aria-expanded="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18M3 12h18M3 18h18" />
+            </svg>
+          </button>
+          <div>
+            <p class="topbar-eyebrow">Depósito y donaciones</p>
+            <p class="topbar-title">Gestión de donaciones</p>
+          </div>
+        </div>
+        <div class="topbar-user">
+          <div class="avatar" aria-hidden="true">MP</div>
+        </div>
+      </header>
+
+      <main id="main-content" class="main">
+        <div class="main-header">
+          <div class="title-card">
+            <p class="eyebrow">Depósito y donaciones</p>
+            <h1>Gestión de donaciones</h1>
+            <p>Seguimiento de cada donación desde que entra al depósito hasta que se entrega.</p>
+          </div>
+          <div style="display:flex; gap:var(--sp-3); flex-wrap:wrap">
+            <a href="donantes-registrar.html" class="btn btn-secondary">Registrar donante</a>
+            <a href="donaciones-nueva.html" class="btn btn-primary">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              Nueva donación
+            </a>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:var(--sp-5); padding: var(--sp-4)">
+          <div style="display:flex; gap:var(--sp-3); flex-wrap:wrap; align-items:center">
+            <div class="input-with-icon" style="flex:1; min-width:220px">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input type="text" placeholder="Buscar por donante…" aria-label="Buscar por donante">
+            </div>
+            <select aria-label="Filtrar por estado" style="max-width:220px">
+              <option>Todos los estados</option>
+              <option>En depósito</option>
+              <option>Asignación realizada</option>
+              <option>Lista para entregar</option>
+              <option>En traslado</option>
+              <option>Entregada</option>
+              <option>Entrega fallida</option>
+              <option>Vencida</option>
+            </select>
+            <button class="btn btn-secondary">Buscar</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Donante</th>
+                <th>Categoría</th>
+                <th>Subcategoría</th>
+                <th>Cantidad</th>
+                <th>Vencimiento</th>
+                <th>Entidad beneficiaria</th>
+                <th>Estado</th>
+                <th class="sr-only">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Ana Pérez</td>
+                <td>Vestimenta</td>
+                <td>Camperas de abrigo</td>
+                <td>30 u.</td>
+                <td>No aplica</td>
+                <td>Hogar de Niños Esperanza</td>
+                <td><span class="chip chip-cargo">En traslado</span></td>
+                <td class="row-actions"><button class="btn btn-secondary btn-sm">Ver</button></td>
+              </tr>
+              <tr>
+                <td>Molinos del Sur</td>
+                <td>Alimentos</td>
+                <td>Fideos secos</td>
+                <td>100 paquetes</td>
+                <td>01/01/2027</td>
+                <td>—</td>
+                <td><span class="chip chip-route">En depósito</span></td>
+                <td class="row-actions">
+                  <button class="btn btn-primary btn-sm" data-open-modal="modal-asignar" data-donante="Molinos del Sur"
+                    data-bien="100 paquetes de fideos secos">Asignar</button>
+                </td>
+              </tr>
+              <tr>
+                <td>Arcos Plateados S.A.</td>
+                <td>Mobiliario</td>
+                <td>Sillas</td>
+                <td>6 u.</td>
+                <td>No aplica</td>
+                <td>—</td>
+                <td><span class="chip chip-route">En depósito</span></td>
+                <td class="row-actions">
+                  <button class="btn btn-primary btn-sm" data-open-modal="modal-asignar"
+                    data-donante="Arcos Plateados S.A." data-bien="6 sillas">Asignar</button>
+                </td>
+              </tr>
+              <tr>
+                <td>Joaquín Vargas</td>
+                <td>Mobiliario</td>
+                <td>Sillas</td>
+                <td>10 u.</td>
+                <td>No aplica</td>
+                <td>Escuela Rural N°10</td>
+                <td><span class="chip chip-route">Lista para entregar</span></td>
+                <td class="row-actions"><button class="btn btn-secondary btn-sm">Ver</button></td>
+              </tr>
+              <tr>
+                <td>Benjamín Castro</td>
+                <td>Mobiliario</td>
+                <td>Sillas</td>
+                <td>6 u.</td>
+                <td>No aplica</td>
+                <td>Escuela Rural N°10</td>
+                <td><span class="chip chip-neutral">Entregada</span></td>
+                <td class="row-actions"><button class="btn btn-secondary btn-sm">Ver</button></td>
+              </tr>
+              <tr>
+                <td>Sofía García</td>
+                <td>Alimentos</td>
+                <td>Latas de tomate</td>
+                <td>12 u.</td>
+                <td>01/04/2026</td>
+                <td>—</td>
+                <td><span class="chip chip-alert">Vencida</span></td>
+                <td class="row-actions"><button class="btn btn-secondary btn-sm">Ver</button></td>
+              </tr>
+              <tr>
+                <td>Mate &amp; Co S.R.L.</td>
+                <td>Mobiliario</td>
+                <td>Juguetes</td>
+                <td>1 lote</td>
+                <td>No aplica</td>
+                <td>Hogar de Niños Esperanza</td>
+                <td><span class="chip chip-route">Asignación realizada</span></td>
+                <td class="row-actions"><button class="btn btn-secondary btn-sm">Ver</button></td>
+              </tr>
+              <tr>
+                <td>Nordelta Trading Asociación Civil</td>
+                <td>Mobiliario</td>
+                <td>Sillas</td>
+                <td>30 u.</td>
+                <td>No aplica</td>
+                <td>Escuela Rural N°10</td>
+                <td><span class="chip chip-alert">Entrega fallida</span></td>
+                <td class="row-actions">
+                  <button class="btn btn-secondary btn-sm" data-marcar-vencida
+                    data-tooltip="Esta acción es para bienes perecederos vencidos">Marcar vencida</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: seleccionar entidad beneficiaria final -->
+  <div class="modal-overlay" id="modal-asignar">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-asignar-title" style="max-width:640px">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-asignar-title" style="margin-bottom:2px">Asignar entidad beneficiaria</h2>
+          <p class="text-mist" id="asignar-contexto" style="margin:0">100 paquetes de fideos secos · donado por Molinos
+            del Sur</p>
+        </div>
+        <button class="modal-close tap-target" data-close-modal aria-label="Cerrar">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="hint">Resultado de los algoritmos de selección. Elegí la entidad que debe recibir esta donación.</p>
+
+      <h4 style="margin-bottom:var(--sp-2)">Algoritmo de Compatibilidad Semántica</h4>
+      <div class="stack" style="gap:0; margin-bottom:var(--sp-5)">
+        <div class="candidate-row is-match">
+          <span class="candidate-rank">#1</span>
+          <span class="candidate-name">Comedor Escobar Sonrisas</span>
+          <span class="match-badge">Coincide en ambos algoritmos</span>
+        </div>
+        <div class="candidate-row">
+          <span class="candidate-rank">#2</span>
+          <span class="candidate-name">Merendero San Cayetano</span>
+        </div>
+        <div class="candidate-row">
+          <span class="candidate-rank">#3</span>
+          <span class="candidate-name">Centro Comunitario Los Álamos</span>
+        </div>
+      </div>
+
+      <h4 style="margin-bottom:var(--sp-2)">Algoritmo de Prioridad a sub-atendidos</h4>
+      <div class="stack" style="gap:0; margin-bottom:var(--sp-5)">
+        <div class="candidate-row is-match">
+          <span class="candidate-rank">#1</span>
+          <span class="candidate-name">Comedor Escobar Sonrisas</span>
+          <span class="match-badge">Coincide en ambos algoritmos</span>
+        </div>
+        <div class="candidate-row">
+          <span class="candidate-rank">#2</span>
+          <span class="candidate-name">Escuela Rural N°10</span>
+        </div>
+        <div class="candidate-row">
+          <span class="candidate-rank">#3</span>
+          <span class="candidate-name">Jardín Maternal Pasos Chiquitos</span>
+        </div>
+      </div>
+
+      <p class="hint">Hacé clic en una entidad de cualquiera de las dos listas para seleccionarla.</p>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal>Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btn-confirmar-asignacion" disabled>Confirmar
+          asignación</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+
+</html>

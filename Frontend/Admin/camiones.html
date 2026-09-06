@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Camiones · DonaTrack Administración</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+
+<body>
+  <a class="skip-link" href="#main-content">Saltar al contenido</a>
+  <div class="overlay-scrim"></div>
+
+  <div class="app-shell">
+    <nav class="sidebar" aria-label="Navegación principal">
+      <div class="sidebar-brand"><span class="dot" aria-hidden="true"></span> DonaTrack</div>
+      <div class="sidebar-nav">
+        <ul>
+          <li><a class="sidebar-link" href="dashboard.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="9" rx="1.5" />
+                <rect x="14" y="3" width="7" height="5" rx="1.5" />
+                <rect x="14" y="12" width="7" height="9" rx="1.5" />
+                <rect x="3" y="16" width="7" height="5" rx="1.5" />
+              </svg>
+              Panel general</a></li>
+        </ul>
+
+        <div class="sidebar-section">Depósito y donaciones</div>
+        <ul>
+          <li><a class="sidebar-link" href="donaciones.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 7H9l-2-2H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Z" />
+              </svg>
+              Gestión de donaciones</a></li>
+          <li><a class="sidebar-link" href="donantes-registrar.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="9" cy="8" r="4" />
+                <path d="M2 21c0-4 3-7 7-7s7 3 7 7" />
+                <path d="M19 8v6M22 11h-6" />
+              </svg>
+              Registrar donante</a></li>
+          <li><a class="sidebar-link" href="importar-csv.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+              </svg>
+              Importar CSV</a></li>
+        </ul>
+
+        <div class="sidebar-section">Logística</div>
+        <ul>
+          <li><a class="sidebar-link" href="camiones.html" aria-current="page">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 8h11v9H2z" />
+                <path d="M13 11h4l4 3v3h-8z" />
+                <circle cx="6.5" cy="19" r="1.8" />
+                <circle cx="16.5" cy="19" r="1.8" />
+              </svg>
+              Camiones</a></li>
+          <li><a class="sidebar-link" href="rutas.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="6" cy="6" r="2.3" />
+                <circle cx="18" cy="18" r="2.3" />
+                <path d="M8 6h6a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4h-6" stroke-dasharray="2.4 2.4" />
+              </svg>
+              Rutas y entregas</a></li>
+          <li><a class="sidebar-link" href="mapa.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 3 3 5.5v15L9 18l6 2.5 6-2.5v-15L15 5.5 9 3Z" />
+                <path d="M9 3v15M15 5.5v15" />
+              </svg>
+              Mapa en vivo</a></li>
+        </ul>
+
+        <div class="sidebar-section">Incentivos</div>
+        <ul>
+          <li><a class="sidebar-link" href="ranking.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m12 2 2.6 6.6L22 9l-5.4 4.6L18 21l-6-3.8L6 21l1.4-7.4L2 9l7.4-.4L12 2Z" />
+              </svg>
+              Ranking de donantes</a></li>
+        </ul>
+
+        <div class="sidebar-section">Vistas de campo</div>
+        <ul>
+          <li><a class="sidebar-link" href="chofer.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.2" />
+                <path d="M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5" />
+              </svg>
+              App del chofer</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-foot">Sesión: Administración<br>Depósito Sede Medrano</div>
+    </nav>
+
+    <div style="flex:1; min-width:0;">
+      <header class="topbar">
+        <div style="display:flex; align-items:center; gap:var(--sp-3)">
+          <button class="btn btn-icon btn-secondary menu-toggle tap-target" aria-label="Abrir menú de navegación"
+            aria-expanded="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18M3 12h18M3 18h18" />
+            </svg>
+          </button>
+          <div>
+            <p class="topbar-eyebrow">Logística</p>
+            <p class="topbar-title">Camiones</p>
+          </div>
+        </div>
+        <div class="topbar-user">
+          <div class="avatar" aria-hidden="true">MP</div>
+        </div>
+      </header>
+
+      <main id="main-content" class="main">
+        <div class="main-header">
+          <div class="title-card">
+            <p class="eyebrow">Logística</p>
+            <h1>Flota de camiones</h1>
+            <p>9 camiones registrados · todos pueden transportar cualquier tipo de bien.</p>
+          </div>
+          <button class="btn btn-primary" data-open-modal="modal-camion" data-edit="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Nuevo camión
+          </button>
+        </div>
+
+        <div class="card" style="margin-bottom:var(--sp-5); padding: var(--sp-4)">
+          <div style="display:flex; gap:var(--sp-3); flex-wrap:wrap; align-items:center">
+            <div class="input-with-icon" style="flex:1; min-width:220px">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input type="text" placeholder="Buscar por patente…" aria-label="Buscar camión por patente">
+            </div>
+            <select aria-label="Filtrar por estado" style="max-width:200px">
+              <option>Todos los estados</option>
+              <option>Disponible</option>
+              <option>En ruta</option>
+              <option>En mantenimiento</option>
+            </select>
+            <button class="btn btn-secondary">Buscar</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Patente</th>
+                <th>Volumen (m³)</th>
+                <th>Altura (m)</th>
+                <th>Carga (kg)</th>
+                <th>Chofer</th>
+                <th>Ubicación</th>
+                <th>Estado</th>
+                <th class="sr-only">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">AB 123 CD</td>
+                <td>28</td>
+                <td>2,6</td>
+                <td>3.500</td>
+                <td>Rubén Ibáñez</td>
+                <td>Ruta 1</td>
+                <td>
+                  <select aria-label="Estado de AB 123 CD"
+                    onchange="showToast('Estado de AB 123 CD actualizado a ' + this.value)">
+                    <option selected>En ruta</option>
+                    <option>Disponible</option>
+                    <option>En mantenimiento</option>
+                  </select>
+                </td>
+                <td class="row-actions">
+                  <button class="btn btn-icon btn-secondary tap-target" data-open-modal="modal-camion"
+                    data-tooltip="Editar" aria-label="Editar camión AB 123 CD"><svg class="icon" viewBox="0 0 24 24"
+                      aria-hidden="true">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg></button>
+                  <button class="btn btn-icon btn-secondary tap-target" data-tooltip="Eliminar"
+                    aria-label="Eliminar camión AB 123 CD" data-confirm-delete="Camión AB 123 CD"><svg class="icon"
+                      viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13" />
+                    </svg></button>
+                </td>
+              </tr>
+              <tr>
+                <td class="mono">JO 456 UY</td>
+                <td>22</td>
+                <td>2,4</td>
+                <td>2.800</td>
+                <td>Laura Sosa</td>
+                <td>Ruta 2</td>
+                <td>
+                  <select aria-label="Estado de JO 456 UY"
+                    onchange="showToast('Estado de JO 456 UY actualizado a ' + this.value)">
+                    <option selected>En ruta</option>
+                    <option>Disponible</option>
+                    <option>En mantenimiento</option>
+                  </select>
+                </td>
+                <td class="row-actions">
+                  <button class="btn btn-icon btn-secondary tap-target" data-open-modal="modal-camion"
+                    data-tooltip="Editar" aria-label="Editar camión JO 456 UY"><svg class="icon" viewBox="0 0 24 24"
+                      aria-hidden="true">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg></button>
+                  <button class="btn btn-icon btn-secondary tap-target" data-tooltip="Eliminar"
+                    aria-label="Eliminar camión JO 456 UY" data-confirm-delete="Camión JO 456 UY"><svg class="icon"
+                      viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13" />
+                    </svg></button>
+                </td>
+              </tr>
+              <tr>
+                <td class="mono">PA 789 KL</td>
+                <td>32</td>
+                <td>2,8</td>
+                <td>4.200</td>
+                <td>Diego Ferreyra</td>
+                <td>Ruta 3</td>
+                <td>
+                  <select aria-label="Estado de PA 789 KL"
+                    onchange="showToast('Estado de PA 789 KL actualizado a ' + this.value)">
+                    <option>En ruta</option>
+                    <option selected>Disponible</option>
+                    <option>En mantenimiento</option>
+                  </select>
+                </td>
+                <td class="row-actions">
+                  <button class="btn btn-icon btn-secondary tap-target" data-open-modal="modal-camion"
+                    data-tooltip="Editar" aria-label="Editar camión PA 789 KL"><svg class="icon" viewBox="0 0 24 24"
+                      aria-hidden="true">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg></button>
+                  <button class="btn btn-icon btn-secondary tap-target" data-tooltip="Eliminar"
+                    aria-label="Eliminar camión PA 789 KL" data-confirm-delete="Camión PA 789 KL"><svg class="icon"
+                      viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13" />
+                    </svg></button>
+                </td>
+              </tr>
+              <tr>
+                <td class="mono">ZX 321 QW</td>
+                <td>18</td>
+                <td>2,2</td>
+                <td>2.100</td>
+                <td>Noelia Coria</td>
+                <td>Depósito 1</td>
+                <td>
+                  <select aria-label="Estado de ZX 321 QW"
+                    onchange="showToast('Estado de ZX 321 QW actualizado a ' + this.value)">
+                    <option>En ruta</option>
+                    <option selected>Disponible</option>
+                    <option>En mantenimiento</option>
+                  </select>
+                </td>
+                <td class="row-actions">
+                  <button class="btn btn-icon btn-secondary tap-target" data-open-modal="modal-camion"
+                    data-tooltip="Editar" aria-label="Editar camión ZX 321 QW"><svg class="icon" viewBox="0 0 24 24"
+                      aria-hidden="true">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg></button>
+                  <button class="btn btn-icon btn-secondary tap-target" data-tooltip="Eliminar"
+                    aria-label="Eliminar camión ZX 321 QW" data-confirm-delete="Camión ZX 321 QW"><svg class="icon"
+                      viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13" />
+                    </svg></button>
+                </td>
+              </tr>
+              <tr>
+                <td class="mono">RT 654 MN</td>
+                <td>25</td>
+                <td>2,5</td>
+                <td>3.000</td>
+                <td>Sin asignar</td>
+                <td>Depósito 1</td>
+                <td>
+                  <select aria-label="Estado de RT 654 MN"
+                    onchange="showToast('Estado de RT 654 MN actualizado a ' + this.value)">
+                    <option>En ruta</option>
+                    <option selected>Disponible</option>
+                    <option>En mantenimiento</option>
+                  </select>
+                </td>
+                <td class="row-actions">
+                  <button class="btn btn-icon btn-secondary tap-target" data-open-modal="modal-camion"
+                    data-tooltip="Editar" aria-label="Editar camión RT 654 MN"><svg class="icon" viewBox="0 0 24 24"
+                      aria-hidden="true">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg></button>
+                  <button class="btn btn-icon btn-secondary tap-target" data-tooltip="Eliminar"
+                    aria-label="Eliminar camión RT 654 MN" data-confirm-delete="Camión RT 654 MN"><svg class="icon"
+                      viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13" />
+                    </svg></button>
+                </td>
+              </tr>
+              <tr>
+                <td class="mono">FG 852 XZ</td>
+                <td>30</td>
+                <td>2,7</td>
+                <td>3.900</td>
+                <td>Sin asignar</td>
+                <td>Depósito 1</td>
+                <td>
+                  <select aria-label="Estado de FG 852 XZ"
+                    onchange="showToast('Estado de FG 852 XZ actualizado a ' + this.value)">
+                    <option>En ruta</option>
+                    <option selected>Disponible</option>
+                    <option>En mantenimiento</option>
+                  </select>
+                </td>
+                <td class="row-actions">
+                  <button class="btn btn-icon btn-secondary tap-target" data-open-modal="modal-camion"
+                    data-tooltip="Editar" aria-label="Editar camión FG 852 XZ"><svg class="icon" viewBox="0 0 24 24"
+                      aria-hidden="true">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg></button>
+                  <button class="btn btn-icon btn-secondary tap-target" data-tooltip="Eliminar"
+                    aria-label="Eliminar camión FG 852 XZ" data-confirm-delete="Camión FG 852 XZ"><svg class="icon"
+                      viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13" />
+                    </svg></button>
+                </td>
+              </tr>
+              <tr>
+                <td class="mono">LK 963 BV</td>
+                <td>20</td>
+                <td>2,3</td>
+                <td>2.500</td>
+                <td>Sin asignar</td>
+                <td>Depósito 2</td>
+                <td>
+                  <select aria-label="Estado de LK 963 BV"
+                    onchange="showToast('Estado de LK 963 BV actualizado a ' + this.value)">
+                    <option>En ruta</option>
+                    <option selected>Disponible</option>
+                    <option>En mantenimiento</option>
+                  </select>
+                </td>
+                <td class="row-actions">
+                  <button class="btn btn-icon btn-secondary tap-target" data-open-modal="modal-camion"
+                    data-tooltip="Editar" aria-label="Editar camión LK 963 BV"><svg class="icon" viewBox="0 0 24 24"
+                      aria-hidden="true">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg></button>
+                  <button class="btn btn-icon btn-secondary tap-target" data-tooltip="Eliminar"
+                    aria-label="Eliminar camión LK 963 BV" data-confirm-delete="Camión LK 963 BV"><svg class="icon"
+                      viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13" />
+                    </svg></button>
+                </td>
+              </tr>
+              <tr>
+                <td class="mono">DC 147 WE</td>
+                <td>26</td>
+                <td>2,6</td>
+                <td>3.200</td>
+                <td>Sin asignar</td>
+                <td>Depósito 2</td>
+                <td>
+                  <select aria-label="Estado de DC 147 WE"
+                    onchange="showToast('Estado de DC 147 WE actualizado a ' + this.value)">
+                    <option>En ruta</option>
+                    <option selected>Disponible</option>
+                    <option>En mantenimiento</option>
+                  </select>
+                </td>
+                <td class="row-actions">
+                  <button class="btn btn-icon btn-secondary tap-target" data-open-modal="modal-camion"
+                    data-tooltip="Editar" aria-label="Editar camión DC 147 WE"><svg class="icon" viewBox="0 0 24 24"
+                      aria-hidden="true">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg></button>
+                  <button class="btn btn-icon btn-secondary tap-target" data-tooltip="Eliminar"
+                    aria-label="Eliminar camión DC 147 WE" data-confirm-delete="Camión DC 147 WE"><svg class="icon"
+                      viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13" />
+                    </svg></button>
+                </td>
+              </tr>
+              <tr>
+                <td class="mono">HN 258 TR</td>
+                <td>24</td>
+                <td>2,4</td>
+                <td>2.900</td>
+                <td>Sin asignar</td>
+                <td>Taller 1</td>
+                <td>
+                  <select aria-label="Estado de HN 258 TR"
+                    onchange="showToast('Estado de HN 258 TR actualizado a ' + this.value)">
+                    <option>En ruta</option>
+                    <option>Disponible</option>
+                    <option selected>En mantenimiento</option>
+                  </select>
+                </td>
+                <td class="row-actions">
+                  <button class="btn btn-icon btn-secondary tap-target" data-open-modal="modal-camion"
+                    data-tooltip="Editar" aria-label="Editar camión HN 258 TR"><svg class="icon" viewBox="0 0 24 24"
+                      aria-hidden="true">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg></button>
+                  <button class="btn btn-icon btn-secondary tap-target" data-tooltip="Eliminar"
+                    aria-label="Eliminar camión HN 258 TR" data-confirm-delete="Camión HN 258 TR"><svg class="icon"
+                      viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13" />
+                    </svg></button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal: alta / edición de camión -->
+  <div class="modal-overlay" id="modal-camion">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-camion-title">
+      <div class="modal-header">
+        <h2 id="modal-camion-title">Nuevo camión</h2>
+        <button class="modal-close tap-target" data-close-modal aria-label="Cerrar">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="form-camion">
+        <div class="field">
+          <label for="patente">Patente</label>
+          <input type="text" id="patente" placeholder="AB 123 CD" required>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="volumen">Capacidad en volumen (m³)</label>
+            <input type="number" id="volumen" min="1" step="0.1" placeholder="28" required>
+          </div>
+          <div class="field">
+            <label for="altura">Altura (m)</label>
+            <input type="number" id="altura" min="1" step="0.1" placeholder="2.6" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="carga">Capacidad de carga (kg)</label>
+          <input type="number" id="carga" min="1" step="50" placeholder="3500" required>
+          <p class="hint">Todos los camiones pueden transportar cualquier tipo de bien.</p>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="chofer-camion">Chofer asignado</label>
+            <select id="chofer-camion">
+              <option>Sin asignar</option>
+              <option>Rubén Ibáñez</option>
+              <option>Laura Sosa</option>
+              <option>Diego Ferreyra</option>
+              <option>Noelia Coria</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ubicacion">Ubicación actual</label>
+            <input type="text" id="ubicacion" placeholder="Depósito 1" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="estado-camion">Estado</label>
+          <select id="estado-camion">
+            <option>Disponible</option>
+            <option>En ruta</option>
+            <option>En mantenimiento</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar camión</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+
+</html>
