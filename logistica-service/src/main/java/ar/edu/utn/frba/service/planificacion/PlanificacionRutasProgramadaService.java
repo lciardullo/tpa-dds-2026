@@ -10,6 +10,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class PlanificacionRutasProgramadaService {
@@ -45,8 +46,14 @@ public class PlanificacionRutasProgramadaService {
         }
 
         for (List<Entrega> lote : partidorDeEntregas.partir(entregas, TAMANIO_MAXIMO_LOTE)) {
-            String requestId = planificacionRutas.solicitarPlanificacion(camiones, lote);
+            String requestId = UUID.randomUUID().toString();
             solicitudPlanificacionPendienteRepository.save(requestId);
+            try {
+                planificacionRutas.solicitarPlanificacion(requestId, camiones, lote);
+            } catch (RuntimeException e) {
+                solicitudPlanificacionPendienteRepository.deleteByRequestId(requestId);
+                throw e;
+            }
         }
     }
 

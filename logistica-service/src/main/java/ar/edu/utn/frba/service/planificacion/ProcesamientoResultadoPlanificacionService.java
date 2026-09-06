@@ -50,21 +50,33 @@ public class ProcesamientoResultadoPlanificacionService {
     }
 
     public ResultadoPlanificacion procesarResultadoExitoso(String requestId, DatosRutasPlanificadas datosRutasPlanificadas) {
-        List<CamionEntregaPlanificada> asignaciones = completarAsignacionesPlanificadas(datosRutasPlanificadas);
-        List<RutaPlanificada> rutasPlanificadas = transformadorPlanificacion.transformar(asignaciones);
-
-        if (!rutasPlanificadas.isEmpty()) {
-            materializacionRutasPlanificadasService.materializar(rutasPlanificadas);
+        if (!solicitudPlanificacionPendienteRepository.claimByRequestId(requestId)) {
+            return new ResultadoPlanificacion();
         }
 
-        ResultadoPlanificacion resultadoPlanificacion = new ResultadoPlanificacion();
-        rutasPlanificadas.forEach(resultadoPlanificacion::agregarRutaPlanificada);
-        eliminarSolicitudPendiente(requestId);
-        return planificadorCallbackService.registrarResultado(resultadoPlanificacion);
+        try {
+            List<CamionEntregaPlanificada> asignaciones = completarAsignacionesPlanificadas(datosRutasPlanificadas);
+            List<RutaPlanificada> rutasPlanificadas = transformadorPlanificacion.transformar(asignaciones);
+
+            if (!rutasPlanificadas.isEmpty()) {
+                materializacionRutasPlanificadasService.materializar(rutasPlanificadas);
+            }
+
+            ResultadoPlanificacion resultadoPlanificacion = new ResultadoPlanificacion();
+            rutasPlanificadas.forEach(resultadoPlanificacion::agregarRutaPlanificada);
+            ResultadoPlanificacion resultadoRegistrado = planificadorCallbackService.registrarResultado(resultadoPlanificacion);
+            eliminarSolicitudPendiente(requestId);
+            return resultadoRegistrado;
+        } catch (RuntimeException e) {
+            solicitudPlanificacionPendienteRepository.releaseClaim(requestId);
+            throw e;
+        }
     }
 
     public void procesarResultadoFallido(String requestId) {
-        eliminarSolicitudPendiente(requestId);
+        if (solicitudPlanificacionPendienteRepository.claimByRequestId(requestId)) {
+            eliminarSolicitudPendiente(requestId);
+        }
     }
 
     private List<CamionEntregaPlanificada> completarAsignacionesPlanificadas(DatosRutasPlanificadas datosRutasPlanificadas) {

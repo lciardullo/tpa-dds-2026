@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -75,14 +76,9 @@ class PlanificacionRutasProgramadaServiceTest {
                 entregas.subList(100, 200),
                 entregas.subList(200, 250)
         ));
-        when(planificacionRutas.solicitarPlanificacion(anyList(), anyList()))
-                .thenReturn("req-1", "req-2", "req-3");
-
         service.planificarRutasDelDiaSiguiente();
 
-        verify(planificacionRutas, times(3)).solicitarPlanificacion(anyList(), anyList());
-        verify(solicitudPlanificacionPendienteRepository, times(1)).save("req-1");
-        verify(solicitudPlanificacionPendienteRepository, times(1)).save("req-2");
-        verify(solicitudPlanificacionPendienteRepository, times(1)).save("req-3");
+        verify(planificacionRutas, times(3)).solicitarPlanificacion(anyString(), anyList(), anyList());
+        verify(solicitudPlanificacionPendienteRepository, times(3)).save(anyString());
     }
 }

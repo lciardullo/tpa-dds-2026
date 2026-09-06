@@ -9,4 +9,8 @@ public interface SolicitudPlanificacionPendienteRepository {
     void deleteByRequestId(String requestId);
 
     Set<String> findAllRequestIds();
+
+    boolean claimByRequestId(String requestId);
+
+    void releaseClaim(String requestId);
 }
