@@ -7,6 +7,10 @@ spring:
     username: ${SPRING_RABBITMQ_USERNAME:guest}
     password: ${SPRING_RABBITMQ_PASSWORD:guest}
 
+mongodb:
+  uri: ${LOGISTICA_MONGO_URI:mongodb://logistica:logistica@localhost:27017/donatrack_logistica?authSource=admin}
+  database: ${LOGISTICA_MONGO_DATABASE:donatrack_logistica}
+
 server:
   port: 8082
 
