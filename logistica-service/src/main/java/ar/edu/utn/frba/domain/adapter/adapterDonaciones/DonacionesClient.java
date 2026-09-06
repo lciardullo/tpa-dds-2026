@@ -13,9 +13,14 @@ import org.springframework.web.client.RestClientException;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 
 @Component
 public class DonacionesClient {
+
+    private static final double LATITUD_PRUEBA = -34.6037;
+    private static final double LONGITUD_PRUEBA = -58.3816;
 
     private final RestClient restClient;
 
@@ -81,13 +86,13 @@ public class DonacionesClient {
         }
     }
 
-    public Donante obtenerDonante(Long donanteId) {
+    public Donante obtenerDonante(UUID donanteId) {
         DonantePersonaApiResponse persona = obtenerDonantePersona(donanteId);
         if (persona != null) {
             return new Donante(
                     donanteId,
                     persona.nombre() + " " + persona.apellido(),
-                    toMedioContacto(persona.email())
+                    toMedioContacto(persona.email(), TipoMedio.EMAIL)
             );
         }
 
@@ -96,7 +101,7 @@ public class DonacionesClient {
             return new Donante(
                     donanteId,
                     juridica.razonSocial(),
-                    toMedioContacto(juridica.email())
+                    toMedioContacto(juridica.email(), TipoMedio.EMAIL)
             );
         }
 
@@ -147,7 +152,7 @@ public class DonacionesClient {
         }
     }
 
-    private DonantePersonaApiResponse obtenerDonantePersona(Long donanteId) {
+    private DonantePersonaApiResponse obtenerDonantePersona(UUID donanteId) {
         try {
             return restClient.get()
                     .uri("/api/v1/donantes/personas/{id}", donanteId)
@@ -160,7 +165,7 @@ public class DonacionesClient {
         }
     }
 
-    private DonantePersonaJuridicaApiResponse obtenerDonanteJuridico(Long donanteId) {
+    private DonantePersonaJuridicaApiResponse obtenerDonanteJuridico(UUID donanteId) {
         try {
             return restClient.get()
                     .uri("/api/v1/donantes/personas-juridicas/{id}", donanteId)
@@ -173,21 +178,27 @@ public class DonacionesClient {
         }
     }
 
-    private MedioContacto toMedioContacto(MedioContactoApiResponse medioContacto) {
-        if (medioContacto == null || medioContacto.tipo() == null || medioContacto.valor() == null || medioContacto.valor().isBlank()) {
+    private MedioContacto toMedioContacto(MedioContactoApiResponse medioContacto, TipoMedio tipoPredeterminado) {
+        if (medioContacto == null || medioContacto.valor() == null || medioContacto.valor().isBlank()) {
             return null;
         }
-        return new MedioContacto(TipoMedio.valueOf(medioContacto.tipo()), medioContacto.valor());
+        TipoMedio tipo = medioContacto.tipo() == null || medioContacto.tipo().isBlank()
+                ? tipoPredeterminado
+                : TipoMedio.valueOf(medioContacto.tipo());
+        return new MedioContacto(tipo, medioContacto.valor());
     }
 
     private EntidadBeneficiaria toEntidadBeneficiaria(EntidadBeneficiariaApiResponse entidadBeneficiaria) {
         return new EntidadBeneficiaria(
                 entidadBeneficiaria.id(),
                 entidadBeneficiaria.razonSocial(),
-                toMedioContacto(entidadBeneficiaria.telefono()),
+                toMedioContacto(entidadBeneficiaria.telefono(), TipoMedio.TELEFONO),
                 entidadBeneficiaria.mails() == null
                         ? List.of()
-                        : entidadBeneficiaria.mails().stream().map(this::toMedioContacto).toList(),
+                        : entidadBeneficiaria.mails().stream()
+                                .map(mail -> toMedioContacto(mail, TipoMedio.EMAIL))
+                                .filter(Objects::nonNull)
+                                .toList(),
                 toDireccion(entidadBeneficiaria.direccion())
         );
     }
@@ -201,8 +212,8 @@ public class DonacionesClient {
                 direccion.numero(),
                 direccion.ciudad(),
                 direccion.provincia(),
-                0d,
-                0d
+                LATITUD_PRUEBA,
+                LONGITUD_PRUEBA
         );
     }
 
@@ -215,33 +226,14 @@ public class DonacionesClient {
                         ? null
                         : new EntidadBeneficiaria(donacion.idEntidadBeneficiaria(), null, null, List.of(), null),
                 toDireccion(donacion.direccionEntidad()),
-                inferirPesoKg(donacion.bienDonado()),
-                inferirVolumenM3(donacion.bienDonado())
+                donacion.bienDonado() == null ? null : donacion.bienDonado().pesoKg(),
+                donacion.bienDonado() == null ? null : donacion.bienDonado().volumenM3()
         );
-    }
-
-    private Double inferirPesoKg(BienDonadoAsignadoResponse bienDonado) {
-        if (bienDonado == null || bienDonado.cantidad() == null || bienDonado.unidad() == null) {
-            return null;
-        }
-        return "KG".equalsIgnoreCase(bienDonado.unidad())
-                ? bienDonado.cantidad().doubleValue()
-                : null;
-    }
-
-    private Double inferirVolumenM3(BienDonadoAsignadoResponse bienDonado) {
-        if (bienDonado == null || bienDonado.cantidad() == null || bienDonado.unidad() == null) {
-            return null;
-        }
-        if ("LITRO".equalsIgnoreCase(bienDonado.unidad())) {
-            return bienDonado.cantidad().doubleValue() / 1000d;
-        }
-        return null;
     }
 
     private record DonacionApiResponse(
             Long id,
-            Long idDonante,
+            UUID idDonante,
             String descripcion,
             List<Object> bienesDonados
     ) {
@@ -287,7 +279,9 @@ public class DonacionesClient {
             String fechaVencimiento,
             String estadoArticulo,
             String unidad,
-            Object subCategoria
+            Object subCategoria,
+            Double pesoKg,
+            Double volumenM3
     ) {
     }
 

@@ -51,7 +51,7 @@ class PlanificacionDataProviderImplTest {
         Donacion donacion = new Donacion(
                 15L,
                 "Donacion test",
-                new Donante(3L, "Donante", null),
+                new Donante(java.util.UUID.fromString("00000000-0000-0000-0000-000000000003"), "Donante", null),
                 new EntidadBeneficiaria(9L, "Entidad", null, List.of(), null),
                 new Direccion("Calle", "123", "Ciudad", "Provincia", 0d, 0d),
                 10d,

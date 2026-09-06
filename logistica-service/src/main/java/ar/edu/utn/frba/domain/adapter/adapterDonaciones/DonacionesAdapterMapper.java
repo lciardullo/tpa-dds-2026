@@ -11,6 +11,7 @@ import ar.edu.utn.frba.dtos.entrega.EntidadBeneficiariaResponse;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Objects;
 
 @Component
 public class DonacionesAdapterMapper {
@@ -39,7 +40,10 @@ public class DonacionesAdapterMapper {
                 entidadBeneficiaria.telefono() == null ? null : new TelefonoResponse(entidadBeneficiaria.telefono().getValor()),
                 entidadBeneficiaria.mails() == null
                         ? List.of()
-                        : entidadBeneficiaria.mails().stream().map(mail -> new EmailResponse(mail.getValor())).toList(),
+                        : entidadBeneficiaria.mails().stream()
+                                .filter(Objects::nonNull)
+                                .map(mail -> new EmailResponse(mail.getValor()))
+                                .toList(),
                 entidadBeneficiaria.direccion() == null
                         ? null
                         : new DireccionResponse(

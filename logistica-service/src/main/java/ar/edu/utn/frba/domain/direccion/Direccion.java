@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.domain.direccion;
 
+import dev.morphia.annotations.Embedded;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -7,6 +8,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
+@Embedded
 public class Direccion {
 
     private String calle;
