@@ -4,15 +4,21 @@ import ar.edu.utn.frba.domain.direccion.Direccion;
 import ar.edu.utn.frba.domain.enumeracion.EstadoEntrega;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import lombok.AllArgsConstructor;
+import dev.morphia.annotations.Entity;
+import dev.morphia.annotations.Id;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+@Entity("entregas")
 @Getter
 @Setter
 @AllArgsConstructor
+@NoArgsConstructor
 public class Entrega {
+    @Id
     private Long id;
     private String idEntidadBeneficiaria;
     private String idDonacion;

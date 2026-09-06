@@ -1,10 +1,12 @@
 package ar.edu.utn.frba.domain.direccion;
 
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
+@NoArgsConstructor
 public class Direccion {
 
     private String calle;

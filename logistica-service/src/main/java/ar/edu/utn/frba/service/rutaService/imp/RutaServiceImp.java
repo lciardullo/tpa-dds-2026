@@ -35,7 +35,6 @@ import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
 import ar.edu.utn.frba.repositories.chofer.Interface.ChoferRepository;
 import ar.edu.utn.frba.repositories.ruta.Interface.RutaRepository;
 import ar.edu.utn.frba.service.rutaService.Interface.RutaService;
-import ar.edu.utn.frba.utils.GeneradorIdSecuencial;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -53,7 +52,6 @@ public class RutaServiceImp implements RutaService {
     private final DonacionesAdapter donacionesAdapter;
     private final DonacionesAdapterMapper donacionesAdapterMapper;
     private final String trackingBaseUrl;
-    private final GeneradorIdSecuencial generadorIdEntrega = new GeneradorIdSecuencial();
 
     public RutaServiceImp(RutaRepository rutaRepository,
                           CamionRepository camionRepository,
@@ -89,7 +87,6 @@ public class RutaServiceImp implements RutaService {
         RutaPlanificada rutaPlanificada = new RutaPlanificada(camion, toEntregas(request.entregas()));
         rutaPlanificada.setDescripcion(request.descripcion());
         rutaPlanificada.setChofer(chofer);
-        asignarIdsEntregasSiFaltan(rutaPlanificada.getEntregas());
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
     }
 
@@ -108,8 +105,6 @@ public class RutaServiceImp implements RutaService {
         rutaPlanificada.setCamion(camion);
         rutaPlanificada.setChofer(chofer);
         rutaPlanificada.setEntregas(toEntregas(request.entregas()));
-        asignarIdsEntregasSiFaltan(rutaPlanificada.getEntregas());
-
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
     }
 
@@ -390,12 +385,6 @@ public class RutaServiceImp implements RutaService {
             return List.of();
         }
         return requests.stream().map(this::toEntrega).toList();
-    }
-
-    private void asignarIdsEntregasSiFaltan(List<Entrega> entregas) {
-        entregas.stream()
-                .filter(entrega -> entrega.getId() == null)
-                .forEach(entrega -> entrega.setId(generadorIdEntrega.siguiente()));
     }
 
     private Entrega toEntrega(EntregaRequest request) {
