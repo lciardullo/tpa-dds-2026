@@ -674,7 +674,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                    "raw":  "{\n  \"idDonante\": \"{{donante_persona_id}}\",\n  \"descripcion\": \"Donacion de alimentos perecederos\",\n  \"bienesDonados\": [\n    {\n      \"descripcion\": \"Arroz largo fino\",\n      \"cantidad\": 10,\n      \"fotoUrl\": \"https://example.com/arroz.jpg\",\n      \"fechaVencimiento\": \"2027-12-31\",\n      \"estadoArticulo\": null,\n      \"unidad\": \"KG\",\n      \"subCategoriaId\": {{subcategoria_id}}\n    },\n    {\n      \"descripcion\": \"Otra bolsa de arroz\",\n      \"cantidad\": 5,\n      \"fotoUrl\": null,\n      \"fechaVencimiento\": \"2027-12-31\",\n      \"estadoArticulo\": null,\n      \"unidad\": \"KG\",\n      \"subCategoriaId\": {{subcategoria_id}}\n    }\n  ]\n}"
+                                                                   "raw":  "{\n  \"idDonante\": \"{{donante_persona_id}}\",\n  \"descripcion\": \"Donacion de alimentos perecederos\",\n  \"bienesDonados\": [\n    {\n      \"descripcion\": \"Arroz largo fino\",\n      \"cantidad\": 10,\n      \"fotoUrl\": \"https://example.com/arroz.jpg\",\n      \"fechaVencimiento\": \"2027-12-31\",\n      \"estadoArticulo\": null,\n      \"unidad\": \"KG\",\n      \"subCategoriaId\": {{subcategoria_id}},\n      \"pesoKg\": 10.0,\n      \"volumenM3\": 0.08\n    },\n    {\n      \"descripcion\": \"Otra bolsa de arroz\",\n      \"cantidad\": 5,\n      \"fotoUrl\": null,\n      \"fechaVencimiento\": \"2027-12-31\",\n      \"estadoArticulo\": null,\n      \"unidad\": \"KG\",\n      \"subCategoriaId\": {{subcategoria_id}},\n      \"pesoKg\": 5.0,\n      \"volumenM3\": 0.04\n    }\n  ]\n}"
                                                                },
                                                       "url":  {
                                                                   "raw":  "{{donantesBaseUrl}}/api/v1/donaciones",
@@ -1334,58 +1334,34 @@
                                                   }
                                   },
                                   {
-                                      "name":  "Solicitar planificacion externa",
+                                      "name":  "Solicitar planificacion desde logistica",
                                       "event":  [
-                                                    {
-                                                        "listen":  "prerequest",
-                                                        "script":  {
-                                                                       "type":  "text/javascript",
-                                                                       "exec":  [
-                                                                                    "pm.collectionVariables.set(\u0027routeRequestId\u0027, pm.variables.replaceIn('{{}}'));"
-                                                                                ]
-                                                                   }
-                                                    },
                                                     {
                                                         "listen":  "test",
                                                         "script":  {
                                                                        "type":  "text/javascript",
                                                                        "exec":  [
-                                                                                    "pm.test(\u0027Status 200 o 202\u0027, function () { pm.expect([200, 202]).to.include(pm.response.code); });",
+                                                                                    "pm.test(\u0027Status 202\u0027, function () { pm.response.to.have.status(202); });",
                                                                                     "var body = pm.response.json();",
-                                                                                    "pm.test(\u0027RequestId coincide\u0027, function () { pm.expect(body.requestId).to.eql(pm.collectionVariables.get(\u0027routeRequestId\u0027)); });"
+                                                                                    "pm.test(\u0027Devuelve al menos un requestId\u0027, function () { pm.expect(body.requestIds).to.be.an(\u0027array\u0027).that.is.not.empty; });",
+                                                                                    "pm.collectionVariables.set(\u0027routeRequestId\u0027, body.requestIds[0]);"
                                                                                 ]
                                                                    }
                                                     }
                                                 ],
                                       "request":  {
                                                       "method":  "POST",
-                                                      "header":  [
-                                                                     {
-                                                                         "key":  "accept",
-                                                                         "value":  "application/json"
-                                                                     },
-                                                                     {
-                                                                         "key":  "Authorization",
-                                                                         "value":  "Bearer {{routeGeneratorApiKey}}"
-                                                                     },
-                                                                     {
-                                                                         "key":  "Content-Type",
-                                                                         "value":  "application/json"
-                                                                     }
-                                                                 ],
-                                                      "body":  {
-                                                                   "mode":  "raw",
-                                                                   "raw":  "{\n  \"requestId\": \"{{routeRequestId}}\",\n  \"timeWindow\": {\n    \"start\": \"2026-07-05T11:00:00.000Z\",\n    \"end\": \"2026-07-05T19:00:00.000Z\"\n  },\n  \"warehouse\": {\n    \"latitude\": -34.6037,\n    \"longitude\": -58.3816,\n    \"address\": \"Av. Corrientes 1234, CABA\"\n  },\n  \"deliveries\": [\n    {\n      \"deliveryCode\": \"101\",\n      \"latitude\": -34.6158,\n      \"longitude\": -58.4333,\n      \"address\": \"Av. Rivadavia 5000, CABA\",\n      \"WeightKg\": 10,\n      \"VolumeM3\": 0.5\n    }\n  ],\n  \"trucks\": [\n    {\n      \"truckId\": \"1\",\n      \"weightCapacityKg\": 1000,\n      \"volumeCapacityM3\": 10\n    }\n  ]\n}"
-                                                               },
                                                       "url":  {
-                                                                  "raw":  "{{routeGeneratorBaseUrl}}/api/v1/plan-route",
+                                                                  "raw":  "{{logisticaBaseUrl}}/api/v1/logistica/planificador/solicitudes",
                                                                   "host":  [
-                                                                               "{{routeGeneratorBaseUrl}}"
+                                                                               "{{logisticaBaseUrl}}"
                                                                            ],
                                                                   "path":  [
                                                                                "api",
                                                                                "v1",
-                                                                               "plan-route"
+                                                                               "logistica",
+                                                                               "planificador",
+                                                                               "solicitudes"
                                                                            ]
                                                               }
                                                   }
