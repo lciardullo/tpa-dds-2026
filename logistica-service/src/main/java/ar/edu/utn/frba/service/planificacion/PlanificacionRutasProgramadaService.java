@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.ArrayList;
 
 @Service
 public class PlanificacionRutasProgramadaService {
@@ -38,23 +39,31 @@ public class PlanificacionRutasProgramadaService {
 
     @Scheduled(cron = "${logistica.planificacion.cron:0 0 2 * * *}")
     public void planificarRutasDelDiaSiguiente() {
+        solicitarPlanificacion();
+    }
+
+    public List<String> solicitarPlanificacion() {
         List<Entrega> entregas = dataProvider.obtenerDonacionesAsignadasParaPlanificar();
         List<Camion> camiones = dataProvider.obtenerCamionesDisponibles();
 
         if (entregas.isEmpty() || camiones.isEmpty()) {
-            return;
+            return List.of();
         }
 
+        List<String> requestIds = new ArrayList<>();
         for (List<Entrega> lote : partidorDeEntregas.partir(entregas, TAMANIO_MAXIMO_LOTE)) {
             String requestId = UUID.randomUUID().toString();
             solicitudPlanificacionPendienteRepository.save(requestId);
             try {
                 planificacionRutas.solicitarPlanificacion(requestId, camiones, lote);
+                requestIds.add(requestId);
             } catch (RuntimeException e) {
                 solicitudPlanificacionPendienteRepository.deleteByRequestId(requestId);
                 throw e;
             }
         }
+
+        return requestIds;
     }
 
     @Scheduled(cron = "${logistica.planificacion.polling-cron:0 */5 * * * *}")

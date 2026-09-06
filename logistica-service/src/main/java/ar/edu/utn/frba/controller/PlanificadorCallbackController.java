@@ -16,12 +16,16 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/logistica/planificador")
 public class PlanificadorCallbackController {
+
+    private static final Logger log = LoggerFactory.getLogger(PlanificadorCallbackController.class);
 
     private final PlanificadorCallbackService planificadorCallbackService;
     private final ProcesamientoResultadoPlanificacionService procesamientoResultadoPlanificacionService;
@@ -44,6 +48,7 @@ public class PlanificadorCallbackController {
             @RequestBody String rawBody) {
         ResultadoValidacionFirmaWebhook validacion = validacionFirmaWebhookService.validar(rawBody, signatureHeader);
         if (!validacion.valida()) {
+            log.warn("Callback de planificador rechazado: code={} status={}", validacion.code(), validacion.status());
             return ResponseEntity.status(validacion.status())
                     .body(new WebhookErrorResponse(validacion.code(), validacion.message()));
         }
@@ -59,9 +64,14 @@ public class PlanificadorCallbackController {
             return badRequest("INVALID_PAYLOAD", "El webhook debe incluir event_type.");
         }
 
+        log.info("Callback de planificador recibido: eventType={} requestId={}", webhook.eventType(), webhook.requestId());
+
         if ("routing.completed".equalsIgnoreCase(webhook.eventType()) && webhook.data() != null) {
+            log.info("Procesando resultado de planificacion requestId={} rutas={}", webhook.requestId(),
+                    webhook.data().routes() == null ? 0 : webhook.data().routes().size());
             procesamientoResultadoPlanificacionService.procesarResultadoExitoso(webhook.requestId(), webhook.data());
         } else if ("routing.failed".equalsIgnoreCase(webhook.eventType())) {
+            log.warn("Planificador informo fallo requestId={}", webhook.requestId());
             procesamientoResultadoPlanificacionService.procesarResultadoFallido(webhook.requestId());
         }
 
