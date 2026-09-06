@@ -17,7 +17,7 @@ public class Segmentador {
         for (BienDonado bien : donacion.getBienesDonados()) {
             ClaveSegmentacion clave = ClaveSegmentacion.de(bien);
             bienesAgrupados.merge(clave, bien, (existente, nuevo) ->
-                    existente.conCantidad(existente.getCantidad().add(nuevo.getCantidad())));
+                    existente.combinarCon(nuevo));
         }
         return bienesAgrupados.values().stream()
                 .map(bien -> {

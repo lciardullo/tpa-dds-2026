@@ -115,6 +115,7 @@ public class DonacionServiceImp implements DonacionService {
     }
 
     private BienDonado toBienDonado(BienDonadoRequest request) {
+        validarMedidasLogistica(request);
         return new BienDonado(
                 request.descripcion(),
                 request.cantidad(),
@@ -122,7 +123,9 @@ public class DonacionServiceImp implements DonacionService {
                 request.fechaVencimiento(),
                 request.estadoArticulo(),
                 request.unidad(),
-                categoriaService.getSubCategoria(request.subCategoriaId())
+                categoriaService.getSubCategoria(request.subCategoriaId()),
+                request.pesoKg(),
+                request.volumenM3()
         );
     }
 
@@ -134,7 +137,9 @@ public class DonacionServiceImp implements DonacionService {
                 bienDonado.getFechaVencimiento(),
                 bienDonado.getEstadoArticulo(),
                 bienDonado.getUnidad(),
-                toSubCategoriaResponse(bienDonado.getSubCategoria())
+                toSubCategoriaResponse(bienDonado.getSubCategoria()),
+                bienDonado.getPesoKg(),
+                bienDonado.getVolumenM3()
         );
     }
 
@@ -164,6 +169,18 @@ public class DonacionServiceImp implements DonacionService {
         if (request == null) throw new BusinessException("El body de la donacion es obligatorio");
         if (request.descripcion() == null || request.descripcion().isBlank()) {
             throw new BusinessException("La descripcion de la donacion es obligatoria");
+        }
+    }
+
+    private void validarMedidasLogistica(BienDonadoRequest request) {
+        if (request == null) {
+            throw new BusinessException("El bien donado es obligatorio");
+        }
+        if (request.pesoKg() == null || request.pesoKg().signum() <= 0) {
+            throw new BusinessException("El pesoKg del bien donado debe ser mayor a cero");
+        }
+        if (request.volumenM3() == null || request.volumenM3().signum() <= 0) {
+            throw new BusinessException("El volumenM3 del bien donado debe ser mayor a cero");
         }
     }
     @Override

@@ -13,7 +13,8 @@ public record BienDonadoResponse(
         LocalDate fechaVencimiento,
         Estado estadoArticulo,
         UnidadMedida unidad,
-        SubCategoriaResponse subCategoria
+        SubCategoriaResponse subCategoria,
+        BigDecimal pesoKg,
+        BigDecimal volumenM3
 ) {
 }
-
