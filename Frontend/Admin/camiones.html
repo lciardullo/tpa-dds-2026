@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Camiones · DonaTrack Administración</title>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 
 <body>
@@ -81,23 +81,13 @@
               </svg>
               Ranking de donantes</a></li>
         </ul>
-
-        <div class="sidebar-section">Vistas de campo</div>
-        <ul>
-          <li><a class="sidebar-link" href="chofer.html">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="8" r="3.2" />
-                <path d="M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5" />
-              </svg>
-              App del chofer</a></li>
-        </ul>
       </div>
       <div class="sidebar-foot">Sesión: Administración<br>Depósito Sede Medrano</div>
     </nav>
 
-    <div style="flex:1; min-width:0;">
+    <div class="shell-content">
       <header class="topbar">
-        <div style="display:flex; align-items:center; gap:var(--sp-3)">
+        <div class="row">
           <button class="btn btn-icon btn-secondary menu-toggle tap-target" aria-label="Abrir menú de navegación"
             aria-expanded="false">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -110,11 +100,57 @@
           </div>
         </div>
         <div class="topbar-user">
-          <div class="avatar" aria-hidden="true">MP</div>
+          <div class="user-menu">
+            <button type="button" class="avatar-trigger" id="user-menu-trigger" aria-haspopup="true"
+              aria-expanded="false" aria-controls="user-menu-panel" aria-label="Abrir menú de María Paz">
+              <span aria-hidden="true">MP</span>
+            </button>
+            <input type="file" id="user-menu-photo-input" accept="image/*" class="sr-only"
+              aria-label="Elegir nueva foto de perfil">
+            <div class="user-menu-panel" id="user-menu-panel" role="menu" aria-label="Menú de María Paz" hidden>
+              <div class="user-menu-header">
+                <span class="user-menu-photo u-flex u-items-center u-justify-center u-font-bold"
+                  aria-hidden="true">MP</span>
+                <div>
+                  <p class="user-menu-name">María Paz</p>
+                  <p class="user-menu-role">Administración</p>
+                </div>
+              </div>
+              <div class="user-menu-section">
+                <p class="user-menu-section-title">Datos personales</p>
+                <div class="user-menu-field"><span class="label">Email</span><span
+                    class="value">maria.paz@donatrack.org</span></div>
+                <div class="user-menu-field"><span class="label">Sede</span><span class="value">Depósito Medrano</span>
+                </div>
+              </div>
+              <ul class="user-menu-list" role="none">
+                <li role="none">
+                  <button type="button" class="user-menu-item" id="user-menu-edit-photo" role="menuitem">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg>
+                    Editar foto de perfil
+                  </button>
+                </li>
+                <li role="none">
+                  <button type="button" class="user-menu-item is-danger" id="user-menu-logout" role="menuitem"
+                    data-href="../Landing/index.html">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                      <path d="M16 17l5-5-5-5" />
+                      <path d="M21 12H9" />
+                    </svg>
+                    Cerrar sesión
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
       </header>
 
-      <main id="main-content" class="main">
+      <main id="main-content" class="main" data-filter-scope>
         <div class="main-header">
           <div class="title-card">
             <p class="eyebrow">Logística</p>
@@ -129,16 +165,17 @@
           </button>
         </div>
 
-        <div class="card" style="margin-bottom:var(--sp-5); padding: var(--sp-4)">
-          <div style="display:flex; gap:var(--sp-3); flex-wrap:wrap; align-items:center">
-            <div class="input-with-icon" style="flex:1; min-width:220px">
+        <div class="card u-mb-5 u-p-4">
+          <div class="u-flex u-gap-3 u-flex-wrap u-items-center">
+            <div class="input-with-icon u-flex-1 u-min-w-md">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="11" cy="11" r="7" />
                 <path d="m21 21-4.3-4.3" />
               </svg>
-              <input type="text" placeholder="Buscar por patente…" aria-label="Buscar camión por patente">
+              <input type="text" placeholder="Buscar por patente…" aria-label="Buscar camión por patente"
+                data-filter="search">
             </div>
-            <select aria-label="Filtrar por estado" style="max-width:200px">
+            <select class="u-max-w-2xs" aria-label="Filtrar por estado" data-filter="estado">
               <option>Todos los estados</option>
               <option>Disponible</option>
               <option>En ruta</option>
@@ -163,7 +200,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr>
+              <tr data-filter-item data-search-text="ab 123 cd rubén ibáñez ruta 1" data-estado="En ruta">
                 <td class="mono">AB 123 CD</td>
                 <td>28</td>
                 <td>2,6</td>
@@ -171,8 +208,7 @@
                 <td>Rubén Ibáñez</td>
                 <td>Ruta 1</td>
                 <td>
-                  <select aria-label="Estado de AB 123 CD"
-                    onchange="showToast('Estado de AB 123 CD actualizado a ' + this.value)">
+                  <select aria-label="Estado de AB 123 CD" data-truck-status-select="AB 123 CD">
                     <option selected>En ruta</option>
                     <option>Disponible</option>
                     <option>En mantenimiento</option>
@@ -192,7 +228,7 @@
                     </svg></button>
                 </td>
               </tr>
-              <tr>
+              <tr data-filter-item data-search-text="jo 456 uy laura sosa ruta 2" data-estado="En ruta">
                 <td class="mono">JO 456 UY</td>
                 <td>22</td>
                 <td>2,4</td>
@@ -200,8 +236,7 @@
                 <td>Laura Sosa</td>
                 <td>Ruta 2</td>
                 <td>
-                  <select aria-label="Estado de JO 456 UY"
-                    onchange="showToast('Estado de JO 456 UY actualizado a ' + this.value)">
+                  <select aria-label="Estado de JO 456 UY" data-truck-status-select="JO 456 UY">
                     <option selected>En ruta</option>
                     <option>Disponible</option>
                     <option>En mantenimiento</option>
@@ -221,7 +256,7 @@
                     </svg></button>
                 </td>
               </tr>
-              <tr>
+              <tr data-filter-item data-search-text="pa 789 kl diego ferreyra ruta 3" data-estado="Disponible">
                 <td class="mono">PA 789 KL</td>
                 <td>32</td>
                 <td>2,8</td>
@@ -229,8 +264,7 @@
                 <td>Diego Ferreyra</td>
                 <td>Ruta 3</td>
                 <td>
-                  <select aria-label="Estado de PA 789 KL"
-                    onchange="showToast('Estado de PA 789 KL actualizado a ' + this.value)">
+                  <select aria-label="Estado de PA 789 KL" data-truck-status-select="PA 789 KL">
                     <option>En ruta</option>
                     <option selected>Disponible</option>
                     <option>En mantenimiento</option>
@@ -250,7 +284,7 @@
                     </svg></button>
                 </td>
               </tr>
-              <tr>
+              <tr data-filter-item data-search-text="zx 321 qw noelia coria depósito 1" data-estado="Disponible">
                 <td class="mono">ZX 321 QW</td>
                 <td>18</td>
                 <td>2,2</td>
@@ -258,8 +292,7 @@
                 <td>Noelia Coria</td>
                 <td>Depósito 1</td>
                 <td>
-                  <select aria-label="Estado de ZX 321 QW"
-                    onchange="showToast('Estado de ZX 321 QW actualizado a ' + this.value)">
+                  <select aria-label="Estado de ZX 321 QW" data-truck-status-select="ZX 321 QW">
                     <option>En ruta</option>
                     <option selected>Disponible</option>
                     <option>En mantenimiento</option>
@@ -279,7 +312,7 @@
                     </svg></button>
                 </td>
               </tr>
-              <tr>
+              <tr data-filter-item data-search-text="rt 654 mn sin asignar depósito 1" data-estado="Disponible">
                 <td class="mono">RT 654 MN</td>
                 <td>25</td>
                 <td>2,5</td>
@@ -287,8 +320,7 @@
                 <td>Sin asignar</td>
                 <td>Depósito 1</td>
                 <td>
-                  <select aria-label="Estado de RT 654 MN"
-                    onchange="showToast('Estado de RT 654 MN actualizado a ' + this.value)">
+                  <select aria-label="Estado de RT 654 MN" data-truck-status-select="RT 654 MN">
                     <option>En ruta</option>
                     <option selected>Disponible</option>
                     <option>En mantenimiento</option>
@@ -308,7 +340,7 @@
                     </svg></button>
                 </td>
               </tr>
-              <tr>
+              <tr data-filter-item data-search-text="fg 852 xz sin asignar depósito 1" data-estado="Disponible">
                 <td class="mono">FG 852 XZ</td>
                 <td>30</td>
                 <td>2,7</td>
@@ -316,8 +348,7 @@
                 <td>Sin asignar</td>
                 <td>Depósito 1</td>
                 <td>
-                  <select aria-label="Estado de FG 852 XZ"
-                    onchange="showToast('Estado de FG 852 XZ actualizado a ' + this.value)">
+                  <select aria-label="Estado de FG 852 XZ" data-truck-status-select="FG 852 XZ">
                     <option>En ruta</option>
                     <option selected>Disponible</option>
                     <option>En mantenimiento</option>
@@ -337,7 +368,7 @@
                     </svg></button>
                 </td>
               </tr>
-              <tr>
+              <tr data-filter-item data-search-text="lk 963 bv sin asignar depósito 2" data-estado="Disponible">
                 <td class="mono">LK 963 BV</td>
                 <td>20</td>
                 <td>2,3</td>
@@ -345,8 +376,7 @@
                 <td>Sin asignar</td>
                 <td>Depósito 2</td>
                 <td>
-                  <select aria-label="Estado de LK 963 BV"
-                    onchange="showToast('Estado de LK 963 BV actualizado a ' + this.value)">
+                  <select aria-label="Estado de LK 963 BV" data-truck-status-select="LK 963 BV">
                     <option>En ruta</option>
                     <option selected>Disponible</option>
                     <option>En mantenimiento</option>
@@ -366,7 +396,7 @@
                     </svg></button>
                 </td>
               </tr>
-              <tr>
+              <tr data-filter-item data-search-text="dc 147 we sin asignar depósito 2" data-estado="Disponible">
                 <td class="mono">DC 147 WE</td>
                 <td>26</td>
                 <td>2,6</td>
@@ -374,8 +404,7 @@
                 <td>Sin asignar</td>
                 <td>Depósito 2</td>
                 <td>
-                  <select aria-label="Estado de DC 147 WE"
-                    onchange="showToast('Estado de DC 147 WE actualizado a ' + this.value)">
+                  <select aria-label="Estado de DC 147 WE" data-truck-status-select="DC 147 WE">
                     <option>En ruta</option>
                     <option selected>Disponible</option>
                     <option>En mantenimiento</option>
@@ -395,7 +424,7 @@
                     </svg></button>
                 </td>
               </tr>
-              <tr>
+              <tr data-filter-item data-search-text="hn 258 tr sin asignar taller 1" data-estado="En mantenimiento">
                 <td class="mono">HN 258 TR</td>
                 <td>24</td>
                 <td>2,4</td>
@@ -403,8 +432,7 @@
                 <td>Sin asignar</td>
                 <td>Taller 1</td>
                 <td>
-                  <select aria-label="Estado de HN 258 TR"
-                    onchange="showToast('Estado de HN 258 TR actualizado a ' + this.value)">
+                  <select aria-label="Estado de HN 258 TR" data-truck-status-select="HN 258 TR">
                     <option>En ruta</option>
                     <option>Disponible</option>
                     <option selected>En mantenimiento</option>
@@ -427,6 +455,8 @@
             </tbody>
           </table>
         </div>
+        <p class="empty-state u-text-center" data-filter-empty hidden>No encontramos camiones que coincidan con la
+          búsqueda.</p>
       </main>
     </div>
   </div>
@@ -494,7 +524,7 @@
     </div>
   </div>
 
-  <script src="./app.js"></script>
+  <script src="js/app.js"></script>
 </body>
 
 </html>

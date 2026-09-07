@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ranking de donantes · DonaTrack Administración</title>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 
 <body>
@@ -78,22 +78,13 @@
               </svg>
               Ranking de donantes</a></li>
         </ul>
-        <div class="sidebar-section">Vistas de campo</div>
-        <ul>
-          <li><a class="sidebar-link" href="chofer.html">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="8" r="3.2" />
-                <path d="M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5" />
-              </svg>
-              App del chofer</a></li>
-        </ul>
       </div>
       <div class="sidebar-foot">Sesión: Administración<br>Depósito Sede Medrano</div>
     </nav>
 
-    <div style="flex:1; min-width:0;">
+    <div class="shell-content">
       <header class="topbar">
-        <div style="display:flex; align-items:center; gap:var(--sp-3)">
+        <div class="row">
           <button class="btn btn-icon btn-secondary menu-toggle tap-target" aria-label="Abrir menú de navegación"
             aria-expanded="false">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -106,7 +97,53 @@
           </div>
         </div>
         <div class="topbar-user">
-          <div class="avatar" aria-hidden="true">MP</div>
+          <div class="user-menu">
+            <button type="button" class="avatar-trigger" id="user-menu-trigger" aria-haspopup="true"
+              aria-expanded="false" aria-controls="user-menu-panel" aria-label="Abrir menú de María Paz">
+              <span aria-hidden="true">MP</span>
+            </button>
+            <input type="file" id="user-menu-photo-input" accept="image/*" class="sr-only"
+              aria-label="Elegir nueva foto de perfil">
+            <div class="user-menu-panel" id="user-menu-panel" role="menu" aria-label="Menú de María Paz" hidden>
+              <div class="user-menu-header">
+                <span class="user-menu-photo u-flex u-items-center u-justify-center u-font-bold"
+                  aria-hidden="true">MP</span>
+                <div>
+                  <p class="user-menu-name">María Paz</p>
+                  <p class="user-menu-role">Administración</p>
+                </div>
+              </div>
+              <div class="user-menu-section">
+                <p class="user-menu-section-title">Datos personales</p>
+                <div class="user-menu-field"><span class="label">Email</span><span
+                    class="value">maria.paz@donatrack.org</span></div>
+                <div class="user-menu-field"><span class="label">Sede</span><span class="value">Depósito Medrano</span>
+                </div>
+              </div>
+              <ul class="user-menu-list" role="none">
+                <li role="none">
+                  <button type="button" class="user-menu-item" id="user-menu-edit-photo" role="menuitem">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg>
+                    Editar foto de perfil
+                  </button>
+                </li>
+                <li role="none">
+                  <button type="button" class="user-menu-item is-danger" id="user-menu-logout" role="menuitem"
+                    data-href="../Landing/index.html">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                      <path d="M16 17l5-5-5-5" />
+                      <path d="M21 12H9" />
+                    </svg>
+                    Cerrar sesión
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -119,8 +156,7 @@
           </div>
         </div>
 
-        <div role="tablist" aria-label="Secciones de ranking" class="tabs"
-          style="max-width:460px; margin-bottom:var(--sp-6)">
+        <div class="tabs u-max-w-md u-mb-6" role="tablist" aria-label="Secciones de ranking">
           <button role="tab" id="tab-actual" aria-selected="true" aria-controls="panel-actual" class="tab">Ranking del
             mes</button>
           <button role="tab" id="tab-historial" aria-selected="false" aria-controls="panel-historial" class="tab"
@@ -131,14 +167,14 @@
         <section id="panel-actual" role="tabpanel" aria-labelledby="tab-actual">
           <div class="card">
             <div class="card-header">
-              <h2 style="margin:0">Septiembre 2026</h2>
-              <select aria-label="Seleccionar mes" style="max-width:200px">
-                <option>Septiembre 2026</option>
-                <option>Agosto 2026</option>
-                <option>Julio 2026</option>
+              <h2 class="u-m-0" id="ranking-mes-titulo">Septiembre 2026</h2>
+              <select class="u-max-w-2xs" aria-label="Seleccionar mes" id="ranking-mes-select">
+                <option value="septiembre">Septiembre 2026</option>
+                <option value="agosto">Agosto 2026</option>
+                <option value="julio">Julio 2026</option>
               </select>
             </div>
-            <div class="table-wrap" style="border:none">
+            <div class="table-wrap u-border-0">
               <table>
                 <thead>
                   <tr>
@@ -147,7 +183,7 @@
                     <th>Misiones cumplidas</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody data-ranking-month="septiembre">
                   <tr>
                     <td>#1</td>
                     <td>Arcos Plateados S.A.</td>
@@ -186,6 +222,90 @@
                   <tr>
                     <td>#8</td>
                     <td>Joaquín Vargas</td>
+                    <td>1</td>
+                  </tr>
+                </tbody>
+                <tbody data-ranking-month="agosto" hidden>
+                  <tr>
+                    <td>#1</td>
+                    <td>Arcos Plateados S.A.</td>
+                    <td>9</td>
+                  </tr>
+                  <tr>
+                    <td>#2</td>
+                    <td>Ana Pérez</td>
+                    <td>7</td>
+                  </tr>
+                  <tr>
+                    <td>#3</td>
+                    <td>Molinos del Sur</td>
+                    <td>6</td>
+                  </tr>
+                  <tr>
+                    <td>#4</td>
+                    <td>Sebastián Medina</td>
+                    <td>4</td>
+                  </tr>
+                  <tr>
+                    <td>#5</td>
+                    <td>Mate &amp; Co S.R.L.</td>
+                    <td>3</td>
+                  </tr>
+                  <tr>
+                    <td>#6</td>
+                    <td>Juan Figueroa</td>
+                    <td>3</td>
+                  </tr>
+                  <tr>
+                    <td>#7</td>
+                    <td>Joaquín Vargas</td>
+                    <td>2</td>
+                  </tr>
+                  <tr>
+                    <td>#8</td>
+                    <td>Nordelta Trading Asociación Civil</td>
+                    <td>1</td>
+                  </tr>
+                </tbody>
+                <tbody data-ranking-month="julio" hidden>
+                  <tr>
+                    <td>#1</td>
+                    <td>Molinos del Sur</td>
+                    <td>7</td>
+                  </tr>
+                  <tr>
+                    <td>#2</td>
+                    <td>Arcos Plateados S.A.</td>
+                    <td>6</td>
+                  </tr>
+                  <tr>
+                    <td>#3</td>
+                    <td>Sebastián Medina</td>
+                    <td>5</td>
+                  </tr>
+                  <tr>
+                    <td>#4</td>
+                    <td>Juan Figueroa</td>
+                    <td>4</td>
+                  </tr>
+                  <tr>
+                    <td>#5</td>
+                    <td>Ana Pérez</td>
+                    <td>3</td>
+                  </tr>
+                  <tr>
+                    <td>#6</td>
+                    <td>Joaquín Vargas</td>
+                    <td>2</td>
+                  </tr>
+                  <tr>
+                    <td>#7</td>
+                    <td>Mate &amp; Co S.R.L.</td>
+                    <td>2</td>
+                  </tr>
+                  <tr>
+                    <td>#8</td>
+                    <td>Nordelta Trading Asociación Civil</td>
                     <td>1</td>
                   </tr>
                 </tbody>
@@ -241,7 +361,7 @@
     </div>
   </div>
 
-  <script src="./app.js"></script>
+  <script src="js/app.js"></script>
 </body>
 
 </html>

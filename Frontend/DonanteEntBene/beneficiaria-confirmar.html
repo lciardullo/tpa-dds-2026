@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Confirmar recepción · DonaTrack Entidad Beneficiaria</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Saltar al contenido</a>
+<div class="overlay-scrim"></div>
+
+<div class="app-shell">
+  <nav class="sidebar" aria-label="Navegación principal">
+    <div class="sidebar-brand"><span class="dot" aria-hidden="true"></span> DonaTrack</div>
+    <div class="sidebar-nav">
+      <div class="sidebar-section">Entidad beneficiaria</div>
+      <ul>
+        <li><a class="sidebar-link" href="beneficiaria-dashboard.html">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          Panel general</a></li>
+        <li><a class="sidebar-link" href="beneficiaria-necesidades.html">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v6M9 5h6"/><path d="M4 10h16l-1.5 10.5a2 2 0 0 1-2 1.5H7.5a2 2 0 0 1-2-1.5Z"/></svg>
+          Mis necesidades</a></li>
+        <li><a class="sidebar-link" href="beneficiaria-donaciones.html">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7H9l-2-2H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Z"/></svg>
+          Donaciones asignadas</a></li>
+        <li><a class="sidebar-link" href="beneficiaria-confirmar.html" aria-current="page">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7 9.6 4h4.8L16 7"/><circle cx="12" cy="13.5" r="3.2"/></svg>
+          Confirmar recepción</a></li>
+        <li><a class="sidebar-link" href="beneficiaria-mapa.html">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 3 5.5v15L9 18l6 2.5 6-2.5v-15L15 5.5 9 3Z"/><path d="M9 3v15M15 5.5v15"/></svg>
+          Mapa de entregas</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-foot">Sesión: Hogar de Niños Esperanza<br><a href="index.html">Cerrar sesión</a></div>
+  </nav>
+
+  <div class="shell-content">
+    <header class="topbar">
+      <div class="row">
+        <button class="btn btn-icon btn-secondary menu-toggle tap-target" aria-label="Abrir menú de navegación" aria-expanded="false">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div>
+          <p class="topbar-eyebrow">Entidad beneficiaria</p>
+          <p class="topbar-title">Confirmar recepción</p>
+        </div>
+      </div>
+      <div class="topbar-user"><div class="user-menu">
+          <button type="button" class="avatar-trigger" id="user-menu-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="user-menu-panel" aria-label="Abrir menú de Hogar de Niños Esperanza">
+            <span aria-hidden="true">HN</span>
+          </button>
+          <input type="file" id="user-menu-photo-input" accept="image/*" class="sr-only" aria-label="Elegir nueva foto de perfil">
+          <div class="user-menu-panel" id="user-menu-panel" role="menu" aria-label="Menú de Hogar de Niños Esperanza" hidden>
+            <div class="user-menu-header">
+              <span class="user-menu-photo u-flex u-items-center u-justify-center u-font-bold" aria-hidden="true">HN</span>
+              <div>
+                <p class="user-menu-name">Hogar de Niños Esperanza</p>
+                <p class="user-menu-role">Entidad beneficiaria</p>
+              </div>
+            </div>
+            <div class="user-menu-section">
+              <p class="user-menu-section-title">Datos personales</p>
+              <div class="user-menu-field"><span class="label">Email</span><span class="value">contacto@hogaresperanza.org</span></div>
+              <div class="user-menu-field"><span class="label">Representante</span><span class="value">María Sánchez</span></div>
+            </div>
+            <ul class="user-menu-list" role="none">
+              <li role="none">
+                <button type="button" class="user-menu-item" id="user-menu-edit-photo" role="menuitem">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  Editar foto de perfil
+                </button>
+              </li>
+              <li role="none">
+                <button type="button" class="user-menu-item is-danger" id="user-menu-logout" role="menuitem" data-href="../Landing/index.html">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+                  Cerrar sesión
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div></div>
+    </header>
+
+    <main class="main u-max-w-xl" id="main-content">
+      <div class="main-header">
+        <div class="title-card">
+          <p class="eyebrow">Entidad beneficiaria</p>
+          <h1>Confirmar recepción</h1>
+          <p>El camión debería haber llegado hoy con tu donación. Contanos qué pasó.</p>
+        </div>
+      </div>
+
+      <div class="card u-mb-5">
+        <div class="card-header">
+          <h2 class="u-m-0">Donación de hoy</h2>
+          <span class="chip chip-cargo">En traslado</span>
+        </div>
+        <div class="route-stepper" aria-hidden="true">
+          <div class="stop is-done">
+            <div class="stop-track"><div class="stop-node"><svg class="icon u-icon-sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></div><div class="stop-line"></div></div>
+            <div class="stop-body"><h4>Donación asignada</h4><p class="stop-meta">30 prendas de abrigo · usadas, en buen estado · donante: Ana Pérez</p></div>
+          </div>
+          <div class="stop is-current">
+            <div class="stop-track"><div class="stop-node">2</div></div>
+            <div class="stop-body"><h4>Camión en camino</h4><p class="stop-meta"><span class="mono">AB 123 CD</span> · chofer Rubén Ibáñez · llegada estimada 12:20</p></div>
+          </div>
+        </div>
+        <a href="beneficiaria-mapa.html" class="btn btn-ghost btn-sm">Seguir el camión en el mapa →</a>
+      </div>
+
+      <div class="card u-mb-5">
+        <h2>¿Recibiste la donación?</h2>
+        <p>Confirmá la recepción para que quede registrado en el sistema.</p>
+        <div class="u-flex u-gap-3 u-flex-wrap">
+          <button class="btn btn-primary" data-recepcion-si>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            Sí, la recibimos
+          </button>
+          <button class="btn btn-secondary" data-recepcion-no>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            No la recibimos
+          </button>
+        </div>
+      </div>
+
+      <!-- Panel: sí la recibimos -->
+      <form id="form-confirmacion" class="card recepcion-panel" hidden>
+        <h2>Fotos de la donación recibida</h2>
+        <p class="hint u-mt-neg-sm">Subí al menos una foto para confirmar la entrega.</p>
+
+        <div class="uploader" tabindex="0" role="button" aria-label="Subir fotos de la donación recibida">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7 9.6 4h4.8L16 7"/><circle cx="12" cy="13.5" r="3.2"/></svg>
+          <p class="u-m-0 u-font-semibold u-text-ink">Arrastrá tus fotos acá</p>
+          <p class="hint">o hacé clic para elegirlas desde tu dispositivo · JPG o PNG</p>
+        </div>
+        <input type="file" id="foto-input" accept="image/*" multiple class="sr-only" aria-hidden="true">
+        <div class="upload-grid"></div>
+
+        <div class="field u-mt-6">
+          <label for="comentario">Comentario (opcional)</label>
+          <textarea id="comentario" placeholder="Por ejemplo: llegó todo en buen estado, faltó una prenda del lote."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Confirmar recepción</button>
+      </form>
+
+      <!-- Panel: no la recibimos -->
+      <form id="form-no-recibida" class="card recepcion-panel" hidden>
+        <h2>Contanos qué pasó</h2>
+        <div class="field">
+          <label for="motivo-no-recibida">Motivo</label>
+          <textarea id="motivo-no-recibida" placeholder='Por ejemplo: "El camión nunca llegó" o "Llegó pero faltaban productos"' required></textarea>
+          <p class="hint">Tu reporte queda en revisión por administración. Si la donación vuelve al depósito, se reprogramará una nueva entrega.</p>
+        </div>
+        <button type="submit" class="btn btn-danger btn-block">Reportar que no se recibió</button>
+      </form>
+    </main>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

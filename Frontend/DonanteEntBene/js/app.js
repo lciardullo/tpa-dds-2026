@@ -145,7 +145,7 @@
     if (!uploadGrid) return;
     const div = document.createElement('div');
     div.className = 'upload-thumb';
-    div.innerHTML = '<img src="' + src + '" alt="Foto de la donación recibida"><button type="button" aria-label="Quitar foto"><svg class="icon" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
+    div.innerHTML = '<img src="' + src + '" alt="Foto de la donación recibida"><button type="button" aria-label="Quitar foto"><svg class="icon u-icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
     div.querySelector('button').addEventListener('click', () => div.remove());
     uploadGrid.appendChild(div);
   }
@@ -295,11 +295,10 @@
       btn.disabled = true;
       btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Verificando credenciales…';
       setTimeout(() => {
-        const beneficiariaSelected = document.querySelector('#rol-beneficiaria');
-        const destino = (beneficiariaSelected && beneficiariaSelected.checked)
-          ? 'beneficiaria-dashboard.html'
-          : 'donante-dashboard.html';
-        window.location.href = destino;
+        // Nota: en un sistema real, el rol (donante vs. entidad beneficiaria) lo
+        // determina la cuenta autenticada en el backend, no una elección en la UI.
+        // Este maquetado no tiene backend, así que redirige a un panel por defecto.
+        window.location.href = 'donante-dashboard.html';
       }, 900);
     });
   }
@@ -405,4 +404,139 @@
       window.showToast('Recepción confirmada. Gracias por registrar la entrega.');
     });
   }
+})();
+
+/* ---------- Aplicar valores de datos a barras de progreso y gráficos ----------
+   El HTML solo declara el dato (data-progress-value / data-bar-value); el cálculo
+   de la representación visual (ancho/alto en %) es comportamiento y vive acá. */
+(function applyDataDrivenBars() {
+  document.querySelectorAll('[data-progress-value]').forEach((el) => {
+    const value = Math.max(0, Math.min(100, Number(el.dataset.progressValue) || 0));
+    el.style.width = value + '%';
+    el.setAttribute('role', 'progressbar');
+    el.setAttribute('aria-valuenow', String(value));
+    el.setAttribute('aria-valuemin', '0');
+    el.setAttribute('aria-valuemax', '100');
+  });
+  document.querySelectorAll('[data-bar-value]').forEach((el) => {
+    const value = Math.max(0, Math.min(100, Number(el.dataset.barValue) || 0));
+    el.style.height = value + '%';
+  });
+})();
+
+/* ---------- Menú de usuario (desplegable del avatar) ---------- */
+(function initUserMenu() {
+  const trigger = document.querySelector('#user-menu-trigger');
+  const panel = document.querySelector('#user-menu-panel');
+  if (!trigger || !panel) return;
+
+  function closePanel() {
+    panel.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+  }
+  function openPanel() {
+    panel.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    const firstItem = panel.querySelector('.user-menu-item, a');
+    if (firstItem) firstItem.focus();
+  }
+
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    panel.hidden ? openPanel() : closePanel();
+  });
+  document.addEventListener('click', (e) => {
+    if (!panel.hidden && !panel.contains(e.target) && e.target !== trigger) closePanel();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.hidden) { closePanel(); trigger.focus(); }
+  });
+
+  /* Editar foto de perfil (mínimo: solo la imagen) */
+  const editPhotoBtn = document.querySelector('#user-menu-edit-photo');
+  const photoInput = document.querySelector('#user-menu-photo-input');
+  if (editPhotoBtn && photoInput) {
+    editPhotoBtn.addEventListener('click', () => photoInput.click());
+    photoInput.addEventListener('change', () => {
+      const file = photoInput.files && photoInput.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      document.querySelectorAll('.user-menu-photo, .avatar-trigger').forEach((el) => {
+        el.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = el.classList.contains('avatar-trigger')
+          ? 'Foto de perfil'
+          : 'Foto de perfil ampliada';
+        el.appendChild(img);
+      });
+      window.showToast('Foto de perfil actualizada.');
+    });
+  }
+
+  /* Cerrar sesión */
+  const logoutBtn = document.querySelector('#user-menu-logout');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', () => {
+      window.location.href = logoutBtn.dataset.href || '../Landing/index.html';
+    });
+  }
+})();
+
+/* ---------- Filtros de listas y tablas (genérico, dirigido por atributos data-*) ----------
+   Un control de filtro se marca con data-filter="clave". Una fila/tarjeta filtrable se marca
+   con data-search-text (para el filtro de texto libre) y/o data-<clave> con el valor exacto
+   que debe coincidir con la opción elegida. "Todos/as ..." en un <select> significa "sin filtro". */
+(function initListFilters() {
+  const controls = document.querySelectorAll('[data-filter]');
+  if (!controls.length) return;
+
+  const groups = new Map(); // contenedor -> [controles]
+  controls.forEach((ctrl) => {
+    const container = ctrl.closest('[data-filter-scope]') || document;
+    if (!groups.has(container)) groups.set(container, []);
+    groups.get(container).push(ctrl);
+  });
+
+  function applyFilters(container, ctrls) {
+    const items = container.querySelectorAll('[data-filter-item]');
+    const active = ctrls.map((c) => ({
+      key: c.dataset.filter,
+      value: c.value.trim().toLowerCase(),
+      isSearch: c.dataset.filter === 'search',
+      isAll: c.tagName === 'SELECT' && /^todo/i.test(c.options[c.selectedIndex].text)
+    }));
+
+    let visibleCount = 0;
+    items.forEach((item) => {
+      let visible = true;
+      active.forEach((f) => {
+        if (!visible) return;
+        if (f.isSearch) {
+          const haystack = (item.dataset.searchText || '').toLowerCase();
+          if (f.value && !haystack.includes(f.value)) visible = false;
+        } else if (!f.isAll && f.value) {
+          const itemValue = (item.dataset[toCamel(f.key)] || '').toLowerCase();
+          if (itemValue !== f.value) visible = false;
+        }
+      });
+      item.hidden = !visible;
+      if (visible) visibleCount += 1;
+    });
+
+    const emptyState = container.querySelector('[data-filter-empty]');
+    if (emptyState) emptyState.hidden = visibleCount !== 0;
+  }
+
+  function toCamel(key) {
+    return key.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+  }
+
+  groups.forEach((ctrls, container) => {
+    ctrls.forEach((ctrl) => {
+      const evt = ctrl.tagName === 'SELECT' ? 'change' : 'input';
+      ctrl.addEventListener(evt, () => applyFilters(container, ctrls));
+    });
+    applyFilters(container, ctrls);
+  });
 })();

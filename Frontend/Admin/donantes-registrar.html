@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Registrar donante · DonaTrack Administración</title>
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 
 <body>
@@ -78,22 +78,13 @@
               </svg>
               Ranking de donantes</a></li>
         </ul>
-        <div class="sidebar-section">Vistas de campo</div>
-        <ul>
-          <li><a class="sidebar-link" href="chofer.html">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="8" r="3.2" />
-                <path d="M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5" />
-              </svg>
-              App del chofer</a></li>
-        </ul>
       </div>
       <div class="sidebar-foot">Sesión: Administración<br>Depósito Sede Medrano</div>
     </nav>
 
-    <div style="flex:1; min-width:0;">
+    <div class="shell-content">
       <header class="topbar">
-        <div style="display:flex; align-items:center; gap:var(--sp-3)">
+        <div class="row">
           <button class="btn btn-icon btn-secondary menu-toggle tap-target" aria-label="Abrir menú de navegación"
             aria-expanded="false">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -106,11 +97,57 @@
           </div>
         </div>
         <div class="topbar-user">
-          <div class="avatar" aria-hidden="true">MP</div>
+          <div class="user-menu">
+            <button type="button" class="avatar-trigger" id="user-menu-trigger" aria-haspopup="true"
+              aria-expanded="false" aria-controls="user-menu-panel" aria-label="Abrir menú de María Paz">
+              <span aria-hidden="true">MP</span>
+            </button>
+            <input type="file" id="user-menu-photo-input" accept="image/*" class="sr-only"
+              aria-label="Elegir nueva foto de perfil">
+            <div class="user-menu-panel" id="user-menu-panel" role="menu" aria-label="Menú de María Paz" hidden>
+              <div class="user-menu-header">
+                <span class="user-menu-photo u-flex u-items-center u-justify-center u-font-bold"
+                  aria-hidden="true">MP</span>
+                <div>
+                  <p class="user-menu-name">María Paz</p>
+                  <p class="user-menu-role">Administración</p>
+                </div>
+              </div>
+              <div class="user-menu-section">
+                <p class="user-menu-section-title">Datos personales</p>
+                <div class="user-menu-field"><span class="label">Email</span><span
+                    class="value">maria.paz@donatrack.org</span></div>
+                <div class="user-menu-field"><span class="label">Sede</span><span class="value">Depósito Medrano</span>
+                </div>
+              </div>
+              <ul class="user-menu-list" role="none">
+                <li role="none">
+                  <button type="button" class="user-menu-item" id="user-menu-edit-photo" role="menuitem">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg>
+                    Editar foto de perfil
+                  </button>
+                </li>
+                <li role="none">
+                  <button type="button" class="user-menu-item is-danger" id="user-menu-logout" role="menuitem"
+                    data-href="../Landing/index.html">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                      <path d="M16 17l5-5-5-5" />
+                      <path d="M21 12H9" />
+                    </svg>
+                    Cerrar sesión
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
       </header>
 
-      <main id="main-content" class="main" style="max-width:760px">
+      <main class="main u-max-w-xxl" id="main-content">
         <div class="main-header">
           <div class="title-card">
             <p class="eyebrow">Depósito y donaciones</p>
@@ -119,8 +156,7 @@
           </div>
         </div>
 
-        <div class="toggle-stack" role="radiogroup" aria-label="Tipo de persona donante"
-          style="margin-bottom: var(--sp-6); max-width:420px">
+        <div class="toggle-stack u-mb-6 u-max-w-smd" role="radiogroup" aria-label="Tipo de persona donante">
           <input type="radio" name="tipo-persona" id="reg-tipo-fisica" checked>
           <label class="toggle-option" for="reg-tipo-fisica">Persona física</label>
           <input type="radio" name="tipo-persona" id="reg-tipo-juridica">
@@ -164,12 +200,12 @@
             <div class="field"><label for="d-direccion">Dirección</label><input type="text" id="d-direccion"
                 placeholder="Av. Siempre Viva 742" required></div>
 
-            <p class="eyebrow" style="margin-top:var(--sp-5)">Datos de contacto</p>
+            <p class="eyebrow u-mt-5">Datos de contacto</p>
             <div class="grid-2">
               <div class="field"><label for="d-email">Email</label><input type="email" id="d-email"
                   placeholder="ana@correo.com" required></div>
-              <div class="field"><label for="d-telefono">Teléfono / WhatsApp <span class="text-mist"
-                    style="font-weight:400">(opcional)</span></label><input type="tel" id="d-telefono"
+              <div class="field"><label for="d-telefono">Teléfono / WhatsApp <span
+                    class="text-mist u-font-normal">(opcional)</span></label><input type="tel" id="d-telefono"
                   placeholder="+54 11 1234-5678"></div>
             </div>
             <div class="field">
@@ -202,7 +238,7 @@
             <div class="field"><label for="j-email">Email de contacto</label><input type="email" id="j-email"
                 placeholder="contacto@empresa.com" required></div>
 
-            <p class="eyebrow" style="margin-top:var(--sp-5)">Persona representante</p>
+            <p class="eyebrow u-mt-5">Persona representante</p>
             <div class="grid-2">
               <div class="field"><label for="j-rep-nombre">Nombre</label><input type="text" id="j-rep-nombre"
                   placeholder="Nombre" required></div>
@@ -213,18 +249,18 @@
                 placeholder="Nro DNI" required></div>
           </div>
 
-          <div class="modal-footer" style="justify-content:space-between">
+          <div class="modal-footer u-justify-between">
             <a href="importar-csv.html" class="btn btn-ghost">¿Preferís importar por CSV? →</a>
             <button type="submit" class="btn btn-primary">Guardar donante</button>
           </div>
         </form>
-        <p class="hint" style="margin-top:var(--sp-4)">Al guardar, se le envía un correo de bienvenida a la persona
-          donante para que acceda por primera vez a la plataforma.</p>
+        <p class="hint u-mt-4">Al guardar, se le envía un correo de bienvenida a la persona donante para que acceda por
+          primera vez a la plataforma.</p>
       </main>
     </div>
   </div>
 
-  <script src="./app.js"></script>
+  <script src="js/app.js"></script>
 </body>
 
 </html>

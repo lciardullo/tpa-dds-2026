@@ -9,8 +9,8 @@
 <body>
 <a class="skip-link" href="#main-content">Saltar al contenido</a>
 
-<header class="topbar" style="position:static">
-  <div style="display:flex; align-items:center; gap:var(--sp-3)">
+<header class="topbar u-static">
+  <div class="row">
     <a href="index.html" class="btn btn-icon btn-secondary tap-target" aria-label="Volver al login">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
     </a>
@@ -21,11 +21,11 @@
   </div>
 </header>
 
-<main id="main-content" style="max-width:640px; margin:0 auto; padding: var(--sp-6) var(--sp-4) var(--sp-9)">
+<main class="u-max-w-lg u-mx-auto u-p-standalone" id="main-content">
   <h1>Registrate en DonaTrack</h1>
   <p>Contanos quién sos para poder mostrarte la plataforma que te corresponde.</p>
 
-  <div class="toggle-stack" role="radiogroup" aria-label="Tipo de cuenta a crear" style="margin-bottom: var(--sp-6)">
+  <div class="toggle-stack u-mb-6" role="radiogroup" aria-label="Tipo de cuenta a crear">
     <input type="radio" name="rol-registro" id="reg-rol-donante" checked>
     <label class="toggle-option" for="reg-rol-donante">Quiero donar (persona donante)</label>
 
@@ -39,7 +39,7 @@
     <div id="seccion-donante">
       <h2>Datos de la persona donante</h2>
 
-      <div class="toggle-stack" role="radiogroup" aria-label="Tipo de persona donante" style="margin-bottom: var(--sp-5); max-width:360px">
+      <div class="toggle-stack u-mb-5 u-max-w-sm" role="radiogroup" aria-label="Tipo de persona donante">
         <input type="radio" name="tipo-persona" id="reg-tipo-fisica" checked>
         <label class="toggle-option" for="reg-tipo-fisica">Persona física</label>
         <input type="radio" name="tipo-persona" id="reg-tipo-juridica">
@@ -66,10 +66,10 @@
         </div>
         <div class="field"><label for="d-direccion">Dirección</label><input type="text" id="d-direccion" placeholder="Av. Siempre Viva 742" required></div>
 
-        <p class="eyebrow" style="margin-top:var(--sp-5)">Datos de contacto</p>
+        <p class="eyebrow u-mt-5">Datos de contacto</p>
         <div class="grid-2">
           <div class="field"><label for="d-email">Email</label><input type="email" id="d-email" placeholder="ana@correo.com" required></div>
-          <div class="field"><label for="d-telefono">Teléfono / WhatsApp <span class="text-mist" style="font-weight:400">(opcional)</span></label><input type="tel" id="d-telefono" placeholder="+54 11 1234-5678"></div>
+          <div class="field"><label for="d-telefono">Teléfono / WhatsApp <span class="text-mist u-font-normal">(opcional)</span></label><input type="tel" id="d-telefono" placeholder="+54 11 1234-5678"></div>
         </div>
         <div class="field">
           <label for="d-contacto-preferido">Medio de contacto preferido para notificaciones</label>
@@ -88,7 +88,7 @@
         </div>
         <div class="field"><label for="j-email">Email de contacto</label><input type="email" id="j-email" placeholder="contacto@empresa.com" required></div>
 
-        <p class="eyebrow" style="margin-top:var(--sp-5)">Persona representante</p>
+        <p class="eyebrow u-mt-5">Persona representante</p>
         <div class="grid-2">
           <div class="field"><label for="j-rep-nombre">Nombre</label><input type="text" id="j-rep-nombre" placeholder="Nombre" required></div>
           <div class="field"><label for="j-rep-apellido">Apellido</label><input type="text" id="j-rep-apellido" placeholder="Apellido" required></div>
@@ -106,7 +106,7 @@
         <div class="field"><label for="b-telefono">Teléfono</label><input type="tel" id="b-telefono" placeholder="+54 11 1234-5678" required></div>
         <div class="field"><label for="b-email">Email de la entidad</label><input type="email" id="b-email" placeholder="contacto@entidad.org" required></div>
       </div>
-      <p class="eyebrow" style="margin-top:var(--sp-5)">Persona representante</p>
+      <p class="eyebrow u-mt-5">Persona representante</p>
       <div class="grid-2">
         <div class="field"><label for="b-rep-nombre">Nombre y apellido</label><input type="text" id="b-rep-nombre" placeholder="Nombre completo" required></div>
         <div class="field"><label for="b-rep-email">Email de la persona representante</label><input type="email" id="b-rep-email" placeholder="representante@entidad.org" required></div>
@@ -114,13 +114,13 @@
       <p class="hint">Podrás sumar más personas representantes habilitadas a operar en nombre de la entidad más adelante, desde tu perfil.</p>
     </div>
 
-    <div class="field" style="margin-top:var(--sp-6)">
+    <div class="field u-mt-6">
       <label for="password-registro">Contraseña</label>
       <input type="password" id="password-registro" placeholder="Mínimo 8 caracteres" minlength="8" required>
     </div>
 
-    <button type="submit" class="btn btn-primary btn-block" style="margin-top:var(--sp-3)">Crear cuenta</button>
-    <p style="text-align:center; font-size:0.85rem; margin-top:var(--sp-4)">
+    <button class="btn btn-primary btn-block u-mt-3" type="submit">Crear cuenta</button>
+    <p class="u-text-center u-text-sm u-mt-4">
       ¿Ya tenés cuenta? <a href="index.html">Iniciá sesión</a>
     </p>
   </form>

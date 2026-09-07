@@ -285,7 +285,41 @@
     });
   }
 
-  /* ---------- Registrar donante (admin): alternar Persona Física / Jurídica ---------- */
+  /* ---------- Login demo ---------- */
+  const loginForm = document.querySelector('#form-login');
+  if (loginForm) {
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const btn = loginForm.querySelector('button[type="submit"]');
+      const original = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Verificando credenciales…';
+      setTimeout(() => {
+        const beneficiariaSelected = document.querySelector('#rol-beneficiaria');
+        const destino = (beneficiariaSelected && beneficiariaSelected.checked)
+          ? 'beneficiaria-dashboard.html'
+          : 'donante-dashboard.html';
+        window.location.href = destino;
+      }, 900);
+    });
+  }
+
+  /* ---------- Registro: mostrar sección según rol y, si es donante, según tipo de persona ---------- */
+  const regRolDonante = document.querySelector('#reg-rol-donante');
+  const regRolBeneficiaria = document.querySelector('#reg-rol-beneficiaria');
+  const seccionDonante = document.querySelector('#seccion-donante');
+  const seccionBeneficiaria = document.querySelector('#seccion-beneficiaria');
+  function actualizarRolRegistro() {
+    if (!regRolDonante || !seccionDonante || !seccionBeneficiaria) return;
+    const esDonante = regRolDonante.checked;
+    seccionDonante.hidden = !esDonante;
+    seccionBeneficiaria.hidden = esDonante;
+  }
+  if (regRolDonante && regRolBeneficiaria) {
+    regRolDonante.addEventListener('change', actualizarRolRegistro);
+    regRolBeneficiaria.addEventListener('change', actualizarRolRegistro);
+    actualizarRolRegistro();
+  }
   const regTipoFisica = document.querySelector('#reg-tipo-fisica');
   const regTipoJuridica = document.querySelector('#reg-tipo-juridica');
   const camposFisica = document.querySelector('#campos-fisica');
@@ -301,144 +335,65 @@
     regTipoJuridica.addEventListener('change', actualizarTipoPersona);
     actualizarTipoPersona();
   }
-  const donanteForm = document.querySelector('#form-registrar-donante');
-  if (donanteForm) {
-    donanteForm.addEventListener('submit', (e) => {
+  const registroForm = document.querySelector('#form-registro');
+  if (registroForm) {
+    registroForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const btn = donanteForm.querySelector('button[type="submit"]');
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Guardando…';
-      setTimeout(() => { window.location.href = 'donaciones.html'; }, 900);
-    });
-  }
-
-  /* ---------- Registrar donación: agregar/quitar bienes dinámicamente ---------- */
-  let bienCounter = 1;
-  const bienesContainer = document.querySelector('#bienes-container');
-  const btnAgregarBien = document.querySelector('#btn-agregar-bien');
-  if (btnAgregarBien && bienesContainer) {
-    btnAgregarBien.addEventListener('click', () => {
-      bienCounter += 1;
-      const original = bienesContainer.querySelector('.line-item');
-      const clone = original.cloneNode(true);
-      clone.querySelectorAll('input, select, textarea').forEach((el) => {
-        if (el.type === 'checkbox' || el.type === 'radio') { el.checked = false; }
-        else { el.value = ''; }
-        if (el.id) el.id = el.id + '-' + bienCounter;
-      });
-      clone.querySelectorAll('label[for]').forEach((lab) => {
-        lab.setAttribute('for', lab.getAttribute('for') + '-' + bienCounter);
-      });
-      const heading = clone.querySelector('.line-item-title');
-      if (heading) heading.textContent = 'Bien #' + bienCounter;
-      bienesContainer.appendChild(clone);
-    });
-    bienesContainer.addEventListener('click', (e) => {
-      const btn = e.target.closest('.remove-line');
-      if (btn && bienesContainer.querySelectorAll('.line-item').length > 1) {
-        btn.closest('.line-item').remove();
-      } else if (btn) {
-        window.showToast('La donación necesita al menos un bien.', 'caution');
-      }
-    });
-  }
-  const donacionForm = document.querySelector('#form-registrar-donacion');
-  if (donacionForm) {
-    donacionForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const btn = donacionForm.querySelector('button[type="submit"]');
-      btn.disabled = true;
-      btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Registrando…';
-      setTimeout(() => { window.location.href = 'donaciones.html'; }, 900);
-    });
-  }
-
-  /* ---------- Importar CSV de donantes ---------- */
-  const csvInput = document.querySelector('#csv-input');
-  const csvUploader = document.querySelector('#csv-uploader');
-  const csvFileChip = document.querySelector('#csv-file-chip');
-  const btnProcesarCsv = document.querySelector('#btn-procesar-csv');
-  if (csvUploader && csvInput) {
-    csvUploader.addEventListener('click', () => csvInput.click());
-    csvInput.addEventListener('change', () => {
-      const file = csvInput.files && csvInput.files[0];
-      if (file && csvFileChip) {
-        csvFileChip.hidden = false;
-        csvFileChip.querySelector('.file-name').textContent = file.name;
-        if (btnProcesarCsv) btnProcesarCsv.disabled = false;
-      }
-    });
-  }
-  if (btnProcesarCsv) {
-    btnProcesarCsv.addEventListener('click', () => {
-      btnProcesarCsv.disabled = true;
-      btnProcesarCsv.innerHTML = '<span class="spinner" aria-hidden="true"></span> Procesando 20.412 filas en lotes…';
-      const skeleton = document.querySelector('#csv-resultado-skeleton');
-      const resultado = document.querySelector('#csv-resultado');
-      if (skeleton) skeleton.hidden = false;
-      setTimeout(() => {
-        if (skeleton) skeleton.hidden = true;
-        if (resultado) resultado.hidden = false;
-        window.showToast('Importación completa: 18.940 creados, 1.402 actualizados, 70 con errores.');
-      }, 2200);
-    });
-  }
-
-  /* ---------- Asignar entidad beneficiaria final (algoritmos de selección) ---------- */
-  document.querySelectorAll('[data-open-modal="modal-asignar"]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const contexto = document.querySelector('#asignar-contexto');
-      if (contexto && btn.dataset.bien) {
-        contexto.textContent = btn.dataset.bien + ' · donado por ' + btn.dataset.donante;
-      }
-      const confirmBtn = document.querySelector('#btn-confirmar-asignacion');
-      if (confirmBtn) { confirmBtn.disabled = true; delete confirmBtn.dataset.entidad; }
-      document.querySelectorAll('.candidate-row').forEach((r) => { r.style.outline = 'none'; });
-    });
-  });
-  document.querySelectorAll('.candidate-row').forEach((row) => {
-    row.addEventListener('click', () => {
-      document.querySelectorAll('.candidate-row').forEach((r) => r.classList.remove('is-selected'));
-      row.style.outline = '2.5px solid var(--cargo)';
-      document.querySelectorAll('.candidate-row').forEach((r) => { if (r !== row) r.style.outline = 'none'; });
-      const confirmBtn = document.querySelector('#btn-confirmar-asignacion');
-      if (confirmBtn) {
-        confirmBtn.disabled = false;
-        confirmBtn.dataset.entidad = row.querySelector('.candidate-name').textContent;
-      }
-    });
-  });
-  const confirmAsignacionBtn = document.querySelector('#btn-confirmar-asignacion');
-  if (confirmAsignacionBtn) {
-    confirmAsignacionBtn.addEventListener('click', () => {
-      const modal = document.querySelector('#modal-asignar');
-      if (modal) modal.classList.remove('is-open');
-      window.showToast('Donación asignada a ' + (confirmAsignacionBtn.dataset.entidad || 'la entidad seleccionada') + '.');
-    });
-  }
-
-  /* ---------- Marcar donación como vencida ---------- */
-  document.querySelectorAll('[data-marcar-vencida]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const row = btn.closest('tr');
-      const chip = row.querySelector('.chip');
-      if (chip) { chip.textContent = 'Vencida'; chip.className = 'chip chip-alert'; }
-      window.showToast('La donación se marcó como vencida.', 'caution');
-    });
-  });
-
-  /* ---------- Login demo ---------- */
-  const loginForm = document.querySelector('#form-login');
-  if (loginForm) {
-    loginForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const btn = loginForm.querySelector('button[type="submit"]');
+      const btn = registroForm.querySelector('button[type="submit"]');
       const original = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Verificando credenciales…';
+      btn.innerHTML = '<span class="spinner" aria-hidden="true"></span> Creando tu cuenta…';
       setTimeout(() => {
-        window.location.href = 'dashboard.html';
-      }, 900);
+        window.location.href = 'index.html';
+      }, 1000);
+    });
+  }
+
+  /* ---------- Confirmación de recepción: alternar entre "sí" y "no" la recibí ---------- */
+  document.querySelectorAll('[data-recepcion-si]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.recepcion-panel').forEach((p) => p.hidden = true);
+      const panel = document.querySelector('#form-confirmacion');
+      if (panel) panel.hidden = false;
+    });
+  });
+  document.querySelectorAll('[data-recepcion-no]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.recepcion-panel').forEach((p) => p.hidden = true);
+      const panel = document.querySelector('#form-no-recibida');
+      if (panel) panel.hidden = false;
+    });
+  });
+  const noRecibidaForm = document.querySelector('#form-no-recibida');
+  if (noRecibidaForm) {
+    noRecibidaForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      window.showToast('Reportaste que no recibiste la donación. El caso quedó en revisión por administración.', 'alert');
+      noRecibidaForm.reset();
+    });
+  }
+
+  /* ---------- Registrar necesidad material ---------- */
+  const necesidadForm = document.querySelector('#form-necesidad');
+  if (necesidadForm) {
+    necesidadForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const modal = document.getElementById('modal-necesidad');
+      if (modal) modal.classList.remove('is-open');
+      window.showToast('Necesidad registrada correctamente.');
+      necesidadForm.reset();
+    });
+  }
+
+  /* ---------- Marcar notificaciones como leídas ---------- */
+  document.querySelectorAll('.notif-item.is-unread').forEach((item) => {
+    item.addEventListener('click', () => item.classList.remove('is-unread'), { once: true });
+  });
+  const marcarTodasBtn = document.querySelector('#btn-marcar-leidas');
+  if (marcarTodasBtn) {
+    marcarTodasBtn.addEventListener('click', () => {
+      document.querySelectorAll('.notif-item.is-unread').forEach((i) => i.classList.remove('is-unread'));
+      window.showToast('Todas las notificaciones se marcaron como leídas.');
     });
   }
 
@@ -450,4 +405,80 @@
       window.showToast('Recepción confirmada. Gracias por registrar la entrega.');
     });
   }
+})();
+
+/* ---------- Aplicar valores de datos a barras de progreso y gráficos ----------
+   El HTML solo declara el dato (data-progress-value / data-bar-value); el cálculo
+   de la representación visual (ancho/alto en %) es comportamiento y vive acá. */
+(function applyDataDrivenBars() {
+  document.querySelectorAll('[data-progress-value]').forEach((el) => {
+    const value = Math.max(0, Math.min(100, Number(el.dataset.progressValue) || 0));
+    el.style.width = value + '%';
+    el.setAttribute('role', 'progressbar');
+    el.setAttribute('aria-valuenow', String(value));
+    el.setAttribute('aria-valuemin', '0');
+    el.setAttribute('aria-valuemax', '100');
+  });
+  document.querySelectorAll('[data-bar-value]').forEach((el) => {
+    const value = Math.max(0, Math.min(100, Number(el.dataset.barValue) || 0));
+    el.style.height = value + '%';
+  });
+})();
+
+/* ---------- Filtros de listas y tablas (genérico, dirigido por atributos data-*) ----------
+   Un control de filtro se marca con data-filter="clave". Una fila/tarjeta filtrable se marca
+   con data-search-text (para el filtro de texto libre) y/o data-<clave> con el valor exacto
+   que debe coincidir con la opción elegida. "Todos/as ..." en un <select> significa "sin filtro". */
+(function initListFilters() {
+  const controls = document.querySelectorAll('[data-filter]');
+  if (!controls.length) return;
+
+  const groups = new Map(); // contenedor -> [controles]
+  controls.forEach((ctrl) => {
+    const container = ctrl.closest('[data-filter-scope]') || document;
+    if (!groups.has(container)) groups.set(container, []);
+    groups.get(container).push(ctrl);
+  });
+
+  function applyFilters(container, ctrls) {
+    const items = container.querySelectorAll('[data-filter-item]');
+    const active = ctrls.map((c) => ({
+      key: c.dataset.filter,
+      value: c.value.trim().toLowerCase(),
+      isSearch: c.dataset.filter === 'search',
+      isAll: c.tagName === 'SELECT' && /^todo/i.test(c.options[c.selectedIndex].text)
+    }));
+
+    let visibleCount = 0;
+    items.forEach((item) => {
+      let visible = true;
+      active.forEach((f) => {
+        if (!visible) return;
+        if (f.isSearch) {
+          const haystack = (item.dataset.searchText || '').toLowerCase();
+          if (f.value && !haystack.includes(f.value)) visible = false;
+        } else if (!f.isAll && f.value) {
+          const itemValue = (item.dataset[toCamel(f.key)] || '').toLowerCase();
+          if (itemValue !== f.value) visible = false;
+        }
+      });
+      item.hidden = !visible;
+      if (visible) visibleCount += 1;
+    });
+
+    const emptyState = container.querySelector('[data-filter-empty]');
+    if (emptyState) emptyState.hidden = visibleCount !== 0;
+  }
+
+  function toCamel(key) {
+    return key.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+  }
+
+  groups.forEach((ctrls, container) => {
+    ctrls.forEach((ctrl) => {
+      const evt = ctrl.tagName === 'SELECT' ? 'change' : 'input';
+      ctrl.addEventListener(evt, () => applyFilters(container, ctrls));
+    });
+    applyFilters(container, ctrls);
+  });
 })();
