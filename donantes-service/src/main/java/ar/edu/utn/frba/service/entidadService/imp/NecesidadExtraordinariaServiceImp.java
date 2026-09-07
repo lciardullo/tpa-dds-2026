@@ -1,7 +1,8 @@
 package ar.edu.utn.frba.service.entidadService.imp;
 
 import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
-import ar.edu.utn.frba.domain.entidad.NecesidadExtraordinaria;
+import ar.edu.utn.frba.domain.entidad.Necesidad;
+import ar.edu.utn.frba.domain.enumeracion.TipoNecesidad;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadExtraordinariaCreateRequest;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadExtraordinariaResponse;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadExtraordinariaUpdateRequest;
@@ -12,10 +13,12 @@ import ar.edu.utn.frba.service.entidadService.Interface.NecesidadExtraordinariaS
 import ar.edu.utn.frba.service.categoria.CategoriaService;
 import ar.edu.utn.frba.mappers.CategoriaDtoMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Transactional
 public class NecesidadExtraordinariaServiceImp implements NecesidadExtraordinariaService {
 
     private final NecesidadExtraoridinariaRepository necesidadExtraordinariaRepository;
@@ -33,16 +36,15 @@ public class NecesidadExtraordinariaServiceImp implements NecesidadExtraordinari
     @Override
     public NecesidadExtraordinariaResponse crearNecesidadExtraordinaria(NecesidadExtraordinariaCreateRequest request) {
         EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaService.getEntidadOrThrow(request.idEntidadBeneficiaria());
-        NecesidadExtraordinaria necesidadExtraordinaria = new NecesidadExtraordinaria(
+        Necesidad necesidadExtraordinaria = new Necesidad(TipoNecesidad.EXTRAORDINARIA,
                 categoriaService.getSubCategoria(request.subCategoriaId()),
                 request.descripcion(),
-                request.cantRequerida()
+                request.cantRequerida(),
+                null
         );
 
-        entidadBeneficiaria.getNecesidadesExtraordinarias().add(necesidadExtraordinaria);
-        entidadBeneficiariaService.save(entidadBeneficiaria);
-        necesidadExtraordinariaRepository.save(necesidadExtraordinaria);
-        return toResponse(necesidadExtraordinaria);
+        entidadBeneficiaria.agregarNecesidadesExtraordinarias(necesidadExtraordinaria);
+        return toResponse(necesidadExtraordinariaRepository.save(necesidadExtraordinaria));
     }
 
     @Override
@@ -57,7 +59,7 @@ public class NecesidadExtraordinariaServiceImp implements NecesidadExtraordinari
 
     @Override
     public NecesidadExtraordinariaResponse update(NecesidadExtraordinariaUpdateRequest request) {
-        NecesidadExtraordinaria necesidadExtraordinaria = getEntidadOrThrow(request.id());
+        Necesidad necesidadExtraordinaria = getEntidadOrThrow(request.id());
         necesidadExtraordinaria.setSubCategoria(categoriaService.getSubCategoria(request.subCategoriaId()));
         necesidadExtraordinaria.setDescripcion(request.descripcion());
         necesidadExtraordinaria.setCantRequerida(request.cantRequerida());
@@ -71,7 +73,7 @@ public class NecesidadExtraordinariaServiceImp implements NecesidadExtraordinari
         necesidadExtraordinariaRepository.delete(getEntidadOrThrow(id));
     }
 
-    private NecesidadExtraordinariaResponse toResponse(NecesidadExtraordinaria necesidadExtraordinaria) {
+    private NecesidadExtraordinariaResponse toResponse(Necesidad necesidadExtraordinaria) {
         return new NecesidadExtraordinariaResponse(
                 necesidadExtraordinaria.getDescripcion(),
                 CategoriaDtoMapper.toResponse(necesidadExtraordinaria.getSubCategoria()),
@@ -79,7 +81,7 @@ public class NecesidadExtraordinariaServiceImp implements NecesidadExtraordinari
         );
     }
 
-    public NecesidadExtraordinaria getEntidadOrThrow(Long id) {
+    public Necesidad getEntidadOrThrow(Long id) {
         return necesidadExtraordinariaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro la necesidad extraordinaria con id " + id));
     }

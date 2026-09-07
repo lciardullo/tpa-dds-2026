@@ -4,6 +4,7 @@ import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.direccion.Direccion;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
+import ar.edu.utn.frba.domain.enumeracion.TipoNecesidad;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -44,16 +45,13 @@ public class EntidadBeneficiaria {
     @JoinColumn(name = "entidad_beneficiaria_id")
     private List<MedioContacto> mails;
     @OneToMany(mappedBy = "entidadBeneficiaria", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<NecesidadRecurrente> necesidadesRecurrentes;
-    @OneToMany(mappedBy = "entidadBeneficiaria", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<NecesidadExtraordinaria> necesidadesExtraordinarias;
+    private List<Necesidad> necesidades;
     @OneToMany(mappedBy = "entidadBeneficiaria", fetch = FetchType.LAZY)
     private List<DonacionSegmentada> donacionesAsignadas;
 
     protected EntidadBeneficiaria() {
         this.mails = new ArrayList<>();
-        this.necesidadesRecurrentes = new ArrayList<>();
-        this.necesidadesExtraordinarias = new ArrayList<>();
+        this.necesidades = new ArrayList<>();
         this.donacionesAsignadas = new ArrayList<>();
     }
 
@@ -61,8 +59,7 @@ public class EntidadBeneficiaria {
         this.razonSocial = razonSocial;
         this.direccion = direccion;
         this.mails = new ArrayList<>();
-        this.necesidadesRecurrentes = new ArrayList<>();
-        this.necesidadesExtraordinarias = new ArrayList<>();
+        this.necesidades = new ArrayList<>();
         this.telefono = telefono;
         donacionesAsignadas = new ArrayList<>();
     }
@@ -75,18 +72,32 @@ public class EntidadBeneficiaria {
     }
 
 
-    public void agregarNecesidadesRecurrentes(NecesidadRecurrente ... necesidadesRecurrentes) {
-        for (NecesidadRecurrente necesidad : necesidadesRecurrentes) {
+    public void agregarNecesidadesRecurrentes(Necesidad ... necesidadesRecurrentes) {
+        for (Necesidad necesidad : necesidadesRecurrentes) {
+            if (necesidad.getTipoNecesidad() != TipoNecesidad.RECURRENTE) {
+                throw new IllegalArgumentException("La necesidad debe ser recurrente");
+            }
             necesidad.asociarAEntidad(this);
-            this.necesidadesRecurrentes.add(necesidad);
+            this.necesidades.add(necesidad);
         }
     }
 
-    public void agregarNecesidadesExtraordinarias(NecesidadExtraordinaria ... necesidadesExtraordinarias) {
-        for (NecesidadExtraordinaria necesidad : necesidadesExtraordinarias) {
+    public void agregarNecesidadesExtraordinarias(Necesidad ... necesidadesExtraordinarias) {
+        for (Necesidad necesidad : necesidadesExtraordinarias) {
+            if (necesidad.getTipoNecesidad() != TipoNecesidad.EXTRAORDINARIA) {
+                throw new IllegalArgumentException("La necesidad debe ser extraordinaria");
+            }
             necesidad.asociarAEntidad(this);
-            this.necesidadesExtraordinarias.add(necesidad);
+            this.necesidades.add(necesidad);
         }
+    }
+
+    public List<Necesidad> getNecesidadesRecurrentes() {
+        return necesidades.stream().filter(n -> n.getTipoNecesidad() == TipoNecesidad.RECURRENTE).toList();
+    }
+
+    public List<Necesidad> getNecesidadesExtraordinarias() {
+        return necesidades.stream().filter(n -> n.getTipoNecesidad() == TipoNecesidad.EXTRAORDINARIA).toList();
     }
 
     public void confirmarRecepcion(BienDonado donacion, List<String> fotos) {

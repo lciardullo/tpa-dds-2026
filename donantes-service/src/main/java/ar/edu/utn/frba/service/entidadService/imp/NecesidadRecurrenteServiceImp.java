@@ -1,7 +1,8 @@
 package ar.edu.utn.frba.service.entidadService.imp;
 
 import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
-import ar.edu.utn.frba.domain.entidad.NecesidadRecurrente;
+import ar.edu.utn.frba.domain.entidad.Necesidad;
+import ar.edu.utn.frba.domain.enumeracion.TipoNecesidad;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteCreateRequest;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteResponse;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteUpdateRequest;
@@ -12,10 +13,12 @@ import ar.edu.utn.frba.service.entidadService.Interface.NecesidadRecurrenteServi
 import ar.edu.utn.frba.service.categoria.CategoriaService;
 import ar.edu.utn.frba.mappers.CategoriaDtoMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Transactional
 public class NecesidadRecurrenteServiceImp implements NecesidadRecurrenteService {
 
     private final NecesidadRecurrenteRepository necesidadRecurrenteRepository;
@@ -32,11 +35,9 @@ public class NecesidadRecurrenteServiceImp implements NecesidadRecurrenteService
     @Override
     public NecesidadRecurrenteResponse crearNecesidadRecurrente(NecesidadRecurrenteCreateRequest request){
         EntidadBeneficiaria entidadBeneficiaria = entidadBeneficiariaService.getEntidadOrThrow(request.idEntidadBeneficiaria());
-        NecesidadRecurrente necesidadRecurrente = new NecesidadRecurrente(categoriaService.getSubCategoria(request.subCategoriaId()), request.descripcion(), request.cantRequerida(), request.frecuencia());
-        entidadBeneficiaria.getNecesidadesRecurrentes().add(necesidadRecurrente);
-        entidadBeneficiariaService.save(entidadBeneficiaria);
-        necesidadRecurrenteRepository.save(necesidadRecurrente);
-        return toResponse(necesidadRecurrente);
+        Necesidad necesidadRecurrente = new Necesidad(TipoNecesidad.RECURRENTE, categoriaService.getSubCategoria(request.subCategoriaId()), request.descripcion(), request.cantRequerida(), request.frecuencia());
+        entidadBeneficiaria.agregarNecesidadesRecurrentes(necesidadRecurrente);
+        return toResponse(necesidadRecurrenteRepository.save(necesidadRecurrente));
     }
 
     @Override
@@ -51,7 +52,7 @@ public class NecesidadRecurrenteServiceImp implements NecesidadRecurrenteService
 
     @Override
     public NecesidadRecurrenteResponse update(NecesidadRecurrenteUpdateRequest request) {
-        NecesidadRecurrente necesidadRecurrente = getEntidadOrThrow(request.id());
+        Necesidad necesidadRecurrente = getEntidadOrThrow(request.id());
         necesidadRecurrente.setSubCategoria(categoriaService.getSubCategoria(request.subCategoriaId()));
         necesidadRecurrente.setDescripcion(request.descripcion());
         necesidadRecurrente.setCantRequerida(request.cantRequerida());
@@ -66,7 +67,7 @@ public class NecesidadRecurrenteServiceImp implements NecesidadRecurrenteService
         necesidadRecurrenteRepository.delete(getEntidadOrThrow(id));
     }
 
-    private NecesidadRecurrenteResponse toResponse(NecesidadRecurrente necesidadRecurrente){
+    private NecesidadRecurrenteResponse toResponse(Necesidad necesidadRecurrente){
         return new NecesidadRecurrenteResponse(
                 necesidadRecurrente.getDescripcion(),
                 CategoriaDtoMapper.toResponse(necesidadRecurrente.getSubCategoria()),
@@ -75,7 +76,7 @@ public class NecesidadRecurrenteServiceImp implements NecesidadRecurrenteService
         );
     }
 
-    public NecesidadRecurrente getEntidadOrThrow(Long id) {
+    public Necesidad getEntidadOrThrow(Long id) {
         return necesidadRecurrenteRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro la necesidad recurrente con id " + id));
     }

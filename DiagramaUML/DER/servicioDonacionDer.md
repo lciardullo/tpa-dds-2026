@@ -3,6 +3,7 @@ erDiagram
     DONANTE {
     uuid donante_id PK
     bigint direccion_id FK
+    bigint medio_preferido_id FK
     varchar tipo_donante
     varchar nombre
     datetime ultima_interaccion
@@ -37,12 +38,12 @@ erDiagram
           varchar nombre
       }
     
-      MEDIO_CONTACTO_DONANTE {
-          bigint medio_contacto_donante_id PK
+      MEDIO_CONTACTO {
+          bigint medio_contacto_id PK
           uuid donante_id FK
+          bigint entidad_beneficiaria_id FK
           varchar tipo_medio
           varchar valor
-          boolean es_preferido
       }
     
       DIRECCION {
@@ -112,21 +113,15 @@ erDiagram
       ENTIDAD_BENEFICIARIA {
           bigint entidad_beneficiaria_id PK
           bigint direccion_id FK
+          bigint telefono_id FK
           varchar razon_social
-      }
-    
-      MEDIO_CONTACTO_ENTIDAD {
-          bigint medio_contacto_entidad_id PK
-          bigint entidad_beneficiaria_id FK
-          varchar tipo_medio
-          varchar valor
       }
     
       NECESIDAD {
           bigint necesidad_id PK
           bigint entidad_beneficiaria_id FK
           bigint subcategoria_id FK
-          varchar tipo_necesidad
+          varchar tipo_necesidad "CHECK: RECURRENTE | EXTRAORDINARIA"
           varchar descripcion
           decimal cantidad_requerida
           decimal cantidad_recibida
@@ -140,7 +135,8 @@ erDiagram
       DONANTE_PERSONA_JURIDICA ||--o{ REPRESENTANTE : ""
     
       DIRECCION o|--o{ DONANTE : ""
-      DONANTE ||--|{ MEDIO_CONTACTO_DONANTE : ""
+      DONANTE ||--|{ MEDIO_CONTACTO : ""
+      DONANTE o|--o| MEDIO_CONTACTO : "medio preferido"
     
       DONANTE ||--o{ DONACION : ""
       DONACION ||--|{ BIEN_DONADO : ""
@@ -151,7 +147,8 @@ erDiagram
       SUBCATEGORIA ||--o{ BIEN_DONADO : ""
     
       DIRECCION o|--o{ ENTIDAD_BENEFICIARIA : ""
-      ENTIDAD_BENEFICIARIA ||--|{ MEDIO_CONTACTO_ENTIDAD : ""
+      ENTIDAD_BENEFICIARIA ||--o{ MEDIO_CONTACTO : "emails"
+      ENTIDAD_BENEFICIARIA o|--o| MEDIO_CONTACTO : "telefono"
     
       ENTIDAD_BENEFICIARIA o|--o{ DONACION_SEGMENTADA : ""
       DONACION_SEGMENTADA ||--|{ HISTORIAL_ESTADO_DONACION : ""
