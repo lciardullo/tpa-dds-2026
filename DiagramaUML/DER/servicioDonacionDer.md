@@ -1,7 +1,7 @@
 ```mermaid
 erDiagram
     DONANTE {
-    bigint donante_id PK
+    uuid donante_id PK
     bigint direccion_id FK
     varchar tipo_donante
     varchar nombre
@@ -9,7 +9,8 @@ erDiagram
     }
     
       DONANTE_PERSONA {
-          bigint donante_id PK, FK
+          bigint donante_persona_id PK
+          uuid donante_id FK, UK
           varchar nombre
           varchar apellido
           date fecha_nacimiento
@@ -18,7 +19,8 @@ erDiagram
       }
     
       DONANTE_PERSONA_JURIDICA {
-          bigint donante_id PK, FK
+          bigint donante_persona_juridica_id PK
+          uuid donante_id FK, UK
           bigint rubro_id FK
           varchar razon_social
           varchar tipo_asociacion
@@ -37,7 +39,7 @@ erDiagram
     
       MEDIO_CONTACTO_DONANTE {
           bigint medio_contacto_donante_id PK
-          bigint donante_id FK
+          uuid donante_id FK
           varchar tipo_medio
           varchar valor
           boolean es_preferido
@@ -53,7 +55,7 @@ erDiagram
     
       DONACION {
           bigint donacion_id PK
-          bigint donante_id FK
+          uuid donante_id FK
           varchar descripcion
       }
     
@@ -72,7 +74,7 @@ erDiagram
       DONACION_SEGMENTADA {
           bigint donacion_segmentada_id PK
           bigint donacion_id FK
-          bigint donante_id FK
+          uuid donante_id FK
           bigint bien_donado_id FK
           bigint entidad_beneficiaria_id FK
           boolean ranking_generado
