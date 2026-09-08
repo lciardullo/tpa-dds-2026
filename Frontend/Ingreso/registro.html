@@ -37,9 +37,9 @@
 
     <!-- ===================== SECCIÓN DONANTE ===================== -->
     <div id="seccion-donante">
-      <h2>Datos de la persona donante</h2>
+      <h2 id="titulo-datos-registro">Datos de la persona donante</h2>
 
-      <div class="toggle-stack u-mb-5 u-max-w-sm" role="radiogroup" aria-label="Tipo de persona donante">
+      <div id="selector-tipo-persona" class="toggle-stack u-mb-5" role="radiogroup" aria-label="Tipo de persona donante">
         <input type="radio" name="tipo-persona" id="reg-tipo-fisica" checked>
         <label class="toggle-option" for="reg-tipo-fisica">Persona física</label>
         <input type="radio" name="tipo-persona" id="reg-tipo-juridica">
@@ -114,9 +114,16 @@
       <p class="hint">Podrás sumar más personas representantes habilitadas a operar en nombre de la entidad más adelante, desde tu perfil.</p>
     </div>
 
-    <div class="field u-mt-6">
-      <label for="password-registro">Contraseña</label>
-      <input type="password" id="password-registro" placeholder="Mínimo 8 caracteres" minlength="8" required>
+    <div class="grid-2 u-mt-6">
+      <div class="field">
+        <label for="password-registro">Contraseña</label>
+        <input type="password" id="password-registro" placeholder="Mínimo 8 caracteres" minlength="8" autocomplete="new-password" required>
+      </div>
+      <div class="field">
+        <label for="password-confirmacion">Confirmar contraseña</label>
+        <input type="password" id="password-confirmacion" placeholder="Repetí la contraseña" minlength="8" autocomplete="new-password" aria-describedby="password-confirmacion-error" required>
+        <p id="password-confirmacion-error" class="error-msg" aria-live="polite"></p>
+      </div>
     </div>
 
     <button class="btn btn-primary btn-block u-mt-3" type="submit">Crear cuenta</button>
