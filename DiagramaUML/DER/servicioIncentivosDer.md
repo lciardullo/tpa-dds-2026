@@ -2,7 +2,7 @@
 erDiagram
     DONANTE {
         bigint donante_id_interno PK
-        bigint donante_id UK
+        UUID donante_id UK
         varchar tipo_donante
         varchar categoria_actual
         varchar tipo
@@ -19,7 +19,7 @@ erDiagram
         bigint id PK
         bigint donacion_id_externa
         bigint donante_id_interno FK
-        bigint donante_id_externo
+        UUID donante_id_externo
         bigint organizacion_id_externa
         varchar categoria_donacion
         int cantidad_bienes
