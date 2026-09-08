@@ -6,10 +6,14 @@ import ar.edu.utn.frba.dtos.notificacion.NotificationCreateRequest;
 import ar.edu.utn.frba.event.DonanteIncentivoEvent;
 import ar.edu.utn.frba.service.notificacionService.Interface.NotificacionService;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 @Component
 public class IncentivosListener {
+
+    private static final Logger log = LoggerFactory.getLogger(IncentivosListener.class);
 
     private final NotificacionService notificacionService;
 
@@ -37,6 +41,11 @@ public class IncentivosListener {
         );
 
         Notificacion notificacion = notificacionService.crearNotificacion(request);
-        notificacionService.enviarNotificacion(notificacion);
+        try {
+            notificacionService.enviarNotificacion(notificacion);
+        } catch (Exception e) {
+            // No relanzar: el mensaje ya genero una notificacion y RabbitMQ lo confirmara.
+            log.warn("Notificacion {} creada pero no se pudo enviar: {}", notificacion.getId(), e.getMessage());
+        }
     }
 }
