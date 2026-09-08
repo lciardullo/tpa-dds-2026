@@ -73,6 +73,12 @@ public class DonacionController {
     donacionService.marcarEnDeposito(id);
   }
 
+  @PatchMapping("/segmentadas/{id}/replanificar")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void replanificar(@PathVariable Long id) {
+    donacionService.replanificar(id);
+  }
+
   @GetMapping("/segmentadas/asignadas")
   public List<DonacionAsignadaResponse> getSegmentadasAsignadas() {
     return donacionService.findSegmentadasAsignadas();

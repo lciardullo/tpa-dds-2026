@@ -48,6 +48,26 @@ class DonacionServiceImpTest {
         verify(donacionRepository).saveSegmentadaIndividual(donacion);
     }
 
+    @Test
+    void deberiaReplanificarConservandoLaAsignacionExistente() {
+        DonacionRepository donacionRepository = mock(DonacionRepository.class);
+        EntidadBeneficiariaRepository entidadBeneficiariaRepository = mock(EntidadBeneficiariaRepository.class);
+        DonacionServiceImp service = new DonacionServiceImp(donacionRepository,
+                entidadBeneficiariaRepository, mock(CategoriaService.class), mock(DonanteRepository.class));
+
+        DonacionSegmentada donacion = crearDonacionSegmentada(21L);
+        donacion.transicionarA(new Asignada(), null);
+        donacion.transicionarA(new ListaParaEntregar(), null);
+        donacion.transicionarA(new EnTraslado(), null);
+        donacion.transicionarA(new EntregaFallida(), null);
+        when(donacionRepository.findSegmentadasByDonacionId(21L)).thenReturn(Optional.of(donacion));
+
+        service.replanificar(21L);
+
+        assertInstanceOf(Asignada.class, donacion.getEstadoActual());
+        verify(donacionRepository).saveSegmentadaIndividual(donacion);
+    }
+
     private DonacionSegmentada crearDonacionSegmentada(Long id) {
         SubCategoria subCategoria = new Categoria("Vestimenta", false, false).agregarSubCategoria("Abrigo");
         BienDonado bienDonado = new BienDonado("Campera", 2.0, "foto", null, null, UnidadMedida.KG, subCategoria);

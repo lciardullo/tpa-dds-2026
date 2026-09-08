@@ -1,6 +1,9 @@
 spring:
   application:
     name: donaTrack
+  web:
+    error:
+      include-message: always
   messages:
     basename: messages
     encoding: UTF-8

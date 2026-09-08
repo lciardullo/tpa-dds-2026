@@ -47,4 +47,9 @@ public class DonacionesServiceAdapter implements DonacionesAdapter {
     public void marcarEnDeposito(Long donacionId) {
         donacionesClient.marcarEnDeposito(donacionId);
     }
+
+    @Override
+    public void replanificar(Long donacionId) {
+        donacionesClient.replanificar(donacionId);
+    }
 }

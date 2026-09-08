@@ -24,6 +24,8 @@ import ar.edu.utn.frba.dtos.entrega.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dtos.ruta.EntregaExitosaRequest;
 import ar.edu.utn.frba.dtos.ruta.EntregaFallidaRequest;
 import ar.edu.utn.frba.dtos.ruta.EntregaNoRecibidaRequest;
+import ar.edu.utn.frba.dtos.ruta.ActualizarEntregaRequest;
+import ar.edu.utn.frba.dtos.ruta.ActualizarEstadoRutaRequest;
 import ar.edu.utn.frba.dtos.ruta.RutaCreateRequest;
 import ar.edu.utn.frba.dtos.ruta.RutaResponse;
 import ar.edu.utn.frba.dtos.ruta.RutaUpdateRequest;
@@ -37,6 +39,8 @@ import ar.edu.utn.frba.repositories.ruta.Interface.RutaRepository;
 import ar.edu.utn.frba.service.rutaService.Interface.RutaService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -44,6 +48,8 @@ import java.util.List;
 
 @Service
 public class RutaServiceImp implements RutaService {
+
+    private static final Logger log = LoggerFactory.getLogger(RutaServiceImp.class);
 
     private final RutaRepository rutaRepository;
     private final CamionRepository camionRepository;
@@ -147,6 +153,59 @@ public class RutaServiceImp implements RutaService {
     }
 
     @Override
+    public RutaResponse actualizarEstadoRuta(Long id, ActualizarEstadoRutaRequest request) {
+        if (request == null) {
+            throw solicitudInvalida("El body de actualización del estado de la ruta es obligatorio");
+        }
+        if (request.accion() == null) {
+            throw solicitudInvalida("La acción de la ruta es obligatoria");
+        }
+
+        return switch (request.accion()) {
+            case INICIAR -> iniciarRuta(id);
+            case FINALIZAR -> finalizarRuta(id);
+        };
+    }
+
+    @Override
+    public RutaResponse actualizarEntrega(Long rutaId, Long entregaId, ActualizarEntregaRequest request) {
+        if (request == null) {
+            throw solicitudInvalida("El body de actualización de la entrega es obligatorio");
+        }
+        if (request.accion() == null) {
+            throw solicitudInvalida("La acción de la entrega es obligatoria");
+        }
+
+        return switch (request.accion()) {
+            case CONFIRMAR -> confirmarEntregaExitosa(
+                    rutaId,
+                    entregaId,
+                    new EntregaExitosaRequest(request.comprobanteUrl())
+            );
+            case FALLAR -> {
+                if (request.motivo() == null || request.motivo().isBlank()) {
+                    throw solicitudInvalida("El motivo es obligatorio para la acción FALLAR");
+                }
+                if (request.replanificable() == null) {
+                    throw solicitudInvalida("El campo replanificable es obligatorio para la acción FALLAR");
+                }
+                yield registrarEntregaFallida(
+                        rutaId,
+                        entregaId,
+                        new EntregaFallidaRequest(request.motivo(), request.replanificable())
+                );
+            }
+            case NO_RECIBIDA -> {
+                if (request.motivo() == null || request.motivo().isBlank()) {
+                    throw solicitudInvalida("El motivo es obligatorio para la acción NO_RECIBIDA");
+                }
+                yield marcarEntregaNoRecibida(rutaId, entregaId, new EntregaNoRecibidaRequest(request.motivo()));
+            }
+            case VOLVER_A_PENDIENTE -> volverEntregaAPendiente(rutaId, entregaId);
+        };
+    }
+
+    @Override
     public RutaResponse confirmarEntregaExitosa(Long rutaId, Long entregaId, EntregaExitosaRequest request) {
         RutaPlanificada rutaPlanificada = getRutaEnCursoOrThrow(rutaId);
         Entrega entrega = getEntregaOrThrow(rutaPlanificada, entregaId);
@@ -165,6 +224,11 @@ public class RutaServiceImp implements RutaService {
         notificarEntregaExitosa(rutaPlanificada, entrega, request);
 
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
+    }
+
+    private BusinessException solicitudInvalida(String mensaje) {
+        log.error("Solicitud inválida para actualizar una entrega: {}", mensaje);
+        return new BusinessException(mensaje);
     }
 
     @Override
@@ -206,8 +270,7 @@ public class RutaServiceImp implements RutaService {
         RutaPlanificada rutaPlanificada = getRutaOrThrow(rutaId);
         Entrega entrega = getEntregaOrThrow(rutaPlanificada, entregaId);
         rutaPlanificada.volverEntregaAPendiente(entregaId);
-        donacionesAdapter.marcarEntregaFallida(parseId(entrega.getIdDonacion(), "donacion"));
-        donacionesAdapter.marcarEnDeposito(parseId(entrega.getIdDonacion(), "donacion"));
+        donacionesAdapter.replanificar(parseId(entrega.getIdDonacion(), "donacion"));
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
     }
 

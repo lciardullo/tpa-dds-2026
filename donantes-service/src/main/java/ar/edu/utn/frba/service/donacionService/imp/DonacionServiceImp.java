@@ -209,6 +209,14 @@ public class DonacionServiceImp implements DonacionService {
     }
 
     @Override
+    public void replanificar(Long id) {
+        DonacionSegmentada donacion = donacionRepository.findSegmentadasByDonacionId(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación segmentada con ID: " + id));
+        donacion.transicionarA(new Asignada(), "Se conserva la entidad asignada para replanificar la entrega");
+        donacionRepository.saveSegmentadaIndividual(donacion);
+    }
+
+    @Override
     public void marcarEntregaFallida(Long id){
         DonacionSegmentada donacion = donacionRepository.findSegmentadasByDonacionId(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontrÃ³ la donaciÃ³n segmentada con ID: " + id));

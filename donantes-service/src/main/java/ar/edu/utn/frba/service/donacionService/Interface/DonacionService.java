@@ -23,5 +23,7 @@ public interface DonacionService {
 
     void marcarEnDeposito(Long id);
 
+    void replanificar(Long id);
+
     List<DonacionAsignadaResponse> findSegmentadasAsignadas();
 }

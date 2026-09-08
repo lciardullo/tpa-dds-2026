@@ -17,4 +17,6 @@ public interface DonacionesAdapter {
     void marcarEntregaFallida(Long donacionId);
 
     void marcarEnDeposito(Long donacionId);
+
+    void replanificar(Long donacionId);
 }

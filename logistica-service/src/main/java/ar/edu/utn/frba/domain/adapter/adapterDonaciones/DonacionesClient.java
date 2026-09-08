@@ -152,6 +152,17 @@ public class DonacionesClient {
         }
     }
 
+    public void replanificar(Long donacionId) {
+        try {
+            restClient.patch()
+                    .uri("/api/v1/donaciones/segmentadas/{id}/replanificar", donacionId)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientException e) {
+            throw new BusinessException("No se pudo replanificar la donacion");
+        }
+    }
+
     private DonantePersonaApiResponse obtenerDonantePersona(UUID donanteId) {
         try {
             return restClient.get()

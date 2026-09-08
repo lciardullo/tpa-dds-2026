@@ -120,7 +120,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"nombre\": \"Juan\",\n  \"apellido\": \"Perez\",\n  \"direccion\": {\n    \"calle\": \"Av. Rivadavia\",\n    \"numero\": \"1234\",\n    \"ciudad\": \"CABA\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"dni\": \"30111222\",\n  \"edad\": \"1990-05-10T00:00:00.000+00:00\",\n  \"genero\": \"MASCULINO\",\n  \"email\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"juan.perez@example.com\"\n  }\n}"
+                                                                   "raw":  "{\n  \"nombre\": \"Juan\",\n  \"apellido\": \"Perez\",\n  \"direccion\": {\n    \"calle\": \"Av. Rivadavia\",\n    \"numero\": \"1234\",\n    \"ciudad\": \"CABA\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"dni\": \"30111222\",\n  \"edad\": \"1990-05-10T00:00:00.000+00:00\",\n  \"genero\": \"MASCULINO\",\n  \"email\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"lucas252ciardu@gmail.com\"\n  }\n}"
                                                                },
                                                       "url":  {
                                                                   "raw":  "{{donantesBaseUrl}}/api/v1/donantes/personas",
@@ -167,7 +167,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                    "raw":  "{\n  \"id\": \"{{donante_persona_id}}\",\n  \"nombre\": \"Juan Carlos\",\n  \"apellido\": \"Perez Gomez\",\n  \"direccion\": {\n    \"calle\": \"Av. Cabildo\",\n    \"numero\": \"4321\",\n    \"ciudad\": \"CABA\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"dni\": \"30999888\",\n  \"edad\": \"1989-08-15T00:00:00.000+00:00\",\n  \"genero\": \"MASCULINO\",\n  \"email\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"juan.carlos@example.com\"\n  }\n}"
+                                                                    "raw":  "{\n  \"id\": \"{{donante_persona_id}}\",\n  \"nombre\": \"Juan Carlos\",\n  \"apellido\": \"Perez Gomez\",\n  \"direccion\": {\n    \"calle\": \"Av. Cabildo\",\n    \"numero\": \"4321\",\n    \"ciudad\": \"CABA\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"dni\": \"30999888\",\n  \"edad\": \"1989-08-15T00:00:00.000+00:00\",\n  \"genero\": \"MASCULINO\",\n  \"email\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"lucas252ciardu@gmail.com\"\n  }\n}"
                                                                },
                                                       "url":  {
                                                                   "raw":  "{{donantesBaseUrl}}/api/v1/donantes/personas",
@@ -211,7 +211,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"tipo\": \"EMAIL\",\n  \"valor\": \"juan.email@test.com\"\n}"
+                                                                   "raw":  "{\n  \"tipo\": \"EMAIL\",\n  \"valor\": \"lucas252ciardu@gmail.com\"\n}"
                                                                },
                                                       "url":  {
                                                                   "raw":  "{{donantesBaseUrl}}/api/v1/donantes/personas/{{donante_persona_id}}/mediopreferidos",
@@ -319,7 +319,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"razonSocial\": \"Fundacion Test\",\n  \"tipo\": \"FUNDACION\",\n  \"rubro\": {\n    \"nombreRubro\": \"Textil\"\n  },\n  \"representantes\": [\n    {\n      \"nombre\": \"Maria Lopez\"\n    }\n  ],\n  \"direccion\": {\n    \"calle\": \"Belgrano\",\n    \"numero\": \"456\",\n    \"ciudad\": \"CABA\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"email\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"contacto@fundaciontest.org\"\n  }\n}"
+                                                                   "raw":  "{\n  \"razonSocial\": \"Fundacion Test\",\n  \"tipo\": \"FUNDACION\",\n  \"rubro\": {\n    \"nombreRubro\": \"Textil\"\n  },\n  \"representantes\": [\n    {\n      \"nombre\": \"Maria Lopez\"\n    }\n  ],\n  \"direccion\": {\n    \"calle\": \"Belgrano\",\n    \"numero\": \"456\",\n    \"ciudad\": \"CABA\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"email\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"lucas252ciardu@gmail.com\"\n  }\n}"
                                                                },
                                                       "url":  {
                                                                   "raw":  "{{donantesBaseUrl}}/api/v1/donantes/personas-juridicas",
@@ -377,7 +377,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                    "raw":  "{\n  \"id\": \"{{donante_juridica_id}}\",\n  \"razonSocial\": \"Fundacion Test Actualizada\",\n  \"tipo\": \"ONG\",\n  \"rubro\": {\n    \"nombreRubro\": \"Alimentos\"\n  },\n  \"representantes\": [\n    {\n      \"nombre\": \"Maria Lopez\"\n    },\n    {\n      \"nombre\": \"Jose Ramirez\"\n    }\n  ],\n  \"direccion\": {\n    \"calle\": \"Corrientes\",\n    \"numero\": \"999\",\n    \"ciudad\": \"CABA\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"email\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"actualizado@fundaciontest.org\"\n  }\n}"
+                                                                    "raw":  "{\n  \"id\": \"{{donante_juridica_id}}\",\n  \"razonSocial\": \"Fundacion Test Actualizada\",\n  \"tipo\": \"ONG\",\n  \"rubro\": {\n    \"nombreRubro\": \"Alimentos\"\n  },\n  \"representantes\": [\n    {\n      \"nombre\": \"Maria Lopez\"\n    },\n    {\n      \"nombre\": \"Jose Ramirez\"\n    }\n  ],\n  \"direccion\": {\n    \"calle\": \"Corrientes\",\n    \"numero\": \"999\",\n    \"ciudad\": \"CABA\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"email\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"lucas252ciardu@gmail.com\"\n  }\n}"
                                                                },
                                                       "url":  {
                                                                   "raw":  "{{donantesBaseUrl}}/api/v1/donantes/personas-juridicas",
@@ -507,7 +507,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"razonSocial\": \"Fundacion Manos Abiertas\",\n  \"direccion\": {\n    \"calle\": \"San Martin\",\n    \"numero\": \"456\",\n    \"ciudad\": \"La Plata\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"telefono\": {\n    \"valor\": \"+541122223333\"\n  },\n  \"mails\": [\n    {\n      \"valor\": \"contacto@manosabiertas.org\"\n    }\n  ]\n}"
+                                                                   "raw":  "{\n  \"razonSocial\": \"Fundacion Manos Abiertas\",\n  \"direccion\": {\n    \"calle\": \"San Martin\",\n    \"numero\": \"456\",\n    \"ciudad\": \"La Plata\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"telefono\": {\n    \"valor\": \"+541122223333\"\n  },\n  \"mails\": [\n    {\n      \"valor\": \"lucas252ciardu@gmail.com\"\n    }\n  ]\n}"
                                                                },
                                                       "url":  {
                                                                   "raw":  "{{donantesBaseUrl}}/api/v1/entidades-beneficiarias",
@@ -562,7 +562,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"id\": {{entidad_id}},\n  \"razonSocial\": \"Fundacion Manos Abiertas Actualizada\",\n  \"direccion\": {\n    \"calle\": \"Diagonal 80\",\n    \"numero\": \"1200\",\n    \"ciudad\": \"La Plata\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"telefono\": {\n    \"valor\": \"+541133334444\"\n  },\n  \"mails\": [\n    {\n      \"valor\": \"nuevo.contacto@manosabiertas.org\"\n    },\n    {\n      \"valor\": \"admin@manosabiertas.org\"\n    }\n  ]\n}"
+                                                                   "raw":  "{\n  \"id\": {{entidad_id}},\n  \"razonSocial\": \"Fundacion Manos Abiertas Actualizada\",\n  \"direccion\": {\n    \"calle\": \"Diagonal 80\",\n    \"numero\": \"1200\",\n    \"ciudad\": \"La Plata\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"telefono\": {\n    \"valor\": \"+541133334444\"\n  },\n  \"mails\": [\n    {\n      \"valor\": \"lucas252ciardu@gmail.com\"\n    },\n    {\n      \"valor\": \"lucas252ciardu@gmail.com\"\n    }\n  ]\n}"
                                                                },
                                                       "url":  {
                                                                   "raw":  "{{donantesBaseUrl}}/api/v1/entidades-beneficiarias",
@@ -836,7 +836,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"idExterno\": \"1001\",\n  \"nombre\": \"Juan Email\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"juan.email@test.com\"\n  },\n  \"tipo\": \"DONANTE_DONACION_ASIGNADA\",\n  \"detalle\": \"Tu donacion fue asignada a una entidad beneficiaria.\"\n}"
+                                                                   "raw":  "{\n  \"idExterno\": \"1001\",\n  \"nombre\": \"Juan Email\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"lucas252ciardu@gmail.com\"\n  },\n  \"tipo\": \"DONANTE_DONACION_ASIGNADA\",\n  \"detalle\": \"Tu donacion fue asignada a una entidad beneficiaria.\"\n}"
                                                                },
                                                       "url":  {
                                                                   "raw":  "{{notificacionesBaseUrl}}/api/v1/notificaciones",
@@ -917,7 +917,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"idExterno\": \"2001\",\n  \"nombre\": \"Entidad Beneficiaria\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"entidad@test.com\"\n  },\n  \"tipo\": \"ENTIDAD_RUTA_INICIADA\",\n  \"detalle\": \"La ruta ya fue iniciada. Segui el recorrido en tiempo real: http://localhost:8082/api/v1/rutas/1\"\n}"
+                                                                   "raw":  "{\n  \"idExterno\": \"2001\",\n  \"nombre\": \"Entidad Beneficiaria\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"lucas252ciardu@gmail.com\"\n  },\n  \"tipo\": \"ENTIDAD_RUTA_INICIADA\",\n  \"detalle\": \"La ruta ya fue iniciada. Segui el recorrido en tiempo real: http://localhost:8082/api/v1/rutas/1\"\n}"
                                                                },
                                                       "url":  {
                                                                   "raw":  "{{notificacionesBaseUrl}}/api/v1/notificaciones",
@@ -944,7 +944,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"idExterno\": \"3001\",\n  \"nombre\": \"Donante Ruta\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"donante@test.com\"\n  },\n  \"tipo\": \"DONANTE_RUTA_INICIADA\",\n  \"detalle\": \"La entrega de tu donacion esta en camino. Segui la ruta en tiempo real: http://localhost:8082/api/v1/rutas/1\"\n}"
+                                                                   "raw":  "{\n  \"idExterno\": \"3001\",\n  \"nombre\": \"Donante Ruta\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"lucas252ciardu@gmail.com\"\n  },\n  \"tipo\": \"DONANTE_RUTA_INICIADA\",\n  \"detalle\": \"La entrega de tu donacion esta en camino. Segui el recorrido en tiempo real: http://localhost:8082/api/v1/rutas/1\"\n}"
                                                                },
                                                       "url":  {
                                                                   "raw":  "{{notificacionesBaseUrl}}/api/v1/notificaciones",
@@ -971,7 +971,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"idExterno\": \"2002\",\n  \"nombre\": \"Entidad Beneficiaria\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"entidad@test.com\"\n  },\n  \"tipo\": \"ENTIDAD_ENTREGA_EXITOSA\",\n  \"detalle\": \"Entrega confirmada el 2026-06-27 10:30. Camion responsable: AAA111. Comprobante: https://comprobantes.local/entrega-1.pdf\"\n}"
+                                                                   "raw":  "{\n  \"idExterno\": \"2002\",\n  \"nombre\": \"Entidad Beneficiaria\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"lucas252ciardu@gmail.com\"\n  },\n  \"tipo\": \"ENTIDAD_ENTREGA_EXITOSA\",\n  \"detalle\": \"Entrega confirmada el 2026-06-27 10:30. Camion responsable: AAA111. Comprobante: https://comprobantes.local/entrega-1.pdf\"\n}"
                                                                },
                                                       "url":  {
                                                                   "raw":  "{{notificacionesBaseUrl}}/api/v1/notificaciones",
@@ -998,7 +998,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"idExterno\": \"3002\",\n  \"nombre\": \"Donante Ruta\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"donante@test.com\"\n  },\n  \"tipo\": \"DONANTE_ENTREGA_EXITOSA\",\n  \"detalle\": \"Tu donacion fue entregada con exito el 2026-06-27 10:30. Camion responsable: AAA111. Comprobante: https://comprobantes.local/entrega-1.pdf\"\n}"
+                                                                   "raw":  "{\n  \"idExterno\": \"3002\",\n  \"nombre\": \"Donante Ruta\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"lucas252ciardu@gmail.com\"\n  },\n  \"tipo\": \"DONANTE_ENTREGA_EXITOSA\",\n  \"detalle\": \"Tu donacion fue entregada con exito el 2026-06-27 10:30. Camion responsable: AAA111. Comprobante: https://comprobantes.local/entrega-1.pdf\"\n}"
                                                                },
                                                       "url":  {
                                                                   "raw":  "{{notificacionesBaseUrl}}/api/v1/notificaciones",
@@ -1025,7 +1025,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"idExterno\": \"2003\",\n  \"nombre\": \"Entidad Beneficiaria\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"entidad@test.com\"\n  },\n  \"tipo\": \"ENTIDAD_ENTREGA_FALLIDA\",\n  \"detalle\": \"La entrega no pudo concretarse por incidente logistico. Estado replanificable: true.\"\n}"
+                                                                   "raw":  "{\n  \"idExterno\": \"2003\",\n  \"nombre\": \"Entidad Beneficiaria\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"lucas252ciardu@gmail.com\"\n  },\n  \"tipo\": \"ENTIDAD_ENTREGA_FALLIDA\",\n  \"detalle\": \"La entrega no pudo concretarse por incidente logistico. Estado replanificable: true.\"\n}"
                                                                },
                                                       "url":  {
                                                                   "raw":  "{{notificacionesBaseUrl}}/api/v1/notificaciones",
@@ -1052,7 +1052,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"idExterno\": \"3003\",\n  \"nombre\": \"Donante Ruta\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"donante@test.com\"\n  },\n  \"tipo\": \"DONANTE_ENTREGA_FALLIDA\",\n  \"detalle\": \"La entrega de tu donacion no pudo concretarse por incidente logistico. Estado replanificable: true.\"\n}"
+                                                                   "raw":  "{\n  \"idExterno\": \"3003\",\n  \"nombre\": \"Donante Ruta\",\n  \"medioContacto\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"lucas252ciardu@gmail.com\"\n  },\n  \"tipo\": \"DONANTE_ENTREGA_FALLIDA\",\n  \"detalle\": \"La entrega de tu donacion no pudo concretarse por incidente logistico. Estado replanificable: true.\"\n}"
                                                                },
                                                       "url":  {
                                                                   "raw":  "{{notificacionesBaseUrl}}/api/v1/notificaciones",
@@ -1196,9 +1196,19 @@
                                   {
                                       "name":  "Iniciar ruta",
                                       "request":  {
-                                                      "method":  "POST",
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"accion\": \"INICIAR\"\n}"
+                                                               },
                                                       "url":  {
-                                                                  "raw":  "{{logisticaBaseUrl}}/api/v1/rutas/{{ruta_id}}/iniciar",
+                                                                  "raw":  "{{logisticaBaseUrl}}/api/v1/rutas/{{ruta_id}}",
                                                                   "host":  [
                                                                                "{{logisticaBaseUrl}}"
                                                                            ],
@@ -1206,8 +1216,7 @@
                                                                                "api",
                                                                                "v1",
                                                                                "rutas",
-                                                                               "{{ruta_id}}",
-                                                                               "iniciar"
+                                                                               "{{ruta_id}}"
                                                                            ]
                                                               }
                                                   }
@@ -1215,7 +1224,7 @@
                                   {
                                       "name":  "Confirmar entrega exitosa",
                                       "request":  {
-                                                      "method":  "POST",
+                                                      "method":  "PATCH",
                                                       "header":  [
                                                                      {
                                                                          "key":  "Content-Type",
@@ -1224,10 +1233,10 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"comprobanteUrl\": \"https://comprobantes.local/entrega-{{entrega_id}}.pdf\"\n}"
+                                                                   "raw":  "{\n  \"accion\": \"CONFIRMAR\",\n  \"comprobanteUrl\": \"https://comprobantes.local/entrega-{{entrega_id}}.pdf\"\n}"
                                                                },
                                                       "url":  {
-                                                                  "raw":  "{{logisticaBaseUrl}}/api/v1/rutas/{{ruta_id}}/entregas/{{entrega_id}}/confirmar",
+                                                                  "raw":  "{{logisticaBaseUrl}}/api/v1/rutas/{{ruta_id}}/entregas/{{entrega_id}}",
                                                                   "host":  [
                                                                                "{{logisticaBaseUrl}}"
                                                                            ],
@@ -1237,8 +1246,7 @@
                                                                                "rutas",
                                                                                "{{ruta_id}}",
                                                                                "entregas",
-                                                                               "{{entrega_id}}",
-                                                                               "confirmar"
+                                                                               "{{entrega_id}}"
                                                                            ]
                                                               }
                                                   }
@@ -1246,7 +1254,7 @@
                                   {
                                       "name":  "Registrar entrega fallida",
                                       "request":  {
-                                                      "method":  "POST",
+                                                      "method":  "PATCH",
                                                       "header":  [
                                                                      {
                                                                          "key":  "Content-Type",
@@ -1255,10 +1263,10 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"motivo\": \"Incidente logistico durante el traslado\",\n  \"replanificable\": true\n}"
+                                                                   "raw":  "{\n  \"accion\": \"FALLAR\",\n  \"motivo\": \"Incidente logistico durante el traslado\",\n  \"replanificable\": true\n}"
                                                                },
                                                       "url":  {
-                                                                  "raw":  "{{logisticaBaseUrl}}/api/v1/rutas/{{ruta_id}}/entregas/{{entrega_id}}/fallar",
+                                                                  "raw":  "{{logisticaBaseUrl}}/api/v1/rutas/{{ruta_id}}/entregas/{{entrega_id}}",
                                                                   "host":  [
                                                                                "{{logisticaBaseUrl}}"
                                                                            ],
@@ -1268,8 +1276,95 @@
                                                                                "rutas",
                                                                                "{{ruta_id}}",
                                                                                "entregas",
-                                                                               "{{entrega_id}}",
-                                                                               "fallar"
+                                                                               "{{entrega_id}}"
+                                                                           ]
+                                                              }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Marcar entrega no recibida",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"accion\": \"NO_RECIBIDA\",\n  \"motivo\": \"No había nadie para recibir la entrega\"\n}"
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{logisticaBaseUrl}}/api/v1/rutas/{{ruta_id}}/entregas/{{entrega_id}}",
+                                                                  "host":  [
+                                                                               "{{logisticaBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "rutas",
+                                                                               "{{ruta_id}}",
+                                                                               "entregas",
+                                                                               "{{entrega_id}}"
+                                                                           ]
+                                                              }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Volver entrega a pendiente",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"accion\": \"VOLVER_A_PENDIENTE\"\n}"
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{logisticaBaseUrl}}/api/v1/rutas/{{ruta_id}}/entregas/{{entrega_id}}",
+                                                                  "host":  [
+                                                                               "{{logisticaBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "rutas",
+                                                                               "{{ruta_id}}",
+                                                                               "entregas",
+                                                                               "{{entrega_id}}"
+                                                                           ]
+                                                              }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Finalizar ruta",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"accion\": \"FINALIZAR\"\n}"
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{logisticaBaseUrl}}/api/v1/rutas/{{ruta_id}}",
+                                                                  "host":  [
+                                                                               "{{logisticaBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "rutas",
+                                                                               "{{ruta_id}}"
                                                                            ]
                                                               }
                                                   }
@@ -1484,7 +1579,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                    "raw":  "{\n  \"donanteId\": \"{{donante_persona_id}}\",\n  \"nombre\": \"Juan Carlos\",\n  \"tipoDonante\": \"PERSONA_HUMANA\",\n  \"medioPreferido\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"juan.email@test.com\"\n  }\n}"
+                                                                    "raw":  "{\n  \"donanteId\": \"{{donante_persona_id}}\",\n  \"nombre\": \"Juan Carlos\",\n  \"tipoDonante\": \"PERSONA_HUMANA\",\n  \"medioPreferido\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"lucas252ciardu@gmail.com\"\n  }\n}"
                                                                },
                                                       "url":  {
                                                                   "raw":  "{{incentivosBaseUrl}}/donantes/{{donante_persona_id}}/sincronizacion",
