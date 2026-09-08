@@ -25,7 +25,7 @@ import lombok.Setter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.UUID;
+import java.util.Objects;
 
 @Getter
 @Setter
@@ -35,10 +35,9 @@ public class DonacionSegmentada {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Column(name = "donacion_id", nullable = false)
-    private Long idDonacion;
-    @Column(name = "donante_id", nullable = false)
-    private UUID idDonante;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "donacion_id", nullable = false)
+    private Donacion donacion;
     @ManyToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "bien_donado_id", nullable = false)
     private BienDonado bienDonado;
@@ -61,16 +60,24 @@ public class DonacionSegmentada {
         this.historialDeEstados = new ArrayList<>();
     }
 
-    public DonacionSegmentada(BienDonado bienInicial, UUID iddonante) {
+    public DonacionSegmentada(BienDonado bienInicial, Donacion donacion) {
         this.historialDeEstados = new ArrayList<>();
-        this.bienDonado = bienInicial;
-        this.idDonante = iddonante;
+        this.bienDonado = Objects.requireNonNull(bienInicial, "El bien donado es obligatorio");
+        this.donacion = Objects.requireNonNull(donacion, "La donacion es obligatoria");
         this.fechaAsignacion = null;
         this.listaCandidatos = new ArrayList<>();
         this.rankingGenerado = false;
         this.estadoActual= null;
         this.transicionarA(new EnDeposito(), null);
 
+    }
+
+    public Long getIdDonacion() {
+        return donacion.getId();
+    }
+
+    public java.util.UUID getIdDonante() {
+        return donacion.getIdDonante();
     }
 
     public void transicionarA(EstadoDonacion nuevoEstado, String justificacion) {
@@ -130,5 +137,4 @@ public class DonacionSegmentada {
     public void marcarVencida() {
         this.getEstadoActual().marcarVencida(this);
     }*/
-
 }

@@ -77,7 +77,6 @@ erDiagram
       DONACION_SEGMENTADA {
           bigint donacion_segmentada_id PK
           bigint donacion_id FK
-          uuid donante_id FK
           bigint bien_donado_id FK
           bigint entidad_beneficiaria_id FK
           boolean ranking_generado

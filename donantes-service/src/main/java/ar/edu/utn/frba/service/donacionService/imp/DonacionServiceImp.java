@@ -62,7 +62,7 @@ public class DonacionServiceImp implements DonacionService {
         toBienesDonados(request.bienesDonados()).forEach(donacion::agregarBien);
         Donacion donacionGuardada = donacionRepository.save(donacion);
         List<DonacionSegmentada> segmentadas = donacionRepository.saveSegmentadas(
-                donacionGuardada.getId(),
+                donacionGuardada,
                 Segmentador.segmentarDonacion(donacionGuardada)
         );
         return segmentadas.stream().map(this::toDonacionSegmentadaResponse).toList();
@@ -77,7 +77,7 @@ public class DonacionServiceImp implements DonacionService {
         donacion.reemplazarBienes(toBienesDonados(request.bienesDonados()));
 
         donacionRepository.save(donacion);
-        donacionRepository.saveSegmentadas(donacion.getId(), Segmentador.segmentarDonacion(donacion));
+        donacionRepository.saveSegmentadas(donacion, Segmentador.segmentarDonacion(donacion));
         return toResponse(donacion);
     }
 
@@ -94,7 +94,7 @@ public class DonacionServiceImp implements DonacionService {
     }
 
     private DonacionSegmentada getDonacionSegmentadaOrThrow(Long id) {
-        return donacionRepository.findSegmentadasByDonacionId(id)
+        return donacionRepository.findSegmentadaById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro donacion con id " + id));
     }
 
@@ -185,7 +185,7 @@ public class DonacionServiceImp implements DonacionService {
     }
     @Override
     public void marcarListaParaEntregar (Long id){
-        DonacionSegmentada donacion = donacionRepository.findSegmentadasByDonacionId(id)
+        DonacionSegmentada donacion = donacionRepository.findSegmentadaById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación segmentada con ID: " + id));
         donacion.transicionarA(new ListaParaEntregar(),null);
         donacionRepository.saveSegmentadaIndividual(donacion);
@@ -193,7 +193,7 @@ public class DonacionServiceImp implements DonacionService {
 
     @Override
     public void marcarEnTraslado(Long id){
-        DonacionSegmentada donacion = donacionRepository.findSegmentadasByDonacionId(id)
+        DonacionSegmentada donacion = donacionRepository.findSegmentadaById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación segmentada con ID: " + id));
         donacion.transicionarA(new EnTraslado(),null);
         donacionRepository.saveSegmentadaIndividual(donacion);
@@ -202,7 +202,7 @@ public class DonacionServiceImp implements DonacionService {
 
     @Override
     public void marcarEnDeposito(Long id){
-        DonacionSegmentada donacion = donacionRepository.findSegmentadasByDonacionId(id)
+        DonacionSegmentada donacion = donacionRepository.findSegmentadaById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontrÃ³ la donaciÃ³n segmentada con ID: " + id));
         donacion.transicionarA(new EnDeposito(), "Retorna al deposito");
         donacionRepository.saveSegmentadaIndividual(donacion);
@@ -210,7 +210,7 @@ public class DonacionServiceImp implements DonacionService {
 
     @Override
     public void replanificar(Long id) {
-        DonacionSegmentada donacion = donacionRepository.findSegmentadasByDonacionId(id)
+        DonacionSegmentada donacion = donacionRepository.findSegmentadaById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación segmentada con ID: " + id));
         donacion.transicionarA(new Asignada(), "Se conserva la entidad asignada para replanificar la entrega");
         donacionRepository.saveSegmentadaIndividual(donacion);
@@ -218,7 +218,7 @@ public class DonacionServiceImp implements DonacionService {
 
     @Override
     public void marcarEntregaFallida(Long id){
-        DonacionSegmentada donacion = donacionRepository.findSegmentadasByDonacionId(id)
+        DonacionSegmentada donacion = donacionRepository.findSegmentadaById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontrÃ³ la donaciÃ³n segmentada con ID: " + id));
         donacion.transicionarA(new EntregaFallida(), "No se pudo entregar");
         donacionRepository.saveSegmentadaIndividual(donacion);

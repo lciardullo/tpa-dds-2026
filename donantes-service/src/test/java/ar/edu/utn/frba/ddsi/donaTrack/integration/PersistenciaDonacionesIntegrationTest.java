@@ -5,6 +5,8 @@ import ar.edu.utn.frba.domain.categoria.Categoria;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
 import ar.edu.utn.frba.domain.direccion.Direccion;
 import ar.edu.utn.frba.domain.donacion.Donacion;
+import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
+import ar.edu.utn.frba.domain.donacion.Segmentador;
 import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
 import ar.edu.utn.frba.domain.entidad.Necesidad;
@@ -30,6 +32,7 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Import;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -79,6 +82,17 @@ class PersistenciaDonacionesIntegrationTest {
             assertThat(bien.getDescripcion()).isEqualTo("Arroz");
             assertThat(bien.getSubCategoria().getNombre()).isEqualTo("No perecederos");
         });
+
+        List<DonacionSegmentada> segmentadas = donacionRepository.saveSegmentadas(
+                recuperada,
+                Segmentador.segmentarDonacion(recuperada)
+        );
+        DonacionSegmentada segmentadaRecuperada = donacionRepository
+                .findSegmentadaById(segmentadas.getFirst().getId())
+                .orElseThrow();
+
+        assertThat(segmentadaRecuperada.getDonacion().getId()).isEqualTo(recuperada.getId());
+        assertThat(segmentadaRecuperada.getIdDonante()).isEqualTo(donante.getId());
     }
 
     @Test

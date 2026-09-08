@@ -7,7 +7,9 @@ import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
 import ar.edu.utn.frba.domain.categoria.Categoria;
 import ar.edu.utn.frba.domain.direccion.Direccion;
+import ar.edu.utn.frba.domain.donacion.Donacion;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
+import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
 import ar.edu.utn.frba.domain.entidad.NecesidadExtraordinaria;
 import ar.edu.utn.frba.domain.enumeracion.TipoAlgoritmoAsignacion;
@@ -55,7 +57,7 @@ class AsignacionDeDonacionesServiceImpTest {
 
         DonacionSegmentada donacion = crearDonacionSegmentadaEnDeposito(30L, subCategoriaAbrigo);
 
-        when(donacionRepository.findSegmentadasByDonacionId(30L)).thenReturn(Optional.of(donacion));
+        when(donacionRepository.findSegmentadaById(30L)).thenReturn(Optional.of(donacion));
         when(entidadRepository.findAll()).thenReturn(List.of(entidadCoincidente, entidadSoloPrioridad));
 
         RankingAsignacionResponse response = service.obtenerRankingDeAsignacion(30L, TipoAlgoritmoAsignacion.TODOS);
@@ -83,8 +85,13 @@ class AsignacionDeDonacionesServiceImpTest {
 
     private DonacionSegmentada crearDonacionSegmentadaEnDeposito(Long id, SubCategoria subCategoria) {
         BienDonado bienDonado = new BienDonado("Campera", 2.0, "foto", null, Estado.USADO, UnidadMedida.UNIDAD, subCategoria);
-        DonacionSegmentada donacion = new DonacionSegmentada(bienDonado, UUID.randomUUID());
+        Donante donante = new Donante("Juan Perez", new MedioContacto(TipoMedio.EMAIL, "juan@test.com"));
+        donante.setId(UUID.randomUUID());
+        Donacion donacion = new Donacion(donante, "Donacion de abrigo");
         donacion.setId(id);
-        return donacion;
+        donacion.agregarBien(bienDonado);
+        DonacionSegmentada segmentada = new DonacionSegmentada(bienDonado, donacion);
+        segmentada.setId(id);
+        return segmentada;
     }
 }

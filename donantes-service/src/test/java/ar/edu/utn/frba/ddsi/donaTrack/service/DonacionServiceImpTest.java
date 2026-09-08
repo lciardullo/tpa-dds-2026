@@ -3,7 +3,9 @@ package ar.edu.utn.frba.ddsi.donaTrack.service;
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
 import ar.edu.utn.frba.domain.categoria.Categoria;
+import ar.edu.utn.frba.domain.donacion.Donacion;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
+import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.estadoDonaciones.Asignada;
 import ar.edu.utn.frba.domain.estadoDonaciones.EnDeposito;
 import ar.edu.utn.frba.domain.estadoDonaciones.EnTraslado;
@@ -40,7 +42,7 @@ class DonacionServiceImpTest {
         donacion.transicionarA(new EnTraslado(), null);
         donacion.transicionarA(new EntregaFallida(), null);
 
-        when(donacionRepository.findSegmentadasByDonacionId(20L)).thenReturn(Optional.of(donacion));
+        when(donacionRepository.findSegmentadaById(20L)).thenReturn(Optional.of(donacion));
 
         service.marcarEnDeposito(20L);
 
@@ -60,7 +62,7 @@ class DonacionServiceImpTest {
         donacion.transicionarA(new ListaParaEntregar(), null);
         donacion.transicionarA(new EnTraslado(), null);
         donacion.transicionarA(new EntregaFallida(), null);
-        when(donacionRepository.findSegmentadasByDonacionId(21L)).thenReturn(Optional.of(donacion));
+        when(donacionRepository.findSegmentadaById(21L)).thenReturn(Optional.of(donacion));
 
         service.replanificar(21L);
 
@@ -71,9 +73,14 @@ class DonacionServiceImpTest {
     private DonacionSegmentada crearDonacionSegmentada(Long id) {
         SubCategoria subCategoria = new Categoria("Vestimenta", false, false).agregarSubCategoria("Abrigo");
         BienDonado bienDonado = new BienDonado("Campera", 2.0, "foto", null, null, UnidadMedida.KG, subCategoria);
-        DonacionSegmentada donacion = new DonacionSegmentada(bienDonado, UUID.randomUUID());
+        Donante donante = new Donante("Juan Perez", new ar.edu.utn.frba.domain.medioContacto.MedioContacto(
+                ar.edu.utn.frba.domain.enumeracion.TipoMedio.EMAIL, "juan@test.com"));
+        donante.setId(UUID.randomUUID());
+        Donacion donacion = new Donacion(donante, "Donacion de abrigo");
         donacion.setId(id);
-        donacion.setIdDonacion(id);
-        return donacion;
+        donacion.agregarBien(bienDonado);
+        DonacionSegmentada segmentada = new DonacionSegmentada(bienDonado, donacion);
+        segmentada.setId(id);
+        return segmentada;
     }
 }

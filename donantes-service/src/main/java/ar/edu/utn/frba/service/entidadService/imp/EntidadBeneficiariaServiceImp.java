@@ -151,7 +151,7 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
     }
 
     private DonacionSegmentada getDonacionSegmentadaOrThrow(Long id) {
-        return donacionRepository.findSegmentadasByDonacionId(id)
+        return donacionRepository.findSegmentadaById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro donacion segmentada con id " + id));
     }
 

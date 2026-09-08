@@ -6,6 +6,7 @@ import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
 import ar.edu.utn.frba.domain.categoria.Categoria;
 import ar.edu.utn.frba.domain.direccion.Direccion;
+import ar.edu.utn.frba.domain.donacion.Donacion;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
@@ -61,7 +62,7 @@ class EntidadBeneficiariaServiceImpTest {
         donante.setId(donanteId);
 
         when(entidadRepository.findById(10L)).thenReturn(Optional.of(entidad));
-        when(donacionRepository.findSegmentadasByDonacionId(30L)).thenReturn(Optional.of(donacion));
+        when(donacionRepository.findSegmentadaById(30L)).thenReturn(Optional.of(donacion));
         when(donanteRepository.findById(donanteId)).thenReturn(Optional.of(donante));
         when(entidadRepository.save(any())).thenReturn(entidad);
 
@@ -98,7 +99,7 @@ class EntidadBeneficiariaServiceImpTest {
         donante.setId(donanteId);
 
         when(entidadRepository.findById(10L)).thenReturn(Optional.of(entidadSeleccionada));
-        when(donacionRepository.findSegmentadasByDonacionId(30L)).thenReturn(Optional.of(donacion));
+        when(donacionRepository.findSegmentadaById(30L)).thenReturn(Optional.of(donacion));
         when(donanteRepository.findById(donanteId)).thenReturn(Optional.of(donante));
 
         assertThrows(BusinessException.class, () -> service.asignarDonacion(10L, 30L));
@@ -124,8 +125,13 @@ class EntidadBeneficiariaServiceImpTest {
     private DonacionSegmentada crearDonacionSegmentadaEnDeposito(Long id, UUID donanteId) {
         SubCategoria subCategoria = new Categoria("Vestimenta", false, false).agregarSubCategoria("Abrigo");
         BienDonado bienDonado = new BienDonado("Campera", 2.0, "foto", null, null, UnidadMedida.KG, subCategoria);
-        DonacionSegmentada donacion = new DonacionSegmentada(bienDonado, donanteId);
+        Donante donante = new Donante("Juan Perez", new MedioContacto(TipoMedio.EMAIL, "juan@test.com"));
+        donante.setId(donanteId);
+        Donacion donacion = new Donacion(donante, "Donacion de abrigo");
         donacion.setId(id);
-        return donacion;
+        donacion.agregarBien(bienDonado);
+        DonacionSegmentada segmentada = new DonacionSegmentada(bienDonado, donacion);
+        segmentada.setId(id);
+        return segmentada;
     }
 }

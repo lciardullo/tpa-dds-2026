@@ -38,14 +38,13 @@ public class DonacionRepositoryImp implements DonacionRepository {
     }
 
     @Override
-    public Optional<DonacionSegmentada> findSegmentadasByDonacionId(Long id) {
+    public Optional<DonacionSegmentada> findSegmentadaById(Long id) {
         return donacionSegmentadaJpaRepository.findById(id);
     }
 
     @Override
-    public List<DonacionSegmentada> saveSegmentadas(Long donacionId, List<DonacionSegmentada> segmentadas) {
-        deleteSegmentadasByDonacionId(donacionId);
-        segmentadas.forEach(segmentada -> segmentada.setIdDonacion(donacionId));
+    public List<DonacionSegmentada> saveSegmentadas(Donacion donacion, List<DonacionSegmentada> segmentadas) {
+        deleteSegmentadasByDonacionId(donacion.getId());
         return donacionSegmentadaJpaRepository.saveAll(segmentadas);
     }
 
@@ -56,7 +55,7 @@ public class DonacionRepositoryImp implements DonacionRepository {
 
     @Override
     public void deleteSegmentadasByDonacionId(Long donacionId) {
-        donacionSegmentadaJpaRepository.deleteByIdDonacion(donacionId);
+        donacionSegmentadaJpaRepository.deleteByDonacion_Id(donacionId);
     }
 
     @Override

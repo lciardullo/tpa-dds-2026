@@ -22,7 +22,7 @@ public class Segmentador {
         return bienesAgrupados.values().stream()
                 .map(bien -> {
                     bien.asignarDonacion(donacion);
-                    return new DonacionSegmentada(bien, donacion.getIdDonante());
+                    return new DonacionSegmentada(bien, donacion);
                 })
                 .toList();
     }
