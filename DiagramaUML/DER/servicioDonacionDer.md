@@ -64,6 +64,8 @@ erDiagram
           bigint bien_donado_id PK
           bigint donacion_id FK
           bigint subcategoria_id FK
+          bigint pesoKg
+          bigint volumenM3
           varchar descripcion
           decimal cantidad
           varchar foto_url
