@@ -44,6 +44,8 @@ class EntidadBeneficiariaTest {
         unaEntidad.agregarEmails(unEmail, otraEmail);
 
         assertEquals(2, unaEntidad.getMails().size());
+        assertEquals(3, unaEntidad.getMediosContacto().size());
+        assertSame(unTelefono, unaEntidad.getTelefono());
     }
 
     @Test

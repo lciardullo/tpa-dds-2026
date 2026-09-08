@@ -38,19 +38,16 @@ public class EntidadBeneficiaria {
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "direccion_id")
     private Direccion direccion;
-    @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "telefono_id")
-    private MedioContacto telefono;
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "entidad_beneficiaria_id")
-    private List<MedioContacto> mails;
+    private List<MedioContacto> mediosContacto;
     @OneToMany(mappedBy = "entidadBeneficiaria", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Necesidad> necesidades;
     @OneToMany(mappedBy = "entidadBeneficiaria", fetch = FetchType.LAZY)
     private List<DonacionSegmentada> donacionesAsignadas;
 
     protected EntidadBeneficiaria() {
-        this.mails = new ArrayList<>();
+        this.mediosContacto = new ArrayList<>();
         this.necesidades = new ArrayList<>();
         this.donacionesAsignadas = new ArrayList<>();
     }
@@ -58,9 +55,9 @@ public class EntidadBeneficiaria {
     public EntidadBeneficiaria(String razonSocial, Direccion direccion, MedioContacto telefono) {
         this.razonSocial = razonSocial;
         this.direccion = direccion;
-        this.mails = new ArrayList<>();
+        this.mediosContacto = new ArrayList<>();
         this.necesidades = new ArrayList<>();
-        this.telefono = telefono;
+        setTelefono(telefono);
         donacionesAsignadas = new ArrayList<>();
     }
 
@@ -68,7 +65,33 @@ public class EntidadBeneficiaria {
         for (MedioContacto mail : mails) {
             validarEmail(mail);
         }
-        Collections.addAll(this.mails, mails);
+        Collections.addAll(this.mediosContacto, mails);
+    }
+
+    public List<MedioContacto> getMails() {
+        return mediosContacto.stream()
+                .filter(medio -> medio.getTipo() == TipoMedio.EMAIL)
+                .toList();
+    }
+
+    public void reemplazarEmails(MedioContacto... mails) {
+        mediosContacto.removeIf(medio -> medio.getTipo() == TipoMedio.EMAIL);
+        agregarEmails(mails);
+    }
+
+    public MedioContacto getTelefono() {
+        return mediosContacto.stream()
+                .filter(medio -> medio.getTipo() == TipoMedio.TELEFONO)
+                .findFirst()
+                .orElse(null);
+    }
+
+    public void setTelefono(MedioContacto telefono) {
+        if (telefono == null || telefono.getTipo() != TipoMedio.TELEFONO) {
+            throw new IllegalArgumentException("El telefono debe ser un medio de contacto TELEFONO");
+        }
+        mediosContacto.removeIf(medio -> medio.getTipo() == TipoMedio.TELEFONO);
+        mediosContacto.add(telefono);
     }
 
 

@@ -16,6 +16,9 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -23,6 +26,20 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class DonanteServiceImpTest {
+
+    @Test
+    void deberiaMarcarElMedioPreferidoDentroDeLosMediosDelDonante() {
+        MedioContacto email = new MedioContacto(TipoMedio.EMAIL, "donante@test.com");
+        MedioContacto whatsapp = new MedioContacto(TipoMedio.WHATSAPP, "1122334455");
+        Donante donante = new Donante("Juan Perez", email);
+        donante.agregarMedioContacto(whatsapp);
+
+        donante.elegirMedioPreferido(whatsapp);
+
+        assertSame(whatsapp, donante.getMedioPreferido());
+        assertTrue(whatsapp.isPreferido());
+        assertFalse(email.isPreferido());
+    }
 
     @Test
     void deberiaNotificarDonanteConMasDe20DiasSinInteraccion() {

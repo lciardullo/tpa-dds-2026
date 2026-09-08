@@ -104,10 +104,9 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
             entidadBeneficiaria.setTelefono(toTelefono(request.telefono()));
         }
         if (request.mails() != null) {
-            entidadBeneficiaria.getMails().clear();
-            request.mails().stream()
+            entidadBeneficiaria.reemplazarEmails(request.mails().stream()
                     .map(CommonDtoMapper::toEmail)
-                    .forEach(entidadBeneficiaria::agregarEmails);
+                    .toArray(MedioContacto[]::new));
         }
 
         this.save(entidadBeneficiaria);

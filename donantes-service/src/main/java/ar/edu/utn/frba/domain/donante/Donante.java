@@ -35,9 +35,6 @@ public class Donante {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "medio_preferido_id")
-    private MedioContacto medioPreferido;
     private String nombre;
     @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "donante_id")
@@ -56,7 +53,7 @@ public class Donante {
         }
         this.nombre = nombre;
         this.mediosContacto.add(email);
-        this.medioPreferido = email;
+        email.setPreferido(true);
         this.UltimaInteraccion = new Date();
     }
 
@@ -66,8 +63,28 @@ public class Donante {
         return donante;
     }
 
-    public void elegirMedioPreferido(MedioContacto tipoMedio) {
-        this.medioPreferido = tipoMedio;
+    public MedioContacto getMedioPreferido() {
+        return mediosContacto.stream()
+                .filter(MedioContacto::isPreferido)
+                .findFirst()
+                .orElse(null);
+    }
+
+    public void elegirMedioPreferido(MedioContacto medio) {
+        if (medio == null) {
+            throw new IllegalArgumentException("El medio de contacto preferido es obligatorio");
+        }
+
+        mediosContacto.forEach(contacto -> contacto.setPreferido(false));
+        MedioContacto medioRegistrado = mediosContacto.stream()
+                .filter(contacto -> contacto.getTipo() == medio.getTipo()
+                        && contacto.getValor().equals(medio.getValor()))
+                .findFirst()
+                .orElseGet(() -> {
+                    mediosContacto.add(medio);
+                    return medio;
+                });
+        medioRegistrado.setPreferido(true);
     }
 
     public void agregarMedioContacto(MedioContacto medio) {

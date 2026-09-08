@@ -3,7 +3,6 @@ erDiagram
     DONANTE {
     uuid donante_id PK
     bigint direccion_id FK
-    bigint medio_preferido_id FK
     varchar tipo_donante
     varchar nombre
     datetime ultima_interaccion
@@ -44,6 +43,7 @@ erDiagram
           bigint entidad_beneficiaria_id FK
           varchar tipo_medio
           varchar valor
+          boolean es_preferido
       }
     
       DIRECCION {
@@ -114,7 +114,6 @@ erDiagram
       ENTIDAD_BENEFICIARIA {
           bigint entidad_beneficiaria_id PK
           bigint direccion_id FK
-          bigint telefono_id FK
           varchar razon_social
       }
     
@@ -136,8 +135,7 @@ erDiagram
       DONANTE_PERSONA_JURIDICA ||--o{ REPRESENTANTE : ""
     
       DIRECCION o|--o{ DONANTE : ""
-      DONANTE ||--|{ MEDIO_CONTACTO : ""
-      DONANTE o|--o| MEDIO_CONTACTO : "medio preferido"
+      DONANTE ||--|{ MEDIO_CONTACTO : "contactos"
     
       DONANTE ||--o{ DONACION : ""
       DONACION ||--|{ BIEN_DONADO : ""
@@ -148,8 +146,7 @@ erDiagram
       SUBCATEGORIA ||--o{ BIEN_DONADO : ""
     
       DIRECCION o|--o{ ENTIDAD_BENEFICIARIA : ""
-      ENTIDAD_BENEFICIARIA ||--o{ MEDIO_CONTACTO : "emails"
-      ENTIDAD_BENEFICIARIA o|--o| MEDIO_CONTACTO : "telefono"
+      ENTIDAD_BENEFICIARIA ||--o{ MEDIO_CONTACTO : "contactos"
     
       ENTIDAD_BENEFICIARIA o|--o{ DONACION_SEGMENTADA : ""
       DONACION_SEGMENTADA ||--|{ HISTORIAL_ESTADO_DONACION : ""

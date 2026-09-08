@@ -7,6 +7,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Column;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -26,6 +27,8 @@ public class MedioContacto {
     @Enumerated(EnumType.STRING)
     private TipoMedio tipo;
     private String valor;
+    @Column(name = "es_preferido")
+    private boolean preferido;
 
     public MedioContacto(TipoMedio tipo, String valor) {
         this.tipo = tipo;
