@@ -7,6 +7,9 @@ import ar.edu.utn.frba.domain.adapter.adapterDonaciones.Donante;
 import ar.edu.utn.frba.domain.adapter.adapterDonaciones.EntidadBeneficiaria;
 import ar.edu.utn.frba.domain.direccion.Direccion;
 import ar.edu.utn.frba.domain.entrega.Entrega;
+import ar.edu.utn.frba.domain.enumeracion.EstadoEntrega;
+import ar.edu.utn.frba.domain.resultadoPlanificacion.RutaPlanificada;
+import ar.edu.utn.frba.domain.camion.Camion;
 import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
 import ar.edu.utn.frba.repositories.entrega.Interface.EntregaRepository;
 import ar.edu.utn.frba.repositories.ruta.Interface.RutaRepository;
@@ -22,6 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.when;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.never;
 
 @ExtendWith(MockitoExtension.class)
 class PlanificacionDataProviderImplTest {
@@ -76,6 +81,44 @@ class PlanificacionDataProviderImplTest {
         assertSame(primera.getFirst(), segunda.getFirst());
         assertEquals("15", primera.getFirst().getIdDonacion());
         assertEquals(primera.getFirst().getId(), segunda.getFirst().getId());
+    }
+
+    @Test
+    void deberiaRestablecerYDesvincularUnaEntregaReplanificable() {
+        PlanificacionDataProviderImpl provider = new PlanificacionDataProviderImpl(
+                camionRepository,
+                rutaRepository,
+                donacionesAdapter,
+                new DonacionesAdapterMapper(),
+                entregaRepository
+        );
+        Donacion donacion = new Donacion(
+                15L,
+                "Donacion replanificada",
+                new Donante(java.util.UUID.fromString("00000000-0000-0000-0000-000000000003"), "Donante", null),
+                new EntidadBeneficiaria(9L, "Entidad", null, List.of(), null),
+                new Direccion("Calle", "123", "Ciudad", "Provincia", 0d, 0d),
+                10d,
+                1d
+        );
+        Entrega entrega = new Entrega(1L, "9", "15", donacion.direccionEntrega(), 10d, 1d,
+                EstadoEntrega.REPLANIFICABLE, null, "No se pudo entregar", true);
+        RutaPlanificada ruta = new RutaPlanificada(new Camion("AAA111", 10, 3, 1000), List.of(entrega));
+
+        when(donacionesAdapter.obtenerDonacionesAsignadas()).thenReturn(List.of(donacion));
+        when(entregaRepository.findByIdDonacion("15")).thenReturn(Optional.of(entrega));
+        when(entregaRepository.save(any(Entrega.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(rutaRepository.findAllRutas()).thenReturn(List.of(ruta));
+
+        Entrega resultado = provider.obtenerDonacionesAsignadasParaPlanificar().getFirst();
+
+        assertEquals(EstadoEntrega.PENDIENTE, resultado.getEstado());
+        assertEquals(false, resultado.isReplanificable());
+        assertEquals(null, resultado.getMotivoFallida());
+        assertEquals(null, resultado.getFechaEntrega());
+        assertEquals(0, ruta.getEntregas().size());
+        verify(rutaRepository).deleteRuta(ruta);
+        verify(rutaRepository, never()).saveRuta(ruta);
     }
 
     private Entrega primeraEntrega;

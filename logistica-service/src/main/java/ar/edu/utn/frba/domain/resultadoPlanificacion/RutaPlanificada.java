@@ -88,6 +88,21 @@ public class RutaPlanificada {
         getEntregaOrThrow(entregaId).volverAPendiente();
     }
 
+    public void quitarEntrega(Long entregaId) {
+        Entrega entrega = getEntregaOrThrow(entregaId);
+        entregas.remove(entrega);
+    }
+
+    public boolean tieneEntregasActivas() {
+        return entregas != null && entregas.stream().anyMatch(entrega ->
+                entrega.getEstado() == EstadoEntrega.PENDIENTE || entrega.getEstado() == EstadoEntrega.EN_RUTA
+        );
+    }
+
+    public boolean noTieneEntregas() {
+        return entregas == null || entregas.isEmpty();
+    }
+
     private Entrega getEntregaOrThrow(Long entregaId) {
         return this.entregas.stream()
                 .filter(entrega -> entrega.getId() != null && entrega.getId().equals(entregaId))

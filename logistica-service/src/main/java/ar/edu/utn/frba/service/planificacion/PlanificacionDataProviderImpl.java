@@ -4,12 +4,16 @@ import ar.edu.utn.frba.domain.adapter.adapterDonaciones.DonacionesAdapter;
 import ar.edu.utn.frba.domain.adapter.adapterDonaciones.DonacionesAdapterMapper;
 import ar.edu.utn.frba.domain.camion.Camion;
 import ar.edu.utn.frba.domain.entrega.Entrega;
+import ar.edu.utn.frba.domain.enumeracion.EstadoEntrega;
+import ar.edu.utn.frba.domain.enumeracion.EstadoRuta;
+import ar.edu.utn.frba.domain.resultadoPlanificacion.RutaPlanificada;
 import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
 import ar.edu.utn.frba.repositories.entrega.Interface.EntregaRepository;
 import ar.edu.utn.frba.repositories.ruta.Interface.RutaRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class PlanificacionDataProviderImpl implements PlanificacionDataProvider {
@@ -59,10 +63,38 @@ public class PlanificacionDataProviderImpl implements PlanificacionDataProvider 
     }
 
     private Entrega actualizarDatos(Entrega entregaExistente, Entrega entregaGenerada) {
+        boolean debeDesvincularseDeRuta = entregaExistente.getEstado() == EstadoEntrega.REPLANIFICABLE
+                || entregaExistente.getEstado() == EstadoEntrega.NO_RECIBIDA;
+
         entregaExistente.setIdEntidadBeneficiaria(entregaGenerada.getIdEntidadBeneficiaria());
         entregaExistente.setDireccion(entregaGenerada.getDireccion());
         entregaExistente.setPesoKg(entregaGenerada.getPesoKg());
         entregaExistente.setVolumenM3(entregaGenerada.getVolumenM3());
-        return entregaRepository.save(entregaExistente);
+        entregaExistente.setEstado(EstadoEntrega.PENDIENTE);
+        entregaExistente.setReplanificable(false);
+        entregaExistente.setMotivoFallida(null);
+        entregaExistente.setFechaEntrega(null);
+
+        Entrega entregaActualizada = entregaRepository.save(entregaExistente);
+        if (debeDesvincularseDeRuta) {
+            desvincularDeRutasActivas(entregaActualizada);
+        }
+        return entregaActualizada;
+    }
+
+    private void desvincularDeRutasActivas(Entrega entrega) {
+        List<RutaPlanificada> rutas = Optional.ofNullable(rutaRepository.findAllRutas()).orElse(List.of());
+        rutas.stream()
+                .filter(ruta -> ruta.getEstado() != EstadoRuta.FINALIZADA)
+                .filter(ruta -> ruta.getEntregas() != null)
+                .filter(ruta -> ruta.getEntregas().stream().anyMatch(entregaEnRuta -> entregaEnRuta.getId().equals(entrega.getId())))
+                .forEach(ruta -> {
+                    ruta.quitarEntrega(entrega.getId());
+                    if (ruta.noTieneEntregas()) {
+                        rutaRepository.deleteRuta(ruta);
+                        return;
+                    }
+                    rutaRepository.saveRuta(ruta);
+                });
     }
 }

@@ -2,6 +2,13 @@ package ar.edu.utn.frba.service.rutaService.imp;
 
 import ar.edu.utn.frba.domain.adapter.adapterDonaciones.DonacionesAdapter;
 import ar.edu.utn.frba.domain.adapter.adapterDonaciones.DonacionesAdapterMapper;
+import ar.edu.utn.frba.domain.camion.Camion;
+import ar.edu.utn.frba.domain.chofer.Chofer;
+import ar.edu.utn.frba.domain.direccion.Direccion;
+import ar.edu.utn.frba.domain.entrega.Entrega;
+import ar.edu.utn.frba.domain.enumeracion.EstadoEntrega;
+import ar.edu.utn.frba.domain.enumeracion.EstadoRuta;
+import ar.edu.utn.frba.domain.resultadoPlanificacion.RutaPlanificada;
 import ar.edu.utn.frba.dtos.ruta.ActualizarEntregaRequest;
 import ar.edu.utn.frba.dtos.ruta.ActualizarEstadoRutaRequest;
 import ar.edu.utn.frba.dtos.ruta.AccionEntrega;
@@ -10,6 +17,7 @@ import ar.edu.utn.frba.dtos.ruta.EntregaExitosaRequest;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
 import ar.edu.utn.frba.repositories.chofer.Interface.ChoferRepository;
+import ar.edu.utn.frba.repositories.entrega.Interface.EntregaRepository;
 import ar.edu.utn.frba.repositories.ruta.Interface.RutaRepository;
 import ar.edu.utn.frba.event.NotificacionLogisticaPublisher;
 import org.junit.jupiter.api.Test;
@@ -18,12 +26,19 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class RutaServiceImpTest {
@@ -31,6 +46,7 @@ class RutaServiceImpTest {
     @Mock private RutaRepository rutaRepository;
     @Mock private CamionRepository camionRepository;
     @Mock private ChoferRepository choferRepository;
+    @Mock private EntregaRepository entregaRepository;
     @Mock private NotificacionLogisticaPublisher notificacionLogisticaPublisher;
     @Mock private DonacionesAdapter donacionesAdapter;
     @Mock private DonacionesAdapterMapper donacionesAdapterMapper;
@@ -64,11 +80,76 @@ class RutaServiceImpTest {
         verify(service).iniciarRuta(10L);
     }
 
+    @Test
+    void deberiaEliminarLaRutaVaciaLuegoDeReplanificar() {
+        RutaPlanificada ruta = rutaEnCursoConEntrega(EstadoEntrega.REPLANIFICABLE);
+        Entrega entrega = ruta.getEntregas().getFirst();
+        when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
+
+        service().volverEntregaAPendiente(10L, 20L);
+
+        verify(donacionesAdapter).replanificar(30L);
+        verify(entregaRepository).save(entrega);
+        verify(rutaRepository).deleteRuta(ruta);
+        verify(rutaRepository, never()).saveRuta(ruta);
+        assertEquals(0, ruta.getEntregas().size());
+        assertEquals(EstadoEntrega.PENDIENTE, entrega.getEstado());
+        assertEquals(EstadoRuta.EN_CURSO, ruta.getEstado());
+    }
+
+    @Test
+    void noDeberiaDesvincularLaEntregaSiFallaLaReplanificacion() {
+        RutaPlanificada ruta = rutaEnCursoConEntrega(EstadoEntrega.REPLANIFICABLE);
+        when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
+        doThrow(new BusinessException("No se pudo replanificar la donacion"))
+                .when(donacionesAdapter).replanificar(30L);
+
+        assertThrows(BusinessException.class, () -> service().volverEntregaAPendiente(10L, 20L));
+
+        assertEquals(1, ruta.getEntregas().size());
+        verify(rutaRepository, never()).saveRuta(ruta);
+    }
+
+    @Test
+    void noDeberiaFinalizarUnaRutaConEntregasActivas() {
+        RutaPlanificada ruta = rutaEnCursoConEntrega(EstadoEntrega.PENDIENTE);
+        when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
+
+        assertThrows(BusinessException.class, () -> service().finalizarRuta(10L));
+
+        verify(rutaRepository, never()).saveRuta(ruta);
+    }
+
+    private RutaPlanificada rutaEnCursoConEntrega(EstadoEntrega estadoEntrega) {
+        Camion camion = new Camion("AAA111", 10, 3, 1000);
+        camion.setId(1L);
+        Chofer chofer = new Chofer("Luis", "Gomez", "30123456", "+541112223333");
+        chofer.setId(2L);
+        Entrega entrega = new Entrega(
+                20L,
+                "1",
+                "30",
+                new Direccion("San Martin", "456", "La Plata", "Buenos Aires", 0d, 0d),
+                10d,
+                1d,
+                estadoEntrega,
+                null,
+                null,
+                estadoEntrega == EstadoEntrega.REPLANIFICABLE
+        );
+        RutaPlanificada ruta = new RutaPlanificada(camion, List.of(entrega));
+        ruta.setId(10L);
+        ruta.setChofer(chofer);
+        ruta.setEstado(EstadoRuta.EN_CURSO);
+        return ruta;
+    }
+
     private RutaServiceImp service() {
         return new RutaServiceImp(
                 rutaRepository,
                 camionRepository,
                 choferRepository,
+                entregaRepository,
                 notificacionLogisticaPublisher,
                 donacionesAdapter,
                 donacionesAdapterMapper,

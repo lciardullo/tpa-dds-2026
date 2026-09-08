@@ -35,6 +35,7 @@ import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
 import ar.edu.utn.frba.repositories.chofer.Interface.ChoferRepository;
+import ar.edu.utn.frba.repositories.entrega.Interface.EntregaRepository;
 import ar.edu.utn.frba.repositories.ruta.Interface.RutaRepository;
 import ar.edu.utn.frba.service.rutaService.Interface.RutaService;
 import org.springframework.beans.factory.annotation.Value;
@@ -54,21 +55,24 @@ public class RutaServiceImp implements RutaService {
     private final RutaRepository rutaRepository;
     private final CamionRepository camionRepository;
     private final ChoferRepository choferRepository;
+    private final EntregaRepository entregaRepository;
     private final NotificacionLogisticaPublisher notificacionLogisticaPublisher;
     private final DonacionesAdapter donacionesAdapter;
     private final DonacionesAdapterMapper donacionesAdapterMapper;
     private final String trackingBaseUrl;
 
     public RutaServiceImp(RutaRepository rutaRepository,
-                          CamionRepository camionRepository,
-                          ChoferRepository choferRepository,
-                          NotificacionLogisticaPublisher notificacionLogisticaPublisher,
+                           CamionRepository camionRepository,
+                           ChoferRepository choferRepository,
+                           EntregaRepository entregaRepository,
+                           NotificacionLogisticaPublisher notificacionLogisticaPublisher,
                           DonacionesAdapter donacionesAdapter,
                           DonacionesAdapterMapper donacionesAdapterMapper,
                           @Value("${services.logistica.tracking-base-url}") String trackingBaseUrl) {
         this.rutaRepository = rutaRepository;
         this.camionRepository = camionRepository;
         this.choferRepository = choferRepository;
+        this.entregaRepository = entregaRepository;
         this.notificacionLogisticaPublisher = notificacionLogisticaPublisher;
         this.donacionesAdapter = donacionesAdapter;
         this.donacionesAdapterMapper = donacionesAdapterMapper;
@@ -147,6 +151,9 @@ public class RutaServiceImp implements RutaService {
         RutaPlanificada rutaPlanificada = getRutaOrThrow(id);
         if (!rutaPlanificada.getEstado().equals(EstadoRuta.EN_CURSO)) {
             throw new BusinessException("Solo se puede finalizar una ruta en curso");
+        }
+        if (rutaPlanificada.tieneEntregasActivas()) {
+            throw new BusinessException("No se puede finalizar una ruta con entregas pendientes o en ruta");
         }
         rutaPlanificada.finalizar();
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
@@ -269,8 +276,15 @@ public class RutaServiceImp implements RutaService {
     public RutaResponse volverEntregaAPendiente(Long rutaId, Long entregaId) {
         RutaPlanificada rutaPlanificada = getRutaOrThrow(rutaId);
         Entrega entrega = getEntregaOrThrow(rutaPlanificada, entregaId);
-        rutaPlanificada.volverEntregaAPendiente(entregaId);
         donacionesAdapter.replanificar(parseId(entrega.getIdDonacion(), "donacion"));
+        rutaPlanificada.volverEntregaAPendiente(entregaId);
+        entregaRepository.save(entrega);
+
+        rutaPlanificada.quitarEntrega(entregaId);
+        if (rutaPlanificada.noTieneEntregas()) {
+            rutaRepository.deleteRuta(rutaPlanificada);
+            return toRutaResponse(rutaPlanificada);
+        }
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
     }
 

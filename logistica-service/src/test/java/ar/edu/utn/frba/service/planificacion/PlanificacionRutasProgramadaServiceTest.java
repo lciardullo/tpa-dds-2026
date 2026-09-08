@@ -20,6 +20,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @ExtendWith(MockitoExtension.class)
 class PlanificacionRutasProgramadaServiceTest {
@@ -80,5 +81,43 @@ class PlanificacionRutasProgramadaServiceTest {
 
         verify(planificacionRutas, times(3)).solicitarPlanificacion(anyString(), anyList(), anyList());
         verify(solicitudPlanificacionPendienteRepository, times(3)).save(anyString());
+    }
+
+    @Test
+    void deberiaInformarCuandoNoHayCamionesDisponibles() {
+        PlanificacionRutasProgramadaService service = new PlanificacionRutasProgramadaService(
+                dataProvider,
+                planificacionRutas,
+                solicitudPlanificacionPendienteRepository,
+                partidorDeEntregas,
+                procesamientoResultadoPlanificacionService
+        );
+
+        when(dataProvider.obtenerDonacionesAsignadasParaPlanificar()).thenReturn(List.of(new Entrega()));
+        when(dataProvider.obtenerCamionesDisponibles()).thenReturn(List.of());
+
+        ResultadoSolicitudPlanificacion resultado = service.solicitarPlanificacion();
+
+        assertEquals(List.of(), resultado.requestIds());
+        assertEquals("No hay camiones disponibles: no hay camiones activos o todos tienen una ruta en curso.", resultado.motivo());
+    }
+
+    @Test
+    void deberiaInformarCuandoNoHayEntregasParaPlanificar() {
+        PlanificacionRutasProgramadaService service = new PlanificacionRutasProgramadaService(
+                dataProvider,
+                planificacionRutas,
+                solicitudPlanificacionPendienteRepository,
+                partidorDeEntregas,
+                procesamientoResultadoPlanificacionService
+        );
+
+        when(dataProvider.obtenerDonacionesAsignadasParaPlanificar()).thenReturn(List.of());
+        when(dataProvider.obtenerCamionesDisponibles()).thenReturn(List.of(new Camion()));
+
+        ResultadoSolicitudPlanificacion resultado = service.solicitarPlanificacion();
+
+        assertEquals(List.of(), resultado.requestIds());
+        assertEquals("No hay entregas asignadas para planificar.", resultado.motivo());
     }
 }

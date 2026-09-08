@@ -8,6 +8,8 @@ import ar.edu.utn.frba.domain.planificacion.PartidorDeEntregas;
 import ar.edu.utn.frba.repositories.planificacion.Interface.SolicitudPlanificacionPendienteRepository;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.List;
 import java.util.UUID;
@@ -17,6 +19,7 @@ import java.util.ArrayList;
 public class PlanificacionRutasProgramadaService {
 
     private static final int TAMANIO_MAXIMO_LOTE = 100;
+    private static final Logger log = LoggerFactory.getLogger(PlanificacionRutasProgramadaService.class);
 
     private final PlanificacionDataProvider dataProvider;
     private final PlanificacionRutas planificacionRutas;
@@ -42,12 +45,19 @@ public class PlanificacionRutasProgramadaService {
         solicitarPlanificacion();
     }
 
-    public List<String> solicitarPlanificacion() {
+    public ResultadoSolicitudPlanificacion solicitarPlanificacion() {
         List<Entrega> entregas = dataProvider.obtenerDonacionesAsignadasParaPlanificar();
         List<Camion> camiones = dataProvider.obtenerCamionesDisponibles();
 
-        if (entregas.isEmpty() || camiones.isEmpty()) {
-            return List.of();
+        if (entregas.isEmpty()) {
+            String motivo = "No hay entregas asignadas para planificar.";
+            log.warn("Planificación no iniciada: {}", motivo);
+            return ResultadoSolicitudPlanificacion.sinSolicitudes(motivo);
+        }
+        if (camiones.isEmpty()) {
+            String motivo = "No hay camiones disponibles: no hay camiones activos o todos tienen una ruta en curso.";
+            log.warn("Planificación no iniciada: {}", motivo);
+            return ResultadoSolicitudPlanificacion.sinSolicitudes(motivo);
         }
 
         List<String> requestIds = new ArrayList<>();
@@ -63,7 +73,7 @@ public class PlanificacionRutasProgramadaService {
             }
         }
 
-        return requestIds;
+        return new ResultadoSolicitudPlanificacion(requestIds, null);
     }
 
     @Scheduled(cron = "${logistica.planificacion.polling-cron:0 */5 * * * *}")
