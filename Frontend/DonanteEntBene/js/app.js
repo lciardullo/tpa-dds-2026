@@ -124,14 +124,16 @@
   /* ---------- Confirmación de eliminación ---------- */
   document.querySelectorAll('[data-confirm-delete]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const row = btn.closest('tr');
+      const row = btn.closest('tr, .necesidad-card');
       const label = btn.getAttribute('data-confirm-delete');
       if (row && confirm('¿Eliminar "' + label + '"? Esta acción no se puede deshacer.')) {
         row.style.transition = 'opacity .2s ease';
         row.style.opacity = '0';
         setTimeout(() => {
           row.remove();
-          window.showToast(label + ' eliminado correctamente.');
+          window.showToast(row.classList.contains('necesidad-card')
+            ? 'Necesidad eliminada correctamente.'
+            : label + ' eliminado correctamente.');
         }, 200);
       }
     });

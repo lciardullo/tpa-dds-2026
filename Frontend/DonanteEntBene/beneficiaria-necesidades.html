@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mis necesidades · DonaTrack Entidad Beneficiaria</title>
 <link rel="stylesheet" href="css/styles.css">
+<script src="js/app.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Saltar al contenido</a>
@@ -14,7 +15,6 @@
   <nav class="sidebar" aria-label="Navegación principal">
     <div class="sidebar-brand"><span class="dot" aria-hidden="true"></span> DonaTrack</div>
     <div class="sidebar-nav">
-      <div class="sidebar-section">Entidad beneficiaria</div>
       <ul>
         <li><a class="sidebar-link" href="beneficiaria-dashboard.html">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
@@ -47,7 +47,9 @@
           <p class="topbar-title">Mis necesidades</p>
         </div>
       </div>
-      <div class="topbar-user"><div class="user-menu">
+      <div class="topbar-user">
+        <a href="beneficiaria-notificaciones.html" class="btn btn-icon btn-secondary tap-target bell-wrap" aria-label="Ver notificaciones (2 sin leer)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bell-dot" aria-hidden="true"></span></a>
+        <div class="user-menu">
           <button type="button" class="avatar-trigger" id="user-menu-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="user-menu-panel" aria-label="Abrir menú de Hogar de Niños Esperanza">
             <span aria-hidden="true">HN</span>
           </button>
@@ -103,12 +105,16 @@
               <h3 class="u-mb-2px">Sillas</h3>
               <p class="text-mist u-m-0">Tras una inundación en un aula, se dañaron 30 sillas.</p>
             </div>
-            <span class="chip chip-alert">Extraordinaria</span>
+            <div class="row">
+              <span class="chip chip-alert">Extraordinaria</span>
+              <button type="button" class="btn btn-icon btn-danger tap-target" data-confirm-delete="Sillas" aria-label="Eliminar necesidad: Sillas" title="Eliminar necesidad">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg>
+              </button>
+            </div>
           </div>
           <div class="progress-row"><span>Progreso</span><span class="value">12 de 30 sillas recibidas</span></div>
           <div class="progress-track"><div class="progress-fill" data-progress-value="40"></div></div>
           <div class="stop-actions">
-            <button class="btn btn-secondary btn-sm">Editar</button>
             <button class="btn btn-secondary btn-sm">Marcar como cubierta</button>
           </div>
         </div>
@@ -119,12 +125,16 @@
               <h3 class="u-mb-2px">Ropa de abrigo</h3>
               <p class="text-mist u-m-0">Necesidad habitual para los chicos del hogar, todos los meses.</p>
             </div>
-            <span class="chip chip-route">Recurrente · mensual</span>
+            <div class="row">
+              <span class="chip chip-route">Recurrente · mensual</span>
+              <button type="button" class="btn btn-icon btn-danger tap-target" data-confirm-delete="Ropa de abrigo" aria-label="Eliminar necesidad: Ropa de abrigo" title="Eliminar necesidad">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg>
+              </button>
+            </div>
           </div>
           <div class="progress-row"><span>Progreso de este mes</span><span class="value">18 de 25 prendas</span></div>
           <div class="progress-track"><div class="progress-fill cargo" data-progress-value="72"></div></div>
           <div class="stop-actions">
-            <button class="btn btn-secondary btn-sm">Editar</button>
           </div>
         </div>
 
@@ -134,7 +144,12 @@
               <h3 class="u-mb-2px">Arroz</h3>
               <p class="text-mist u-m-0">Cubierta el mes pasado gracias a las donaciones recibidas.</p>
             </div>
-            <span class="chip chip-neutral">Cubierta</span>
+            <div class="row">
+              <span class="chip chip-neutral">Cubierta</span>
+              <button type="button" class="btn btn-icon btn-danger tap-target" data-confirm-delete="Arroz" aria-label="Eliminar necesidad: Arroz" title="Eliminar necesidad">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg>
+              </button>
+            </div>
           </div>
           <div class="progress-row"><span>Progreso</span><span class="value">50 de 50 kg</span></div>
           <div class="progress-track"><div class="progress-fill" data-progress-value="100"></div></div>
@@ -188,6 +203,6 @@
   </div>
 </div>
 
-<script src="js/app.js"></script>
+
 </body>
 </html>

@@ -480,6 +480,62 @@
     });
   }
 
+  /* ---------- Confirmación de contraseña en registro ---------- */
+  const registroForm = document.querySelector('#form-registro');
+  if (registroForm) {
+    const rolDonante = document.querySelector('#reg-rol-donante');
+    const rolBeneficiaria = document.querySelector('#reg-rol-beneficiaria');
+    const opcionJuridica = registroForm.querySelector('label[for="reg-tipo-juridica"]');
+    const selectorTipoPersona = registroForm.querySelector('#selector-tipo-persona');
+    const tituloDatosRegistro = registroForm.querySelector('#titulo-datos-registro');
+
+    function actualizarRegistro() {
+      const esBeneficiaria = rolBeneficiaria.checked;
+      selectorTipoPersona.hidden = esBeneficiaria;
+      tituloDatosRegistro.textContent = esBeneficiaria
+        ? 'Registrar representante'
+        : 'Datos de la persona donante';
+      regTipoJuridica.hidden = esBeneficiaria;
+      regTipoJuridica.disabled = esBeneficiaria;
+      opcionJuridica.hidden = esBeneficiaria;
+      if (esBeneficiaria) regTipoFisica.checked = true;
+      actualizarTipoPersona();
+    }
+
+    [rolDonante, rolBeneficiaria, regTipoFisica, regTipoJuridica].forEach((opcion) => {
+      opcion.addEventListener('change', actualizarRegistro);
+    });
+    actualizarRegistro();
+
+    const password = registroForm.querySelector('#password-registro');
+    const confirmacion = registroForm.querySelector('#password-confirmacion');
+    const error = registroForm.querySelector('#password-confirmacion-error');
+
+    function validarConfirmacion() {
+      const mensaje = confirmacion.value && password.value !== confirmacion.value
+        ? 'Las contraseñas no coinciden.'
+        : '';
+      confirmacion.setCustomValidity(mensaje);
+      confirmacion.setAttribute('aria-invalid', mensaje ? 'true' : 'false');
+      error.textContent = mensaje;
+    }
+
+    [password, confirmacion].forEach((campo) => {
+      campo.addEventListener('input', validarConfirmacion);
+      campo.addEventListener('change', validarConfirmacion);
+    });
+    registroForm.addEventListener('submit', (e) => {
+      validarConfirmacion();
+      if (!registroForm.reportValidity()) e.preventDefault();
+    });
+    registroForm.addEventListener('reset', () => {
+      confirmacion.setCustomValidity('');
+      confirmacion.removeAttribute('aria-invalid');
+      error.textContent = '';
+    });
+    validarConfirmacion();
+  }
+
   /* ---------- Login demo ---------- */
   const loginForm = document.querySelector('#form-login');
   if (loginForm) {
