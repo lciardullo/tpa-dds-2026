@@ -2,6 +2,7 @@ package ar.edu.utn.frba.domain.donacion;
 
 import ar.edu.utn.frba.domain.asignacion.ResultadoAsignacion;
 import ar.edu.utn.frba.domain.bien.BienDonado;
+import ar.edu.utn.frba.domain.categoria.SubCategoria;
 import ar.edu.utn.frba.domain.estadoDonaciones.EnDeposito;
 import ar.edu.utn.frba.domain.estadoDonaciones.EstadoDonacion;
 import ar.edu.utn.frba.domain.historialDeEstado.HistorialDeEstado;
@@ -41,6 +42,15 @@ public class DonacionSegmentada {
     private Donacion donacion;
     @OneToMany(mappedBy = "donacionSegmentada", fetch = FetchType.LAZY)
     private List<BienDonado> bienesDonados = new ArrayList<>();
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "subcategoria_id", nullable = false)
+    private SubCategoria subCategoria;
+    @Column(name = "cantidad_total", nullable = false, precision = 19, scale = 4)
+    private BigDecimal cantidadTotal;
+    @Column(name = "peso_kg_total", precision = 19, scale = 4)
+    private BigDecimal pesoKgTotal;
+    @Column(name = "volumen_m3_total", precision = 19, scale = 4)
+    private BigDecimal volumenM3Total;
     @OneToMany(mappedBy = "donacionSegmentada", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("fechaHora ASC")
     private List<HistorialDeEstado> historialDeEstados;
@@ -71,14 +81,21 @@ public class DonacionSegmentada {
         this.rankingGenerado = false;
         this.estadoActual= null;
         bienesIniciales.forEach(this::agregarBienDonado);
+        recalcularTotales();
         this.transicionarA(new EnDeposito(), null);
 
     }
 
     public void agregarBienDonado(BienDonado bienDonado) {
         java.util.Objects.requireNonNull(bienDonado, "El bien donado es obligatorio");
+        if (subCategoria == null) {
+            subCategoria = bienDonado.getSubCategoria();
+        } else if (!subCategoria.equals(bienDonado.getSubCategoria())) {
+            throw new IllegalArgumentException("Todos los bienes de una segmentada deben pertenecer a la misma subcategoria");
+        }
         bienDonado.asignarDonacionSegmentada(this);
         this.bienesDonados.add(bienDonado);
+        recalcularTotales();
     }
 
     public BienDonado getBienRepresentativo() {
@@ -86,17 +103,23 @@ public class DonacionSegmentada {
     }
 
     public BigDecimal getCantidadTotal() {
-        return bienesDonados.stream()
-                .map(BienDonado::getCantidad)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return cantidadTotal;
     }
 
     public BigDecimal getPesoKgTotal() {
-        return totalOpcional(BienDonado::getPesoKg);
+        return pesoKgTotal;
     }
 
     public BigDecimal getVolumenM3Total() {
-        return totalOpcional(BienDonado::getVolumenM3);
+        return volumenM3Total;
+    }
+
+    private void recalcularTotales() {
+        cantidadTotal = bienesDonados.stream()
+                .map(BienDonado::getCantidad)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        pesoKgTotal = totalOpcional(BienDonado::getPesoKg);
+        volumenM3Total = totalOpcional(BienDonado::getVolumenM3);
     }
 
     private BigDecimal totalOpcional(java.util.function.Function<BienDonado, BigDecimal> valor) {

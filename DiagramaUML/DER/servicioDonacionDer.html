@@ -13,6 +13,7 @@ DONACION ||--o{ DONACION_SEGMENTADA : ""
 DONACION_SEGMENTADA ||--|{ BIEN_DONADO : "agrupa"
 CATEGORIA ||--o{ SUBCATEGORIA : ""
 SUBCATEGORIA ||--o{ BIEN_DONADO : ""
+SUBCATEGORIA ||--o{ DONACION_SEGMENTADA : ""
 DIRECCION o|--o{ ENTIDAD_BENEFICIARIA : ""
 ENTIDAD_BENEFICIARIA ||--o{ MEDIO_CONTACTO : ""
 ENTIDAD_BENEFICIARIA o|--o{ DONACION_SEGMENTADA : ""
@@ -24,7 +25,7 @@ SUBCATEGORIA ||--o{ NECESIDAD : ""
 DONANTE { uuid donante_id PK varchar tipo_donante varchar nombre }
 DONACION { bigint donacion_id PK uuid donante_id FK varchar descripcion }
 BIEN_DONADO { bigint bien_donado_id PK bigint donacion_id FK bigint donacion_segmentada_id FK decimal cantidad }
-DONACION_SEGMENTADA { bigint donacion_segmentada_id PK bigint donacion_id FK bigint entidad_beneficiaria_id FK }
+DONACION_SEGMENTADA { bigint donacion_segmentada_id PK bigint donacion_id FK bigint subcategoria_id FK bigint entidad_beneficiaria_id FK decimal cantidad_total decimal peso_kg_total decimal volumen_m3_total }
 ENTIDAD_BENEFICIARIA { bigint entidad_beneficiaria_id PK varchar razon_social }
 NECESIDAD { bigint necesidad_id PK bigint entidad_beneficiaria_id FK decimal cantidad_requerida }
 MEDIO_CONTACTO { bigint medio_contacto_id PK varchar tipo_medio varchar valor }

@@ -255,8 +255,8 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
                 donacionSegmentada.getIdDonacion(),
                 donacionSegmentada.getIdDonante(),
                 entidadBeneficiaria.getId(),
-                donacionSegmentada.getBienRepresentativo().getSubCategoria() != null
-                        ? donacionSegmentada.getBienRepresentativo().getSubCategoria().getCategoria().getNombre()
+                donacionSegmentada.getSubCategoria() != null
+                        ? donacionSegmentada.getSubCategoria().getCategoria().getNombre()
                         : null,
                 1,
                 valorEstimado,
