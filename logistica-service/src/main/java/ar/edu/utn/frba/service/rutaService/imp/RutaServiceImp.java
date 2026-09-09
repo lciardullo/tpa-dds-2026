@@ -228,6 +228,7 @@ public class RutaServiceImp implements RutaService {
         entrega.setFechaEntrega(LocalDateTime.now());
         entrega.setMotivoFallida(null);
         entrega.setReplanificable(false);
+        donacionesAdapter.marcarEntregada(parseId(entrega.getIdDonacionSegmentada(), "donacion segmentada"));
         notificarEntregaExitosa(rutaPlanificada, entrega, request);
 
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));

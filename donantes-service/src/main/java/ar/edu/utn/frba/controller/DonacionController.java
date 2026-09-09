@@ -61,6 +61,12 @@ public class DonacionController {
     donacionService.marcarEnTraslado(id);
   }
 
+  @PatchMapping("/segmentadas/{id}/entregada")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void marcarEntregada(@PathVariable Long id) {
+    donacionService.marcarEntregada(id);
+  }
+
   @PatchMapping("/segmentadas/{id}/entrega-fallida")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void marcarEntregaFallida(@PathVariable Long id) {

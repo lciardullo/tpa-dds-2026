@@ -8,6 +8,7 @@ import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
 import ar.edu.utn.frba.domain.estadoDonaciones.Asignada;
 import ar.edu.utn.frba.domain.estadoDonaciones.EnDeposito;
 import ar.edu.utn.frba.domain.estadoDonaciones.EnTraslado;
+import ar.edu.utn.frba.domain.estadoDonaciones.Entregada;
 import ar.edu.utn.frba.domain.estadoDonaciones.EntregaFallida;
 import ar.edu.utn.frba.domain.estadoDonaciones.ListaParaEntregar;
 import ar.edu.utn.frba.dtos.commonDto.DireccionResponse;
@@ -213,6 +214,14 @@ public class DonacionServiceImp implements DonacionService {
         donacion.transicionarA(new EnTraslado(),null);
         donacionRepository.saveSegmentadaIndividual(donacion);
 
+    }
+
+    @Override
+    public void marcarEntregada(Long id) {
+        DonacionSegmentada donacion = donacionRepository.findSegmentadaById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación segmentada con ID: " + id));
+        donacion.transicionarA(new Entregada(), null);
+        donacionRepository.saveSegmentadaIndividual(donacion);
     }
 
     @Override

@@ -128,6 +128,17 @@ public class DonacionesClient {
         }
     }
 
+    public void marcarEntregada(Long donacionId) {
+        try {
+            restClient.patch()
+                    .uri("/api/v1/donaciones/segmentadas/{id}/entregada", donacionId)
+                    .retrieve()
+                    .toBodilessEntity();
+        } catch (RestClientException e) {
+            throw new BusinessException("No se pudo marcar la donacion como entregada");
+        }
+    }
+
     public void marcarEntregaFallida(Long donacionId) {
         try {
             restClient.patch()

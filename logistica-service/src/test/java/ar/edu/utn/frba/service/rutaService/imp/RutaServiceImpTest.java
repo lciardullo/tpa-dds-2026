@@ -14,6 +14,10 @@ import ar.edu.utn.frba.dtos.ruta.ActualizarEstadoRutaRequest;
 import ar.edu.utn.frba.dtos.ruta.AccionEntrega;
 import ar.edu.utn.frba.dtos.ruta.AccionRuta;
 import ar.edu.utn.frba.dtos.ruta.EntregaExitosaRequest;
+import ar.edu.utn.frba.dtos.entrega.DonacionResponse;
+import ar.edu.utn.frba.dtos.entrega.DonanteResponse;
+import ar.edu.utn.frba.dtos.entrega.EntidadBeneficiariaResponse;
+import ar.edu.utn.frba.dtos.commonDto.TelefonoResponse;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
 import ar.edu.utn.frba.repositories.chofer.Interface.ChoferRepository;
@@ -28,6 +32,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -146,6 +151,29 @@ class RutaServiceImpTest {
         assertThrows(BusinessException.class, () -> service().finalizarRuta(10L));
 
         verify(rutaRepository, never()).saveRuta(ruta);
+    }
+
+    @Test
+    void deberiaMarcarLaDonacionSegmentadaComoEntregadaAlConfirmarLaEntrega() {
+        RutaPlanificada ruta = rutaEnCursoConEntrega(EstadoEntrega.EN_RUTA);
+        Entrega entrega = ruta.getEntregas().getFirst();
+        when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
+        when(rutaRepository.saveRuta(ruta)).thenReturn(ruta);
+        when(camionRepository.findById(1L)).thenReturn(Optional.of(ruta.getCamion()));
+        when(donacionesAdapter.obtenerEntidadBeneficiaria(1L)).thenReturn(null);
+        when(donacionesAdapter.obtenerDonacion(30L)).thenReturn(null);
+        when(donacionesAdapterMapper.toEntidadBeneficiariaResponse(null)).thenReturn(
+                new EntidadBeneficiariaResponse(1L, "Entidad", new TelefonoResponse("111111"), List.of(), null));
+        when(donacionesAdapterMapper.toDonacionResponse(null)).thenReturn(
+                new DonacionResponse(30L, "Donacion", new DonanteResponse(
+                        UUID.randomUUID(), "Donante", new ar.edu.utn.frba.client.notificacion.medioContacto.MedioContacto(
+                                ar.edu.utn.frba.client.notificacion.medioContacto.TipoMedio.EMAIL, "donante@example.com"))));
+
+        service().confirmarEntregaExitosa(10L, 20L, new EntregaExitosaRequest("https://comprobantes/20"));
+
+        assertEquals(EstadoEntrega.ENTREGADA, entrega.getEstado());
+        verify(donacionesAdapter).marcarEntregada(30L);
+        verify(rutaRepository).saveRuta(ruta);
     }
 
     private RutaPlanificada rutaEnCursoConEntrega(EstadoEntrega estadoEntrega) {

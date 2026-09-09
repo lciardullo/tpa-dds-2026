@@ -19,6 +19,8 @@ public interface DonacionService {
 
     void marcarEnTraslado(Long id);
 
+    void marcarEntregada(Long id);
+
     void marcarEntregaFallida(Long id);
 
     void marcarEnDeposito(Long id);

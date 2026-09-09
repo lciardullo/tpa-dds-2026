@@ -10,6 +10,7 @@ import ar.edu.utn.frba.domain.estadoDonaciones.Asignada;
 import ar.edu.utn.frba.domain.estadoDonaciones.EnDeposito;
 import ar.edu.utn.frba.domain.estadoDonaciones.EnTraslado;
 import ar.edu.utn.frba.domain.estadoDonaciones.EntregaFallida;
+import ar.edu.utn.frba.domain.estadoDonaciones.Entregada;
 import ar.edu.utn.frba.domain.estadoDonaciones.ListaParaEntregar;
 import ar.edu.utn.frba.domain.enumeracion.UnidadMedida;
 import ar.edu.utn.frba.repositories.donacion.Interface.DonacionRepository;
@@ -68,6 +69,25 @@ class DonacionServiceImpTest {
         service.replanificar(21L);
 
         assertInstanceOf(Asignada.class, donacion.getEstadoActual());
+        verify(donacionRepository).saveSegmentadaIndividual(donacion);
+    }
+
+    @Test
+    void deberiaMarcarDonacionComoEntregada() {
+        DonacionRepository donacionRepository = mock(DonacionRepository.class);
+        EntidadBeneficiariaRepository entidadBeneficiariaRepository = mock(EntidadBeneficiariaRepository.class);
+        DonacionServiceImp service = new DonacionServiceImp(donacionRepository,
+                entidadBeneficiariaRepository, mock(CategoriaService.class), mock(DonanteRepository.class));
+
+        DonacionSegmentada donacion = crearDonacionSegmentada(22L);
+        donacion.transicionarA(new Asignada(), null);
+        donacion.transicionarA(new ListaParaEntregar(), null);
+        donacion.transicionarA(new EnTraslado(), null);
+        when(donacionRepository.findSegmentadaById(22L)).thenReturn(Optional.of(donacion));
+
+        service.marcarEntregada(22L);
+
+        assertInstanceOf(Entregada.class, donacion.getEstadoActual());
         verify(donacionRepository).saveSegmentadaIndividual(donacion);
     }
 
