@@ -53,11 +53,11 @@ public class PlanificacionDataProviderImpl implements PlanificacionDataProvider 
     }
 
     private Entrega reutilizarOPersistir(Entrega entregaGenerada) {
-        if (entregaGenerada.getIdDonacion() == null || entregaGenerada.getIdDonacion().isBlank()) {
+        if (entregaGenerada.getIdDonacionSegmentada() == null || entregaGenerada.getIdDonacionSegmentada().isBlank()) {
             return entregaRepository.save(entregaGenerada);
         }
 
-        return entregaRepository.findByIdDonacion(entregaGenerada.getIdDonacion())
+        return entregaRepository.findByIdDonacionSegmentada(entregaGenerada.getIdDonacionSegmentada())
                 .map(entregaExistente -> actualizarDatos(entregaExistente, entregaGenerada))
                 .orElseGet(() -> entregaRepository.save(entregaGenerada));
     }
@@ -67,6 +67,8 @@ public class PlanificacionDataProviderImpl implements PlanificacionDataProvider 
                 || entregaExistente.getEstado() == EstadoEntrega.NO_RECIBIDA;
 
         entregaExistente.setIdEntidadBeneficiaria(entregaGenerada.getIdEntidadBeneficiaria());
+        entregaExistente.setIdDonacion(entregaGenerada.getIdDonacion());
+        entregaExistente.setIdDonacionSegmentada(entregaGenerada.getIdDonacionSegmentada());
         entregaExistente.setDireccion(entregaGenerada.getDireccion());
         entregaExistente.setPesoKg(entregaGenerada.getPesoKg());
         entregaExistente.setVolumenM3(entregaGenerada.getVolumenM3());

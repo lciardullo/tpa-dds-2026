@@ -21,7 +21,10 @@ public class Entrega {
     @Id
     private Long id;
     private String idEntidadBeneficiaria;
+    /** Identifica la donación original; se usa para consultar sus datos y notificar al donante. */
     private String idDonacion;
+    /** Identifica el segmento de la donación; se usa para actualizar su estado en Donaciones. */
+    private String idDonacionSegmentada;
     private Direccion direccion;
     private double pesoKg;
     private double volumenM3;
@@ -29,6 +32,20 @@ public class Entrega {
     private LocalDateTime fechaEntrega;
     private String motivoFallida;
     private boolean replanificable;
+
+    public Entrega(Long id,
+                   String idEntidadBeneficiaria,
+                   String idDonacion,
+                   Direccion direccion,
+                   double pesoKg,
+                   double volumenM3,
+                   EstadoEntrega estado,
+                   LocalDateTime fechaEntrega,
+                   String motivoFallida,
+                   boolean replanificable) {
+        this(id, idEntidadBeneficiaria, idDonacion, null, direccion, pesoKg, volumenM3, estado,
+                fechaEntrega, motivoFallida, replanificable);
+    }
 
     public Entrega(Direccion direccion, double pesoKg, double volumenM3) {
         this.direccion = direccion;

@@ -44,7 +44,7 @@ class PlanificacionDataProviderImplTest {
     private EntregaRepository entregaRepository;
 
     @Test
-    void deberiaReutilizarLaEntregaPersistidaPorIdDonacion() {
+    void deberiaReutilizarLaEntregaPersistidaPorIdDonacionSegmentada() {
         PlanificacionDataProviderImpl provider = new PlanificacionDataProviderImpl(
                 camionRepository,
                 rutaRepository,
@@ -60,10 +60,11 @@ class PlanificacionDataProviderImplTest {
                 new EntidadBeneficiaria(9L, "Entidad", null, List.of(), null),
                 new Direccion("Calle", "123", "Ciudad", "Provincia", 0d, 0d),
                 10d,
-                1d
+                1d,
+                99L
         );
         when(donacionesAdapter.obtenerDonacionesAsignadas()).thenReturn(List.of(donacion));
-        when(entregaRepository.findByIdDonacion("15"))
+        when(entregaRepository.findByIdDonacionSegmentada("99"))
                 .thenReturn(Optional.empty())
                 .thenAnswer(invocation -> Optional.of(primeraEntrega));
         when(entregaRepository.save(any(Entrega.class))).thenAnswer(invocation -> {
@@ -80,6 +81,7 @@ class PlanificacionDataProviderImplTest {
         assertEquals(1, segunda.size());
         assertSame(primera.getFirst(), segunda.getFirst());
         assertEquals("15", primera.getFirst().getIdDonacion());
+        assertEquals("99", primera.getFirst().getIdDonacionSegmentada());
         assertEquals(primera.getFirst().getId(), segunda.getFirst().getId());
     }
 
@@ -99,14 +101,15 @@ class PlanificacionDataProviderImplTest {
                 new EntidadBeneficiaria(9L, "Entidad", null, List.of(), null),
                 new Direccion("Calle", "123", "Ciudad", "Provincia", 0d, 0d),
                 10d,
-                1d
+                1d,
+                99L
         );
-        Entrega entrega = new Entrega(1L, "9", "15", donacion.direccionEntrega(), 10d, 1d,
+        Entrega entrega = new Entrega(1L, "9", "15", "99", donacion.direccionEntrega(), 10d, 1d,
                 EstadoEntrega.REPLANIFICABLE, null, "No se pudo entregar", true);
         RutaPlanificada ruta = new RutaPlanificada(new Camion("AAA111", 10, 3, 1000), List.of(entrega));
 
         when(donacionesAdapter.obtenerDonacionesAsignadas()).thenReturn(List.of(donacion));
-        when(entregaRepository.findByIdDonacion("15")).thenReturn(Optional.of(entrega));
+        when(entregaRepository.findByIdDonacionSegmentada("99")).thenReturn(Optional.of(entrega));
         when(entregaRepository.save(any(Entrega.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(rutaRepository.findAllRutas()).thenReturn(List.of(ruta));
 

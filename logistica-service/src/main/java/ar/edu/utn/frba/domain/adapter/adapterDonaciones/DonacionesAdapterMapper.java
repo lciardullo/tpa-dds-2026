@@ -18,11 +18,12 @@ public class DonacionesAdapterMapper {
 
     public Entrega toEntrega(Donacion donacion) {
         return new Entrega(
-                donacion.id(),
+                null,
                 donacion.entidadBeneficiaria() == null || donacion.entidadBeneficiaria().id() == null
                         ? null
                         : donacion.entidadBeneficiaria().id().toString(),
-                donacion.id() == null ? null : donacion.id().toString(),
+                donacion.idDonacion() == null ? null : donacion.idDonacion().toString(),
+                donacion.idDonacionSegmentada() == null ? null : donacion.idDonacionSegmentada().toString(),
                 donacion.direccionEntrega(),
                 defaultIfNull(donacion.pesoKg()),
                 defaultIfNull(donacion.volumenM3()),
@@ -57,7 +58,7 @@ public class DonacionesAdapterMapper {
 
     public DonacionResponse toDonacionResponse(Donacion donacion) {
         return new DonacionResponse(
-                donacion.id(),
+                donacion.idDonacion(),
                 donacion.descripcion(),
                 toDonanteResponse(donacion.donante())
         );

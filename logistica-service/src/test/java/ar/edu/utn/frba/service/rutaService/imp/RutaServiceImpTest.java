@@ -129,6 +129,7 @@ class RutaServiceImpTest {
                 20L,
                 "1",
                 "30",
+                "30",
                 new Direccion("San Martin", "456", "La Plata", "Buenos Aires", 0d, 0d),
                 10d,
                 1d,

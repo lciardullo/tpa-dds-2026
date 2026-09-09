@@ -29,9 +29,9 @@ public class EntregaRepositoryImp implements EntregaRepository {
     }
 
     @Override
-    public Optional<Entrega> findByIdDonacion(String idDonacion) {
+    public Optional<Entrega> findByIdDonacionSegmentada(String idDonacionSegmentada) {
         return Optional.ofNullable(datastore.find(Entrega.class)
-                .filter(Filters.eq("idDonacion", idDonacion))
+                .filter(Filters.eq("idDonacionSegmentada", idDonacionSegmentada))
                 .first());
     }
 

@@ -11,7 +11,7 @@ public interface EntregaRepository {
 
     Optional<Entrega> findById(Long id);
 
-    Optional<Entrega> findByIdDonacion(String idDonacion);
+    Optional<Entrega> findByIdDonacionSegmentada(String idDonacionSegmentada);
 
     Entrega save(Entrega entrega);
 

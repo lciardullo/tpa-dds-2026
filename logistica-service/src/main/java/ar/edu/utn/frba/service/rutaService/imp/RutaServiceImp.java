@@ -139,7 +139,7 @@ public class RutaServiceImp implements RutaService {
         rutaPlanificada.iniciar();
         rutaPlanificada.getEntregas().forEach(entrega -> entrega.setEstado(EstadoEntrega.EN_RUTA));
         rutaPlanificada.getEntregas().forEach(entrega ->
-                donacionesAdapter.marcarEnTraslado(parseId(entrega.getIdDonacion(), "donacion"))
+                donacionesAdapter.marcarEnTraslado(parseId(entrega.getIdDonacionSegmentada(), "donacion segmentada"))
         );
         notificarInicioRuta(rutaPlanificada);
 
@@ -254,7 +254,7 @@ public class RutaServiceImp implements RutaService {
         entrega.setFechaEntrega(null);
         entrega.setMotivoFallida(request.motivo());
         entrega.setReplanificable(request.replanificable());
-        donacionesAdapter.marcarEntregaFallida(parseId(entrega.getIdDonacion(), "donacion"));
+        donacionesAdapter.marcarEntregaFallida(parseId(entrega.getIdDonacionSegmentada(), "donacion segmentada"));
         notificarEntregaFallida(entrega, request);
 
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
@@ -276,7 +276,7 @@ public class RutaServiceImp implements RutaService {
     public RutaResponse volverEntregaAPendiente(Long rutaId, Long entregaId) {
         RutaPlanificada rutaPlanificada = getRutaOrThrow(rutaId);
         Entrega entrega = getEntregaOrThrow(rutaPlanificada, entregaId);
-        donacionesAdapter.replanificar(parseId(entrega.getIdDonacion(), "donacion"));
+        donacionesAdapter.replanificar(parseId(entrega.getIdDonacionSegmentada(), "donacion segmentada"));
         rutaPlanificada.volverEntregaAPendiente(entregaId);
         entregaRepository.save(entrega);
 
