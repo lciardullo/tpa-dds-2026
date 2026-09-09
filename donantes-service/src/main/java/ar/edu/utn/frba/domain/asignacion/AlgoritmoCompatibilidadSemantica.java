@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Component
@@ -32,7 +33,10 @@ public class AlgoritmoCompatibilidadSemantica implements AlgoritmoDeAsignacion{
             necesidades.addAll(entidad.getNecesidadesExtraordinarias());
 
             long necesidadesCoincidentes = necesidades.stream()
-                    .filter(necesidad -> necesidad.getSubCategoria().equals(subCategoriabien))
+                    .filter(necesidad -> Objects.equals(
+                            necesidad.getSubCategoria().getId(),
+                            subCategoriabien.getId()
+                    ))
                     .count();
 
             long totalNecesidades = necesidades.size();
