@@ -15,11 +15,14 @@ public class DonacionRepositoryImp implements DonacionRepository {
 
     private final DonacionJpaRepository donacionJpaRepository;
     private final DonacionSegmentadaJpaRepository donacionSegmentadaJpaRepository;
+    private final BienDonadoJpaRepository bienDonadoJpaRepository;
 
     public DonacionRepositoryImp(DonacionJpaRepository donacionJpaRepository,
-                                 DonacionSegmentadaJpaRepository donacionSegmentadaJpaRepository) {
+                                 DonacionSegmentadaJpaRepository donacionSegmentadaJpaRepository,
+                                 BienDonadoJpaRepository bienDonadoJpaRepository) {
         this.donacionJpaRepository = donacionJpaRepository;
         this.donacionSegmentadaJpaRepository = donacionSegmentadaJpaRepository;
+        this.bienDonadoJpaRepository = bienDonadoJpaRepository;
     }
 
     @Override
@@ -45,6 +48,10 @@ public class DonacionRepositoryImp implements DonacionRepository {
     @Override
     public List<DonacionSegmentada> saveSegmentadas(Donacion donacion, List<DonacionSegmentada> segmentadas) {
         deleteSegmentadasByDonacionId(donacion.getId());
+        bienDonadoJpaRepository.saveAll(segmentadas.stream()
+                .map(DonacionSegmentada::getBienDonado)
+                .filter(bien -> bien.getId() == null)
+                .toList());
         return donacionSegmentadaJpaRepository.saveAll(segmentadas);
     }
 

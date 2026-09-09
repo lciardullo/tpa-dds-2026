@@ -38,7 +38,7 @@ public class DonacionSegmentada {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "donacion_id", nullable = false)
     private Donacion donacion;
-    @ManyToOne(cascade = CascadeType.ALL, fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "bien_donado_id", nullable = false)
     private BienDonado bienDonado;
     @OneToMany(mappedBy = "donacionSegmentada", cascade = CascadeType.ALL, orphanRemoval = true)

@@ -73,15 +73,16 @@ class PersistenciaDonacionesIntegrationTest {
         Donacion donacion = new Donacion(donante, "Donación mensual");
         donacion.agregarBien(new BienDonado("Arroz", new BigDecimal("5"), null, null,
                 null, UnidadMedida.KG, subCategoria));
+        donacion.agregarBien(new BienDonado("Arroz integral", new BigDecimal("3"), null, null,
+                null, UnidadMedida.KG, subCategoria));
         Donacion persistida = donacionRepository.save(donacion);
 
         Donacion recuperada = donacionRepository.findById(persistida.getId()).orElseThrow();
 
         assertThat(recuperada.getIdDonante()).isEqualTo(donante.getId());
-        assertThat(recuperada.getBienesDonados()).singleElement().satisfies(bien -> {
-            assertThat(bien.getDescripcion()).isEqualTo("Arroz");
-            assertThat(bien.getSubCategoria().getNombre()).isEqualTo("No perecederos");
-        });
+        assertThat(recuperada.getBienesDonados()).hasSize(2);
+        assertThat(recuperada.getBienesDonados()).allSatisfy(bien ->
+                assertThat(bien.getSubCategoria().getNombre()).isEqualTo("No perecederos"));
 
         List<DonacionSegmentada> segmentadas = donacionRepository.saveSegmentadas(
                 recuperada,
@@ -93,6 +94,8 @@ class PersistenciaDonacionesIntegrationTest {
 
         assertThat(segmentadaRecuperada.getDonacion().getId()).isEqualTo(recuperada.getId());
         assertThat(segmentadaRecuperada.getIdDonante()).isEqualTo(donante.getId());
+        assertThat(segmentadas).singleElement().satisfies(segmentada ->
+                assertThat(segmentada.getBienDonado().getCantidad()).isEqualByComparingTo("8"));
     }
 
     @Test
