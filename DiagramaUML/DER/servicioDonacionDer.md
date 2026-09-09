@@ -63,6 +63,7 @@ erDiagram
       BIEN_DONADO {
           bigint bien_donado_id PK
           bigint donacion_id FK
+          bigint donacion_segmentada_id FK
           bigint subcategoria_id FK
           bigint pesoKg
           bigint volumenM3
@@ -77,7 +78,6 @@ erDiagram
       DONACION_SEGMENTADA {
           bigint donacion_segmentada_id PK
           bigint donacion_id FK
-          bigint bien_donado_id FK
           bigint entidad_beneficiaria_id FK
           boolean ranking_generado
           datetime fecha_asignacion
@@ -140,7 +140,7 @@ erDiagram
       DONANTE ||--o{ DONACION : ""
       DONACION ||--|{ BIEN_DONADO : ""
       DONACION ||--o{ DONACION_SEGMENTADA : ""
-      BIEN_DONADO ||--o{ DONACION_SEGMENTADA : ""
+      DONACION_SEGMENTADA ||--|{ BIEN_DONADO : "agrupa"
 
       CATEGORIA ||--o{ SUBCATEGORIA : ""
       SUBCATEGORIA ||--o{ BIEN_DONADO : ""
