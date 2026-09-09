@@ -102,6 +102,7 @@ public class DonacionServiceImp implements DonacionService {
         return new DonacionResponse(
                 donacion.getId(),
                 donacion.getIdDonante(),
+                donacion.getDonante().getTipoDonante(),
                 donacion.getDescripcion(),
                 donacion.getBienesDonados().stream().map(this::toBienDonadoResponse).toList()
         );

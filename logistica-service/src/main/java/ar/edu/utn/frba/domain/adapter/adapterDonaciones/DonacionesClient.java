@@ -60,7 +60,7 @@ public class DonacionesClient {
             return new Donacion(
                     donacion.id(),
                     donacion.descripcion(),
-                    obtenerDonante(donacion.idDonante())
+                    obtenerDonante(donacion.idDonante(), donacion.tipoDonante())
             );
         } catch (RestClientException e) {
             throw new BusinessException("No se pudo obtener la donacion con id " + donacionId);
@@ -86,26 +86,24 @@ public class DonacionesClient {
         }
     }
 
-    public Donante obtenerDonante(UUID donanteId) {
-        DonantePersonaApiResponse persona = obtenerDonantePersona(donanteId);
-        if (persona != null) {
+    public Donante obtenerDonante(UUID donanteId, String tipoDonante) {
+        if ("PERSONA".equals(tipoDonante)) {
+            DonantePersonaApiResponse persona = obtenerDonantePersona(donanteId);
             return new Donante(
                     donanteId,
                     persona.nombre() + " " + persona.apellido(),
                     toMedioContacto(persona.email(), TipoMedio.EMAIL)
             );
         }
-
-        DonantePersonaJuridicaApiResponse juridica = obtenerDonanteJuridico(donanteId);
-        if (juridica != null) {
+        if ("JURIDICA".equals(tipoDonante)) {
+            DonantePersonaJuridicaApiResponse juridica = obtenerDonanteJuridico(donanteId);
             return new Donante(
                     donanteId,
                     juridica.razonSocial(),
                     toMedioContacto(juridica.email(), TipoMedio.EMAIL)
             );
         }
-
-        throw new BusinessException("No se encontro el donante con id " + donanteId);
+        throw new BusinessException("El tipo de donante es invalido para el donante con id " + donanteId);
     }
 
     public void marcarListaParaEntregar(Long donacionId) {
@@ -238,13 +236,15 @@ public class DonacionesClient {
                         : new EntidadBeneficiaria(donacion.idEntidadBeneficiaria(), null, null, List.of(), null),
                 toDireccion(donacion.direccionEntidad()),
                 donacion.bienDonado() == null ? null : donacion.bienDonado().pesoKg(),
-                donacion.bienDonado() == null ? null : donacion.bienDonado().volumenM3()
+                donacion.bienDonado() == null ? null : donacion.bienDonado().volumenM3(),
+                donacion.id()
         );
     }
 
     private record DonacionApiResponse(
             Long id,
             UUID idDonante,
+            String tipoDonante,
             String descripcion,
             List<Object> bienesDonados
     ) {
