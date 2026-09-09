@@ -134,8 +134,8 @@ public class RutaServiceImp implements RutaService {
             throw new BusinessException("Solo se puede iniciar una ruta pendiente");
         }
 
-        getCamionActivoOrThrow(rutaPlanificada.getCamion().getId());
-        getChoferActivoOrThrow(rutaPlanificada.getChofer().getId());
+        getCamionDisponibleOrThrow(rutaPlanificada.getCamion().getId());
+        getChoferDisponibleOrThrow(rutaPlanificada.getChofer().getId());
         rutaPlanificada.iniciar();
         rutaPlanificada.getEntregas().forEach(entrega -> entrega.setEstado(EstadoEntrega.EN_RUTA));
         rutaPlanificada.getEntregas().forEach(entrega ->

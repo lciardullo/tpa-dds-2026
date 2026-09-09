@@ -81,6 +81,34 @@ class RutaServiceImpTest {
     }
 
     @Test
+    void noDeberiaIniciarUnaRutaSiElCamionYaTieneOtraEnCurso() {
+        RutaPlanificada ruta = rutaPendienteConEntrega();
+        when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
+        when(camionRepository.findById(1L)).thenReturn(Optional.of(ruta.getCamion()));
+        when(rutaRepository.existsRutaActivaByCamionId(1L)).thenReturn(true);
+
+        assertThrows(BusinessException.class, () -> service().iniciarRuta(10L));
+
+        assertEquals(EstadoRuta.PENDIENTE, ruta.getEstado());
+        verify(rutaRepository, never()).saveRuta(ruta);
+    }
+
+    @Test
+    void noDeberiaIniciarUnaRutaSiElChoferYaTieneOtraEnCurso() {
+        RutaPlanificada ruta = rutaPendienteConEntrega();
+        when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
+        when(camionRepository.findById(1L)).thenReturn(Optional.of(ruta.getCamion()));
+        when(choferRepository.findById(2L)).thenReturn(Optional.of(ruta.getChofer()));
+        when(rutaRepository.existsRutaActivaByCamionId(1L)).thenReturn(false);
+        when(rutaRepository.existsRutaActivaByChoferId(2L)).thenReturn(true);
+
+        assertThrows(BusinessException.class, () -> service().iniciarRuta(10L));
+
+        assertEquals(EstadoRuta.PENDIENTE, ruta.getEstado());
+        verify(rutaRepository, never()).saveRuta(ruta);
+    }
+
+    @Test
     void deberiaEliminarLaRutaVaciaLuegoDeReplanificar() {
         RutaPlanificada ruta = rutaEnCursoConEntrega(EstadoEntrega.REPLANIFICABLE);
         Entrega entrega = ruta.getEntregas().getFirst();
@@ -142,6 +170,12 @@ class RutaServiceImpTest {
         ruta.setId(10L);
         ruta.setChofer(chofer);
         ruta.setEstado(EstadoRuta.EN_CURSO);
+        return ruta;
+    }
+
+    private RutaPlanificada rutaPendienteConEntrega() {
+        RutaPlanificada ruta = rutaEnCursoConEntrega(EstadoEntrega.PENDIENTE);
+        ruta.setEstado(EstadoRuta.PENDIENTE);
         return ruta;
     }
 
