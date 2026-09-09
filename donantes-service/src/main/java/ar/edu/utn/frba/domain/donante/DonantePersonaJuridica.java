@@ -34,7 +34,7 @@ public class DonantePersonaJuridica {
     private String razonSocial;
     @Enumerated(EnumType.STRING)
     private TipoAsociacion tipo;
-    @ManyToOne(cascade = CascadeType.ALL)
+    @ManyToOne
     @JoinColumn(name = "rubro_id")
     private Rubro rubro;
     @OneToOne(cascade = CascadeType.ALL, optional = false)

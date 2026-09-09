@@ -4,6 +4,7 @@ import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.donante.DonantePersona;
 import ar.edu.utn.frba.domain.donante.DonantePersonaJuridica;
 import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
+import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 
 import java.util.Date;
@@ -44,7 +45,7 @@ public class DonanteMapper {
                 documento,
                 null
         );
-        Donante donante = new Donante(persona.getNombre(), email);
+        Donante donante = new Donante(persona.getNombre(), email, TipoDonante.PERSONA);
         donante.agregarMedioContacto(telefono);
 
 
@@ -60,7 +61,7 @@ public class DonanteMapper {
                 null,
                 razonSocial
         );
-        Donante donante = new Donante(personaJuridica.getRazonSocial(), email);
+        Donante donante = new Donante(personaJuridica.getRazonSocial(), email, TipoDonante.JURIDICA);
         donante.agregarMedioContacto(telefono);
 
 

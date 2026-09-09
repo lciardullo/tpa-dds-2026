@@ -3,7 +3,7 @@ erDiagram
     DONANTE {
     uuid donante_id PK
     bigint direccion_id FK
-    varchar tipo_donante
+    varchar tipo_donante "CHECK: PERSONA | JURIDICA"
     varchar nombre
     datetime ultima_interaccion
     }

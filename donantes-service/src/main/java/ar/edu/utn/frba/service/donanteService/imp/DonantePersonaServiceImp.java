@@ -3,6 +3,7 @@ package ar.edu.utn.frba.service.donanteService.imp;
 import ar.edu.utn.frba.domain.adapter.adapterIncentivos.IncentivosAdapter;
 import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.donante.DonantePersona;
+import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
 import ar.edu.utn.frba.dtos.commonDto.MedioContactoRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaCreateRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaResponse;
@@ -44,7 +45,7 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
     @Override
     public DonantePersonaResponse crearDonante(DonantePersonaCreateRequest request) {
         DonantePersona donantePersona = new DonantePersona(request.nombre(), request.apellido(), request.edad(), request.dni(), request.genero());
-        Donante donante = new Donante(donantePersona.getNombre(), toMedioContacto(request.email()));
+        Donante donante = new Donante(donantePersona.getNombre(), toMedioContacto(request.email()), TipoDonante.PERSONA);
         donante.setDireccion(toDireccion(request.direccion()));
         donantePersona.setDonante(donante);
         donantePersonaRepository.save(donantePersona);
@@ -127,6 +128,7 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
     public DonantePersonaResponse toResponse(DonantePersona donantePersona) {
         return new DonantePersonaResponse(
                 donantePersona.getDonante().getId(),
+                donantePersona.getDonante().getTipoDonante(),
                 donantePersona.getNombre(),
                 donantePersona.getApellido(),
                 donantePersona.getEdad(),

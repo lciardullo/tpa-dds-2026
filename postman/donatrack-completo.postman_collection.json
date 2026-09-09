@@ -31,6 +31,10 @@
                          "value":  "1"
                      },
                      {
+                         "key":  "rubro_id",
+                         "value":  ""
+                     },
+                     {
                          "key":  "entidad_id",
                          "value":  "1"
                      },
@@ -295,6 +299,45 @@
                      "name":  "Donantes - Personas Juridicas",
                      "item":  [
                                   {
+                                      "name":  "Crear rubro",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+                                                                                    "pm.collectionVariables.set('rubro_id', pm.response.json().id);"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"nombreRubro\": \"Textil\"\n}"
+                                                               },
+                                                      "url":  {
+                                                                  "raw":  "{{donantesBaseUrl}}/api/v1/rubros",
+                                                                  "host":  [
+                                                                               "{{donantesBaseUrl}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "v1",
+                                                                               "rubros"
+                                                                           ]
+                                                              }
+                                                  }
+                                  },
+                                  {
                                       "name":  "Crear donante persona juridica",
                                       "event":  [
                                                     {
@@ -319,7 +362,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"razonSocial\": \"Fundacion Test\",\n  \"tipo\": \"FUNDACION\",\n  \"rubro\": {\n    \"nombreRubro\": \"Textil\"\n  },\n  \"representantes\": [\n    {\n      \"nombre\": \"Maria Lopez\"\n    }\n  ],\n  \"direccion\": {\n    \"calle\": \"Belgrano\",\n    \"numero\": \"456\",\n    \"ciudad\": \"CABA\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"email\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"lucas252ciardu@gmail.com\"\n  }\n}"
+                                                                   "raw":  "{\n  \"razonSocial\": \"Fundacion Test\",\n  \"tipo\": \"FUNDACION\",\n  \"rubroId\": {{rubro_id}},\n  \"representantes\": [\n    {\n      \"nombre\": \"Maria Lopez\"\n    }\n  ],\n  \"direccion\": {\n    \"calle\": \"Belgrano\",\n    \"numero\": \"456\",\n    \"ciudad\": \"CABA\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"email\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"lucas252ciardu@gmail.com\"\n  }\n}"
                                                                },
                                                       "url":  {
                                                                   "raw":  "{{donantesBaseUrl}}/api/v1/donantes/personas-juridicas",
@@ -377,7 +420,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                    "raw":  "{\n  \"id\": \"{{donante_juridica_id}}\",\n  \"razonSocial\": \"Fundacion Test Actualizada\",\n  \"tipo\": \"ONG\",\n  \"rubro\": {\n    \"nombreRubro\": \"Alimentos\"\n  },\n  \"representantes\": [\n    {\n      \"nombre\": \"Maria Lopez\"\n    },\n    {\n      \"nombre\": \"Jose Ramirez\"\n    }\n  ],\n  \"direccion\": {\n    \"calle\": \"Corrientes\",\n    \"numero\": \"999\",\n    \"ciudad\": \"CABA\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"email\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"lucas252ciardu@gmail.com\"\n  }\n}"
+                                                                    "raw":  "{\n  \"id\": \"{{donante_juridica_id}}\",\n  \"razonSocial\": \"Fundacion Test Actualizada\",\n  \"tipo\": \"ONG\",\n  \"rubroId\": {{rubro_id}},\n  \"representantes\": [\n    {\n      \"nombre\": \"Maria Lopez\"\n    },\n    {\n      \"nombre\": \"Jose Ramirez\"\n    }\n  ],\n  \"direccion\": {\n    \"calle\": \"Corrientes\",\n    \"numero\": \"999\",\n    \"ciudad\": \"CABA\",\n    \"provincia\": \"Buenos Aires\"\n  },\n  \"email\": {\n    \"tipo\": \"EMAIL\",\n    \"valor\": \"lucas252ciardu@gmail.com\"\n  }\n}"
                                                                },
                                                       "url":  {
                                                                   "raw":  "{{donantesBaseUrl}}/api/v1/donantes/personas-juridicas",

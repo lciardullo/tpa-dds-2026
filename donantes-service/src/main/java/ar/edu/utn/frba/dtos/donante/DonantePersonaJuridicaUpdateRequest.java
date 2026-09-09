@@ -11,7 +11,7 @@ public record DonantePersonaJuridicaUpdateRequest(
         UUID id,
         String razonSocial,
         TipoAsociacion tipo,
-        RubroRequest rubro,
+        Long rubroId,
         List<RepresentanteRequest> representantes,
         DireccionRequest direccion,
         MedioContactoRequest email
