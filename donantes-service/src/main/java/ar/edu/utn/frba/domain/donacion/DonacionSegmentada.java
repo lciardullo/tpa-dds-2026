@@ -25,7 +25,8 @@ import lombok.Setter;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Objects;
+import java.math.BigDecimal;
+import java.util.Collection;
 
 @Getter
 @Setter
@@ -38,9 +39,8 @@ public class DonacionSegmentada {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "donacion_id", nullable = false)
     private Donacion donacion;
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "bien_donado_id", nullable = false)
-    private BienDonado bienDonado;
+    @OneToMany(mappedBy = "donacionSegmentada", fetch = FetchType.LAZY)
+    private List<BienDonado> bienesDonados = new ArrayList<>();
     @OneToMany(mappedBy = "donacionSegmentada", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("fechaHora ASC")
     private List<HistorialDeEstado> historialDeEstados;
@@ -60,16 +60,50 @@ public class DonacionSegmentada {
         this.historialDeEstados = new ArrayList<>();
     }
 
-    public DonacionSegmentada(BienDonado bienInicial, Donacion donacion) {
+    public DonacionSegmentada(Collection<BienDonado> bienesIniciales, Donacion donacion) {
         this.historialDeEstados = new ArrayList<>();
-        this.bienDonado = Objects.requireNonNull(bienInicial, "El bien donado es obligatorio");
-        this.donacion = Objects.requireNonNull(donacion, "La donacion es obligatoria");
+        if (bienesIniciales == null || bienesIniciales.isEmpty()) {
+            throw new IllegalArgumentException("La donacion segmentada debe contener al menos un bien");
+        }
+        this.donacion = java.util.Objects.requireNonNull(donacion, "La donacion es obligatoria");
         this.fechaAsignacion = null;
         this.listaCandidatos = new ArrayList<>();
         this.rankingGenerado = false;
         this.estadoActual= null;
+        bienesIniciales.forEach(this::agregarBienDonado);
         this.transicionarA(new EnDeposito(), null);
 
+    }
+
+    public void agregarBienDonado(BienDonado bienDonado) {
+        java.util.Objects.requireNonNull(bienDonado, "El bien donado es obligatorio");
+        bienDonado.asignarDonacionSegmentada(this);
+        this.bienesDonados.add(bienDonado);
+    }
+
+    public BienDonado getBienRepresentativo() {
+        return bienesDonados.getFirst();
+    }
+
+    public BigDecimal getCantidadTotal() {
+        return bienesDonados.stream()
+                .map(BienDonado::getCantidad)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public BigDecimal getPesoKgTotal() {
+        return totalOpcional(BienDonado::getPesoKg);
+    }
+
+    public BigDecimal getVolumenM3Total() {
+        return totalOpcional(BienDonado::getVolumenM3);
+    }
+
+    private BigDecimal totalOpcional(java.util.function.Function<BienDonado, BigDecimal> valor) {
+        List<BigDecimal> valores = bienesDonados.stream().map(valor).toList();
+        return valores.stream().anyMatch(java.util.Objects::isNull)
+                ? null
+                : valores.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public Long getIdDonacion() {

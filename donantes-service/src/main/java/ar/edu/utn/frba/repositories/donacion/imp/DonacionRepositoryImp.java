@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public class DonacionRepositoryImp implements DonacionRepository {
@@ -47,12 +48,15 @@ public class DonacionRepositoryImp implements DonacionRepository {
 
     @Override
     public List<DonacionSegmentada> saveSegmentadas(Donacion donacion, List<DonacionSegmentada> segmentadas) {
-        deleteSegmentadasByDonacionId(donacion.getId());
-        bienDonadoJpaRepository.saveAll(segmentadas.stream()
-                .map(DonacionSegmentada::getBienDonado)
-                .filter(bien -> bien.getId() == null)
-                .toList());
-        return donacionSegmentadaJpaRepository.saveAll(segmentadas);
+        List<DonacionSegmentada> guardadas = donacionSegmentadaJpaRepository.saveAll(segmentadas);
+        bienDonadoJpaRepository.saveAllAndFlush(donacion.getBienesDonados());
+        Set<Long> idsGuardados = guardadas.stream().map(DonacionSegmentada::getId).collect(java.util.stream.Collectors.toSet());
+        List<DonacionSegmentada> anteriores = donacionSegmentadaJpaRepository.findByDonacion_Id(donacion.getId())
+                .stream()
+                .filter(segmentada -> !idsGuardados.contains(segmentada.getId()))
+                .toList();
+        donacionSegmentadaJpaRepository.deleteAll(anteriores);
+        return guardadas;
     }
 
     @Override
@@ -67,6 +71,9 @@ public class DonacionRepositoryImp implements DonacionRepository {
 
     @Override
     public void delete(Donacion donacion) {
+        bienDonadoJpaRepository.deleteAll(donacion.getBienesDonados());
+        bienDonadoJpaRepository.flush();
+        deleteSegmentadasByDonacionId(donacion.getId());
         donacionJpaRepository.delete(donacion);
     }
 

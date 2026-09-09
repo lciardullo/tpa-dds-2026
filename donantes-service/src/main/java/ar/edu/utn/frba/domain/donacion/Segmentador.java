@@ -2,6 +2,7 @@ package ar.edu.utn.frba.domain.donacion;
 
 import ar.edu.utn.frba.domain.bien.BienDonado;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,17 +14,13 @@ import ar.edu.utn.frba.domain.enumeracion.UnidadMedida;
 public class Segmentador {
 
     public static List<DonacionSegmentada> segmentarDonacion(Donacion donacion) {
-        Map<ClaveSegmentacion, BienDonado> bienesAgrupados = new LinkedHashMap<>();
+        Map<ClaveSegmentacion, List<BienDonado>> bienesAgrupados = new LinkedHashMap<>();
         for (BienDonado bien : donacion.getBienesDonados()) {
             ClaveSegmentacion clave = ClaveSegmentacion.de(bien);
-            bienesAgrupados.merge(clave, bien, (existente, nuevo) ->
-                    existente.combinarCon(nuevo));
+            bienesAgrupados.computeIfAbsent(clave, ignored -> new ArrayList<>()).add(bien);
         }
         return bienesAgrupados.values().stream()
-                .map(bien -> {
-                    bien.asignarDonacion(donacion);
-                    return new DonacionSegmentada(bien, donacion);
-                })
+                .map(bienes -> new DonacionSegmentada(bienes, donacion))
                 .toList();
     }
 

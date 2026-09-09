@@ -2,6 +2,7 @@ package ar.edu.utn.frba.domain.bien;
 
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
 import ar.edu.utn.frba.domain.donacion.Donacion;
+import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.domain.enumeracion.Estado;
 import ar.edu.utn.frba.domain.enumeracion.UnidadMedida;
 import jakarta.persistence.Column;
@@ -49,6 +50,9 @@ public class BienDonado {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "donacion_id", nullable = false)
     private Donacion donacion;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "donacion_segmentada_id")
+    private DonacionSegmentada donacionSegmentada;
 
     protected BienDonado() {
     }
@@ -87,6 +91,10 @@ public class BienDonado {
 
     public void asignarDonacion(Donacion donacion) {
         this.donacion = donacion;
+    }
+
+    public void asignarDonacionSegmentada(DonacionSegmentada donacionSegmentada) {
+        this.donacionSegmentada = donacionSegmentada;
     }
 
     public BienDonado conCantidad(BigDecimal nuevaCantidad) {

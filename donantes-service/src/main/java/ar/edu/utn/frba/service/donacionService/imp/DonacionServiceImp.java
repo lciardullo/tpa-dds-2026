@@ -84,7 +84,6 @@ public class DonacionServiceImp implements DonacionService {
     @Override
     public void deleteById(Long id) {
         Donacion donacion = getDonacionOrThrow(id);
-        donacionRepository.deleteSegmentadasByDonacionId(id);
         donacionRepository.delete(donacion);
     }
 
@@ -148,7 +147,22 @@ public class DonacionServiceImp implements DonacionService {
         return new DonacionSegmentadaResponse(
                 donacionSegmentada.getId(),
                 donacionSegmentada.getIdDonacion(),
-                toBienDonadoResponse(donacionSegmentada.getBienDonado())
+                toBienDonadoResponse(donacionSegmentada)
+        );
+    }
+
+    private BienDonadoResponse toBienDonadoResponse(DonacionSegmentada donacionSegmentada) {
+        BienDonado representativo = donacionSegmentada.getBienRepresentativo();
+        return new BienDonadoResponse(
+                representativo.getDescripcion(),
+                donacionSegmentada.getCantidadTotal(),
+                representativo.getFotoUrl(),
+                representativo.getFechaVencimiento(),
+                representativo.getEstadoArticulo(),
+                representativo.getUnidad(),
+                toSubCategoriaResponse(representativo.getSubCategoria()),
+                donacionSegmentada.getPesoKgTotal(),
+                donacionSegmentada.getVolumenM3Total()
         );
     }
 
@@ -239,7 +253,7 @@ public class DonacionServiceImp implements DonacionService {
                 donacion.getId(),
                 entidad.getId(),
                 donacion.getIdDonacion(),
-                toBienDonadoResponse(donacion.getBienDonado()),
+                toBienDonadoResponse(donacion),
                 toDireccionResponse(entidad)
         );
     }

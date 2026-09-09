@@ -22,7 +22,7 @@ public class AlgoritmoCompatibilidadSemantica implements AlgoritmoDeAsignacion{
 
     @Override
     public List<ResultadoAsignacion> obtenerCandidatos(DonacionSegmentada donacion, List<EntidadBeneficiaria> entidades) {
-        SubCategoria subCategoriabien = donacion.getBienDonado().getSubCategoria();
+        SubCategoria subCategoriabien = donacion.getBienRepresentativo().getSubCategoria();
 
         List<ResultadoAsignacion> resultados = new ArrayList<>();
 

@@ -48,8 +48,11 @@ class CategoriaYSegmentacionTest {
 
         List<DonacionSegmentada> resultado = Segmentador.segmentarDonacion(donacion);
         assertEquals(1, resultado.size());
-        assertEquals(0, resultado.getFirst().getBienDonado().getCantidad()
-                .compareTo(java.math.BigDecimal.valueOf(15)));
+        DonacionSegmentada segmentada = resultado.getFirst();
+        assertEquals(0, segmentada.getCantidadTotal().compareTo(java.math.BigDecimal.valueOf(15)));
+        assertEquals(2, segmentada.getBienesDonados().size());
+        assertTrue(segmentada.getBienesDonados().stream()
+                .allMatch(bien -> bien.getDonacionSegmentada() == segmentada));
     }
 
     @Test

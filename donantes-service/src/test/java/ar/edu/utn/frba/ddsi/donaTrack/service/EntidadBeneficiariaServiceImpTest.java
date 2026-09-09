@@ -130,7 +130,7 @@ class EntidadBeneficiariaServiceImpTest {
         Donacion donacion = new Donacion(donante, "Donacion de abrigo");
         donacion.setId(id);
         donacion.agregarBien(bienDonado);
-        DonacionSegmentada segmentada = new DonacionSegmentada(bienDonado, donacion);
+        DonacionSegmentada segmentada = new DonacionSegmentada(List.of(bienDonado), donacion);
         segmentada.setId(id);
         return segmentada;
     }

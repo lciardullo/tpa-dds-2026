@@ -20,6 +20,7 @@ import ar.edu.utn.frba.service.categoria.CategoriaService;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -79,7 +80,7 @@ class DonacionServiceImpTest {
         Donacion donacion = new Donacion(donante, "Donacion de abrigo");
         donacion.setId(id);
         donacion.agregarBien(bienDonado);
-        DonacionSegmentada segmentada = new DonacionSegmentada(bienDonado, donacion);
+        DonacionSegmentada segmentada = new DonacionSegmentada(List.of(bienDonado), donacion);
         segmentada.setId(id);
         return segmentada;
     }

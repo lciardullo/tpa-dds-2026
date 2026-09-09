@@ -95,7 +95,8 @@ class PersistenciaDonacionesIntegrationTest {
         assertThat(segmentadaRecuperada.getDonacion().getId()).isEqualTo(recuperada.getId());
         assertThat(segmentadaRecuperada.getIdDonante()).isEqualTo(donante.getId());
         assertThat(segmentadas).singleElement().satisfies(segmentada ->
-                assertThat(segmentada.getBienDonado().getCantidad()).isEqualByComparingTo("8"));
+                assertThat(segmentada.getCantidadTotal()).isEqualByComparingTo("8"));
+        assertThat(segmentadaRecuperada.getBienesDonados()).hasSize(2);
     }
 
     @Test

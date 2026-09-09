@@ -249,14 +249,14 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
             DonacionSegmentada donacionSegmentada,
             EntidadBeneficiaria entidadBeneficiaria
     ) {
-        BigDecimal valorEstimado = donacionSegmentada.getBienDonado().getCantidad();
+        BigDecimal valorEstimado = donacionSegmentada.getCantidadTotal();
 
         incentivosAdapter.procesarDonacion(
                 donacionSegmentada.getIdDonacion(),
                 donacionSegmentada.getIdDonante(),
                 entidadBeneficiaria.getId(),
-                donacionSegmentada.getBienDonado().getSubCategoria() != null
-                        ? donacionSegmentada.getBienDonado().getSubCategoria().getCategoria().getNombre()
+                donacionSegmentada.getBienRepresentativo().getSubCategoria() != null
+                        ? donacionSegmentada.getBienRepresentativo().getSubCategoria().getCategoria().getNombre()
                         : null,
                 1,
                 valorEstimado,
