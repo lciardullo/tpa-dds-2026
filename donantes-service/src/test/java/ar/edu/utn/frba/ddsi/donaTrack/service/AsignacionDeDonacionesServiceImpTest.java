@@ -5,13 +5,17 @@ import ar.edu.utn.frba.domain.asignacion.AlgoritmoPrioridadSubAtendidos;
 import ar.edu.utn.frba.domain.asignacion.SelectorDeAsignaciones;
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
+import ar.edu.utn.frba.domain.categoria.Categoria;
 import ar.edu.utn.frba.domain.direccion.Direccion;
+import ar.edu.utn.frba.domain.donacion.Donacion;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
+import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
 import ar.edu.utn.frba.domain.entidad.NecesidadExtraordinaria;
 import ar.edu.utn.frba.domain.enumeracion.TipoAlgoritmoAsignacion;
 import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.enumeracion.UnidadMedida;
+import ar.edu.utn.frba.domain.enumeracion.Estado;
 import ar.edu.utn.frba.domain.estadoDonaciones.EnDeposito;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.dtos.asignacion.RankingAsignacionResponse;
@@ -22,6 +26,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -43,7 +48,7 @@ class AsignacionDeDonacionesServiceImpTest {
                 donacionRepository, entidadRepository, selector
         );
 
-        SubCategoria subCategoriaAbrigo = new SubCategoria("Abrigo", false, false);
+        SubCategoria subCategoriaAbrigo = new Categoria("Vestimenta", true, false).agregarSubCategoria("Abrigo");
         EntidadBeneficiaria entidadCoincidente = crearEntidad(1L, "Fundacion Abrigo");
         entidadCoincidente.agregarNecesidadesExtraordinarias(new NecesidadExtraordinaria(
                 subCategoriaAbrigo, "Camperas", 10.0
@@ -52,7 +57,7 @@ class AsignacionDeDonacionesServiceImpTest {
 
         DonacionSegmentada donacion = crearDonacionSegmentadaEnDeposito(30L, subCategoriaAbrigo);
 
-        when(donacionRepository.findSegmentadasByDonacionId(30L)).thenReturn(Optional.of(donacion));
+        when(donacionRepository.findSegmentadaById(30L)).thenReturn(Optional.of(donacion));
         when(entidadRepository.findAll()).thenReturn(List.of(entidadCoincidente, entidadSoloPrioridad));
 
         RankingAsignacionResponse response = service.obtenerRankingDeAsignacion(30L, TipoAlgoritmoAsignacion.TODOS);
@@ -79,9 +84,14 @@ class AsignacionDeDonacionesServiceImpTest {
     }
 
     private DonacionSegmentada crearDonacionSegmentadaEnDeposito(Long id, SubCategoria subCategoria) {
-        BienDonado bienDonado = new BienDonado("Campera", 2.0, "foto", null, null, UnidadMedida.KG, subCategoria);
-        DonacionSegmentada donacion = new DonacionSegmentada(bienDonado, 1L);
+        BienDonado bienDonado = new BienDonado("Campera", 2.0, "foto", null, Estado.USADO, UnidadMedida.UNIDAD, subCategoria);
+        Donante donante = new Donante("Juan Perez", new MedioContacto(TipoMedio.EMAIL, "juan@test.com"));
+        donante.setId(UUID.randomUUID());
+        Donacion donacion = new Donacion(donante, "Donacion de abrigo");
         donacion.setId(id);
-        return donacion;
+        donacion.agregarBien(bienDonado);
+        DonacionSegmentada segmentada = new DonacionSegmentada(List.of(bienDonado), donacion);
+        segmentada.setId(id);
+        return segmentada;
     }
 }

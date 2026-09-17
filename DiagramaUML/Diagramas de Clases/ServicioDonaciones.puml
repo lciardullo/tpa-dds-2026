@@ -21,7 +21,7 @@ enum Estado{
 enum UnidadMedida{
     KG
     LITRO
-    UNIDADES
+    UNIDAD
 }
 
 enum Frecuencia{
@@ -147,17 +147,20 @@ class Vencida{
 
 
 class Categoria{
+    - id : Long
     - nombre : String
-    - requiereVencimiento : Boolean
-    - requiereEstado : Boolean
-    + esPerecedero() : Boolean
+    - requiereEstado : boolean
+    - requiereFechaVencimiento : boolean
+    - subCategorias : List<SubCategoria>
+    + agregarSubCategoria(nombre : String) : SubCategoria
 }
 
 class SubCategoria{
+    - id : Long
     - nombre : String
     - categoria : Categoria
-    + setNombre(nombre : String) : void
-    + getCategoria() : Categoria
+    + requiereEstado() : boolean
+    + requiereFechaVencimiento() : boolean
 }
 
 class MedioContacto {
@@ -302,7 +305,7 @@ BienDonado --> Donante
 
 DonacionSegmentada o--> "*" BienDonado
 
-SubCategoria --> Categoria
+Categoria "1" *-- "0..*" SubCategoria
 
 DonacionSegmentada *--> "*" HistorialDeEstado
 HistorialDeEstado --> EstadoDonacion

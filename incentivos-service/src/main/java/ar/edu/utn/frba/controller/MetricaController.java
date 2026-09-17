@@ -3,6 +3,7 @@ package ar.edu.utn.frba.controller;
 import ar.edu.utn.frba.dto.response.MetricasResponse;
 import ar.edu.utn.frba.service.metrica.MetricaService;
 import org.springframework.web.bind.annotation.*;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/metricas")
@@ -19,7 +20,7 @@ public class MetricaController {
     @GetMapping("/{donanteId}")
     public MetricasResponse
     getMetricasByDonanteId(
-            @PathVariable Long donanteId
+            @PathVariable UUID donanteId
     ) {
 
         return metricaService

@@ -22,16 +22,19 @@ import ar.edu.utn.frba.repositories.donante.Interface.DonanteRepository;
 import ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.service.entidadService.Interface.EntidadBeneficiariaService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Stream;
+import java.util.UUID;
 
 import static ar.edu.utn.frba.mappers.CommonDtoMapper.*;
 
 @Service
+@Transactional
 public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService {
 
     private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
@@ -101,10 +104,9 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
             entidadBeneficiaria.setTelefono(toTelefono(request.telefono()));
         }
         if (request.mails() != null) {
-            entidadBeneficiaria.getMails().clear();
-            request.mails().stream()
+            entidadBeneficiaria.reemplazarEmails(request.mails().stream()
                     .map(CommonDtoMapper::toEmail)
-                    .forEach(entidadBeneficiaria::agregarEmails);
+                    .toArray(MedioContacto[]::new));
         }
 
         this.save(entidadBeneficiaria);
@@ -148,11 +150,11 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
     }
 
     private DonacionSegmentada getDonacionSegmentadaOrThrow(Long id) {
-        return donacionRepository.findSegmentadasByDonacionId(id)
+        return donacionRepository.findSegmentadaById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro donacion segmentada con id " + id));
     }
 
-    private Donante getDonanteOrThrow(Long id) {
+    private Donante getDonanteOrThrow(UUID id) {
         return donanteRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro el donante con id " + id));
     }
@@ -163,7 +165,7 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
                     + " no esta en deposito");
         }
 
-        if (donacionSegmentada.getListaCandidatos() == null || donacionSegmentada.getListaCandidatos().isEmpty()) {
+        if (!donacionSegmentada.isRankingGenerado()) {
             throw new BusinessException("La donacion segmentada con id " + donacionSegmentada.getId()
                     + " no tiene ranking generado");
         }
@@ -247,14 +249,14 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
             DonacionSegmentada donacionSegmentada,
             EntidadBeneficiaria entidadBeneficiaria
     ) {
-        BigDecimal valorEstimado = donacionSegmentada.getBienDonado().getCantidad();
+        BigDecimal valorEstimado = donacionSegmentada.getCantidadTotal();
 
         incentivosAdapter.procesarDonacion(
                 donacionSegmentada.getIdDonacion(),
                 donacionSegmentada.getIdDonante(),
                 entidadBeneficiaria.getId(),
-                donacionSegmentada.getBienDonado().getSubCategoria() != null
-                        ? donacionSegmentada.getBienDonado().getSubCategoria().getNombre()
+                donacionSegmentada.getSubCategoria() != null
+                        ? donacionSegmentada.getSubCategoria().getCategoria().getNombre()
                         : null,
                 1,
                 valorEstimado,

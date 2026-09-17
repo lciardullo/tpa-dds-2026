@@ -2,6 +2,7 @@ package ar.edu.utn.frba.domain.entidad;
 
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
 import ar.edu.utn.frba.domain.enumeracion.Frecuencia;
+import ar.edu.utn.frba.domain.enumeracion.TipoNecesidad;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -9,15 +10,14 @@ import lombok.Setter;
 @Getter
 @Setter
 public class NecesidadRecurrente extends Necesidad {
-    private Frecuencia frecuencia;
+    protected NecesidadRecurrente() {
+    }
 
     public NecesidadRecurrente(SubCategoria subCategoria, String descripcion, Double cantRequerida, Frecuencia frecuencia) {
-        super(subCategoria, descripcion, cantRequerida);
-        this.frecuencia = frecuencia;
+        super(TipoNecesidad.RECURRENTE, subCategoria, descripcion, cantRequerida, frecuencia);
     }
 
     public void reiniciarCiclo(){
-        super.setCantRecibida(0.0);
+        super.reiniciarCiclo();
     }
 }
-

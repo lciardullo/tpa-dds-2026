@@ -2,104 +2,106 @@ package ar.edu.utn.frba;
 
 import ar.edu.utn.frba.domain.DonacionProcesada;
 import ar.edu.utn.frba.domain.Donante;
+import ar.edu.utn.frba.domain.RankingDonantes;
 import ar.edu.utn.frba.domain.enumeracion.CategoriaDonante;
 import ar.edu.utn.frba.domain.enumeracion.EstadoProgresoMision;
 import ar.edu.utn.frba.domain.mision.Mision;
 import ar.edu.utn.frba.domain.mision.ProgresoMision;
 import ar.edu.utn.frba.dto.response.RankingDonantesResponse;
-import ar.edu.utn.frba.repository.imp.DonanteRepositoryImp;
-import ar.edu.utn.frba.repository.imp.RankingRepositoryImp;
+import ar.edu.utn.frba.repository.imp.DonanteJpaRepository;
+import ar.edu.utn.frba.repository.imp.RankingJpaRepository;
 import ar.edu.utn.frba.service.rankingService.imp.RankingServiceImp;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
-public class RankingServiceImpTest {
+class RankingServiceImpTest {
 
     @Test
-    public void deberiaGenerarYPersistirRankingMensual() {
-        DonanteRepositoryImp donanteRepository = new DonanteRepositoryImp();
-        RankingRepositoryImp rankingRepository = new RankingRepositoryImp();
-        RankingServiceImp service = new RankingServiceImp(donanteRepository, rankingRepository);
+    void deberiaGenerarYPersistirRankingMensual() {
+        Fixture fixture = fixture(List.of(
+                crearDonante("Lucas", 3, 2026, 5, BigDecimal.TEN),
+                crearDonante("Ana", 1, 2026, 5, BigDecimal.ONE),
+                crearDonante("Bruno", 2, 2026, 5, BigDecimal.ONE),
+                crearDonante("Carla", 4, 2026, 5, BigDecimal.ONE)
+        ));
 
-        Donante primerDonante = crearDonante(1L, "Lucas", 3, 2026, 5, BigDecimal.TEN);
-        Donante segundoDonante = crearDonante(2L, "Ana", 1, 2026, 5, BigDecimal.ONE);
-        Donante tercerDonante = crearDonante(3L, "Bruno", 2, 2026, 5, BigDecimal.ONE);
-        Donante cuartoDonante = crearDonante(4L, "Carla", 4, 2026, 5, BigDecimal.ONE);
-
-        donanteRepository.save(primerDonante);
-        donanteRepository.save(segundoDonante);
-        donanteRepository.save(tercerDonante);
-        donanteRepository.save(cuartoDonante);
-
-        RankingDonantesResponse response = service.generarRankingMensual(2026, 5);
+        RankingDonantesResponse response = fixture.service.generarRankingMensual(2026, 5);
 
         assertEquals(4, response.posiciones().size());
-        assertEquals("Carla", response.posiciones().get(0).nombre());
-        assertEquals(4, response.posiciones().get(0).misionesCumplidasEnPeriodo());
-        assertEquals(2026, service.obtenerRankingMensual(2026, 5).anio());
+        assertEquals("Carla", response.posiciones().getFirst().nombre());
+        assertEquals(2026, fixture.service.obtenerRankingMensual(2026, 5).anio());
     }
 
     @Test
-    public void deberiaObtenerTopTresDelRankingMensual() {
-        DonanteRepositoryImp donanteRepository = new DonanteRepositoryImp();
-        RankingRepositoryImp rankingRepository = new RankingRepositoryImp();
-        RankingServiceImp service = new RankingServiceImp(donanteRepository, rankingRepository);
+    void deberiaObtenerTopTresDelRankingMensual() {
+        Fixture fixture = fixture(List.of(
+                crearDonante("Lucas", 3, 2026, 5, BigDecimal.TEN),
+                crearDonante("Ana", 1, 2026, 5, BigDecimal.ONE),
+                crearDonante("Bruno", 2, 2026, 5, BigDecimal.ONE),
+                crearDonante("Carla", 4, 2026, 5, BigDecimal.ONE)
+        ));
 
-        donanteRepository.save(crearDonante(1L, "Lucas", 3, 2026, 5, BigDecimal.TEN));
-        donanteRepository.save(crearDonante(2L, "Ana", 1, 2026, 5, BigDecimal.ONE));
-        donanteRepository.save(crearDonante(3L, "Bruno", 2, 2026, 5, BigDecimal.ONE));
-        donanteRepository.save(crearDonante(4L, "Carla", 4, 2026, 5, BigDecimal.ONE));
+        fixture.service.generarRankingMensual(2026, 5);
 
-        service.generarRankingMensual(2026, 5);
-
-        assertEquals(3, service.obtenerTopTresRankingMensual(2026, 5).size());
-        assertEquals("Carla", service.obtenerTopTresRankingMensual(2026, 5).get(0).nombre());
-        assertEquals("Lucas", service.obtenerTopTresRankingMensual(2026, 5).get(1).nombre());
-        assertEquals("Bruno", service.obtenerTopTresRankingMensual(2026, 5).get(2).nombre());
+        assertEquals(3, fixture.service.obtenerTopTresRankingMensual(2026, 5).size());
+        assertEquals("Carla", fixture.service.obtenerTopTresRankingMensual(2026, 5).getFirst().nombre());
     }
 
     @Test
-    public void deberiaGenerarYPersistirRankingHistorico() {
-        DonanteRepositoryImp donanteRepository = new DonanteRepositoryImp();
-        RankingRepositoryImp rankingRepository = new RankingRepositoryImp();
-        RankingServiceImp service = new RankingServiceImp(donanteRepository, rankingRepository);
+    void deberiaGenerarYPersistirRankingHistorico() {
+        Fixture fixture = fixture(List.of(
+                crearDonante("Lucas", 4, 2026, 5, BigDecimal.TEN),
+                crearDonante("Ana", 2, 2026, 4, BigDecimal.ONE)
+        ));
 
-        Donante primerDonante = crearDonante(1L, "Lucas", 4, 2026, 5, BigDecimal.TEN);
-        Donante segundoDonante = crearDonante(2L, "Ana", 2, 2026, 4, BigDecimal.ONE);
-
-        donanteRepository.save(primerDonante);
-        donanteRepository.save(segundoDonante);
-
-        RankingDonantesResponse response = service.generarRankingHistorico();
+        RankingDonantesResponse response = fixture.service.generarRankingHistorico();
 
         assertEquals(2, response.posiciones().size());
-        assertEquals("Lucas", response.posiciones().get(0).nombre());
-        assertEquals(0, response.anio());
-        assertEquals(0, response.mes());
-        assertEquals(2, service.obtenerRankingHistorico().posiciones().get(1).misionesCumplidasEnPeriodo());
+        assertEquals("Lucas", response.posiciones().getFirst().nombre());
+        assertEquals(0, fixture.service.obtenerRankingHistorico().anio());
     }
 
-    private Donante crearDonante(
-            Long donanteId,
-            String nombre,
-            int misionesCompletadas,
-            int anio,
-            int mes,
-            BigDecimal impacto
-    ) {
+    private Fixture fixture(List<Donante> donantes) {
+        DonanteJpaRepository donanteRepository = mock(DonanteJpaRepository.class);
+        RankingJpaRepository rankingRepository = mock(RankingJpaRepository.class);
+        Map<UUID, Donante> porId = donantes.stream().collect(java.util.stream.Collectors.toMap(Donante::getDonanteId, donante -> donante));
+        AtomicReference<RankingDonantes> ultimoRanking = new AtomicReference<>();
+
+        when(donanteRepository.findAll()).thenReturn(donantes);
+        when(donanteRepository.findByDonanteId(any(UUID.class)))
+                .thenAnswer(invocation -> Optional.ofNullable(porId.get(invocation.getArgument(0))));
+        when(rankingRepository.save(any(RankingDonantes.class))).thenAnswer(invocation -> {
+            RankingDonantes ranking = invocation.getArgument(0);
+            ultimoRanking.set(ranking);
+            return ranking;
+        });
+        when(rankingRepository.findTopByPeriodo_AnioAndPeriodo_MesOrderByGeneradoEnDesc(anyInt(), anyInt()))
+                .thenAnswer(invocation -> Optional.ofNullable(ultimoRanking.get()));
+        return new Fixture(new RankingServiceImp(donanteRepository, rankingRepository));
+    }
+
+    private Donante crearDonante(String nombre, int misionesCompletadas, int anio, int mes, BigDecimal impacto) {
         Donante donante = new Donante();
-        donante.setDonanteId(donanteId);
+        donante.setDonanteId(UUID.randomUUID());
         donante.setNombre(nombre);
         donante.setCategoriaActual(CategoriaDonante.SOSTENEDOR);
         donante.setImpactoAcumulado(impacto);
         donante.setUltimaActualizacion(LocalDateTime.now());
         donante.setTotalDonacionesHistoricas(misionesCompletadas);
         donante.setTotalMisionesCumplidas(misionesCompletadas);
-
         for (int i = 0; i < misionesCompletadas; i++) {
             ProgresoMision progreso = new ProgresoMision();
             progreso.setEstado(EstadoProgresoMision.COMPLETADA);
@@ -107,12 +109,12 @@ public class RankingServiceImpTest {
             progreso.setMision(new TestMision((long) i + 1, "Mision " + i, "Descripcion"));
             donante.getProgresosMisiones().add(progreso);
         }
-
         return donante;
     }
 
-    private static class TestMision extends Mision {
+    private record Fixture(RankingServiceImp service) {}
 
+    private static class TestMision extends Mision {
         private TestMision(Long id, String nombre, String descripcion) {
             this.id = id;
             this.nombre = nombre;

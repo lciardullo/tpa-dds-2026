@@ -1,4 +1,61 @@
 services:
+  mysql-donaciones:
+    image: mysql:8.4
+    container_name: donnatrack-mysql-donaciones
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DONACIONES_DB_PASSWORD:-donatrack}
+      MYSQL_DATABASE: donatrack_donaciones
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    volumes:
+      - mysql-donaciones-data:/var/lib/mysql
+    networks:
+      - donnatrack
+
+  mysql-notificaciones:
+    image: mysql:8.4
+    container_name: donnatrack-mysql-notificaciones
+    environment:
+      MYSQL_ROOT_PASSWORD: ${NOTIFICACIONES_DB_PASSWORD:-donatrack}
+      MYSQL_DATABASE: donatrack_notificaciones
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    volumes:
+      - mysql-notificaciones-data:/var/lib/mysql
+    networks:
+      - donnatrack
+
+  mysql-incentivos:
+    image: mysql:8.4
+    container_name: donnatrack-mysql-incentivos
+    environment:
+      MYSQL_ROOT_PASSWORD: ${INCENTIVOS_DB_PASSWORD:-donatrack}
+      MYSQL_DATABASE: donatrack_incentivos
+    ports:
+      - "3308:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    volumes:
+      - mysql-incentivos-data:/var/lib/mysql
+    networks:
+      - donnatrack
+
   rabbitmq:
     image: rabbitmq:3-management
     container_name: donnatrack-rabbitmq
@@ -17,6 +74,27 @@ services:
     networks:
       - donnatrack
 
+  mongo-logistica:
+    image: mongo:8.0
+    container_name: donnatrack-mongo-logistica
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${LOGISTICA_MONGO_USERNAME:-logistica}
+      MONGO_INITDB_ROOT_PASSWORD: ${LOGISTICA_MONGO_PASSWORD:-logistica}
+      MONGO_INITDB_DATABASE: donatrack_logistica
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --username $$MONGO_INITDB_ROOT_USERNAME --password $$MONGO_INITDB_ROOT_PASSWORD --authenticationDatabase admin --eval \"db.runCommand({ ping: 1 }).ok\" | grep 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    volumes:
+      - mongo-logistica-data:/data/db
+    networks:
+      - donnatrack
+
   notificaciones-service:
     build:
       context: .
@@ -27,6 +105,8 @@ services:
     env_file:
       - .env
     depends_on:
+      mysql-notificaciones:
+        condition: service_healthy
       rabbitmq:
         condition: service_healthy
     ports:
@@ -36,6 +116,9 @@ services:
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-notificaciones:3306/donatrack_notificaciones?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${NOTIFICACIONES_DB_PASSWORD:-donatrack}
     networks:
       - donnatrack
 
@@ -47,6 +130,8 @@ services:
         SERVICE_NAME: incentivos-service
     container_name: donnatrack-incentivos-service
     depends_on:
+      mysql-incentivos:
+        condition: service_healthy
       rabbitmq:
         condition: service_healthy
       notificaciones-service:
@@ -59,6 +144,9 @@ services:
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-incentivos:3306/donatrack_incentivos?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${INCENTIVOS_DB_PASSWORD:-donatrack}
     networks:
       - donnatrack
 
@@ -70,6 +158,8 @@ services:
         SERVICE_NAME: logistica-service
     container_name: donnatrack-logistica-service
     depends_on:
+      mongo-logistica:
+        condition: service_healthy
       rabbitmq:
         condition: service_healthy
     ports:
@@ -80,6 +170,10 @@ services:
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
+      LOGISTICA_MONGO_URI: mongodb://${LOGISTICA_MONGO_USERNAME:-logistica}:${LOGISTICA_MONGO_PASSWORD:-logistica}@mongo-logistica:27017/donatrack_logistica?authSource=admin
+      LOGISTICA_MONGO_DATABASE: donatrack_logistica
+      ROUTE_GENERATOR_API_KEY: ${ROUTE_GENERATOR_API_KEY}
+      ROUTE_GENERATOR_CLIENT_SECRET: ${ROUTE_GENERATOR_CLIENT_SECRET}
     networks:
       - donnatrack
 
@@ -91,6 +185,8 @@ services:
         SERVICE_NAME: donantes-service
     container_name: donnatrack-donantes-service
     depends_on:
+      mysql-donaciones:
+        condition: service_healthy
       rabbitmq:
         condition: service_healthy
       notificaciones-service:
@@ -106,9 +202,18 @@ services:
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
+      DONACIONES_DB_URL: jdbc:mysql://mysql-donaciones:3306/donatrack_donaciones?createDatabaseIfNotExist=true&serverTimezone=UTC
+      DONACIONES_DB_USERNAME: root
+      DONACIONES_DB_PASSWORD: ${DONACIONES_DB_PASSWORD:-donatrack}
     networks:
       - donnatrack
 
 networks:
   donnatrack:
     driver: bridge
+
+volumes:
+  mysql-donaciones-data:
+  mysql-notificaciones-data:
+  mysql-incentivos-data:
+  mongo-logistica-data:

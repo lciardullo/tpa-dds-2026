@@ -1,6 +1,21 @@
 spring:
   application:
     name: incentivos-service
+  web:
+    error:
+      include-message: always
+  datasource:
+    url: jdbc:mysql://localhost:3306/donatrack_incentivos?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&createDatabaseIfNotExist=true
+    username: ${DONACIONES_DB_USURNAME:root}
+    password: ${DONACIONES_DB_PASSWORD:nico}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
   rabbitmq:
     host: ${SPRING_RABBITMQ_HOST:localhost}
     port: ${SPRING_RABBITMQ_PORT:5672}

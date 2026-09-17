@@ -2,19 +2,27 @@ package ar.edu.utn.frba.ddsi.donaTrack.service;
 
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
+import ar.edu.utn.frba.domain.categoria.Categoria;
+import ar.edu.utn.frba.domain.donacion.Donacion;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
+import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.estadoDonaciones.Asignada;
 import ar.edu.utn.frba.domain.estadoDonaciones.EnDeposito;
 import ar.edu.utn.frba.domain.estadoDonaciones.EnTraslado;
 import ar.edu.utn.frba.domain.estadoDonaciones.EntregaFallida;
+import ar.edu.utn.frba.domain.estadoDonaciones.Entregada;
 import ar.edu.utn.frba.domain.estadoDonaciones.ListaParaEntregar;
 import ar.edu.utn.frba.domain.enumeracion.UnidadMedida;
 import ar.edu.utn.frba.repositories.donacion.Interface.DonacionRepository;
 import ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.EntidadBeneficiariaRepository;
+import ar.edu.utn.frba.repositories.donante.Interface.DonanteRepository;
 import ar.edu.utn.frba.service.donacionService.imp.DonacionServiceImp;
+import ar.edu.utn.frba.service.categoria.CategoriaService;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
+import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.mockito.Mockito.mock;
@@ -27,7 +35,8 @@ class DonacionServiceImpTest {
     void deberiaMarcarDonacionComoEnDeposito() {
         DonacionRepository donacionRepository = mock(DonacionRepository.class);
         EntidadBeneficiariaRepository entidadBeneficiariaRepository = mock(EntidadBeneficiariaRepository.class);
-        DonacionServiceImp service = new DonacionServiceImp(donacionRepository, entidadBeneficiariaRepository);
+        DonacionServiceImp service = new DonacionServiceImp(donacionRepository,
+                entidadBeneficiariaRepository, mock(CategoriaService.class), mock(DonanteRepository.class));
 
         DonacionSegmentada donacion = crearDonacionSegmentada(20L);
         donacion.transicionarA(new Asignada(), null);
@@ -35,7 +44,7 @@ class DonacionServiceImpTest {
         donacion.transicionarA(new EnTraslado(), null);
         donacion.transicionarA(new EntregaFallida(), null);
 
-        when(donacionRepository.findSegmentadasByDonacionId(20L)).thenReturn(Optional.of(donacion));
+        when(donacionRepository.findSegmentadaById(20L)).thenReturn(Optional.of(donacion));
 
         service.marcarEnDeposito(20L);
 
@@ -43,12 +52,56 @@ class DonacionServiceImpTest {
         verify(donacionRepository).saveSegmentadaIndividual(donacion);
     }
 
+    @Test
+    void deberiaReplanificarConservandoLaAsignacionExistente() {
+        DonacionRepository donacionRepository = mock(DonacionRepository.class);
+        EntidadBeneficiariaRepository entidadBeneficiariaRepository = mock(EntidadBeneficiariaRepository.class);
+        DonacionServiceImp service = new DonacionServiceImp(donacionRepository,
+                entidadBeneficiariaRepository, mock(CategoriaService.class), mock(DonanteRepository.class));
+
+        DonacionSegmentada donacion = crearDonacionSegmentada(21L);
+        donacion.transicionarA(new Asignada(), null);
+        donacion.transicionarA(new ListaParaEntregar(), null);
+        donacion.transicionarA(new EnTraslado(), null);
+        donacion.transicionarA(new EntregaFallida(), null);
+        when(donacionRepository.findSegmentadaById(21L)).thenReturn(Optional.of(donacion));
+
+        service.replanificar(21L);
+
+        assertInstanceOf(Asignada.class, donacion.getEstadoActual());
+        verify(donacionRepository).saveSegmentadaIndividual(donacion);
+    }
+
+    @Test
+    void deberiaMarcarDonacionComoEntregada() {
+        DonacionRepository donacionRepository = mock(DonacionRepository.class);
+        EntidadBeneficiariaRepository entidadBeneficiariaRepository = mock(EntidadBeneficiariaRepository.class);
+        DonacionServiceImp service = new DonacionServiceImp(donacionRepository,
+                entidadBeneficiariaRepository, mock(CategoriaService.class), mock(DonanteRepository.class));
+
+        DonacionSegmentada donacion = crearDonacionSegmentada(22L);
+        donacion.transicionarA(new Asignada(), null);
+        donacion.transicionarA(new ListaParaEntregar(), null);
+        donacion.transicionarA(new EnTraslado(), null);
+        when(donacionRepository.findSegmentadaById(22L)).thenReturn(Optional.of(donacion));
+
+        service.marcarEntregada(22L);
+
+        assertInstanceOf(Entregada.class, donacion.getEstadoActual());
+        verify(donacionRepository).saveSegmentadaIndividual(donacion);
+    }
+
     private DonacionSegmentada crearDonacionSegmentada(Long id) {
-        SubCategoria subCategoria = new SubCategoria("Abrigo", false, false);
+        SubCategoria subCategoria = new Categoria("Vestimenta", false, false).agregarSubCategoria("Abrigo");
         BienDonado bienDonado = new BienDonado("Campera", 2.0, "foto", null, null, UnidadMedida.KG, subCategoria);
-        DonacionSegmentada donacion = new DonacionSegmentada(bienDonado, 1L);
+        Donante donante = new Donante("Juan Perez", new ar.edu.utn.frba.domain.medioContacto.MedioContacto(
+                ar.edu.utn.frba.domain.enumeracion.TipoMedio.EMAIL, "juan@test.com"));
+        donante.setId(UUID.randomUUID());
+        Donacion donacion = new Donacion(donante, "Donacion de abrigo");
         donacion.setId(id);
-        donacion.setIdDonacion(id);
-        return donacion;
+        donacion.agregarBien(bienDonado);
+        DonacionSegmentada segmentada = new DonacionSegmentada(List.of(bienDonado), donacion);
+        segmentada.setId(id);
+        return segmentada;
     }
 }

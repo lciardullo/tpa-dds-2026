@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.service.rutaService.Interface;
 
 import ar.edu.utn.frba.dtos.ruta.RutaCreateRequest;
+import ar.edu.utn.frba.dtos.ruta.ActualizarEntregaRequest;
+import ar.edu.utn.frba.dtos.ruta.ActualizarEstadoRutaRequest;
 import ar.edu.utn.frba.dtos.ruta.EntregaExitosaRequest;
 import ar.edu.utn.frba.dtos.ruta.EntregaFallidaRequest;
 import ar.edu.utn.frba.dtos.ruta.EntregaNoRecibidaRequest;
@@ -24,6 +26,10 @@ public interface RutaService {
     RutaResponse iniciarRuta(Long id);
 
     RutaResponse finalizarRuta(Long id);
+
+    RutaResponse actualizarEstadoRuta(Long id, ActualizarEstadoRutaRequest request);
+
+    RutaResponse actualizarEntrega(Long rutaId, Long entregaId, ActualizarEntregaRequest request);
 
     RutaResponse confirmarEntregaExitosa(Long rutaId, Long entregaId, EntregaExitosaRequest request);
 

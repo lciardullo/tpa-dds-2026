@@ -45,7 +45,7 @@ class MaterializacionRutasPlanificadasServiceTest {
         Camion camion = new Camion("AAA111", 10, 3, 1000);
         camion.setId(7L);
         RutaPlanificada rutaCruda = new RutaPlanificada(camion, List.of(
-                new Entrega(15L, "10", "22", null, 0d, 0d, EstadoEntrega.PENDIENTE, null, null, false)
+                new Entrega(15L, "10", "22", "99", null, 0d, 0d, EstadoEntrega.PENDIENTE, null, null, false)
         ));
         rutaCruda.setDescripcion("Ruta planificada route-001");
 
@@ -71,9 +71,10 @@ class MaterializacionRutasPlanificadasServiceTest {
         assertEquals(rutaCruda.getEntregas().getFirst().getId(), entregaPersistida.getId());
         assertEquals(rutaCruda.getEntregas().getFirst().getIdEntidadBeneficiaria(), entregaPersistida.getIdEntidadBeneficiaria());
         assertEquals(rutaCruda.getEntregas().getFirst().getIdDonacion(), entregaPersistida.getIdDonacion());
+        assertEquals(rutaCruda.getEntregas().getFirst().getIdDonacionSegmentada(), entregaPersistida.getIdDonacionSegmentada());
         assertEquals(rutaCruda.getEntregas().getFirst().getPesoKg(), entregaPersistida.getPesoKg());
         assertEquals(0d, entregaPersistida.getVolumenM3());
         assertEquals(rutaCruda.getEntregas().getFirst().getDireccion(), entregaPersistida.getDireccion());
-        verify(donacionesAdapter).marcarListaParaEntregar(22L);
+        verify(donacionesAdapter).marcarListaParaEntregar(99L);
     }
 }

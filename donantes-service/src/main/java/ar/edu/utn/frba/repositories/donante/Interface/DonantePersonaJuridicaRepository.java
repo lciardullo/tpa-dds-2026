@@ -4,14 +4,14 @@ import ar.edu.utn.frba.domain.donante.DonantePersonaJuridica;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public interface DonantePersonaJuridicaRepository {
     List<DonantePersonaJuridica> findAll();
 
-    Optional<DonantePersonaJuridica> findById(Long id);
+    Optional<DonantePersonaJuridica> findByDonanteId(UUID id);
 
     DonantePersonaJuridica save(DonantePersonaJuridica donante);
 
     void delete(DonantePersonaJuridica donante);
 }
-

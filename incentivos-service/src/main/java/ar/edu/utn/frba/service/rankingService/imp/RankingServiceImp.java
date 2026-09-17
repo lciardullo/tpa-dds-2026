@@ -11,6 +11,8 @@ import ar.edu.utn.frba.dto.response.RankingDonantesResponse;
 import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.repository.DonanteRepository;
 import ar.edu.utn.frba.repository.RankingRepository;
+import ar.edu.utn.frba.repository.imp.DonanteJpaRepository;
+import ar.edu.utn.frba.repository.imp.RankingJpaRepository;
 import ar.edu.utn.frba.service.rankingService.Interface.RankingService;
 import org.springframework.stereotype.Service;
 
@@ -21,14 +23,15 @@ import java.time.YearMonth;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 @Service
 public class RankingServiceImp implements RankingService {
 
-    private final DonanteRepository donanteRepository;
-    private final RankingRepository rankingRepository;
+    private final DonanteJpaRepository donanteRepository;
+    private final RankingJpaRepository rankingRepository;
 
-    public RankingServiceImp(DonanteRepository donanteRepository, RankingRepository rankingRepository) {
+    public RankingServiceImp(DonanteJpaRepository donanteRepository, RankingJpaRepository rankingRepository) {
         this.donanteRepository = donanteRepository;
         this.rankingRepository = rankingRepository;
     }
@@ -82,12 +85,12 @@ public class RankingServiceImp implements RankingService {
                 asignarPosiciones(posiciones)
         );
 
-        return toResponse(rankingRepository.saveHistorico(ranking));
+        return toResponse(rankingRepository.save(ranking));
     }
 
     @Override
     public RankingDonantesResponse obtenerRankingMensual(int anio, int mes) {
-        return rankingRepository.findRankingMensual(anio, mes)
+        return rankingRepository.findTopByPeriodo_AnioAndPeriodo_MesOrderByGeneradoEnDesc(anio, mes)
                 .map(this::toResponse)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "No se encontro ranking mensual para " + anio + "-" + mes
@@ -96,7 +99,7 @@ public class RankingServiceImp implements RankingService {
 
     @Override
     public List<PosicionRankingResponse> obtenerTopTresRankingMensual(int anio, int mes) {
-        RankingDonantes ranking = rankingRepository.findRankingMensual(anio, mes)
+        RankingDonantes ranking = rankingRepository.findTopByPeriodo_AnioAndPeriodo_MesOrderByGeneradoEnDesc(anio, mes)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "No se encontro ranking mensual para " + anio + "-" + mes
                 ));
@@ -108,7 +111,7 @@ public class RankingServiceImp implements RankingService {
 
     @Override
     public RankingDonantesResponse obtenerRankingHistorico() {
-        return rankingRepository.findRankingHistorico()
+        return rankingRepository.findTopByPeriodo_AnioAndPeriodo_MesOrderByGeneradoEnDesc(0,0)
                 .map(this::toResponse)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro ranking historico"));
     }
@@ -159,13 +162,13 @@ public class RankingServiceImp implements RankingService {
     }
 
     private BigDecimal impactoDelDonante(PosicionRanking posicionRanking) {
-        return donanteRepository.findById(posicionRanking.getDonanteId())
+        return donanteRepository.findByDonanteId(posicionRanking.getDonanteId())
                 .map(Donante::getImpactoAcumulado)
                 .orElse(BigDecimal.ZERO);
     }
 
-    private Long obtenerIdExterno(Donante donante) {
-        return donante.getDonanteId() != null ? donante.getDonanteId() : donante.getId();
+    private UUID obtenerIdExterno(Donante donante) {
+        return donante.getDonanteId();
     }
 
     private RankingDonantesResponse toResponse(RankingDonantes ranking) {

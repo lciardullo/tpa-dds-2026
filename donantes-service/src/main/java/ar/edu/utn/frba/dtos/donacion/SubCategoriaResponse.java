@@ -1,9 +1,3 @@
 package ar.edu.utn.frba.dtos.donacion;
-
-public record SubCategoriaResponse(
-        String nombre,
-        Boolean requiereEstado,
-        Boolean esPerecedero
-) {
-}
-
+import ar.edu.utn.frba.dtos.categoria.CategoriaSummaryResponse;
+public record SubCategoriaResponse(Long id, String nombre, CategoriaSummaryResponse categoria) {}

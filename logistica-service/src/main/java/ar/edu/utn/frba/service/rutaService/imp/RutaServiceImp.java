@@ -24,6 +24,8 @@ import ar.edu.utn.frba.dtos.entrega.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dtos.ruta.EntregaExitosaRequest;
 import ar.edu.utn.frba.dtos.ruta.EntregaFallidaRequest;
 import ar.edu.utn.frba.dtos.ruta.EntregaNoRecibidaRequest;
+import ar.edu.utn.frba.dtos.ruta.ActualizarEntregaRequest;
+import ar.edu.utn.frba.dtos.ruta.ActualizarEstadoRutaRequest;
 import ar.edu.utn.frba.dtos.ruta.RutaCreateRequest;
 import ar.edu.utn.frba.dtos.ruta.RutaResponse;
 import ar.edu.utn.frba.dtos.ruta.RutaUpdateRequest;
@@ -33,11 +35,13 @@ import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
 import ar.edu.utn.frba.repositories.chofer.Interface.ChoferRepository;
+import ar.edu.utn.frba.repositories.entrega.Interface.EntregaRepository;
 import ar.edu.utn.frba.repositories.ruta.Interface.RutaRepository;
 import ar.edu.utn.frba.service.rutaService.Interface.RutaService;
-import ar.edu.utn.frba.utils.GeneradorIdSecuencial;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -46,25 +50,29 @@ import java.util.List;
 @Service
 public class RutaServiceImp implements RutaService {
 
+    private static final Logger log = LoggerFactory.getLogger(RutaServiceImp.class);
+
     private final RutaRepository rutaRepository;
     private final CamionRepository camionRepository;
     private final ChoferRepository choferRepository;
+    private final EntregaRepository entregaRepository;
     private final NotificacionLogisticaPublisher notificacionLogisticaPublisher;
     private final DonacionesAdapter donacionesAdapter;
     private final DonacionesAdapterMapper donacionesAdapterMapper;
     private final String trackingBaseUrl;
-    private final GeneradorIdSecuencial generadorIdEntrega = new GeneradorIdSecuencial();
 
     public RutaServiceImp(RutaRepository rutaRepository,
-                          CamionRepository camionRepository,
-                          ChoferRepository choferRepository,
-                          NotificacionLogisticaPublisher notificacionLogisticaPublisher,
+                           CamionRepository camionRepository,
+                           ChoferRepository choferRepository,
+                           EntregaRepository entregaRepository,
+                           NotificacionLogisticaPublisher notificacionLogisticaPublisher,
                           DonacionesAdapter donacionesAdapter,
                           DonacionesAdapterMapper donacionesAdapterMapper,
                           @Value("${services.logistica.tracking-base-url}") String trackingBaseUrl) {
         this.rutaRepository = rutaRepository;
         this.camionRepository = camionRepository;
         this.choferRepository = choferRepository;
+        this.entregaRepository = entregaRepository;
         this.notificacionLogisticaPublisher = notificacionLogisticaPublisher;
         this.donacionesAdapter = donacionesAdapter;
         this.donacionesAdapterMapper = donacionesAdapterMapper;
@@ -89,7 +97,6 @@ public class RutaServiceImp implements RutaService {
         RutaPlanificada rutaPlanificada = new RutaPlanificada(camion, toEntregas(request.entregas()));
         rutaPlanificada.setDescripcion(request.descripcion());
         rutaPlanificada.setChofer(chofer);
-        asignarIdsEntregasSiFaltan(rutaPlanificada.getEntregas());
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
     }
 
@@ -108,8 +115,6 @@ public class RutaServiceImp implements RutaService {
         rutaPlanificada.setCamion(camion);
         rutaPlanificada.setChofer(chofer);
         rutaPlanificada.setEntregas(toEntregas(request.entregas()));
-        asignarIdsEntregasSiFaltan(rutaPlanificada.getEntregas());
-
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
     }
 
@@ -129,12 +134,12 @@ public class RutaServiceImp implements RutaService {
             throw new BusinessException("Solo se puede iniciar una ruta pendiente");
         }
 
-        getCamionActivoOrThrow(rutaPlanificada.getCamion().getId());
-        getChoferActivoOrThrow(rutaPlanificada.getChofer().getId());
+        getCamionDisponibleOrThrow(rutaPlanificada.getCamion().getId());
+        getChoferDisponibleOrThrow(rutaPlanificada.getChofer().getId());
         rutaPlanificada.iniciar();
         rutaPlanificada.getEntregas().forEach(entrega -> entrega.setEstado(EstadoEntrega.EN_RUTA));
         rutaPlanificada.getEntregas().forEach(entrega ->
-                donacionesAdapter.marcarEnTraslado(parseId(entrega.getIdDonacion(), "donacion"))
+                donacionesAdapter.marcarEnTraslado(parseId(entrega.getIdDonacionSegmentada(), "donacion segmentada"))
         );
         notificarInicioRuta(rutaPlanificada);
 
@@ -147,8 +152,64 @@ public class RutaServiceImp implements RutaService {
         if (!rutaPlanificada.getEstado().equals(EstadoRuta.EN_CURSO)) {
             throw new BusinessException("Solo se puede finalizar una ruta en curso");
         }
+        if (rutaPlanificada.tieneEntregasActivas()) {
+            throw new BusinessException("No se puede finalizar una ruta con entregas pendientes o en ruta");
+        }
         rutaPlanificada.finalizar();
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
+    }
+
+    @Override
+    public RutaResponse actualizarEstadoRuta(Long id, ActualizarEstadoRutaRequest request) {
+        if (request == null) {
+            throw solicitudInvalida("El body de actualización del estado de la ruta es obligatorio");
+        }
+        if (request.accion() == null) {
+            throw solicitudInvalida("La acción de la ruta es obligatoria");
+        }
+
+        return switch (request.accion()) {
+            case INICIAR -> iniciarRuta(id);
+            case FINALIZAR -> finalizarRuta(id);
+        };
+    }
+
+    @Override
+    public RutaResponse actualizarEntrega(Long rutaId, Long entregaId, ActualizarEntregaRequest request) {
+        if (request == null) {
+            throw solicitudInvalida("El body de actualización de la entrega es obligatorio");
+        }
+        if (request.accion() == null) {
+            throw solicitudInvalida("La acción de la entrega es obligatoria");
+        }
+
+        return switch (request.accion()) {
+            case CONFIRMAR -> confirmarEntregaExitosa(
+                    rutaId,
+                    entregaId,
+                    new EntregaExitosaRequest(request.comprobanteUrl())
+            );
+            case FALLAR -> {
+                if (request.motivo() == null || request.motivo().isBlank()) {
+                    throw solicitudInvalida("El motivo es obligatorio para la acción FALLAR");
+                }
+                if (request.replanificable() == null) {
+                    throw solicitudInvalida("El campo replanificable es obligatorio para la acción FALLAR");
+                }
+                yield registrarEntregaFallida(
+                        rutaId,
+                        entregaId,
+                        new EntregaFallidaRequest(request.motivo(), request.replanificable())
+                );
+            }
+            case NO_RECIBIDA -> {
+                if (request.motivo() == null || request.motivo().isBlank()) {
+                    throw solicitudInvalida("El motivo es obligatorio para la acción NO_RECIBIDA");
+                }
+                yield marcarEntregaNoRecibida(rutaId, entregaId, new EntregaNoRecibidaRequest(request.motivo()));
+            }
+            case VOLVER_A_PENDIENTE -> volverEntregaAPendiente(rutaId, entregaId);
+        };
     }
 
     @Override
@@ -167,9 +228,15 @@ public class RutaServiceImp implements RutaService {
         entrega.setFechaEntrega(LocalDateTime.now());
         entrega.setMotivoFallida(null);
         entrega.setReplanificable(false);
+        donacionesAdapter.marcarEntregada(parseId(entrega.getIdDonacionSegmentada(), "donacion segmentada"));
         notificarEntregaExitosa(rutaPlanificada, entrega, request);
 
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
+    }
+
+    private BusinessException solicitudInvalida(String mensaje) {
+        log.error("Solicitud inválida para actualizar una entrega: {}", mensaje);
+        return new BusinessException(mensaje);
     }
 
     @Override
@@ -188,7 +255,7 @@ public class RutaServiceImp implements RutaService {
         entrega.setFechaEntrega(null);
         entrega.setMotivoFallida(request.motivo());
         entrega.setReplanificable(request.replanificable());
-        donacionesAdapter.marcarEntregaFallida(parseId(entrega.getIdDonacion(), "donacion"));
+        donacionesAdapter.marcarEntregaFallida(parseId(entrega.getIdDonacionSegmentada(), "donacion segmentada"));
         notificarEntregaFallida(entrega, request);
 
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
@@ -210,9 +277,15 @@ public class RutaServiceImp implements RutaService {
     public RutaResponse volverEntregaAPendiente(Long rutaId, Long entregaId) {
         RutaPlanificada rutaPlanificada = getRutaOrThrow(rutaId);
         Entrega entrega = getEntregaOrThrow(rutaPlanificada, entregaId);
+        donacionesAdapter.replanificar(parseId(entrega.getIdDonacionSegmentada(), "donacion segmentada"));
         rutaPlanificada.volverEntregaAPendiente(entregaId);
-        donacionesAdapter.marcarEntregaFallida(parseId(entrega.getIdDonacion(), "donacion"));
-        donacionesAdapter.marcarEnDeposito(parseId(entrega.getIdDonacion(), "donacion"));
+        entregaRepository.save(entrega);
+
+        rutaPlanificada.quitarEntrega(entregaId);
+        if (rutaPlanificada.noTieneEntregas()) {
+            rutaRepository.deleteRuta(rutaPlanificada);
+            return toRutaResponse(rutaPlanificada);
+        }
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
     }
 
@@ -390,12 +463,6 @@ public class RutaServiceImp implements RutaService {
             return List.of();
         }
         return requests.stream().map(this::toEntrega).toList();
-    }
-
-    private void asignarIdsEntregasSiFaltan(List<Entrega> entregas) {
-        entregas.stream()
-                .filter(entrega -> entrega.getId() == null)
-                .forEach(entrega -> entrega.setId(generadorIdEntrega.siguiente()));
     }
 
     private Entrega toEntrega(EntregaRequest request) {

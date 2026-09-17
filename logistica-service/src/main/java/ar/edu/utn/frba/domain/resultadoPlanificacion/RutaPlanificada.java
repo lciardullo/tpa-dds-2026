@@ -6,21 +6,31 @@ import ar.edu.utn.frba.domain.entrega.Entrega;
 import ar.edu.utn.frba.domain.enumeracion.EstadoEntrega;
 import ar.edu.utn.frba.domain.enumeracion.EstadoRuta;
 import ar.edu.utn.frba.exceptions.BusinessException;
+import dev.morphia.annotations.Entity;
+import dev.morphia.annotations.Id;
+import dev.morphia.annotations.Reference;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity("rutas_planificadas")
 @Getter
 @Setter
+@NoArgsConstructor
 public class RutaPlanificada {
 
+    @Id
     private Long id;
     private String descripcion;
+    @Reference
     private Camion camion;
+    @Reference
     private Chofer chofer;
+    @Reference
     private List<Entrega> entregas;
     private EstadoRuta estado;
     private LocalDateTime fechaInicio;
@@ -76,6 +86,21 @@ public class RutaPlanificada {
 
     public void volverEntregaAPendiente(Long entregaId) {
         getEntregaOrThrow(entregaId).volverAPendiente();
+    }
+
+    public void quitarEntrega(Long entregaId) {
+        Entrega entrega = getEntregaOrThrow(entregaId);
+        entregas.remove(entrega);
+    }
+
+    public boolean tieneEntregasActivas() {
+        return entregas != null && entregas.stream().anyMatch(entrega ->
+                entrega.getEstado() == EstadoEntrega.PENDIENTE || entrega.getEstado() == EstadoEntrega.EN_RUTA
+        );
+    }
+
+    public boolean noTieneEntregas() {
+        return entregas == null || entregas.isEmpty();
     }
 
     private Entrega getEntregaOrThrow(Long entregaId) {

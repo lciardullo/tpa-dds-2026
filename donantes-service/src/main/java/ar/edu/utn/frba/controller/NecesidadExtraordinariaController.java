@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.controller;
 
-import ar.edu.utn.frba.dtos.Necesidad.NecesidadExtraordinariaCreateResponse;
+import ar.edu.utn.frba.dtos.Necesidad.NecesidadExtraordinariaCreateRequest;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadExtraordinariaResponse;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadExtraordinariaUpdateRequest;
 import ar.edu.utn.frba.service.entidadService.Interface.NecesidadExtraordinariaService;
@@ -31,7 +31,7 @@ public class NecesidadExtraordinariaController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public void create(@RequestBody NecesidadExtraordinariaCreateResponse necesidadExtraordinaria) {
+    public void create(@RequestBody NecesidadExtraordinariaCreateRequest necesidadExtraordinaria) {
         necesidadExtraordinariaService.crearNecesidadExtraordinaria(necesidadExtraordinaria);
     }
 

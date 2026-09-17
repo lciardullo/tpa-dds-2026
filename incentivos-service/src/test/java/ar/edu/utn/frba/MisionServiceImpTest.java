@@ -12,12 +12,14 @@ import ar.edu.utn.frba.domain.mision.ProgresoMision;
 import ar.edu.utn.frba.event.DonanteIncentivoEvent;
 import ar.edu.utn.frba.event.IncentivoPublisher;
 import ar.edu.utn.frba.repository.DonanteRepository;
+import ar.edu.utn.frba.repository.imp.DonanteJpaRepository;
 import ar.edu.utn.frba.service.mision.imp.MisionServiceImp;
 import ar.edu.utn.frba.service.Donante.DonanteService;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
@@ -26,7 +28,7 @@ public class MisionServiceImpTest {
 
     @Test
     public void deberiaNotificarDonanteCuandoCompletaUnaMision() {
-        DonanteRepository repository = mock(DonanteRepository.class);
+        DonanteJpaRepository repository = mock(DonanteJpaRepository.class);
         DonanteService donanteService = mock(DonanteService.class);
         IncentivoPublisher incentivoPublisher = mock(IncentivoPublisher.class);
 
@@ -37,7 +39,8 @@ public class MisionServiceImpTest {
         );
 
         Donante donante = new Donante();
-        donante.setId(1L);
+        UUID donanteId = UUID.randomUUID();
+        donante.setDonanteId(donanteId);
         donante.setNombre("Lucas");
         donante.setMedioPreferido(
                 new MedioContacto(TipoMedio.EMAIL, "lucas@mail.com")
@@ -51,10 +54,10 @@ public class MisionServiceImpTest {
 
         donante.getProgresosMisiones().add(progreso);
 
-        when(repository.findById(1L))
+        when(repository.findByDonanteId(donanteId))
                 .thenReturn(Optional.of(donante));
 
-        service.completarMisionDeUnDonante(1L, 10L);
+        service.completarMisionDeUnDonante(donanteId, 10L);
 
         ArgumentCaptor<DonanteIncentivoEvent> captor =
                 ArgumentCaptor.forClass(DonanteIncentivoEvent.class);
@@ -64,7 +67,7 @@ public class MisionServiceImpTest {
 
         DonanteIncentivoEvent event = captor.getValue();
 
-        assertEquals("1", event.idExterno());
+        assertEquals(donanteId.toString(), event.idExterno());
         assertEquals("Lucas", event.nombre());
         assertEquals("DONANTE_MISION_CUMPLIDA", event.tipo());
     }

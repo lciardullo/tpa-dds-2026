@@ -39,6 +39,11 @@ public class DonacionesServiceAdapter implements DonacionesAdapter {
     }
 
     @Override
+    public void marcarEntregada(Long donacionId) {
+        donacionesClient.marcarEntregada(donacionId);
+    }
+
+    @Override
     public void marcarEntregaFallida(Long donacionId) {
         donacionesClient.marcarEntregaFallida(donacionId);
     }
@@ -46,5 +51,10 @@ public class DonacionesServiceAdapter implements DonacionesAdapter {
     @Override
     public void marcarEnDeposito(Long donacionId) {
         donacionesClient.marcarEnDeposito(donacionId);
+    }
+
+    @Override
+    public void replanificar(Long donacionId) {
+        donacionesClient.replanificar(donacionId);
     }
 }

@@ -4,7 +4,9 @@ import ar.edu.utn.frba.domain.adapter.adapterIncentivos.IncentivosAdapter;
 import ar.edu.utn.frba.domain.asignacion.ResultadoAsignacion;
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
+import ar.edu.utn.frba.domain.categoria.Categoria;
 import ar.edu.utn.frba.domain.direccion.Direccion;
+import ar.edu.utn.frba.domain.donacion.Donacion;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
@@ -25,6 +27,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -32,6 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -51,14 +55,15 @@ class EntidadBeneficiariaServiceImpTest {
         );
 
         EntidadBeneficiaria entidad = crearEntidad(10L, "Fundacion Abrigo");
-        DonacionSegmentada donacion = crearDonacionSegmentadaEnDeposito(30L);
+        UUID donanteId = UUID.randomUUID();
+        DonacionSegmentada donacion = crearDonacionSegmentadaEnDeposito(30L, donanteId);
         donacion.setListaCandidatos(List.of(new ResultadoAsignacion(entidad, java.math.BigDecimal.TEN)));
         Donante donante = new Donante("Juan Perez", new MedioContacto(TipoMedio.EMAIL, "juan@test.com"));
-        donante.setId(99L);
+        donante.setId(donanteId);
 
         when(entidadRepository.findById(10L)).thenReturn(Optional.of(entidad));
-        when(donacionRepository.findSegmentadasByDonacionId(30L)).thenReturn(Optional.of(donacion));
-        when(donanteRepository.findById(1L)).thenReturn(Optional.of(donante));
+        when(donacionRepository.findSegmentadaById(30L)).thenReturn(Optional.of(donacion));
+        when(donanteRepository.findById(donanteId)).thenReturn(Optional.of(donante));
         when(entidadRepository.save(any())).thenReturn(entidad);
 
         service.asignarDonacion(10L, 30L);
@@ -71,7 +76,7 @@ class EntidadBeneficiariaServiceImpTest {
         verify(entidadRepository).save(entidad);
         verify(publisher).publicarAsignacionAEntidad(any(EntidadDonacionAsignadaEvent.class));
         verify(publisher).publicarAvisoADonante(any(DonanteDonacionAsignadaEvent.class));
-        verify(incentivosAdapter).procesarDonacion(any(), any(), any(), any(), anyInt(), any(), any(), any());
+        verify(incentivosAdapter).procesarDonacion(any(), any(), any(), eq("Vestimenta"), anyInt(), any(), any(), any());
     }
 
     @Test
@@ -87,14 +92,15 @@ class EntidadBeneficiariaServiceImpTest {
 
         EntidadBeneficiaria entidadSeleccionada = crearEntidad(10L, "Fundacion Abrigo");
         EntidadBeneficiaria otraEntidad = crearEntidad(11L, "Banco de Alimentos");
-        DonacionSegmentada donacion = crearDonacionSegmentadaEnDeposito(30L);
+        UUID donanteId = UUID.randomUUID();
+        DonacionSegmentada donacion = crearDonacionSegmentadaEnDeposito(30L, donanteId);
         donacion.setListaCandidatos(List.of(new ResultadoAsignacion(otraEntidad, java.math.BigDecimal.TEN)));
         Donante donante = new Donante("Juan Perez", new MedioContacto(TipoMedio.EMAIL, "juan@test.com"));
-        donante.setId(99L);
+        donante.setId(donanteId);
 
         when(entidadRepository.findById(10L)).thenReturn(Optional.of(entidadSeleccionada));
-        when(donacionRepository.findSegmentadasByDonacionId(30L)).thenReturn(Optional.of(donacion));
-        when(donanteRepository.findById(1L)).thenReturn(Optional.of(donante));
+        when(donacionRepository.findSegmentadaById(30L)).thenReturn(Optional.of(donacion));
+        when(donanteRepository.findById(donanteId)).thenReturn(Optional.of(donante));
 
         assertThrows(BusinessException.class, () -> service.asignarDonacion(10L, 30L));
         assertInstanceOf(EnDeposito.class, donacion.getEstadoActual());
@@ -116,11 +122,16 @@ class EntidadBeneficiariaServiceImpTest {
         return entidad;
     }
 
-    private DonacionSegmentada crearDonacionSegmentadaEnDeposito(Long id) {
-        SubCategoria subCategoria = new SubCategoria("Abrigo", false, false);
+    private DonacionSegmentada crearDonacionSegmentadaEnDeposito(Long id, UUID donanteId) {
+        SubCategoria subCategoria = new Categoria("Vestimenta", false, false).agregarSubCategoria("Abrigo");
         BienDonado bienDonado = new BienDonado("Campera", 2.0, "foto", null, null, UnidadMedida.KG, subCategoria);
-        DonacionSegmentada donacion = new DonacionSegmentada(bienDonado, 1L);
+        Donante donante = new Donante("Juan Perez", new MedioContacto(TipoMedio.EMAIL, "juan@test.com"));
+        donante.setId(donanteId);
+        Donacion donacion = new Donacion(donante, "Donacion de abrigo");
         donacion.setId(id);
-        return donacion;
+        donacion.agregarBien(bienDonado);
+        DonacionSegmentada segmentada = new DonacionSegmentada(List.of(bienDonado), donacion);
+        segmentada.setId(id);
+        return segmentada;
     }
 }

@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Date;
 import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -37,16 +38,17 @@ class DonantePersonaServiceImpTest {
         );
 
         Donante donante = new Donante("Juan", new MedioContacto(TipoMedio.EMAIL, "juan@test.com"));
-        donante.setId(1L);
+        UUID donanteId = UUID.randomUUID();
+        donante.setId(donanteId);
         donante.setDireccion(new Direccion("Vieja", "1", "CABA", "Buenos Aires"));
 
         DonantePersona persona = new DonantePersona("Juan", "Perez", new Date(), "123", Genero.MASCULINO);
         persona.setDonante(donante);
 
-        when(donantePersonaRepository.findById(1L)).thenReturn(Optional.of(persona));
+        when(donantePersonaRepository.findByDonanteId(donanteId)).thenReturn(Optional.of(persona));
 
         DonantePersonaUpdateRequest request = new DonantePersonaUpdateRequest(
-                1L,
+                donanteId,
                 "Carlos",
                 "Gomez",
                 new DireccionRequest("Nueva", "100", "La Plata", "Buenos Aires"),

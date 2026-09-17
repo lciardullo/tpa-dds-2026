@@ -8,10 +8,14 @@ import ar.edu.utn.frba.dtos.event.EntidadDonacionAsignadaEvent;
 import ar.edu.utn.frba.dtos.notificacion.NotificationCreateRequest;
 import ar.edu.utn.frba.service.notificacionService.Interface.NotificacionService;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 @Component
 public class NotificacionEventListener {
+
+    private static final Logger log = LoggerFactory.getLogger(NotificacionEventListener.class);
 
     private final NotificacionService notificacionService;
 
@@ -57,6 +61,11 @@ public class NotificacionEventListener {
 
     private void procesarNotificacion(NotificationCreateRequest request) {
         Notificacion notificacion = notificacionService.crearNotificacion(request);
-        notificacionService.enviarNotificacion(notificacion);
+        try {
+            notificacionService.enviarNotificacion(notificacion);
+        } catch (Exception e) {
+            // No relanzar: el mensaje ya genero una notificacion y RabbitMQ lo confirmara.
+            log.warn("Notificacion {} creada pero no se pudo enviar: {}", notificacion.getId(), e.getMessage());
+        }
     }
 }

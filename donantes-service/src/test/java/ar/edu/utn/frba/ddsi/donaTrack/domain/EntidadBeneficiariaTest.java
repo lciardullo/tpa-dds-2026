@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.ddsi.donaTrack.domain;
 
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
+import ar.edu.utn.frba.domain.categoria.Categoria;
 import ar.edu.utn.frba.domain.direccion.Direccion;
 import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
 import ar.edu.utn.frba.domain.entidad.Necesidad;
@@ -17,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 
 class EntidadBeneficiariaTest {
-    private final SubCategoria unaSubCategoria = new SubCategoria("", false, false);
+    private final SubCategoria unaSubCategoria = new Categoria("General", false, false).agregarSubCategoria("Varios");
 
     private final Necesidad unaNecesidadExtraordinaria = new NecesidadExtraordinaria(unaSubCategoria, "", 0.0);
     private final Necesidad unaNecesidadRecurrente = new NecesidadRecurrente(unaSubCategoria, "", 0.0, Frecuencia.SEMANAL);
@@ -43,6 +44,8 @@ class EntidadBeneficiariaTest {
         unaEntidad.agregarEmails(unEmail, otraEmail);
 
         assertEquals(2, unaEntidad.getMails().size());
+        assertEquals(3, unaEntidad.getMediosContacto().size());
+        assertSame(unTelefono, unaEntidad.getTelefono());
     }
 
     @Test

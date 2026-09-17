@@ -5,22 +5,25 @@ import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.donante.DonantePersonaJuridica;
 import ar.edu.utn.frba.domain.donante.Representante;
 import ar.edu.utn.frba.domain.donante.Rubro;
+import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
 import ar.edu.utn.frba.dtos.commonDto.MedioContactoRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaJuridicaCreateRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaJuridicaResponse;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaJuridicaUpdateRequest;
 import ar.edu.utn.frba.dtos.donante.RepresentanteRequest;
 import ar.edu.utn.frba.dtos.donante.RepresentanteResponse;
-import ar.edu.utn.frba.dtos.donante.RubroRequest;
 import ar.edu.utn.frba.dtos.donante.RubroResponse;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.repositories.donante.Interface.DonantePersonaJuridicaRepository;
 import ar.edu.utn.frba.repositories.donante.Interface.DonanteRepository;
+import ar.edu.utn.frba.repositories.donante.Interface.RubroRepository;
 import ar.edu.utn.frba.service.donanteService.Interface.DonantePersonaJuridicaService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 import static ar.edu.utn.frba.mappers.CommonDtoMapper.toDireccion;
 import static ar.edu.utn.frba.mappers.CommonDtoMapper.toDireccionResponse;
@@ -28,33 +31,37 @@ import static ar.edu.utn.frba.mappers.CommonDtoMapper.toMedioContacto;
 import static ar.edu.utn.frba.mappers.CommonDtoMapper.toMedioContactoResponse;
 
 @Service
+@Transactional
 public class DonantePersonaJuridicaServiceImp implements DonantePersonaJuridicaService {
 
     private final DonantePersonaJuridicaRepository donantePersonaJuridicaRepository;
     private final DonanteRepository donanteRepository;
+    private final RubroRepository rubroRepository;
     private final IncentivosAdapter incentivosAdapter;
 
     public DonantePersonaJuridicaServiceImp(
             DonantePersonaJuridicaRepository donantePersonaJuridicaRepository,
             DonanteRepository donanteRepository,
+            RubroRepository rubroRepository,
             IncentivosAdapter incentivosAdapter
     ) {
         this.donantePersonaJuridicaRepository = donantePersonaJuridicaRepository;
         this.donanteRepository = donanteRepository;
+        this.rubroRepository = rubroRepository;
         this.incentivosAdapter = incentivosAdapter;
     }
 
     @Override
     public DonantePersonaJuridicaResponse crearDonante(DonantePersonaJuridicaCreateRequest request) {
         DonantePersonaJuridica donantePersonaJuridica = new DonantePersonaJuridica(request.tipo(), request.razonSocial());
-        donantePersonaJuridica.setRubro(toRubro(request.rubro()));
+        donantePersonaJuridica.setRubro(getRubroOrThrow(request.rubroId()));
         if (request.representantes() != null) {
             request.representantes().stream()
                     .map(this::toRepresentante)
                     .forEach(donantePersonaJuridica::agregarRepresentante);
         }
 
-        Donante donante = new Donante(donantePersonaJuridica.getRazonSocial(), toMedioContacto(request.email()));
+        Donante donante = new Donante(donantePersonaJuridica.getRazonSocial(), toMedioContacto(request.email()), TipoDonante.JURIDICA);
         donante.setDireccion(toDireccion(request.direccion()));
         donantePersonaJuridica.setDonante(donante);
         donantePersonaJuridicaRepository.save(donantePersonaJuridica);
@@ -64,7 +71,7 @@ public class DonantePersonaJuridicaServiceImp implements DonantePersonaJuridicaS
     }
 
     @Override
-    public DonantePersonaJuridicaResponse findById(Long id) {
+    public DonantePersonaJuridicaResponse findById(UUID id) {
         return toResponse(getDonanteOrThrow(id));
     }
 
@@ -81,8 +88,8 @@ public class DonantePersonaJuridicaServiceImp implements DonantePersonaJuridicaS
         if (request.tipo() != null) {
             donantePersonaJuridica.setTipo(request.tipo());
         }
-        if (request.rubro() != null) {
-            donantePersonaJuridica.setRubro(toRubro(request.rubro()));
+        if (request.rubroId() != null) {
+            donantePersonaJuridica.setRubro(getRubroOrThrow(request.rubroId()));
         }
         if (request.representantes() != null) {
             donantePersonaJuridica.getRepresentantes().clear();
@@ -109,13 +116,13 @@ public class DonantePersonaJuridicaServiceImp implements DonantePersonaJuridicaS
     }
 
     @Override
-    public void deleteById(Long id) {
+    public void deleteById(UUID id) {
         DonantePersonaJuridica donantePersonaJuridica = getDonanteOrThrow(id);
         donantePersonaJuridicaRepository.delete(donantePersonaJuridica);
     }
 
     @Override
-    public DonantePersonaJuridicaResponse actualizarMedioPreferido(Long id, MedioContactoRequest request) {
+    public DonantePersonaJuridicaResponse actualizarMedioPreferido(UUID id, MedioContactoRequest request) {
         if (request == null) {
             throw new BusinessException("El medio de contacto es obligatorio");
         }
@@ -129,13 +136,15 @@ public class DonantePersonaJuridicaServiceImp implements DonantePersonaJuridicaS
         return toResponse(donantePersonaJuridica);
     }
 
-    private DonantePersonaJuridica getDonanteOrThrow(Long donanteId) {
-        return donantePersonaJuridicaRepository.findById(donanteId)
+    private DonantePersonaJuridica getDonanteOrThrow(UUID donanteId) {
+        return donantePersonaJuridicaRepository.findByDonanteId(donanteId)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro donante persona juridica con id " + donanteId));
     }
 
     public DonantePersonaJuridicaResponse toResponse(DonantePersonaJuridica donantePersonaJuridica) {
         return new DonantePersonaJuridicaResponse(
+                donantePersonaJuridica.getDonante().getId(),
+                donantePersonaJuridica.getDonante().getTipoDonante(),
                 donantePersonaJuridica.getRazonSocial(),
                 donantePersonaJuridica.getTipo(),
                 toRubroResponse(donantePersonaJuridica.getRubro()),
@@ -149,18 +158,19 @@ public class DonantePersonaJuridicaServiceImp implements DonantePersonaJuridicaS
         if (request == null) throw new BusinessException("El body del donante es obligatorio");
     }
 
-    private Rubro toRubro(RubroRequest request) {
-        if (request == null) {
-            return null;
+    private Rubro getRubroOrThrow(Long rubroId) {
+        if (rubroId == null) {
+            throw new BusinessException("El rubro es obligatorio");
         }
-        return new Rubro(request.nombreRubro());
+        return rubroRepository.findById(rubroId)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontro el rubro con id " + rubroId));
     }
 
     private RubroResponse toRubroResponse(Rubro rubro) {
         if (rubro == null) {
             return null;
         }
-        return new RubroResponse(rubro.getNombreRubro());
+        return new RubroResponse(rubro.getId(), rubro.getNombreRubro());
     }
 
     private Representante toRepresentante(RepresentanteRequest request) {

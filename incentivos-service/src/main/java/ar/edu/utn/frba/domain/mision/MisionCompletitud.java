@@ -1,6 +1,11 @@
 package ar.edu.utn.frba.domain.mision;
 
 import ar.edu.utn.frba.domain.DonacionProcesada;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+@Entity
+@DiscriminatorValue("COMPLETITUD")
 public class MisionCompletitud extends Mision {
 
     @Override

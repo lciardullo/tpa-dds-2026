@@ -9,7 +9,7 @@ import java.util.List;
 public record DonantePersonaJuridicaCreateRequest(
         String razonSocial,
         TipoAsociacion tipo,
-        RubroRequest rubro,
+        Long rubroId,
         List<RepresentanteRequest> representantes,
         DireccionRequest direccion,
         MedioContactoRequest email

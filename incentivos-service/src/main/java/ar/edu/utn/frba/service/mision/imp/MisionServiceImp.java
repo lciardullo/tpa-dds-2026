@@ -12,33 +12,38 @@ import ar.edu.utn.frba.event.IncentivoPublisher;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
 import ar.edu.utn.frba.repository.DonanteRepository;
+import ar.edu.utn.frba.repository.imp.DonanteJpaRepository;
 import ar.edu.utn.frba.service.mision.MisionService;
 import ar.edu.utn.frba.service.Donante.DonanteService;
+import ch.qos.logback.classic.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class MisionServiceImp implements MisionService {
 
-    private final DonanteRepository donanterepository;
+    private static final Logger log = (Logger) LoggerFactory.getLogger(MisionServiceImp.class);
+    private final DonanteJpaRepository donanteRepository;
     private final DonanteService donanteService;
     private final IncentivoPublisher incentivoPublisher;
 
-    public MisionServiceImp(DonanteRepository repository, DonanteService donanteService, IncentivoPublisher incentivoPublisher) {
-        this.donanterepository = repository;
+    public MisionServiceImp(DonanteJpaRepository repository, DonanteService donanteService, IncentivoPublisher incentivoPublisher) {
+        this.donanteRepository = repository;
         this.donanteService = donanteService;
         this.incentivoPublisher = incentivoPublisher;
     }
 
     @Override
-    public List<MisionResponse> findMisionesByDonanteId(Long donanteId) {
+    public List<MisionResponse> findMisionesByDonanteId(UUID donanteId) {
         Donante donante = getDonanteOrThrow(donanteId);
         return donante.getProgresosMisiones().stream().map(this::toResponse).toList();
     }
 
     @Override
-    public MisionResponse completarMisionDeUnDonante(Long donanteId, Long misionId){
+    public MisionResponse completarMisionDeUnDonante(UUID donanteId, Long misionId){
         Donante donante = getDonanteOrThrow(donanteId);
         ProgresoMision progreso = donante.getProgresosMisiones().stream()
             .filter(p -> p.getMision().getId().equals(misionId))
@@ -54,7 +59,12 @@ public class MisionServiceImp implements MisionService {
         progreso.completar();
         donanteService.verificarMisionesCompletadas(donante);
         donanteService.recalcularCategoria(donante);
-        incentivoPublisher.publicarMisionCumplida(toEvent(donante, "DONANTE_MISION_CUMPLIDA"));;
+        try {
+            incentivoPublisher.publicarMisionCumplida(toEvent(donante, "DONANTE_MISION_CUMPLIDA"));
+        } catch (Exception e) {
+            log.warn("No se pudo publicar el evento de misión cumplida para donante {}: {}",
+                donanteId, e.getMessage());
+        }
 
         return toResponse(progreso);
     }
@@ -80,13 +90,13 @@ public class MisionServiceImp implements MisionService {
         throw new BusinessException("El donante no tiene un medio de contacto para notificaciones");
     }
 
-    private Donante getDonanteOrThrow(Long donanteId) {
-        return this.donanterepository.findById(donanteId).orElseThrow(()
+    private Donante getDonanteOrThrow(UUID donanteId) {
+        return this.donanteRepository.findByDonanteId(donanteId).orElseThrow(()
             -> new ResourceNotFoundException("No se encontro donante con id " + donanteId));
     }
 
-    private Long obtenerIdExterno(Donante donante) {
-        return donante.getDonanteId() != null ? donante.getDonanteId() : donante.getId();
+    private UUID obtenerIdExterno(Donante donante) {
+        return donante.getDonanteId();
     }
 
     private MisionResponse toResponse(ProgresoMision progreso) {

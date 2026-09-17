@@ -1,0 +1,41 @@
+package ar.edu.utn.frba.controller;
+
+import ar.edu.utn.frba.dtos.donante.RubroRequest;
+import ar.edu.utn.frba.dtos.donante.RubroResponse;
+import ar.edu.utn.frba.service.rubro.RubroService;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/rubros")
+public class RubroController {
+    private final RubroService rubroService;
+
+    public RubroController(RubroService rubroService) {
+        this.rubroService = rubroService;
+    }
+
+    @GetMapping
+    public List<RubroResponse> getAll() {
+        return rubroService.findAll();
+    }
+
+    @GetMapping("/{id}")
+    public RubroResponse getById(@PathVariable Long id) {
+        return rubroService.findById(id);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public RubroResponse create(@RequestBody RubroRequest request) {
+        return rubroService.create(request);
+    }
+}

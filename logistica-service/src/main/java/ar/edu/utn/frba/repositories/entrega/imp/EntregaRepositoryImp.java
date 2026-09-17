@@ -1,54 +1,51 @@
 package ar.edu.utn.frba.repositories.entrega.imp;
 
 import ar.edu.utn.frba.domain.entrega.Entrega;
+import ar.edu.utn.frba.config.MongoSequenceService;
 import ar.edu.utn.frba.repositories.entrega.Interface.EntregaRepository;
-import ar.edu.utn.frba.utils.GeneradorIdSecuencial;
+import dev.morphia.Datastore;
+import dev.morphia.query.filters.Filters;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Repository
+@RequiredArgsConstructor
 public class EntregaRepositoryImp implements EntregaRepository {
 
-    private final List<Entrega> entregas = new ArrayList<>();
-    private final GeneradorIdSecuencial generadorIdEntrega = new GeneradorIdSecuencial();
+    private final Datastore datastore;
+    private final MongoSequenceService sequenceService;
 
     @Override
     public List<Entrega> findAll() {
-        return new ArrayList<>(entregas);
+        return datastore.find(Entrega.class).iterator().toList();
     }
 
     @Override
     public Optional<Entrega> findById(Long id) {
-        return entregas.stream().filter(entrega -> entrega.getId().equals(id)).findFirst();
+        return Optional.ofNullable(datastore.find(Entrega.class).filter(Filters.eq("_id", id)).first());
     }
 
     @Override
-    public Optional<Entrega> findByIdDonacion(String idDonacion) {
-        return entregas.stream()
-                .filter(entrega -> entrega.getIdDonacion() != null && entrega.getIdDonacion().equals(idDonacion))
-                .findFirst();
+    public Optional<Entrega> findByIdDonacionSegmentada(String idDonacionSegmentada) {
+        return Optional.ofNullable(datastore.find(Entrega.class)
+                .filter(Filters.eq("idDonacionSegmentada", idDonacionSegmentada))
+                .first());
     }
 
     @Override
     public Entrega save(Entrega entrega) {
         if (entrega.getId() == null) {
-            entrega.setId(generadorIdEntrega.siguiente());
-            entregas.add(entrega);
-            return entrega;
+            entrega.setId(sequenceService.next("entregas"));
         }
-        delete(entrega);
-        entregas.add(entrega);
+        datastore.save(entrega);
         return entrega;
     }
 
     @Override
     public void delete(Entrega entrega) {
-        if (entrega.getId() == null) {
-            return;
-        }
-        entregas.removeIf(actual -> actual.getId().equals(entrega.getId()));
+        datastore.delete(entrega);
     }
 }

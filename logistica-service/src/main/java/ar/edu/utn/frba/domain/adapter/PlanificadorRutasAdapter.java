@@ -15,7 +15,6 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.UUID;
 
 @Component
 public class PlanificadorRutasAdapter implements PlanificacionRutas {
@@ -35,8 +34,7 @@ public class PlanificadorRutasAdapter implements PlanificacionRutas {
     }
 
     @Override
-    public String solicitarPlanificacion(List<Camion> camiones, List<Entrega> entregas) {
-        String requestId = generarRequestId();
+    public void solicitarPlanificacion(String requestId, List<Camion> camiones, List<Entrega> entregas) {
         this.planificadorRutasClient.solicitarPlanificacion(
                 planificadorRutasHelper.toPlanRouteRequestDto(
                         requestId,
@@ -46,7 +44,6 @@ public class PlanificadorRutasAdapter implements PlanificacionRutas {
                         camiones
                 )
         );
-        return requestId;
     }
 
     @Override
@@ -69,7 +66,4 @@ public class PlanificadorRutasAdapter implements PlanificacionRutas {
         );
     }
 
-    private String generarRequestId() {
-        return UUID.randomUUID().toString();
-    }
 }

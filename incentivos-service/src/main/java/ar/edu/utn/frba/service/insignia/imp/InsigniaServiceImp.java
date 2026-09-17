@@ -4,31 +4,33 @@ import ar.edu.utn.frba.domain.Donante;
 import ar.edu.utn.frba.domain.insignia.InsigniaObtenida;
 import ar.edu.utn.frba.dto.response.InsigniaResponse;
 import ar.edu.utn.frba.repository.DonanteRepository;
+import ar.edu.utn.frba.repository.imp.DonanteJpaRepository;
 import ar.edu.utn.frba.service.insignia.Interface.InsigniaService;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 
 @Service
 public class InsigniaServiceImp
         implements InsigniaService {
 
-    private final DonanteRepository repository;
+    private final DonanteJpaRepository repository;
 
     public InsigniaServiceImp(
-            DonanteRepository repository
+            DonanteJpaRepository repository
     ) {
         this.repository = repository;
     }
 
     @Override
     public List<InsigniaResponse>
-    findByDonanteId(Long donanteId) {
+    findByDonanteId(UUID donanteId) {
 
         Donante perfil =
-                repository.findById(
+                repository.findByDonanteId(
                         donanteId
                 ).orElse(null);
 

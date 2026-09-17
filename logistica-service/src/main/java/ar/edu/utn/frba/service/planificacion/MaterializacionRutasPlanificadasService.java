@@ -43,7 +43,7 @@ public class MaterializacionRutasPlanificadasService {
             rutaPlanificada.setChofer(seleccionarChoferDisponible(choferesDisponibles, choferesReservados));
             rutaPlanificada.validarConsistencia();
             rutaPlanificada.getEntregas().forEach(entrega ->
-                    donacionesAdapter.marcarListaParaEntregar(parseId(entrega.getIdDonacion(), "donacion"))
+                    donacionesAdapter.marcarListaParaEntregar(parseId(entrega.getIdDonacionSegmentada(), "donacion segmentada"))
             );
             rutaRepository.saveRuta(rutaPlanificada);
         }

@@ -3,6 +3,7 @@ package ar.edu.utn.frba.service.donanteService.imp;
 import ar.edu.utn.frba.domain.adapter.adapterIncentivos.IncentivosAdapter;
 import ar.edu.utn.frba.domain.donante.Donante;
 import ar.edu.utn.frba.domain.donante.DonantePersona;
+import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
 import ar.edu.utn.frba.dtos.commonDto.MedioContactoRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaCreateRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaResponse;
@@ -13,8 +14,10 @@ import ar.edu.utn.frba.repositories.donante.Interface.DonantePersonaRepository;
 import ar.edu.utn.frba.repositories.donante.Interface.DonanteRepository;
 import ar.edu.utn.frba.service.donanteService.Interface.DonantePersonaService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.UUID;
 
 import static ar.edu.utn.frba.mappers.CommonDtoMapper.toDireccion;
 import static ar.edu.utn.frba.mappers.CommonDtoMapper.toDireccionResponse;
@@ -22,6 +25,7 @@ import static ar.edu.utn.frba.mappers.CommonDtoMapper.toMedioContacto;
 import static ar.edu.utn.frba.mappers.CommonDtoMapper.toMedioContactoResponse;
 
 @Service
+@Transactional
 public class DonantePersonaServiceImp implements DonantePersonaService {
 
     private final DonantePersonaRepository donantePersonaRepository;
@@ -41,7 +45,7 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
     @Override
     public DonantePersonaResponse crearDonante(DonantePersonaCreateRequest request) {
         DonantePersona donantePersona = new DonantePersona(request.nombre(), request.apellido(), request.edad(), request.dni(), request.genero());
-        Donante donante = new Donante(donantePersona.getNombre(), toMedioContacto(request.email()));
+        Donante donante = new Donante(donantePersona.getNombre(), toMedioContacto(request.email()), TipoDonante.PERSONA);
         donante.setDireccion(toDireccion(request.direccion()));
         donantePersona.setDonante(donante);
         donantePersonaRepository.save(donantePersona);
@@ -51,7 +55,7 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
     }
 
     @Override
-    public DonantePersonaResponse findById(Long id) {
+    public DonantePersonaResponse findById(UUID id) {
         return toResponse(getDonanteOrThrow(id));
     }
 
@@ -96,13 +100,13 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
     }
 
     @Override
-    public void deleteById(Long id) {
+    public void deleteById(UUID id) {
         DonantePersona donantePersona = getDonanteOrThrow(id);
         donantePersonaRepository.delete(donantePersona);
     }
 
     @Override
-    public DonantePersonaResponse actualizarMedioPreferido(Long id, MedioContactoRequest request) {
+    public DonantePersonaResponse actualizarMedioPreferido(UUID id, MedioContactoRequest request) {
         if (request == null) {
             throw new BusinessException("El medio de contacto es obligatorio");
         }
@@ -116,13 +120,15 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
         return toResponse(donantePersona);
     }
 
-    private DonantePersona getDonanteOrThrow(Long donanteId) {
-        return donantePersonaRepository.findById(donanteId)
+    private DonantePersona getDonanteOrThrow(UUID donanteId) {
+        return donantePersonaRepository.findByDonanteId(donanteId)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro donante persona con id " + donanteId));
     }
 
     public DonantePersonaResponse toResponse(DonantePersona donantePersona) {
         return new DonantePersonaResponse(
+                donantePersona.getDonante().getId(),
+                donantePersona.getDonante().getTipoDonante(),
                 donantePersona.getNombre(),
                 donantePersona.getApellido(),
                 donantePersona.getEdad(),

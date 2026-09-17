@@ -4,7 +4,18 @@ import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.direccion.Direccion;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
 import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
+import ar.edu.utn.frba.domain.enumeracion.TipoNecesidad;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -17,23 +28,36 @@ import java.util.List;
 
 @Getter
 @Setter
+@Entity
+@Table(name = "entidad_beneficiaria")
 public class EntidadBeneficiaria {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String razonSocial;
+    @OneToOne(cascade = CascadeType.ALL)
+    @JoinColumn(name = "direccion_id")
     private Direccion direccion;
-    private MedioContacto telefono;
-    private List<MedioContacto> mails;
-    private List<NecesidadRecurrente> necesidadesRecurrentes;
-    private List<NecesidadExtraordinaria> necesidadesExtraordinarias;
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "entidad_beneficiaria_id")
+    private List<MedioContacto> mediosContacto;
+    @OneToMany(mappedBy = "entidadBeneficiaria", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Necesidad> necesidades;
+    @OneToMany(mappedBy = "entidadBeneficiaria", fetch = FetchType.LAZY)
     private List<DonacionSegmentada> donacionesAsignadas;
+
+    protected EntidadBeneficiaria() {
+        this.mediosContacto = new ArrayList<>();
+        this.necesidades = new ArrayList<>();
+        this.donacionesAsignadas = new ArrayList<>();
+    }
 
     public EntidadBeneficiaria(String razonSocial, Direccion direccion, MedioContacto telefono) {
         this.razonSocial = razonSocial;
         this.direccion = direccion;
-        this.mails = new ArrayList<>();
-        this.necesidadesRecurrentes = new ArrayList<>();
-        this.necesidadesExtraordinarias = new ArrayList<>();
-        this.telefono = telefono;
+        this.mediosContacto = new ArrayList<>();
+        this.necesidades = new ArrayList<>();
+        setTelefono(telefono);
         donacionesAsignadas = new ArrayList<>();
     }
 
@@ -41,16 +65,62 @@ public class EntidadBeneficiaria {
         for (MedioContacto mail : mails) {
             validarEmail(mail);
         }
-        Collections.addAll(this.mails, mails);
+        Collections.addAll(this.mediosContacto, mails);
+    }
+
+    public List<MedioContacto> getMails() {
+        return mediosContacto.stream()
+                .filter(medio -> medio.getTipo() == TipoMedio.EMAIL)
+                .toList();
+    }
+
+    public void reemplazarEmails(MedioContacto... mails) {
+        mediosContacto.removeIf(medio -> medio.getTipo() == TipoMedio.EMAIL);
+        agregarEmails(mails);
+    }
+
+    public MedioContacto getTelefono() {
+        return mediosContacto.stream()
+                .filter(medio -> medio.getTipo() == TipoMedio.TELEFONO)
+                .findFirst()
+                .orElse(null);
+    }
+
+    public void setTelefono(MedioContacto telefono) {
+        if (telefono == null || telefono.getTipo() != TipoMedio.TELEFONO) {
+            throw new IllegalArgumentException("El telefono debe ser un medio de contacto TELEFONO");
+        }
+        mediosContacto.removeIf(medio -> medio.getTipo() == TipoMedio.TELEFONO);
+        mediosContacto.add(telefono);
     }
 
 
-    public void agregarNecesidadesRecurrentes(NecesidadRecurrente ... necesidadesRecurrentes) {
-        Collections.addAll(this.necesidadesRecurrentes, necesidadesRecurrentes);
+    public void agregarNecesidadesRecurrentes(Necesidad ... necesidadesRecurrentes) {
+        for (Necesidad necesidad : necesidadesRecurrentes) {
+            if (necesidad.getTipoNecesidad() != TipoNecesidad.RECURRENTE) {
+                throw new IllegalArgumentException("La necesidad debe ser recurrente");
+            }
+            necesidad.asociarAEntidad(this);
+            this.necesidades.add(necesidad);
+        }
     }
 
-    public void agregarNecesidadesExtraordinarias(NecesidadExtraordinaria ... necesidadesExtraordinarias) {
-        Collections.addAll(this.necesidadesExtraordinarias, necesidadesExtraordinarias);
+    public void agregarNecesidadesExtraordinarias(Necesidad ... necesidadesExtraordinarias) {
+        for (Necesidad necesidad : necesidadesExtraordinarias) {
+            if (necesidad.getTipoNecesidad() != TipoNecesidad.EXTRAORDINARIA) {
+                throw new IllegalArgumentException("La necesidad debe ser extraordinaria");
+            }
+            necesidad.asociarAEntidad(this);
+            this.necesidades.add(necesidad);
+        }
+    }
+
+    public List<Necesidad> getNecesidadesRecurrentes() {
+        return necesidades.stream().filter(n -> n.getTipoNecesidad() == TipoNecesidad.RECURRENTE).toList();
+    }
+
+    public List<Necesidad> getNecesidadesExtraordinarias() {
+        return necesidades.stream().filter(n -> n.getTipoNecesidad() == TipoNecesidad.EXTRAORDINARIA).toList();
     }
 
     public void confirmarRecepcion(BienDonado donacion, List<String> fotos) {
@@ -64,6 +134,7 @@ public class EntidadBeneficiaria {
     }
 
     public void agregarDonacionAsignada(DonacionSegmentada donacion) {
+        donacion.asociarAEntidadBeneficiaria(this);
         donacionesAsignadas.add(donacion);
     }
 
@@ -87,4 +158,3 @@ public class EntidadBeneficiaria {
 
 
 }
-

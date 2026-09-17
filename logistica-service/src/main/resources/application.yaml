@@ -1,11 +1,18 @@
 spring:
   application:
     name: logistica-service
+  web:
+    error:
+      include-message: always
   rabbitmq:
     host: ${SPRING_RABBITMQ_HOST:localhost}
     port: ${SPRING_RABBITMQ_PORT:5672}
     username: ${SPRING_RABBITMQ_USERNAME:guest}
     password: ${SPRING_RABBITMQ_PASSWORD:guest}
+
+mongodb:
+  uri: ${LOGISTICA_MONGO_URI:mongodb://logistica:logistica@localhost:27017/donatrack_logistica?authSource=admin}
+  database: ${LOGISTICA_MONGO_DATABASE:donatrack_logistica}
 
 server:
   port: 8082

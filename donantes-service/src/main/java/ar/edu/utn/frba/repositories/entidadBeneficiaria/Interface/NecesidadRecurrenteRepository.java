@@ -1,17 +1,16 @@
 package ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface;
 
-import ar.edu.utn.frba.domain.entidad.NecesidadExtraordinaria;
-import ar.edu.utn.frba.domain.entidad.NecesidadRecurrente;
+import ar.edu.utn.frba.domain.entidad.Necesidad;
 
 import java.util.List;
 import java.util.Optional;
 
 public interface NecesidadRecurrenteRepository {
-    List<NecesidadRecurrente> findAll();
+    List<Necesidad> findAll();
 
-    Optional<NecesidadRecurrente> findById(Long id);
+    Optional<Necesidad> findById(Long id);
 
-    NecesidadRecurrente save(NecesidadRecurrente necesidadRecurrente);
+    Necesidad save(Necesidad necesidadRecurrente);
 
-    void delete(NecesidadRecurrente necesidadRecurrente);
+    void delete(Necesidad necesidadRecurrente);
 }

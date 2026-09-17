@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Arquitectura de DonaTrack",
+    "quality_profile": "showcase",
+    "repository": {"url": "https://github.com/dds-utn/2026-tpa-mi-no-grupo-23-1", "provider": "github", "link_mode": "local-only", "revision": "c7490941e1c8fc8edae7b8c4605591da70575cf7"},
+    "viewBox": [1390, 920],
+    "views": [
+      {"id": "donaciones-rutas", "label": "Donaciones y rutas", "focus": ["usuarios", "donantes", "logistica", "planificador", "mysql-donaciones", "mongo-logistica"], "note": "Logística consulta y actualiza donaciones asignadas para planificar y replanificar entregas."},
+      {"id": "incentivos-avisos", "label": "Incentivos y avisos", "focus": ["incentivos", "notificaciones", "rabbitmq", "mysql-incentivos", "mysql-notificaciones"], "note": "Incentivos y notificaciones procesan métricas, insignias y eventos de dominio."},
+      {"id": "persistencia", "label": "Persistencia aislada", "focus": ["mysql-donaciones", "mongo-logistica", "mysql-incentivos", "mysql-notificaciones"], "note": "Cada servicio mantiene su propia base de datos."}
+    ]
+  },
+  "components": [
+    {"id": "usuarios", "type": "external", "label": "Usuarios y clientes API", "sublabel": "HTTP / REST", "pos": [30, 300], "size": [175, 70]},
+    {"id": "donantes", "type": "backend", "label": "donantes-service", "sublabel": "Spring Boot · :8083", "pos": [280, 300], "size": [185, 76], "sources": [{"path": "donantes-service/src/main/resources/application.yaml", "line": 25, "label": "puerto y eventos"}]},
+    {"id": "logistica", "type": "backend", "label": "logistica-service", "sublabel": "Spring Boot · :8082", "pos": [570, 300], "size": [185, 76], "sources": [{"path": "logistica-service/src/main/resources/application.yaml", "line": 17, "label": "puerto e integraciones"}]},
+    {"id": "planificador", "type": "external", "label": "Planificador de rutas externo", "sublabel": "Route Generator API", "pos": [865, 300], "size": [220, 76], "sources": [{"path": "logistica-service/src/main/resources/application.yaml", "line": 25, "label": "API externa"}]},
+    {"id": "rabbitmq", "type": "messagebus", "label": "RabbitMQ", "sublabel": "exchange eventos · :5672", "pos": [1155, 110], "size": [190, 70], "sources": [{"path": "docker-compose.yml", "line": 49, "label": "servicio RabbitMQ"}]},
+    {"id": "notificaciones", "type": "backend", "label": "notificaciones-service", "sublabel": "Spring Boot · :8080", "pos": [1155, 300], "size": [190, 76], "sources": [{"path": "notificaciones-service/src/main/resources/application.yaml", "line": 27, "label": "colas y eventos"}]},
+    {"id": "incentivos", "type": "backend", "label": "incentivos-service", "sublabel": "Spring Boot · :8081", "pos": [1155, 490], "size": [190, 76], "sources": [{"path": "incentivos-service/src/main/resources/application.yaml", "line": 28, "label": "eventos"}]},
+    {"id": "mysql-donaciones", "type": "database", "label": "MySQL Donaciones", "sublabel": "donatrack_donaciones · :3306", "pos": [280, 680], "size": [195, 70], "sources": [{"path": "docker-compose.yml", "line": 2, "label": "base de donaciones"}]},
+    {"id": "mongo-logistica", "type": "database", "label": "MongoDB Logística", "sublabel": "donatrack_logistica · :27017", "pos": [570, 680], "size": [195, 70], "sources": [{"path": "docker-compose.yml", "line": 63, "label": "base de logística"}]},
+    {"id": "mysql-notificaciones", "type": "database", "label": "MySQL Notificaciones", "sublabel": "donatrack_notificaciones · :3307", "pos": [895, 680], "size": [205, 70], "sources": [{"path": "docker-compose.yml", "line": 17, "label": "base de notificaciones"}]},
+    {"id": "mysql-incentivos", "type": "database", "label": "MySQL Incentivos", "sublabel": "donatrack_incentivos · :3308", "pos": [1180, 680], "size": [195, 70], "sources": [{"path": "docker-compose.yml", "line": 32, "label": "base de incentivos"}]}
+  ],
+  "boundaries": [{"kind": "region", "label": "Red Docker donnatrack", "wraps": ["donantes", "logistica", "rabbitmq", "notificaciones", "incentivos", "mysql-donaciones", "mongo-logistica", "mysql-notificaciones", "mysql-incentivos"], "pad": 10}],
+  "connections": [
+    {"id": "usuarios-donantes", "from": "usuarios", "to": "donantes", "label": "REST", "variant": "emphasis"},
+    {"id": "logistica-donantes", "from": "logistica", "to": "donantes", "label": "REST: asignación y estados", "variant": "emphasis", "labelDy": 62},
+    {"id": "logistica-planificador", "from": "logistica", "to": "planificador", "label": "HTTPS: plan y callback", "variant": "emphasis", "labelDy": 62},
+    {"id": "rabbit-notificaciones", "from": "rabbitmq", "to": "notificaciones", "label": "eventos de dominio", "variant": "dashed", "labelDy": 24},
+    {"id": "donantes-db", "from": "donantes", "to": "mysql-donaciones", "label": "JPA / MySQL", "fromSide": "bottom", "toSide": "top"},
+    {"id": "logistica-db", "from": "logistica", "to": "mongo-logistica", "label": "MongoDB", "fromSide": "bottom", "toSide": "top"},
+    {"id": "notificaciones-db", "from": "notificaciones", "to": "mysql-notificaciones", "label": "JPA / MySQL", "fromSide": "bottom", "toSide": "top"},
+    {"id": "incentivos-db", "from": "incentivos", "to": "mysql-incentivos", "label": "JPA / MySQL", "fromSide": "bottom", "toSide": "top"}
+  ],
+  "cards": [
+    {"dot": "cyan", "title": "APIs", "items": ["Los cuatro servicios son aplicaciones Spring Boot con APIs REST.", "Logística coordina planificación y estados con Donantes y el proveedor externo."]},
+    {"dot": "violet", "title": "Eventos", "items": ["Donantes, Incentivos y Logística publican eventos de dominio en RabbitMQ.", "Notificaciones consume colas dedicadas para generar avisos a los destinatarios."]},
+    {"dot": "emerald", "title": "Datos", "items": ["Donantes, Incentivos y Notificaciones usan bases MySQL separadas.", "Logística usa MongoDB para rutas, entregas, flota y monitoreo."]}
+  ]
+}

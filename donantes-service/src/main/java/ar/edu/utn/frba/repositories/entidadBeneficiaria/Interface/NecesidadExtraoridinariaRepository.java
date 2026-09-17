@@ -1,16 +1,16 @@
 package ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface;
 
-import ar.edu.utn.frba.domain.entidad.NecesidadExtraordinaria;
+import ar.edu.utn.frba.domain.entidad.Necesidad;
 
 import java.util.List;
 import java.util.Optional;
 
 public interface NecesidadExtraoridinariaRepository {
-    List<NecesidadExtraordinaria> findAll();
+    List<Necesidad> findAll();
 
-    Optional<NecesidadExtraordinaria> findById(Long id);
+    Optional<Necesidad> findById(Long id);
 
-    NecesidadExtraordinaria save(NecesidadExtraordinaria necesidadExtraordinaria);
+    Necesidad save(Necesidad necesidadExtraordinaria);
 
-    void delete(NecesidadExtraordinaria necesidadExtraordinaria);
+    void delete(Necesidad necesidadExtraordinaria);
 }

@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {"title": "Arquitectura de DonaTrack", "quality_profile": "showcase", "viewBox": [1400, 820]},
+  "components": [
+    {"id":"usuarios","type":"external","label":"Usuarios y clientes API","sublabel":"HTTP / REST","pos":[25,280],"size":[165,70]},
+    {"id":"donantes","type":"backend","label":"donantes-service","sublabel":"Spring Boot · :8083","pos":[240,270],"size":[180,76]},
+    {"id":"logistica","type":"backend","label":"logistica-service","sublabel":"Spring Boot · :8082","pos":[510,270],"size":[180,76]},
+    {"id":"planificador","type":"external","label":"Planificador externo","sublabel":"Route Generator API","pos":[780,270],"size":[190,76]},
+    {"id":"notificaciones","type":"backend","label":"notificaciones-service","sublabel":"Spring Boot · :8080","pos":[1080,270],"size":[190,76]},
+    {"id":"rabbitmq","type":"messagebus","label":"RabbitMQ","sublabel":"exchange eventos · :5672","pos":[760,470],"size":[190,70]},
+    {"id":"incentivos","type":"backend","label":"incentivos-service","sublabel":"Spring Boot · :8081","pos":[1080,470],"size":[190,76]},
+    {"id":"twilio","type":"external","label":"Twilio","sublabel":"SMS y WhatsApp","pos":[1280,390],"size":[150,70]},
+    {"id":"mysql-donaciones","type":"database","label":"MySQL Donaciones","sublabel":"donatrack_donaciones","pos":[240,660],"size":[180,65]},
+    {"id":"mongo-logistica","type":"database","label":"MongoDB Logística","sublabel":"donatrack_logistica","pos":[510,660],"size":[180,65]},
+    {"id":"mysql-notificaciones","type":"database","label":"MySQL Notificaciones","sublabel":"donatrack_notificaciones","pos":[800,660],"size":[190,65]},
+    {"id":"mysql-incentivos","type":"database","label":"MySQL Incentivos","sublabel":"donatrack_incentivos","pos":[1080,660],"size":[190,65]}
+  ],
+  "boundaries": [{"kind":"region","label":"Red Docker donnatrack","wraps":["donantes","logistica","notificaciones","rabbitmq","incentivos","mysql-donaciones","mongo-logistica","mysql-notificaciones","mysql-incentivos"],"pad":12}],
+  "connections": [
+    {"id":"usuarios-donantes","from":"usuarios","to":"donantes","variant":"emphasis"},
+    {"id":"usuarios-logistica","from":"usuarios","to":"logistica","variant":"emphasis","fromSide":"top","toSide":"top","via":[[108,210],[600,210]]},
+    {"id":"usuarios-incentivos","from":"usuarios","to":"incentivos","variant":"emphasis","fromSide":"top","toSide":"top","via":[[108,180],[1175,180]]},
+    {"id":"usuarios-notificaciones","from":"usuarios","to":"notificaciones","variant":"emphasis","fromSide":"top","toSide":"top","via":[[108,150],[1175,150]]},
+    {"id":"logistica-donantes","from":"logistica","to":"donantes","variant":"emphasis"},
+    {"id":"logistica-planificador","from":"logistica","to":"planificador","variant":"emphasis"},
+    {"id":"donantes-rabbit","from":"donantes","to":"rabbitmq","label":"publica eventos","variant":"dashed","fromSide":"bottom","toSide":"top","via":[[330,390],[855,390]]},
+    {"id":"logistica-rabbit","from":"logistica","to":"rabbitmq","label":"publica eventos","variant":"dashed","fromSide":"bottom","toSide":"top","via":[[600,420],[855,420]]},
+    {"id":"incentivos-rabbit","from":"incentivos","to":"rabbitmq","label":"publica eventos","variant":"dashed"},
+    {"id":"rabbit-notificaciones","from":"rabbitmq","to":"notificaciones","label":"consume eventos","variant":"dashed","fromSide":"right","toSide":"bottom","via":[[1000,440],[1175,440]]},
+    {"id":"notificaciones-twilio","from":"notificaciones","to":"twilio","label":"API: SMS y WhatsApp","variant":"emphasis"},
+    {"id":"donantes-db","from":"donantes","to":"mysql-donaciones","fromSide":"bottom","toSide":"top"},
+    {"id":"logistica-db","from":"logistica","to":"mongo-logistica","fromSide":"bottom","toSide":"top"},
+    {"id":"notificaciones-db","from":"notificaciones","to":"mysql-notificaciones","fromSide":"bottom","toSide":"top","via":[[1175,620],[895,620]]},
+    {"id":"incentivos-db","from":"incentivos","to":"mysql-incentivos","fromSide":"bottom","toSide":"top"}
+  ]
+}
