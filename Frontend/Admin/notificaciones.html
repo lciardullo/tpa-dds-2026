@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notificaciones · DonaTrack Admin</title>
+<link rel="stylesheet" href="css/styles.css">
+<script src="js/app.js" defer></script>
+<script src="js/notificaciones.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Saltar al contenido</a>
+<div class="overlay-scrim"></div>
+
+<div class="app-shell">
+  <!-- ============ Sidebar ============ -->
+  <nav class="sidebar" aria-label="Navegación principal">
+    <div class="sidebar-brand"><span class="dot" aria-hidden="true"></span> DonaTrack</div>
+        <div class="sidebar-nav">
+      <ul>
+        <li><a class="sidebar-link" href="dashboard.html">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          Panel general</a></li>
+      </ul>
+
+      <div class="sidebar-section">Depósito y donaciones</div>
+      <ul>
+        <li><a class="sidebar-link" href="donaciones.html" >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7H9l-2-2H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Z"/></svg>
+          Gestión de donaciones</a></li>
+        <li><a class="sidebar-link" href="donantes-registrar.html" >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M19 8v6M22 11h-6"/></svg>
+          Registrar donante</a></li>
+        <li><a class="sidebar-link" href="donaciones-nueva.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v14H3zM3 7l3-4h12l3 4M12 11v6M9 14h6"/></svg>
+              Registrar donación</a></li>
+      </ul>
+
+      <div class="sidebar-section">Logística</div>
+      <ul>
+        <li><a class="sidebar-link" href="camiones.html" >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h11v9H2z"/><path d="M13 11h4l4 3v3h-8z"/><circle cx="6.5" cy="19" r="1.8"/><circle cx="16.5" cy="19" r="1.8"/></svg>
+          Camiones</a></li>
+        <li><a class="sidebar-link" href="rutas.html" >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.3"/><circle cx="18" cy="18" r="2.3"/><path d="M8 6h6a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4h-6" stroke-dasharray="2.4 2.4"/></svg>
+          Rutas y entregas</a></li>
+        <li><a class="sidebar-link" href="mapa.html" >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 3 5.5v15L9 18l6 2.5 6-2.5v-15L15 5.5 9 3Z"/><path d="M9 3v15M15 5.5v15"/></svg>
+          Mapa en vivo</a></li>
+      </ul>
+
+      <div class="sidebar-section">Incentivos</div>
+      <ul>
+        <li><a class="sidebar-link" href="ranking.html" >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.6 6.6L22 9l-5.4 4.6L18 21l-6-3.8L6 21l1.4-7.4L2 9l7.4-.4L12 2Z"/></svg>
+          Ranking de donantes</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-foot">Sesión: Administración<br>Depósito Sede Medrano</div>
+  </nav>
+
+  <!-- ============ Contenido ============ -->
+  <div class="shell-content">
+    <header class="topbar">
+      <div class="row">
+        <button class="btn btn-icon btn-secondary menu-toggle tap-target" aria-label="Abrir menú de navegación" aria-expanded="false">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div>
+          <p class="topbar-title">Notificaciones</p>
+        </div>
+      </div>
+      <div class="topbar-user">
+        <a href="notificaciones.html" aria-current="page" class="btn btn-icon btn-secondary tap-target bell-wrap" aria-label="Ver notificaciones"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></a>
+        <div class="user-menu">
+          <button type="button" class="avatar-trigger" id="user-menu-trigger" aria-haspopup="true" aria-expanded="false" aria-controls="user-menu-panel" aria-label="Abrir menú de María Paz">
+            <span aria-hidden="true">MP</span>
+          </button>
+          <input type="file" id="user-menu-photo-input" accept="image/*" class="sr-only" aria-label="Elegir nueva foto de perfil">
+          <div class="user-menu-panel" id="user-menu-panel" role="menu" aria-label="Menú de María Paz" hidden>
+            <div class="user-menu-header">
+              <span class="user-menu-photo u-flex u-items-center u-justify-center u-font-bold" aria-hidden="true">MP</span>
+              <div>
+                <p class="user-menu-name">María Paz</p>
+                <p class="user-menu-role">Administración</p>
+              </div>
+            </div>
+            <div class="user-menu-section">
+              <p class="user-menu-section-title">Datos personales</p>
+              <div class="user-menu-field"><span class="label">Email</span><span class="value">maria.paz@donatrack.org</span></div>
+              <div class="user-menu-field"><span class="label">Sede</span><span class="value">Depósito Medrano</span></div>
+            </div>
+            <ul class="user-menu-list" role="none">
+              <li role="none">
+                <button type="button" class="user-menu-item" id="user-menu-edit-photo" role="menuitem">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  Editar foto de perfil
+                </button>
+              </li>
+              <li role="none">
+                <button type="button" class="user-menu-item is-danger" id="user-menu-logout" role="menuitem" data-href="../Ingreso/index.html">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+                  Cerrar sesión
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div></div>
+    </header>
+
+    <main class="main" id="main-content">
+        <div class="main-header">
+          <div class="title-card">
+            <p class="eyebrow">Administración</p>
+            <h1>Notificaciones</h1>
+            <p>Avisos sobre donaciones, camiones y rutas.</p>
+          </div>
+        </div>
+        <div class="card" role="status">
+          <h2>No tenés notificaciones</h2>
+          <p>Cuando recibas un aviso, aparecerá acá.</p>
+        </div>
+      </main>
+  </div>
+</div>
+
+
+
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registrar donante · DonaTrack Administración</title>
+  <link rel="stylesheet" href="css/styles.css">
+<script src="js/app.js" defer></script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main-content">Saltar al contenido</a>
+  <div class="overlay-scrim"></div>
+
+  <div class="app-shell">
+    <nav class="sidebar" aria-label="Navegación principal">
+      <div class="sidebar-brand"><span class="dot" aria-hidden="true"></span> DonaTrack</div>
+      <div class="sidebar-nav">
+        <ul>
+          <li><a class="sidebar-link" href="dashboard.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="9" rx="1.5" />
+                <rect x="14" y="3" width="7" height="5" rx="1.5" />
+                <rect x="14" y="12" width="7" height="9" rx="1.5" />
+                <rect x="3" y="16" width="7" height="5" rx="1.5" />
+              </svg>
+              Panel general</a></li>
+        </ul>
+        <div class="sidebar-section">Depósito y donaciones</div>
+        <ul>
+          <li><a class="sidebar-link" href="donaciones.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 7H9l-2-2H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Z" />
+              </svg>
+              Gestión de donaciones</a></li>
+          <li><a class="sidebar-link" href="donantes-registrar.html" aria-current="page">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="9" cy="8" r="4" />
+                <path d="M2 21c0-4 3-7 7-7s7 3 7 7" />
+                <path d="M19 8v6M22 11h-6" />
+              </svg>
+              Registrar donante</a></li>
+          <li><a class="sidebar-link" href="donaciones-nueva.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v14H3zM3 7l3-4h12l3 4M12 11v6M9 14h6"/></svg>
+              Registrar donación</a></li>
+        </ul>
+        <div class="sidebar-section">Logística</div>
+        <ul>
+          <li><a class="sidebar-link" href="camiones.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 8h11v9H2z" />
+                <path d="M13 11h4l4 3v3h-8z" />
+                <circle cx="6.5" cy="19" r="1.8" />
+                <circle cx="16.5" cy="19" r="1.8" />
+              </svg>
+              Camiones</a></li>
+          <li><a class="sidebar-link" href="rutas.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="6" cy="6" r="2.3" />
+                <circle cx="18" cy="18" r="2.3" />
+                <path d="M8 6h6a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4h-6" stroke-dasharray="2.4 2.4" />
+              </svg>
+              Rutas y entregas</a></li>
+          <li><a class="sidebar-link" href="mapa.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 3 3 5.5v15L9 18l6 2.5 6-2.5v-15L15 5.5 9 3Z" />
+                <path d="M9 3v15M15 5.5v15" />
+              </svg>
+              Mapa en vivo</a></li>
+        </ul>
+        <div class="sidebar-section">Incentivos</div>
+        <ul>
+          <li><a class="sidebar-link" href="ranking.html">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m12 2 2.6 6.6L22 9l-5.4 4.6L18 21l-6-3.8L6 21l1.4-7.4L2 9l7.4-.4L12 2Z" />
+              </svg>
+              Ranking de donantes</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-foot">Sesión: Administración<br>Depósito Sede Medrano</div>
+    </nav>
+
+    <div class="shell-content">
+      <header class="topbar">
+        <div class="row">
+          <button class="btn btn-icon btn-secondary menu-toggle tap-target" aria-label="Abrir menú de navegación"
+            aria-expanded="false">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 6h18M3 12h18M3 18h18" />
+            </svg>
+          </button>
+          <div>
+            <p class="topbar-title">Registrar donante</p>
+          </div>
+        </div>
+        <div class="topbar-user">
+          <a href="notificaciones.html" class="btn btn-icon btn-secondary tap-target bell-wrap" aria-label="Ver notificaciones"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></a>
+          <div class="user-menu">
+            <button type="button" class="avatar-trigger" id="user-menu-trigger" aria-haspopup="true"
+              aria-expanded="false" aria-controls="user-menu-panel" aria-label="Abrir menú de María Paz">
+              <span aria-hidden="true">MP</span>
+            </button>
+            <input type="file" id="user-menu-photo-input" accept="image/*" class="sr-only"
+              aria-label="Elegir nueva foto de perfil">
+            <div class="user-menu-panel" id="user-menu-panel" role="menu" aria-label="Menú de María Paz" hidden>
+              <div class="user-menu-header">
+                <span class="user-menu-photo u-flex u-items-center u-justify-center u-font-bold"
+                  aria-hidden="true">MP</span>
+                <div>
+                  <p class="user-menu-name">María Paz</p>
+                  <p class="user-menu-role">Administración</p>
+                </div>
+              </div>
+              <div class="user-menu-section">
+                <p class="user-menu-section-title">Datos personales</p>
+                <div class="user-menu-field"><span class="label">Email</span><span
+                    class="value">maria.paz@donatrack.org</span></div>
+                <div class="user-menu-field"><span class="label">Sede</span><span class="value">Depósito Medrano</span>
+                </div>
+              </div>
+              <ul class="user-menu-list" role="none">
+                <li role="none">
+                  <button type="button" class="user-menu-item" id="user-menu-edit-photo" role="menuitem">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 20h9" />
+                      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                    </svg>
+                    Editar foto de perfil
+                  </button>
+                </li>
+                <li role="none">
+                  <button type="button" class="user-menu-item is-danger" id="user-menu-logout" role="menuitem"
+                    data-href="../Landing/index.html">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                      <path d="M16 17l5-5-5-5" />
+                      <path d="M21 12H9" />
+                    </svg>
+                    Cerrar sesión
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="main u-max-w-none" id="main-content">
+        <div class="u-max-w-xxl u-mx-auto">
+        <div class="main-header">
+          <div class="title-card">
+            <p class="eyebrow">Depósito y donaciones</p>
+            <h1>Registrar donante</h1>
+            <p>Cargá los datos de la persona (o representante) que acaba de traer una donación al depósito.</p>
+          </div>
+        </div>
+
+        <div class="toggle-stack u-mb-6" role="radiogroup" aria-label="Tipo de persona donante">
+          <input type="radio" name="tipo-persona" id="reg-tipo-fisica" checked>
+          <label class="toggle-option" for="reg-tipo-fisica">Persona física</label>
+          <input type="radio" name="tipo-persona" id="reg-tipo-juridica">
+          <label class="toggle-option" for="reg-tipo-juridica">Persona jurídica</label>
+        </div>
+
+        <form id="form-registrar-donante" class="card">
+
+          <!-- Persona física -->
+          <div id="campos-fisica">
+            <h2>Datos de la persona física</h2>
+            <div class="grid-2">
+              <div class="field"><label for="d-nombre">Nombre</label><input type="text" id="d-nombre" placeholder="Ana"
+                  required></div>
+              <div class="field"><label for="d-apellido">Apellido</label><input type="text" id="d-apellido"
+                  placeholder="Pérez" required></div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label for="d-doc">N° de documento</label><input type="text" id="d-doc"
+                  placeholder="12345678" required></div>
+              <div class="field"><label for="d-tipodoc">Tipo de documento</label>
+                <select id="d-tipodoc">
+                  <option>DNI</option>
+                  <option>Pasaporte</option>
+                  <option>LC/LE</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label for="d-nacimiento">Fecha de nacimiento</label><input type="date"
+                  id="d-nacimiento" required></div>
+              <div class="field"><label for="d-genero">Género</label>
+                <select id="d-genero">
+                  <option>Femenino</option>
+                  <option>Masculino</option>
+                  <option>No binario</option>
+                  <option>Prefiere no decir</option>
+                </select>
+              </div>
+            </div>
+            <div class="field"><label for="d-direccion">Dirección</label><input type="text" id="d-direccion"
+                placeholder="Av. Siempre Viva 742" required></div>
+
+            <p class="eyebrow u-mt-5">Datos de contacto</p>
+            <div class="grid-2">
+              <div class="field"><label for="d-email">Email</label><input type="email" id="d-email"
+                  placeholder="ana@correo.com" required></div>
+              <div class="field"><label for="d-telefono">Teléfono / WhatsApp <span
+                    class="text-mist u-font-normal">(opcional)</span></label><input type="tel" id="d-telefono"
+                  placeholder="+54 11 1234-5678"></div>
+            </div>
+            <div class="field">
+              <label for="d-contacto-preferido">Medio de contacto preferido</label>
+              <select id="d-contacto-preferido">
+                <option>Email</option>
+                <option>WhatsApp</option>
+                <option>SMS</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Persona jurídica -->
+          <div id="campos-juridica" hidden>
+            <h2>Datos de la persona jurídica</h2>
+            <div class="field"><label for="j-razon">Razón social</label><input type="text" id="j-razon"
+                placeholder="Arcos Plateados S.A." required></div>
+            <div class="grid-2">
+              <div class="field"><label for="j-tipo">Tipo</label>
+                <select id="j-tipo">
+                  <option>Empresa</option>
+                  <option>Gubernamental</option>
+                  <option>ONG</option>
+                  <option>Institución</option>
+                </select>
+              </div>
+              <div class="field"><label for="j-rubro">Rubro</label><input type="text" id="j-rubro"
+                  placeholder="Industria alimenticia" required></div>
+            </div>
+            <div class="field"><label for="j-email">Email de contacto</label><input type="email" id="j-email"
+                placeholder="contacto@empresa.com" required></div>
+
+            <p class="eyebrow u-mt-5">Persona representante</p>
+            <div class="grid-2">
+              <div class="field"><label for="j-rep-nombre">Nombre</label><input type="text" id="j-rep-nombre"
+                  placeholder="Nombre" required></div>
+              <div class="field"><label for="j-rep-apellido">Apellido</label><input type="text" id="j-rep-apellido"
+                  placeholder="Apellido" required></div>
+            </div>
+            <div class="field"><label for="j-rep-doc">N° de documento</label><input type="text" id="j-rep-doc"
+                placeholder="Nro DNI" required></div>
+          </div>
+
+          <div class="modal-footer u-justify-between">
+            <a href="importar-csv.html" class="btn btn-ghost">¿Preferís importar por CSV? →</a>
+            <button type="submit" class="btn btn-primary">Guardar donante</button>
+          </div>
+        </form>
+        <p class="hint u-mt-4">Al guardar, se le envía un correo de bienvenida a la persona donante para que acceda por
+          primera vez a la plataforma.</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  
+</body>
+
+</html>
