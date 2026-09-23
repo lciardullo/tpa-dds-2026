@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: frontend-service
+  thymeleaf:
+    cache: false
+
+server:
+  port: 8084
+
+services:
+  donantes:
+    base-url: ${DONANTES_SERVICE_URL:http://localhost:8083}
+  incentivos:
+    base-url: ${INCENTIVOS_SERVICE_URL:http://localhost:8081}
+  logistica:
+    base-url: ${LOGISTICA_SERVICE_URL:http://localhost:8082}
+  notificaciones:
+    base-url: ${NOTIFICACIONES_SERVICE_URL:http://localhost:8080}

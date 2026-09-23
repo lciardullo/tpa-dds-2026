@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Donantes · DonaTrack</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<main class="page-shell">
+    <a th:href="@{/}">← Inicio</a>
+    <h1>Donantes</h1>
+
+    <section class="card">
+        <h2>Personas físicas</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>Nombre</th><th>DNI</th><th>Email</th><th>Ubicación</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="donante : ${personas}">
+                    <td th:text="${donante.nombre() + ' ' + donante.apellido()}">Nombre</td>
+                    <td th:text="${donante.dni()}">DNI</td>
+                    <td th:text="${donante.email() != null ? donante.email().valor() : '-'}">Email</td>
+                    <td th:text="${donante.direccion() != null ? donante.direccion().ciudad() : '-'}">Ciudad</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(personas)}"><td colspan="4">No hay personas donantes registradas.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Personas jurídicas</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>Razón social</th><th>Tipo</th><th>Rubro</th><th>Email</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="donante : ${personasJuridicas}">
+                    <td th:text="${donante.razonSocial()}">Razón social</td>
+                    <td th:text="${donante.tipo()}">Tipo</td>
+                    <td th:text="${donante.rubro() != null ? donante.rubro().nombreRubro() : '-'}">Rubro</td>
+                    <td th:text="${donante.email() != null ? donante.email().valor() : '-'}">Email</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(personasJuridicas)}"><td colspan="4">No hay personas jurídicas registradas.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>
