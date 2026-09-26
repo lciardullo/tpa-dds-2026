@@ -10,11 +10,13 @@ import org.springframework.stereotype.Service;
 public class LoginService {
     private final UsuariosRepository usuariosRepository;
     private final JwtUtil jwtUtil;
+    private final RefreshTokenService refreshTokenService;
     private final BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
-    public LoginService(UsuariosRepository usuariosRepository, JwtUtil jwtUtil) {
+    public LoginService(UsuariosRepository usuariosRepository, JwtUtil jwtUtil, RefreshTokenService refreshTokenService) {
         this.usuariosRepository = usuariosRepository;
         this.jwtUtil = jwtUtil;
+        this.refreshTokenService = refreshTokenService;
     }
 
     public Usuario autenticarUsuario(String username, String password) {
@@ -26,7 +28,7 @@ public class LoginService {
     }
 
     public String generarAccessToken(Usuario usuario) { return jwtUtil.generarAccessToken(usuario); }
-    public String generarRefreshToken(String username) { return jwtUtil.generarRefreshToken(username); }
+    public String generarRefreshToken(String username) { return refreshTokenService.generarPara(username); }
     public String generarAccessTokenPorUsername(String username) { return jwtUtil.generarAccessToken(buscarUsuario(username)); }
 
     public UserRolesPermissionsResponse obtenerRolesYPermisosUsuario(String username) {

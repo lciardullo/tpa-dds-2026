@@ -8,7 +8,7 @@
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:8080",
+      "value": "http://localhost:8084",
       "type": "string"
     },
     {
@@ -147,6 +147,52 @@
             ],
             "url": "{{baseUrl}}/api/auth/user/roles-permisos",
             "description": "Requiere ejecutar Login o Renovar access token antes."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Usuarios",
+      "item": [
+        {
+          "name": "Crear usuario (requiere ADMIN)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Usuario creado\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Ada Lovelace\",\n  \"username\": \"ada\",\n  \"password\": \"UnaClaveSegura123\",\n  \"roles\": [\"DONANTE\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/api/auth/users",
+            "description": "El access token debe pertenecer a un usuario con rol ADMIN. Los roles enviados deben existir en la tabla roles."
           },
           "response": []
         }
