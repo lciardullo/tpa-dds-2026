@@ -15,6 +15,7 @@
         <module>notificaciones-service</module>
         <module>logistica-service</module>
         <module>auth-service</module>
+        <module>security-commons</module>
     </modules>
 
     <properties>
