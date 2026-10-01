@@ -24,10 +24,13 @@ public class DonacionesClient {
 
     private final RestClient restClient;
 
-    public DonacionesClient(@Value("${services.donaciones.base-url}") String baseUrl) {
-        this.restClient = RestClient.builder()
-                .baseUrl(baseUrl)
-                .build();
+    public DonacionesClient(@Value("${services.donaciones.base-url}") String baseUrl,
+                            @Value("${services.donaciones.api-token:}") String apiToken) {
+        RestClient.Builder builder = RestClient.builder().baseUrl(baseUrl);
+        if (apiToken != null && !apiToken.isBlank()) {
+            builder.defaultHeader("X-API-Token", apiToken);
+        }
+        this.restClient = builder.build();
     }
 
     public EntidadBeneficiaria obtenerEntidadBeneficiaria(Long entidadId) {

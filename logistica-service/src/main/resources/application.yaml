@@ -22,6 +22,7 @@ services:
     base-url: ${NOTIFICACIONES_SERVICE_URL:http://localhost:8080}
   donaciones:
     base-url: ${DONACIONES_SERVICE_URL:http://localhost:8083}
+    api-token: ${API_TOKEN:}
   planificador-rutas:
     base-url: ${PLANIFICADOR_RUTAS_URL:https://api-ddsi-route-generator.dds.apps.disilab.ar}
     plan-endpoint: ${PLANIFICADOR_RUTAS_PLAN_ENDPOINT:/api/v1/plan-route}
