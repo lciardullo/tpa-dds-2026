@@ -159,6 +159,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql-notificaciones:3306/donatrack_notificaciones?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${NOTIFICACIONES_DB_PASSWORD:-donatrack}
+      JWT_SECRET: ${JWT_SECRET}
+      API_TOKEN: ${API_TOKEN}
     networks:
       - donnatrack
 
@@ -187,6 +189,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql-incentivos:3306/donatrack_incentivos?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: ${INCENTIVOS_DB_PASSWORD:-donatrack}
+      JWT_SECRET: ${JWT_SECRET}
+      API_TOKEN: ${API_TOKEN}
     networks:
       - donnatrack
 
@@ -214,7 +218,8 @@ services:
       LOGISTICA_MONGO_DATABASE: donatrack_logistica
       ROUTE_GENERATOR_API_KEY: ${ROUTE_GENERATOR_API_KEY}
       ROUTE_GENERATOR_CLIENT_SECRET: ${ROUTE_GENERATOR_CLIENT_SECRET}
-      API_TOKEN: ${API_TOKEN:?API_TOKEN debe estar definido}
+      JWT_SECRET: ${JWT_SECRET}
+      API_TOKEN: ${API_TOKEN}
     networks:
       - donnatrack
 
@@ -246,8 +251,8 @@ services:
       DONACIONES_DB_URL: jdbc:mysql://mysql-donaciones:3306/donatrack_donaciones?createDatabaseIfNotExist=true&serverTimezone=UTC
       DONACIONES_DB_USERNAME: root
       DONACIONES_DB_PASSWORD: ${DONACIONES_DB_PASSWORD:-donatrack}
-      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET debe estar definido con al menos 32 caracteres}
-      API_TOKEN: ${API_TOKEN:?API_TOKEN debe estar definido}
+      JWT_SECRET: ${JWT_SECRET}
+      API_TOKEN: ${API_TOKEN}
     networks:
       - donnatrack
 

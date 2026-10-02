@@ -2,6 +2,7 @@ package ar.edu.utn.frba.controller;
 
 import ar.edu.utn.frba.dto.response.InsigniaResponse;
 import ar.edu.utn.frba.service.insignia.Interface.InsigniaService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,6 +21,7 @@ public class InsigniaController {
     }
 
     @GetMapping("/{donanteId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
     public List<InsigniaResponse>
     getByDonanteId(
             @PathVariable UUID donanteId
