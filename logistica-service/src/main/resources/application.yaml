@@ -40,3 +40,9 @@ donnatrack:
     routing-keys:
       donacion-asignada: donacion.asignada
       notificacion-logistica: notificacion.logistica
+
+jwt:
+  secret: ${JWT_SECRET}
+
+security:
+  api-token: ${API_TOKEN:}

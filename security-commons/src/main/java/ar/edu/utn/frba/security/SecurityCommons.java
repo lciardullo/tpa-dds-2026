@@ -23,6 +23,9 @@ public final class SecurityCommons {
         .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .exceptionHandling(e -> e.authenticationEntryPoint(
             new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+        .authorizeHttpRequests(auth -> auth
+            .requestMatchers(RUTA_HEALTH).permitAll()
+            .requestMatchers(RUTAS_DOCUMENTACION).permitAll())
         .addFilterBefore(apiTokenFilter, UsernamePasswordAuthenticationFilter.class)
         .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
   }
