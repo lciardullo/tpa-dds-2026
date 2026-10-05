@@ -28,6 +28,7 @@ public class EntregaController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
     public List<EntregaResponse> getAll() {
         return entregaService.findAll();
     }
