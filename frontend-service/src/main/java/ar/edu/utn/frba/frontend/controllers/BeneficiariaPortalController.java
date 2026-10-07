@@ -1,0 +1,123 @@
+package ar.edu.utn.frba.frontend.controllers;
+
+import ar.edu.utn.frba.frontend.dto.PortalVistas.EnCamino;
+import ar.edu.utn.frba.frontend.dto.PortalVistas.NecesidadVista;
+import ar.edu.utn.frba.frontend.services.BeneficiariaPortalService;
+import ar.edu.utn.frba.frontend.services.LandingApiService;
+import ar.edu.utn.frba.frontend.services.internal.ErroresApi;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
+
+// Pantallas de la entidad beneficiaria. Quién es la entidad lo simula UsuarioSimuladoService hasta que haya login.
+@Controller
+@RequestMapping("/beneficiaria")
+public class BeneficiariaPortalController {
+
+    private final BeneficiariaPortalService portal;
+    private final LandingApiService json;
+
+    public BeneficiariaPortalController(BeneficiariaPortalService portal, LandingApiService json) {
+        this.portal = portal;
+        this.json = json;
+    }
+
+    @GetMapping
+    public String dashboard(Model model) {
+        List<NecesidadVista> necesidades = portal.necesidades();
+        model.addAttribute("resumen", portal.resumen());
+        model.addAttribute("necesidades", necesidades.stream().limit(3).toList());
+        model.addAttribute("actividad", portal.actividadReciente());
+        return "beneficiaria/dashboard";
+    }
+
+    @GetMapping("/necesidades")
+    public String necesidades(Model model) {
+        model.addAttribute("necesidades", portal.necesidades());
+        model.addAttribute("categorias", portal.categorias());
+        return "beneficiaria/necesidades";
+    }
+
+    @PostMapping("/necesidades")
+    public String registrarNecesidad(@RequestParam String tipo,
+                                     @RequestParam(required = false) Long subCategoriaId,
+                                     @RequestParam(required = false) String descripcion,
+                                     @RequestParam(required = false) Double cantidad,
+                                     @RequestParam(required = false) String frecuencia,
+                                     RedirectAttributes flash) {
+        try {
+            portal.registrarNecesidad(tipo, subCategoriaId, descripcion, cantidad, frecuencia);
+            flash.addFlashAttribute("mensaje", "Necesidad registrada correctamente.");
+        } catch (RuntimeException e) {
+            flash.addFlashAttribute("error", ErroresApi.mensaje(e, "el servicio de donantes"));
+        }
+        return "redirect:/beneficiaria/necesidades";
+    }
+
+    @GetMapping("/donaciones")
+    public String donaciones(Model model) {
+        model.addAttribute("filas", portal.donacionesAsignadas());
+        return "beneficiaria/donaciones";
+    }
+
+    @GetMapping("/confirmar")
+    public String confirmar(Model model) {
+        model.addAttribute("pendientes", portal.enCamino());
+        return "beneficiaria/confirmar";
+    }
+
+    @PostMapping("/confirmar/{rutaId}/{entregaId}")
+    public String confirmarRecepcion(@PathVariable Long rutaId, @PathVariable Long entregaId, RedirectAttributes flash) {
+        try {
+            portal.confirmarRecepcion(rutaId, entregaId);
+            flash.addFlashAttribute("mensaje", "Recepción confirmada. Gracias por registrar la entrega.");
+        } catch (RuntimeException e) {
+            flash.addFlashAttribute("error", ErroresApi.mensaje(e, "el servicio de logística"));
+        }
+        return "redirect:/beneficiaria/confirmar";
+    }
+
+    @PostMapping("/confirmar/{rutaId}/{entregaId}/no-recibida")
+    public String reportarNoRecibida(@PathVariable Long rutaId, @PathVariable Long entregaId,
+                                     @RequestParam(required = false) String motivo, RedirectAttributes flash) {
+        try {
+            portal.reportarNoRecibida(rutaId, entregaId, motivo);
+            flash.addFlashAttribute("mensaje", "Reportaste que no recibiste la donación. El caso quedó en revisión por administración.");
+        } catch (RuntimeException e) {
+            flash.addFlashAttribute("error", ErroresApi.mensaje(e, "el servicio de logística"));
+        }
+        return "redirect:/beneficiaria/confirmar";
+    }
+
+    @GetMapping("/mapa")
+    public String mapa(Model model) {
+        List<EnCamino> activas = portal.enCamino();
+        model.addAttribute("activas", activas);
+        model.addAttribute("pinesJson", json.aJsonSeguro(portal.pines(activas)));
+        return "beneficiaria/mapa";
+    }
+
+    @GetMapping("/notificaciones")
+    public String notificaciones(Model model) {
+        model.addAttribute("notificaciones", portal.notificaciones());
+        return "beneficiaria/notificaciones";
+    }
+
+    @PostMapping("/notificaciones/leer-todas")
+    public String leerTodas(RedirectAttributes flash) {
+        try {
+            portal.marcarNotificacionesLeidas();
+            flash.addFlashAttribute("mensaje", "Todas las notificaciones se marcaron como leídas.");
+        } catch (RuntimeException e) {
+            flash.addFlashAttribute("error", ErroresApi.mensaje(e, "el servicio de notificaciones"));
+        }
+        return "redirect:/beneficiaria/notificaciones";
+    }
+}

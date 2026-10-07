@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Gestión de donaciones · DonaTrack Administración')}"/>
+</head>
+<body>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<div class="overlay-scrim"></div>
+
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('donaciones')}"></nav>
+
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Gestión de donaciones')}"></header>
+
+    <main id="main-content" class="main" data-filter-scope>
+      <div class="main-header">
+        <div class="title-card">
+          <p class="eyebrow">Depósito y donaciones</p>
+          <h1>Gestión de donaciones</h1>
+          <p>Seguimiento de cada donación desde que entra al depósito hasta que se entrega.</p>
+        </div>
+        <div class="u-flex u-gap-3 u-flex-wrap">
+          <a th:href="@{/admin/donantes/registrar}" class="btn btn-secondary">Registrar donante</a>
+          <a th:href="@{/admin/donaciones/nueva}" class="btn btn-primary">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Nueva donación
+          </a>
+        </div>
+      </div>
+
+      <div th:replace="~{fragments/app-shell :: avisos}"></div>
+
+      <div class="card u-mb-5 u-p-4">
+        <div class="u-flex u-gap-3 u-flex-wrap u-items-center">
+          <div class="input-with-icon u-flex-1 u-min-w-md">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" placeholder="Buscar por donante…" aria-label="Buscar por donante" data-filter="search">
+          </div>
+          <select class="u-max-w-xs" aria-label="Filtrar por estado" data-filter="estado">
+            <option>Todos los estados</option>
+            <option>En depósito</option>
+            <option>Asignación realizada</option>
+            <option>Vencida</option>
+          </select>
+          <button class="btn btn-secondary">Buscar</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Donante</th>
+              <th>Categoría</th>
+              <th>Subcategoría</th>
+              <th>Cantidad</th>
+              <th>Vencimiento</th>
+              <th>Entidad beneficiaria</th>
+              <th>Estado</th>
+              <th class="sr-only">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="f : ${filas}" data-filter-item th:attr="data-search-text=${f.searchText()},data-estado=${f.estado()}">
+              <td th:text="${f.donante()}">Ana Pérez</td>
+              <td th:text="${f.categoria()}">Vestimenta</td>
+              <td th:text="${f.subcategoria()}">Camperas de abrigo</td>
+              <td th:text="${f.cantidad()}">30 u.</td>
+              <td th:text="${f.vencimiento()}">No aplica</td>
+              <td th:text="${f.entidad()}">Hogar de Niños Esperanza</td>
+              <td><span class="chip" th:classappend="${f.chip()}" th:text="${f.estado()}">En depósito</span></td>
+              <td class="row-actions">
+                <button th:if="${f.asignable()}" class="btn btn-primary btn-sm" data-open-modal="modal-asignar"
+                        th:attr="data-donante=${f.donante()},data-bien=${f.bien()}">Asignar</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="empty-state u-text-center" th:if="${#lists.isEmpty(filas)}">Todavía no hay donaciones registradas.</p>
+      <p class="empty-state u-text-center" data-filter-empty hidden>No encontramos donaciones que coincidan con la búsqueda.</p>
+    </main>
+  </div>
+</div>
+
+<!-- Modal: seleccionar entidad beneficiaria final -->
+<div class="modal-overlay" id="modal-asignar">
+  <div class="modal u-max-w-lg" role="dialog" aria-modal="true" aria-labelledby="modal-asignar-title">
+    <div class="modal-header">
+      <div>
+        <h2 class="u-mb-2px" id="modal-asignar-title">Asignar entidad beneficiaria</h2>
+        <p class="text-mist u-m-0" id="asignar-contexto"></p>
+      </div>
+      <button class="modal-close tap-target" data-close-modal aria-label="Cerrar">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!--
+      TODO: la asignación está simulada. Para pedir el ranking real
+      (POST /api/v1/asignaciones/donaciones-segmentadas/{id}/ranking) y asignar
+      (POST /api/v1/entidades-beneficiarias/{entidadId}/donaciones-segmentadas/{id}) hace falta el id de la
+      donación segmentada, que GET /api/v1/donaciones no devuelve. Las entidades de abajo son de ejemplo.
+    -->
+    <div class="card u-mb-4" role="note">
+      <p class="hint u-m-0"><strong>Vista de ejemplo.</strong> Todavía no está conectada al servicio de asignación: las entidades que se muestran son ficticias y confirmar solo cambia la fila en pantalla (al recargar vuelve al estado real).</p>
+    </div>
+
+    <p class="hint">Resultado de los algoritmos de selección. Elegí la entidad que debe recibir esta donación.</p>
+
+    <h4 class="u-mb-2">Algoritmo de Compatibilidad Semántica</h4>
+    <div class="stack u-gap-0 u-mb-5">
+      <div class="candidate-row is-match">
+        <span class="candidate-rank">#1</span>
+        <span class="candidate-name">Comedor Escobar Sonrisas</span>
+        <span class="match-badge">Coincide en ambos algoritmos</span>
+      </div>
+      <div class="candidate-row"><span class="candidate-rank">#2</span><span class="candidate-name">Merendero San Cayetano</span></div>
+      <div class="candidate-row"><span class="candidate-rank">#3</span><span class="candidate-name">Centro Comunitario Los Álamos</span></div>
+    </div>
+
+    <h4 class="u-mb-2">Algoritmo de Prioridad a sub-atendidos</h4>
+    <div class="stack u-gap-0 u-mb-5">
+      <div class="candidate-row is-match">
+        <span class="candidate-rank">#1</span>
+        <span class="candidate-name">Comedor Escobar Sonrisas</span>
+        <span class="match-badge">Coincide en ambos algoritmos</span>
+      </div>
+      <div class="candidate-row"><span class="candidate-rank">#2</span><span class="candidate-name">Escuela Rural N°10</span></div>
+      <div class="candidate-row"><span class="candidate-rank">#3</span><span class="candidate-name">Jardín Maternal Pasos Chiquitos</span></div>
+    </div>
+
+    <p class="hint">Hacé clic en una entidad de cualquiera de las dos listas para seleccionarla.</p>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" data-close-modal>Cancelar</button>
+      <button type="button" class="btn btn-primary" id="btn-confirmar-asignacion" disabled>Confirmar asignación</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

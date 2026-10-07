@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Panel general · DonaTrack Administración')}"/>
+</head>
+<body>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<div class="overlay-scrim"></div>
+
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('dashboard')}"></nav>
+
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Panel general')}"></header>
+
+    <main id="main-content" class="main">
+      <div class="main-header">
+        <div class="title-card">
+          <p class="eyebrow">Administración</p>
+          <h1>Hola, <span th:text="${#strings.arraySplit(usuario.nombre, ' ')[0]}">María</span> 👋</h1>
+          <p>Así viene el depósito y la logística de hoy, <span th:text="${#temporals.format(#temporals.createToday(), 'd')}">9</span> de <span th:text="${#temporals.monthName(#temporals.createToday())}">agosto</span>.</p>
+        </div>
+        <div class="u-flex u-gap-3 u-flex-wrap">
+          <a th:href="@{/admin/donaciones}" class="btn btn-secondary">Ver donaciones</a>
+          <a th:href="@{/admin/rutas#panel-manana}" class="btn btn-primary">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Generar rutas del día
+          </a>
+        </div>
+      </div>
+
+      <div th:replace="~{fragments/app-shell :: avisos}"></div>
+
+      <!-- KPIs (logistica-service y donantes-service; "-" si algún servicio no responde) -->
+      <div class="kpi-grid" id="kpi-content">
+        <div class="kpi-card">
+          <div class="kpi-label">Donaciones registradas</div>
+          <div class="kpi-value" th:text="${kpis.donaciones()}">128</div>
+          <div class="kpi-sub"><a th:href="@{/admin/donaciones}">Ver gestión de donaciones →</a></div>
+        </div>
+        <div class="kpi-card cargo">
+          <div class="kpi-label">Rutas activas hoy</div>
+          <div class="kpi-value" th:text="${kpis.rutasActivas()}">4</div>
+          <div class="kpi-sub" th:text="${kpis.rutasDetalle()}">3 en traslado · 1 lista para salir</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Camiones disponibles</div>
+          <div class="kpi-value" th:text="${kpis.camiones()}">6 / 9</div>
+          <div class="kpi-sub" th:text="${kpis.camionesDetalle()}">2 en ruta · 1 inactivo</div>
+        </div>
+        <div class="kpi-card alert">
+          <div class="kpi-label">Entregas fallidas (7 días)</div>
+          <div class="kpi-value" th:text="${kpis.fallidas()}">3</div>
+          <div class="kpi-sub"><a th:href="@{/admin/rutas}">Revisar rutas →</a></div>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-6">
+        <!-- Rutas de hoy -->
+        <div class="card">
+          <div class="card-header">
+            <h2>Rutas de hoy</h2>
+            <a th:href="@{/admin/rutas}" class="btn btn-ghost btn-sm">Ver todas</a>
+          </div>
+          <div class="table-wrap u-border-0">
+            <table>
+              <thead>
+                <tr><th>Camión</th><th>Chofer</th><th>Paradas</th><th>Estado</th></tr>
+              </thead>
+              <tbody>
+                <tr th:each="r : ${rutas}">
+                  <td class="mono" th:text="${r.patente()}">AB 123 CD</td>
+                  <td th:text="${r.chofer()}">Rubén Ibáñez</td>
+                  <td th:text="${r.paradas()}">5</td>
+                  <td><span class="chip" th:classappend="${r.chip()}" th:text="${r.estado()}">En traslado</span></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(rutas)}">
+                  <td colspan="4" class="text-mist">No hay rutas para hoy.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Mapa en vivo + actividad -->
+        <div class="stack">
+          <div class="card">
+            <div class="card-header">
+              <h2>Mapa en vivo</h2>
+              <a th:href="@{/admin/mapa}" class="btn btn-ghost btn-sm">Abrir mapa</a>
+            </div>
+            <a class="u-rounded-img" th:href="@{/admin/mapa}">
+              <svg class="u-block u-w-full u-bg-minimap" viewBox="0 0 400 180" role="img" aria-label="Vista previa del mapa de camiones en tránsito">
+                <path d="M0 130 C 80 90, 140 150, 220 110 S 340 60, 400 90" stroke="#C5D6F0" stroke-width="10" fill="none"/>
+                <path d="M0 60 C 100 40, 180 90, 260 50 S 380 20, 400 40" stroke="#C5D6F0" stroke-width="8" fill="none"/>
+                <circle cx="90" cy="112" r="7" fill="#5B4FE0"/>
+                <circle cx="230" cy="102" r="7" fill="#5B4FE0"/>
+                <circle cx="300" cy="45" r="7" fill="#5B4FE0"/>
+                <circle cx="180" cy="70" r="6" fill="#2F6FE4"/>
+                <circle cx="340" cy="80" r="6" fill="#2F6FE4"/>
+              </svg>
+            </a>
+            <p class="hint u-mt-3"><span th:text="${rutasEnTraslado}">3</span> ruta(s) en traslado</p>
+          </div>
+
+          <div class="card">
+            <h2>Actividad reciente</h2>
+            <ul class="stack u-gap-3">
+              <li class="u-flex u-gap-3" th:each="a : ${actividad}">
+                <span class="chip u-flex-shrink-0" th:classappend="${a.chip()}" th:text="${a.etiqueta()}">Entregada</span>
+                <span class="text-mist" th:text="${a.texto()}">Comedor Escobar Sonrisas confirmó la recepción.</span>
+              </li>
+              <li th:if="${#lists.isEmpty(actividad)}" class="text-mist">Todavía no hay novedades en las entregas.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="u-m-0">Donante del mes</h2>
+              <a th:href="@{/admin/ranking}" class="btn btn-ghost btn-sm">Ver ranking</a>
+            </div>
+            <div class="row" th:if="${donanteDelMes != null}">
+              <span class="category-badge">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.6 6.6L22 9l-5.4 4.6L18 21l-6-3.8L6 21l1.4-7.4L2 9l7.4-.4L12 2Z"/></svg>
+                #<span th:text="${donanteDelMes.posicion()}">1</span>
+              </span>
+              <div>
+                <p class="u-m-0 u-font-bold" th:text="${donanteDelMes.nombre()}">Arcos Plateados S.A.</p>
+                <p class="hint u-m-0"><span th:text="${donanteDelMes.misionesCumplidasEnPeriodo()}">8</span> misiones cumplidas este mes</p>
+              </div>
+            </div>
+            <p class="hint u-m-0" th:if="${donanteDelMes == null}">El ranking de este mes todavía no se generó.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

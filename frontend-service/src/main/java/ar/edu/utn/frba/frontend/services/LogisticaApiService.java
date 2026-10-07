@@ -1,0 +1,73 @@
+package ar.edu.utn.frba.frontend.services;
+
+import ar.edu.utn.frba.frontend.dto.ActualizarEntregaDTO;
+import ar.edu.utn.frba.frontend.dto.CamionCreateDTO;
+import ar.edu.utn.frba.frontend.dto.CamionDTO;
+import ar.edu.utn.frba.frontend.dto.CamionUpdateDTO;
+import ar.edu.utn.frba.frontend.dto.EntregaDTO;
+import ar.edu.utn.frba.frontend.dto.RutaDTO;
+import ar.edu.utn.frba.frontend.dto.SolicitudPlanificacionDTO;
+import ar.edu.utn.frba.frontend.dto.UbicacionCamionDTO;
+import ar.edu.utn.frba.frontend.services.internal.WebApiCallerService;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class LogisticaApiService {
+
+    private final WebApiCallerService apiCaller;
+    private final String logisticaServiceUrl;
+
+    public LogisticaApiService(
+            WebApiCallerService apiCaller,
+            @Value("${services.logistica.base-url}") String logisticaServiceUrl) {
+        this.apiCaller = apiCaller;
+        this.logisticaServiceUrl = logisticaServiceUrl;
+    }
+
+    public List<EntregaDTO> obtenerEntregas() {
+        return orVacia(apiCaller.getList(logisticaServiceUrl + "/api/v1/entregas", EntregaDTO.class));
+    }
+
+    public List<CamionDTO> obtenerCamiones() {
+        return orVacia(apiCaller.getList(logisticaServiceUrl + "/api/v1/camiones", CamionDTO.class));
+    }
+
+    public void crearCamion(CamionCreateDTO request) {
+        apiCaller.post(logisticaServiceUrl + "/api/v1/camiones", request, Void.class);
+    }
+
+    public void actualizarCamion(CamionUpdateDTO request) {
+        apiCaller.put(logisticaServiceUrl + "/api/v1/camiones", request, Void.class);
+    }
+
+    public void eliminarCamion(Long id) {
+        apiCaller.delete(logisticaServiceUrl + "/api/v1/camiones/" + id);
+    }
+
+    public List<RutaDTO> obtenerRutas() {
+        return orVacia(apiCaller.getList(logisticaServiceUrl + "/api/v1/rutas", RutaDTO.class));
+    }
+
+    public List<UbicacionCamionDTO> obtenerUltimasUbicaciones() {
+        return orVacia(apiCaller.getList(
+                logisticaServiceUrl + "/api/v1/logistica/monitoreo/ubicaciones/ultimas", UbicacionCamionDTO.class));
+    }
+
+    // Pide al planificador externo que arme las rutas; responde 202 y las rutas llegan después por callback.
+    public SolicitudPlanificacionDTO solicitarPlanificacion() {
+        return apiCaller.postSinBody(
+                logisticaServiceUrl + "/api/v1/logistica/planificador/solicitudes", SolicitudPlanificacionDTO.class);
+    }
+
+    // accion: CONFIRMAR | FALLAR | NO_RECIBIDA | VOLVER_A_PENDIENTE (el back exige motivo para NO_RECIBIDA).
+    public void actualizarEntrega(Long rutaId, Long entregaId, ActualizarEntregaDTO request) {
+        apiCaller.patch(logisticaServiceUrl + "/api/v1/rutas/" + rutaId + "/entregas/" + entregaId, request, RutaDTO.class);
+    }
+
+    private <T> List<T> orVacia(List<T> lista) {
+        return lista != null ? lista : List.of();
+    }
+}

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Fragmentos de layout</title>
+</head>
+<body>
+
+<!--
+  Uso en cada página:
+    <head>
+      <th:block th:replace="~{fragments/layout :: base('Título de la página')}"/>
+    </head>
+    <body>
+      <a th:replace="~{fragments/layout :: skip-link}"></a>
+-->
+
+<!-- Metas, título, CSS y JS comunes a todas las páginas -->
+<th:block th:fragment="base(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo}">DonaTrack</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</th:block>
+
+<a th:fragment="skip-link" class="skip-link" href="#main-content">Saltar al contenido</a>
+
+<!-- Solo para páginas con mapa. El JS de Leaflet tiene que ir antes del JS de la página. -->
+<th:block th:fragment="leaflet-css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+</th:block>
+<th:block th:fragment="leaflet-js">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+</th:block>
+
+</body>
+</html>
