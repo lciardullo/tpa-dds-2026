@@ -6,6 +6,7 @@ import ar.edu.utn.frba.dtos.donante.DonantePersonaJuridicaResponse;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaJuridicaUpdateRequest;
 import ar.edu.utn.frba.service.donanteService.Interface.DonantePersonaJuridicaService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,27 +23,32 @@ public class DonantePersonaJuridicaController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public List<DonantePersonaJuridicaResponse> getAll() {
         return donantePersonaJuridicaService.findAll();
     }
 
     @GetMapping({"/{id}"})
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
     public DonantePersonaJuridicaResponse getById(@PathVariable UUID id) {
         return donantePersonaJuridicaService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('SERVICE') or hasAuthority('CREAR_DONANTES')")
     public DonantePersonaJuridicaResponse create(@RequestBody DonantePersonaJuridicaCreateRequest donante) {
         return donantePersonaJuridicaService.crearDonante(donante);
     }
 
     @PutMapping
+    @PreAuthorize("hasAuthority('EDITAR_DONANTES')")
     public DonantePersonaJuridicaResponse update(@RequestBody DonantePersonaJuridicaUpdateRequest request) {
         return donantePersonaJuridicaService.update(request);
     }
 
     @PatchMapping("/{id}/mediopreferidos")
+    @PreAuthorize("hasAuthority('EDITAR_DONANTES')")
     public DonantePersonaJuridicaResponse actualizarMedioPreferido(@PathVariable UUID id,
                                                                    @RequestBody MedioContactoRequest request) {
         return donantePersonaJuridicaService.actualizarMedioPreferido(id, request);
@@ -50,6 +56,7 @@ public class DonantePersonaJuridicaController {
 
     @DeleteMapping({"/{id}"})
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('ELIMINAR_DONANTES')")
     public void delete(@PathVariable UUID id) {
         donantePersonaJuridicaService.deleteById(id);
     }

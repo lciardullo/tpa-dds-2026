@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dtos.Necesidad.NecesidadExtraordinariaResponse;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadExtraordinariaUpdateRequest;
 import ar.edu.utn.frba.service.entidadService.Interface.NecesidadExtraordinariaService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,28 +21,33 @@ public class NecesidadExtraordinariaController {
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'DONANTE', 'ENTIDAD_BENEFICIARIA')")
     public List<NecesidadExtraordinariaResponse> getAll() {
         return necesidadExtraordinariaService.findAll();
     }
 
     @GetMapping({"/{id}"})
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'DONANTE', 'ENTIDAD_BENEFICIARIA')")
     public NecesidadExtraordinariaResponse getById(@PathVariable Long id) {
         return necesidadExtraordinariaService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('CREAR_NECESIDADES')")
     public void create(@RequestBody NecesidadExtraordinariaCreateRequest necesidadExtraordinaria) {
         necesidadExtraordinariaService.crearNecesidadExtraordinaria(necesidadExtraordinaria);
     }
 
     @PutMapping
+    @PreAuthorize("hasAuthority('EDITAR_NECESIDADES')")
     public NecesidadExtraordinariaResponse update(@RequestBody NecesidadExtraordinariaUpdateRequest request) {
         return necesidadExtraordinariaService.update(request);
     }
 
     @DeleteMapping({"/{id}"})
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('ELIMINAR_NECESIDADES')")
     public void delete(@PathVariable long id) {
         necesidadExtraordinariaService.deleteById(id);
     }

@@ -2,6 +2,7 @@ package ar.edu.utn.frba.controller;
 
 import ar.edu.utn.frba.dto.response.MetricasResponse;
 import ar.edu.utn.frba.service.metrica.MetricaService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
@@ -18,6 +19,7 @@ public class MetricaController {
     }
 
     @GetMapping("/{donanteId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
     public MetricasResponse
     getMetricasByDonanteId(
             @PathVariable UUID donanteId

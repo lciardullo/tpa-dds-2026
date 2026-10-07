@@ -41,3 +41,9 @@ donnatrack:
       inactividad-prolongada: donante.inactivo
       donacion-asignada: donacion.asignada
       aviso-donante: donante.aviso
+
+jwt:
+  secret: ${JWT_SECRET}
+
+security:
+  api-token: ${API_TOKEN:}
