@@ -3,7 +3,6 @@ package ar.edu.utn.frba.controller;
 import ar.edu.utn.frba.domain.DonacionProcesada;
 import ar.edu.utn.frba.service.Donante.DonanteService;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -18,7 +17,6 @@ public class DonacionController {
 
     @PostMapping("/procesadas")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
     public void procesarDonacion(@RequestBody DonacionProcesada donacionProcesada) {
         donanteService.procesarDonacion(donacionProcesada);
     }

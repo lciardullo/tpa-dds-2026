@@ -7,7 +7,6 @@ import ar.edu.utn.frba.dtos.donante.DonantePersonaResponse;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaUpdateRequest;
 import ar.edu.utn.frba.service.donanteService.Interface.DonantePersonaService;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
@@ -23,32 +22,27 @@ public class DonantePersonaController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
     public List<DonantePersonaResponse> getAll() {
         return donantePersonaService.findAll();
     }
 
     @GetMapping({"/{id}"})
-    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
     public DonantePersonaResponse getById(@PathVariable UUID id) {
         return donantePersonaService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('SERVICE') or hasAuthority('CREAR_DONANTES')")
     public DonantePersonaResponse create(@RequestBody DonantePersonaCreateRequest donante) {
         return donantePersonaService.crearDonante(donante);
     }
 
     @PutMapping
-    @PreAuthorize("hasAuthority('EDITAR_DONANTES')")
     public DonantePersonaResponse update(@RequestBody DonantePersonaUpdateRequest request) {
         return donantePersonaService.update(request);
     }
 
     @PatchMapping("/{id}/mediopreferidos")
-    @PreAuthorize("hasAuthority('EDITAR_DONANTES')")
     public DonantePersonaResponse actualizarMedioPreferido(@PathVariable UUID id,
                                                            @RequestBody MedioContactoRequest request) {
         return donantePersonaService.actualizarMedioPreferido(id, request);
@@ -56,7 +50,6 @@ public class DonantePersonaController {
 
     @DeleteMapping({"/{id}"})
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasAuthority('ELIMINAR_DONANTES')")
     public void delete(@PathVariable UUID id) {
         donantePersonaService.deleteById(id);
     }

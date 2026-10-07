@@ -3,7 +3,6 @@ package ar.edu.utn.frba.controller;
 import ar.edu.utn.frba.domain.enumeracion.TipoAlgoritmoAsignacion;
 import ar.edu.utn.frba.dtos.asignacion.RankingAsignacionResponse;
 import ar.edu.utn.frba.service.asignacionDeDonacionesService.interfaces.AsignacionDeDonacionesService;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -17,7 +16,6 @@ public class AsignacionDeDonacionesController {
     }
 
     @PostMapping("/donaciones-segmentadas/{donacionSegmentadaId}/ranking")
-    @PreAuthorize("hasAuthority('ASIGNAR_DONACIONES')")
     public RankingAsignacionResponse ejecutarAlgoritmosADemanda(
             @PathVariable Long donacionSegmentadaId,
             @RequestParam(defaultValue = "TODOS") TipoAlgoritmoAsignacion algoritmo
