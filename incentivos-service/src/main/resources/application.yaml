@@ -39,9 +39,3 @@ donnatrack:
     routing-keys:
       mision-cumplida: donante.mision-cumplida
       cambio-categoria: donante.cambio-categoria
-
-jwt:
-  secret: ${JWT_SECRET}
-
-security:
-  api-token: ${API_TOKEN:}

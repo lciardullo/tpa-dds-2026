@@ -6,7 +6,6 @@ import ar.edu.utn.frba.dto.response.MisionResponse;
 import ar.edu.utn.frba.service.mision.MisionCatalogoService;
 import ar.edu.utn.frba.service.mision.MisionService;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,19 +28,16 @@ public class MisionController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('ADMIN')")
     public MisionCatalogoResponse crearMision(@RequestBody MisionCreateRequest request) {
         return misionCatalogoService.crearMision(request);
     }
 
     @GetMapping
-    @PreAuthorize(	"isAuthenticated()")
     public List<MisionCatalogoResponse> getMisiones() {
         return misionCatalogoService.obtenerMisiones();
     }
 
     @GetMapping("/{donanteId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
     public List<MisionResponse>
     getMisionesByDonanteId(
             @PathVariable UUID donanteId
@@ -52,7 +48,6 @@ public class MisionController {
     }
 
     @PutMapping("/{donanteId}/completar/{idMision}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
     public MisionResponse completarMisionDeUnDonante(@PathVariable UUID donanteId, @PathVariable Long idMision){
         return misionService.completarMisionDeUnDonante(donanteId, idMision);
     }

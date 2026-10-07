@@ -4,7 +4,6 @@ import ar.edu.utn.frba.dtos.categoria.*;
 import ar.edu.utn.frba.dtos.donacion.SubCategoriaResponse;
 import ar.edu.utn.frba.service.categoria.CategoriaService;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -14,25 +13,15 @@ public class CategoriaController {
     private final CategoriaService service;
     public CategoriaController(CategoriaService service) { this.service = service; }
 
-    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping public List<CategoriaResponse> getAll() { return service.findAll(); }
-
-    @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
-    public CategoriaResponse getById(@PathVariable Long id) {
+    @GetMapping("/{id}") public CategoriaResponse getById(@PathVariable Long id) {
         return service.findById(id);
     }
-
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('SERVICE') or hasAuthority('CREAR_CATEGORIA')")
+    @PostMapping @ResponseStatus(HttpStatus.CREATED)
     public CategoriaResponse create(@RequestBody CategoriaCreateRequest request) {
         return service.create(request);
     }
-
-    @PostMapping("/{id}/subcategorias")
-    @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('SERVICE') or hasAuthority('CREAR_SUBCATEGORIA')")
+    @PostMapping("/{id}/subcategorias") @ResponseStatus(HttpStatus.CREATED)
     public SubCategoriaResponse addSubCategoria(@PathVariable Long id,
                                                  @RequestBody SubCategoriaCreateRequest request) {
         return service.addSubCategoria(id, request);

@@ -6,7 +6,6 @@ import ar.edu.utn.frba.service.destinatario.DestinatarioService;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -20,26 +19,21 @@ public class DestinatarioController {
   }
 
   @PostMapping
-  @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
   public ResponseEntity<Destinatario> crear(@RequestBody DestinatarioCreateRequest request) {
     Destinatario creado = destinatarioService.crear(request);
     return ResponseEntity.status(HttpStatus.CREATED).body(creado);
   }
 
   @GetMapping
-  @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
   public List<Destinatario> listar() {
     return destinatarioService.listar();
   }
-
   @DeleteMapping("/{id}")
-  @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
   public ResponseEntity<Void> eliminar(@PathVariable String id) {
     destinatarioService.eliminar(id);
     return ResponseEntity.noContent().build();
   }
   @PutMapping("/{id}")
-  @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
   public ResponseEntity<Destinatario> actualizar(@PathVariable String id,
                                                  @RequestBody DestinatarioCreateRequest request) {
     Destinatario actualizado = destinatarioService.actualizar(id, request);

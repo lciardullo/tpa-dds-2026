@@ -5,7 +5,6 @@ import ar.edu.utn.frba.dtos.chofer.ChoferResponse;
 import ar.edu.utn.frba.dtos.chofer.ChoferUpdateRequest;
 import ar.edu.utn.frba.service.choferService.Interface.ChoferService;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -30,39 +29,33 @@ public class ChoferController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
     public List<ChoferResponse> getAll() {
         return choferService.findAll();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
     public ChoferResponse getById(@PathVariable Long id) {
         return choferService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('ADMIN')")
     public ChoferResponse create(@RequestBody ChoferCreateRequest request) {
         return choferService.create(request);
     }
 
     @PutMapping
-    @PreAuthorize("hasRole('ADMIN')")
     public ChoferResponse update(@RequestBody ChoferUpdateRequest request) {
         return choferService.update(request);
     }
 
     @PatchMapping("/{id}/baja")
-    @PreAuthorize("hasRole('ADMIN')")
     public ChoferResponse darDeBaja(@PathVariable Long id) {
         return choferService.darDeBaja(id);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasRole('ADMIN')")
     public void delete(@PathVariable Long id) {
         choferService.deleteById(id);
     }
