@@ -9,5 +9,5 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 ARG SERVICE_NAME=frontend-service
 COPY --from=builder /app/${SERVICE_NAME}/target/${SERVICE_NAME}-0.0.1-SNAPSHOT.jar app.jar
-EXPOSE 8084
+EXPOSE 8085
 ENTRYPOINT ["java", "-jar", "app.jar"]
