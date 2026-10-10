@@ -16,7 +16,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
-// Pantallas de la entidad beneficiaria. Quién es la entidad lo simula UsuarioSimuladoService hasta que haya login.
+// Pantallas de la entidad beneficiaria. La entidad es el usuario logueado (UsuarioSesionService); SecurityConfig exige el rol de entidad.
 @Controller
 @RequestMapping("/beneficiaria")
 public class BeneficiariaPortalController {

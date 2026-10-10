@@ -26,20 +26,20 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.Predicate;
 
-// Datos y acciones de las pantallas de la entidad beneficiaria. La entidad es la que simula UsuarioSimuladoService.
+// Datos y acciones de las pantallas de la entidad beneficiaria. La entidad es el usuario logueado (UsuarioSesionService).
 @Service
 public class BeneficiariaPortalService {
 
     private static final DateTimeFormatter DIA_MES = DateTimeFormatter.ofPattern("dd/MM");
 
-    private final UsuarioSimuladoService usuarios;
+    private final UsuarioSesionService usuarios;
     private final DonantesApiService donantes;
     private final LogisticaApiService logistica;
     private final AdminDonacionesService donaciones;
     private final PortalEntregasService entregas;
     private final NotificacionesVistaService notificaciones;
 
-    public BeneficiariaPortalService(UsuarioSimuladoService usuarios, DonantesApiService donantes,
+    public BeneficiariaPortalService(UsuarioSesionService usuarios, DonantesApiService donantes,
                                      LogisticaApiService logistica, AdminDonacionesService donaciones,
                                      PortalEntregasService entregas, NotificacionesVistaService notificaciones) {
         this.usuarios = usuarios;
@@ -185,7 +185,8 @@ public class BeneficiariaPortalService {
     // ------------------------------------------------------------ helpers
 
     private String idTexto() {
-        return usuarios.beneficiaria().id();
+        var usuario = usuarios.actual();   // el de la sesión; su id se resolvió por email en UsuarioSesionService
+        return usuario != null ? usuario.id() : null;
     }
 
     private Long id() {

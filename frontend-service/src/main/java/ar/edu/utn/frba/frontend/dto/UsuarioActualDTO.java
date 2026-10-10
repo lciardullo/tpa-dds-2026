@@ -14,5 +14,5 @@ public record UsuarioActualDTO(
         Map<String, String> datos,
         String insignia,
         int notificacionesSinLeer,
-        String id) {
+        String id) implements java.io.Serializable {   // se guarda en la sesión (PerfilSesion)
 }

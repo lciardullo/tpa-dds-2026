@@ -15,7 +15,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.util.List;
 import java.util.TreeSet;
 
-// Pantallas de la persona donante. Quién es el donante lo simula UsuarioSimuladoService hasta que haya login.
+// Pantallas de la persona donante. El donante es el usuario logueado (UsuarioSesionService); SecurityConfig exige el rol DONANTE.
 @Controller
 @RequestMapping("/donante")
 public class DonantePortalController {

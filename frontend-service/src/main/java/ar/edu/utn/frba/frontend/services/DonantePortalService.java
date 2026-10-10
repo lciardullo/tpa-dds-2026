@@ -29,7 +29,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Predicate;
 
-// Datos de las pantallas del donante. El donante es el que simula UsuarioSimuladoService.
+// Datos de las pantallas del donante. El donante es el usuario logueado (UsuarioSesionService).
 @Service
 public class DonantePortalService {
 
@@ -37,7 +37,7 @@ public class DonantePortalService {
     private static final List<String> ETIQUETAS = List.of("Colaborador", "Sostenedor", "Transformador");
     private static final int PUESTOS_A_MOSTRAR = 10;
 
-    private final UsuarioSimuladoService usuarios;
+    private final UsuarioSesionService usuarios;
     private final IncentivosApiService incentivos;
     private final DonantesApiService donantes;
     private final AdminDonacionesService donaciones;
@@ -45,7 +45,7 @@ public class DonantePortalService {
     private final PortalEntregasService entregas;
     private final NotificacionesVistaService notificaciones;
 
-    public DonantePortalService(UsuarioSimuladoService usuarios, IncentivosApiService incentivos,
+    public DonantePortalService(UsuarioSesionService usuarios, IncentivosApiService incentivos,
                                 DonantesApiService donantes, AdminDonacionesService donaciones,
                                 AdminRankingService ranking, PortalEntregasService entregas,
                                 NotificacionesVistaService notificaciones) {
@@ -65,7 +65,7 @@ public class DonantePortalService {
         MetricasDTO metricas = metricas(id);
         int enCamino = id == null ? 0 : entregas.enCamino(esDelDonante(id)).size();
         return new DonanteResumen(
-                metricas != null ? UsuarioSimuladoService.etiquetaCategoria(metricas) : null,
+                metricas != null ? UsuarioSesionService.etiquetaCategoria(metricas) : null,
                 metricas != null ? String.valueOf(metricas.totalDonaciones()) : "-",
                 String.valueOf(enCamino),
                 metricas != null ? String.valueOf(metricas.totalOrganizacionesAyudadas()) : "-",
@@ -130,7 +130,7 @@ public class DonantePortalService {
                         id != null && id.equals(p.donanteId())))
                 .toList();
 
-        return new IncentivosVista(UsuarioSimuladoService.etiquetaCategoria(metricas), pasos, misiones(id), insignias,
+        return new IncentivosVista(UsuarioSesionService.etiquetaCategoria(metricas), pasos, misiones(id), insignias,
                 ranking.etiqueta(ahora), puestos);
     }
 
@@ -161,7 +161,8 @@ public class DonantePortalService {
     // ------------------------------------------------------------ helpers
 
     private String idTexto() {
-        return usuarios.donante().id();
+        var usuario = usuarios.actual();   // el de la sesión; su id se resolvió por email en UsuarioSesionService
+        return usuario != null ? usuario.id() : null;
     }
 
     private UUID id() {

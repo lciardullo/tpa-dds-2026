@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <title>Fragmentos del shell autenticado</title>
 </head>
@@ -20,8 +20,8 @@
       </div>
     </body>
 
-  Usan ${usuario} (lo agrega UsuarioActualAdvice). Los items del sidebar cambian según usuario.rol
-  (ADMIN, DONANTE, BENEFICIARIA); "activo" es la clave del item que se marca como página actual.
+  Usan ${usuario} (lo agrega UsuarioActualAdvice). Los items del sidebar cambian según el rol de la sesión
+  (sec:authorize: ADMIN, DONANTE o el rol de entidad beneficiaria); "activo" es la clave del item que se marca como página actual.
 -->
 
 <nav th:fragment="sidebar(activo)" class="sidebar" aria-label="Navegación principal">
@@ -29,7 +29,7 @@
     <div class="sidebar-nav">
 
         <!-- ================= ADMIN ================= -->
-        <th:block th:if="${usuario.rol == 'ADMIN'}">
+        <th:block sec:authorize="hasRole('ADMIN')">
             <ul>
                 <li><a class="sidebar-link" th:href="@{${usuario.rutaBase}}" th:attr="aria-current=${activo == 'dashboard' ? 'page' : null}">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
@@ -68,7 +68,7 @@
         </th:block>
 
         <!-- ================= DONANTE ================= -->
-        <ul th:if="${usuario.rol == 'DONANTE'}">
+        <ul sec:authorize="hasRole('DONANTE')">
             <li><a class="sidebar-link" th:href="@{${usuario.rutaBase}}" th:attr="aria-current=${activo == 'dashboard' ? 'page' : null}">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
                 Panel general</a></li>
@@ -87,7 +87,7 @@
         </ul>
 
         <!-- ================= ENTIDAD BENEFICIARIA ================= -->
-        <ul th:if="${usuario.rol == 'BENEFICIARIA'}">
+        <ul sec:authorize="hasRole(@roles.entidad())">
             <li><a class="sidebar-link" th:href="@{${usuario.rutaBase}}" th:attr="aria-current=${activo == 'dashboard' ? 'page' : null}">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
                 Panel general</a></li>

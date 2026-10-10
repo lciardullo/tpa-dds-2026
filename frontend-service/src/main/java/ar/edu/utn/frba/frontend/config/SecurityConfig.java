@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.frontend.config;
 
+import ar.edu.utn.frba.frontend.security.AccesoDenegadoHandler;
 import ar.edu.utn.frba.frontend.security.AuthServiceAuthenticationProvider;
 import ar.edu.utn.frba.frontend.security.AuthServiceLogoutHandler;
 import ar.edu.utn.frba.frontend.security.LoginFailureHandler;
@@ -12,6 +13,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.HttpSessionCsrfTokenRepository;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 // La protección real está acá: las vistas con sec:authorize solo ocultan opciones, pero quien
@@ -28,6 +30,7 @@ public class SecurityConfig {
                                             LoginSuccessHandler successHandler,
                                             LoginFailureHandler failureHandler,
                                             AuthServiceLogoutHandler logoutHandler,
+                                            AccesoDenegadoHandler accesoDenegado,
                                             RolesProperties roles) throws Exception {
         http
                 .authenticationProvider(authProvider)
@@ -48,8 +51,8 @@ public class SecurityConfig {
                         .successHandler(successHandler)
                         .failureHandler(failureHandler))
                 .logout(logout -> logout
-                        // Solo POST: un GET no puede cerrar la sesión (evita logout por un <img>). Hay que fijarlo
-                        // explícitamente porque, con CSRF deshabilitado, Spring aceptaría cualquier método.
+                        // Solo POST: un GET no puede cerrar la sesión (evita logout por un <img>). Se fija explícito
+                        // para no depender del CSRF (Spring acepta cualquier método en el logout si CSRF está apagado).
                         .logoutRequestMatcher(PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/logout"))
                         .addLogoutHandler(logoutHandler)
                         .invalidateHttpSession(true)
@@ -58,9 +61,11 @@ public class SecurityConfig {
                 // Session fixation: al autenticarse se cambia el id de la sesión (los atributos, incluidos
                 // los tokens, se conservan), así un id previo conocido por un atacante deja de servir.
                 .sessionManagement(session -> session.sessionFixation(fixation -> fixation.changeSessionId()))
-                .exceptionHandling(ex -> ex.accessDeniedPage("/403"))
-                // TODO (Paso 6): reactivar CSRF junto con el token en todos los formularios.
-                .csrf(AbstractHttpConfigurer::disable)
+                .exceptionHandling(ex -> ex.accessDeniedHandler(accesoDenegado))
+                // CSRF: todo POST necesita el token. Se guarda en la sesión del servidor (no en una cookie legible
+                // por JS) y Thymeleaf lo agrega como <input type="hidden" name="_csrf"> en cada <form th:action>.
+                // Sumado a SameSite=Lax de la cookie, un sitio externo no puede disparar acciones del usuario.
+                .csrf(csrf -> csrf.csrfTokenRepository(new HttpSessionCsrfTokenRepository()))
                 .httpBasic(AbstractHttpConfigurer::disable);
         return http.build();
     }
