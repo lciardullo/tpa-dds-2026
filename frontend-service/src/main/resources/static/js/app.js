@@ -601,14 +601,7 @@
       window.showToast('Foto de perfil actualizada.');
     });
   }
-
-  /* Cerrar sesión */
-  const logoutBtn = document.querySelector('#user-menu-logout');
-  if (logoutBtn) {
-    logoutBtn.addEventListener('click', () => {
-      window.location.href = logoutBtn.dataset.href || '/';
-    });
-  }
+  /* Cerrar sesión: es un <form method="post" action="/logout">; el submit lo resuelve el navegador. */
 })();
 
 /* ---------- Filtros de listas y tablas (genérico, dirigido por atributos data-*) ----------

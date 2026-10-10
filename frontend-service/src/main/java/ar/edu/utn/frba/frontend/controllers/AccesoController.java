@@ -2,10 +2,14 @@ package ar.edu.utn.frba.frontend.controllers;
 
 import ar.edu.utn.frba.frontend.dto.RegistroForm;
 import ar.edu.utn.frba.frontend.dto.RubroDTO;
+import ar.edu.utn.frba.frontend.security.PanelPorRol;
 import ar.edu.utn.frba.frontend.services.DonantesApiService;
 import ar.edu.utn.frba.frontend.services.RegistroService;
+import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -22,22 +26,29 @@ public class AccesoController {
 
     private final DonantesApiService donantesApi;
     private final RegistroService registroService;
+    private final PanelPorRol panelPorRol;
 
-    public AccesoController(DonantesApiService donantesApi, RegistroService registroService) {
+    public AccesoController(DonantesApiService donantesApi, RegistroService registroService, PanelPorRol panelPorRol) {
         this.donantesApi = donantesApi;
         this.registroService = registroService;
+        this.panelPorRol = panelPorRol;
     }
 
+    // El POST /login lo procesa Spring Security (SecurityConfig), que valida contra el auth-service.
     @GetMapping("/login")
-    public String login() {
+    public String login(Authentication auth) {
+        if (auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken)) {
+            return "redirect:" + panelPorRol.destino(auth);   // ya tiene sesión: directo a su panel
+        }
         return "acceso/login";
     }
 
-    // TODO: login real con el auth-service (sesión + JWT guardado en la sesión del front). Hasta entonces
-    //  no se validan credenciales y se entra al panel de donante para poder recorrer el flujo.
-    @PostMapping("/login")
-    public String iniciarSesion() {
-        return "redirect:/donante";
+    // Destino del accessDeniedPage: el usuario está logueado pero su rol no alcanza para esa ruta.
+    @GetMapping("/403")
+    public String accesoDenegado(Authentication auth, Model model, HttpServletResponse response) {
+        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+        model.addAttribute("panel", panelPorRol.destino(auth));
+        return "acceso/403";
     }
 
     @GetMapping("/registro")

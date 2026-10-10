@@ -1,24 +1,19 @@
 package ar.edu.utn.frba.frontend.config;
 
+import ar.edu.utn.frba.frontend.security.TokenRelayFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.reactive.function.client.ExchangeFilterFunction;
 import org.springframework.web.reactive.function.client.WebClient;
 
 @Configuration
 public class WebClientConfig {
 
+    // Único WebClient para los microservicios de negocio. Todas las llamadas pasan por TokenRelayFilter,
+    // que agrega "Authorization: Bearer <JWT de la sesión>". (El auth-service usa su propio WebClient sin filtro.)
     @Bean
-    WebClient webClient() {
+    WebClient webClient(TokenRelayFilter tokenRelayFilter) {
         return WebClient.builder()
-                .filter(tokenFilter())
+                .filter(tokenRelayFilter)
                 .build();
-    }
-
-    // Único punto por donde pasan todas las llamadas a los microservicios.
-    // TODO: cuando exista el login, tomar el JWT de la sesión del usuario y agregar acá
-    //  el header "Authorization: Bearer <token>". El token nunca debe llegar al browser.
-    private ExchangeFilterFunction tokenFilter() {
-        return (request, next) -> next.exchange(request);
     }
 }

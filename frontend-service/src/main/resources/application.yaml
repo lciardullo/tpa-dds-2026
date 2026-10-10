@@ -19,6 +19,11 @@ server:
       tracking-modes: cookie       # nunca ;jsessionid= en la URL
       timeout: 30m
 
+# Nombre del rol de la entidad beneficiaria en el auth-service (ADMIN y DONANTE están confirmados).
+# TODO: confirmar con el equipo; hasta entonces se puede cambiar con ROL_ENTIDAD sin tocar código.
+seguridad:
+  rol-entidad: ${ROL_ENTIDAD:ENTIDAD}
+
 services:
   auth:
     base-url: ${AUTH_SERVICE_URL:http://localhost:8084}

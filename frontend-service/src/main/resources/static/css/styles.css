@@ -829,6 +829,9 @@ td.mono { font-family: var(--font-mono); font-size: 0.85rem; }
 .user-menu-item.is-danger { color: var(--alert-dark); }
 .user-menu-item .icon { color: var(--mist); flex-shrink: 0; }
 .user-menu-item.is-danger .icon { color: var(--alert-dark); }
+/* Cerrar sesión es un <form method="post">: el botón se ve como el link/ítem de menú que reemplaza. */
+.logout-form { margin: 0; }
+.link-button { background: none; border: 0; padding: 0; min-height: 48px; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
 
 /* Foto real dentro de un popup de mapa */
 .public-map-photo {

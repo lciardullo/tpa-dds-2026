@@ -1,24 +1,67 @@
 package ar.edu.utn.frba.frontend.config;
 
+import ar.edu.utn.frba.frontend.security.AuthServiceAuthenticationProvider;
+import ar.edu.utn.frba.frontend.security.AuthServiceLogoutHandler;
+import ar.edu.utn.frba.frontend.security.LoginFailureHandler;
+import ar.edu.utn.frba.frontend.security.LoginSuccessHandler;
+import ar.edu.utn.frba.frontend.security.RolesProperties;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.Customizer;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
+// La protección real está acá: las vistas con sec:authorize solo ocultan opciones, pero quien
+// decide si una ruta se puede abrir es esta cadena, según los roles del JWT del auth-service.
 @Configuration
+@EnableConfigurationProperties(RolesProperties.class)
 public class SecurityConfig {
 
-    // TODO: cuando se mergee el auth-service, reemplazar por login con sesión (cookie entre browser y front)
-    //  y reactivar CSRF. Por ahora se permiten todas las rutas para poder probar el flujo.
+    static final String COOKIE_SESION = "DONATRACK_FRONT_SID";
+
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                            AuthServiceAuthenticationProvider authProvider,
+                                            LoginSuccessHandler successHandler,
+                                            LoginFailureHandler failureHandler,
+                                            AuthServiceLogoutHandler logoutHandler,
+                                            RolesProperties roles) throws Exception {
         http
-                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
+                .authenticationProvider(authProvider)
+                .authorizeHttpRequests(auth -> auth
+                        // Públicas: landing (con el mapa de donaciones entregadas), legal, acceso y estáticos.
+                        // "/403" y "/error" tienen que ser públicas porque Spring hace un forward a ellas.
+                        .requestMatchers("/", "/legal", "/login", "/registro", "/error", "/403",
+                                "/css/**", "/js/**", "/favicon.ico").permitAll()
+                        .requestMatchers("/admin/**", "/donantes/**").hasRole(RolesProperties.ADMIN)
+                        .requestMatchers("/donante/**").hasRole(RolesProperties.DONANTE)
+                        .requestMatchers("/beneficiaria/**").hasRole(roles.rolEntidad().toUpperCase())
+                        .anyRequest().authenticated())
+                .formLogin(form -> form
+                        .loginPage("/login")
+                        .loginProcessingUrl("/login")
+                        .usernameParameter("username")
+                        .passwordParameter("password")
+                        .successHandler(successHandler)
+                        .failureHandler(failureHandler))
+                .logout(logout -> logout
+                        // Solo POST: un GET no puede cerrar la sesión (evita logout por un <img>). Hay que fijarlo
+                        // explícitamente porque, con CSRF deshabilitado, Spring aceptaría cualquier método.
+                        .logoutRequestMatcher(PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, "/logout"))
+                        .addLogoutHandler(logoutHandler)
+                        .invalidateHttpSession(true)
+                        .deleteCookies(COOKIE_SESION)
+                        .logoutSuccessUrl("/login?salio"))
+                // Session fixation: al autenticarse se cambia el id de la sesión (los atributos, incluidos
+                // los tokens, se conservan), así un id previo conocido por un atacante deja de servir.
+                .sessionManagement(session -> session.sessionFixation(fixation -> fixation.changeSessionId()))
+                .exceptionHandling(ex -> ex.accessDeniedPage("/403"))
+                // TODO (Paso 6): reactivar CSRF junto con el token en todos los formularios.
                 .csrf(AbstractHttpConfigurer::disable)
-                .httpBasic(AbstractHttpConfigurer::disable)
-                .formLogin(AbstractHttpConfigurer::disable);
+                .httpBasic(AbstractHttpConfigurer::disable);
         return http.build();
     }
 }

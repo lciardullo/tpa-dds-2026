@@ -106,8 +106,10 @@
         </ul>
 
     </div>
-    <!-- TODO: "Cerrar sesión" apunta a la landing hasta que exista el logout real. -->
-    <div class="sidebar-foot">Sesión: <span th:text="${usuario.nombre}">Usuario</span><br><a th:href="@{/}">Cerrar sesión</a></div>
+    <div class="sidebar-foot">Sesión: <span th:text="${usuario.nombre}">Usuario</span><br>
+        <!-- El logout es un POST (no un link): un GET no debería poder cerrar la sesión. -->
+        <form class="logout-form" method="post" th:action="@{/logout}"><button type="submit" class="link-button">Cerrar sesión</button></form>
+    </div>
 </nav>
 
 
@@ -162,11 +164,12 @@
                         </button>
                     </li>
                     <li role="none">
-                        <!-- TODO: logout real. Por ahora vuelve a la landing. -->
-                        <button type="button" class="user-menu-item is-danger" id="user-menu-logout" role="menuitem" th:data-href="@{/}">
-                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
-                            Cerrar sesión
-                        </button>
+                        <form class="logout-form" method="post" th:action="@{/logout}">
+                            <button type="submit" class="user-menu-item is-danger" id="user-menu-logout" role="menuitem">
+                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+                                Cerrar sesión
+                            </button>
+                        </form>
                     </li>
                 </ul>
             </div>
