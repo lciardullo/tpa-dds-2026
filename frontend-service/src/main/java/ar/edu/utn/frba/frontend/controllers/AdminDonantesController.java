@@ -3,7 +3,7 @@ package ar.edu.utn.frba.frontend.controllers;
 import ar.edu.utn.frba.frontend.dto.RegistroForm;
 import ar.edu.utn.frba.frontend.dto.RubroDTO;
 import ar.edu.utn.frba.frontend.services.DonantesApiService;
-import ar.edu.utn.frba.frontend.services.RegistroService;
+import ar.edu.utn.frba.frontend.services.AltaDonanteAdminService;
 import ar.edu.utn.frba.frontend.services.internal.ErroresApi;
 import ar.edu.utn.frba.frontend.services.internal.Intento;
 import org.springframework.stereotype.Controller;
@@ -16,15 +16,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
 
-// Alta de donantes hecha por el admin en el depósito (sin contraseña: el donante no tiene cuenta todavía).
+// Alta de perfil y cuenta de acceso, autorizada por el administrador.
 @Controller
 @RequestMapping("/admin/donantes")
 public class AdminDonantesController {
 
     private final DonantesApiService donantesApi;
-    private final RegistroService registroService;
+    private final AltaDonanteAdminService registroService;
 
-    public AdminDonantesController(DonantesApiService donantesApi, RegistroService registroService) {
+    public AdminDonantesController(DonantesApiService donantesApi, AltaDonanteAdminService registroService) {
         this.donantesApi = donantesApi;
         this.registroService = registroService;
     }
@@ -42,16 +42,16 @@ public class AdminDonantesController {
             error = "Revisá los datos ingresados: hay campos con formato inválido.";
         } else {
             try {
-                registroService.registrarDonante(form);
+                registroService.registrar(form);
             } catch (RuntimeException e) {
                 error = ErroresApi.mensaje(e, "el servicio de donantes");
             }
         }
         if (error == null) {
-            flash.addFlashAttribute("mensaje", "Donante registrado correctamente.");
+            flash.addFlashAttribute("mensaje", "Donante y cuenta de acceso creados. El usuario es su email.");
             return "redirect:/admin/donaciones/nueva";
         }
-        model.addAttribute("form", form);
+        model.addAttribute("form", form.sinCredenciales());
         model.addAttribute("error", error);
         model.addAttribute("rubros", rubros());
         return "admin/donantes-registrar";

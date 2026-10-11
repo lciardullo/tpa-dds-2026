@@ -51,6 +51,10 @@ public record RegistroForm(
         String password,
         String passwordConfirmacion) {
 
+    public RegistroForm sinCredenciales() {
+        return new RegistroForm(rol, tipoPersona, nombre, apellido, dni, nacimiento, genero, calle, numero, ciudad, provincia, email, telefono, contactoPreferido, razonSocial, tipoAsociacion, rubroId, jCalle, jNumero, jCiudad, jProvincia, jEmail, repNombre, repApellido, repDoc, bRazonSocial, bCalle, bNumero, bCiudad, bProvincia, bTelefono, bEmail, bRepNombre, bRepEmail, null, null);
+    }
+
     public boolean esBeneficiaria() {
         return "beneficiaria".equals(rol);
     }

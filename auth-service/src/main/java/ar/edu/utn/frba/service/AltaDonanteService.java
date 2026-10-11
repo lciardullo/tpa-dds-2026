@@ -1,0 +1,63 @@
+package ar.edu.utn.frba.service;
+
+import ar.edu.utn.frba.controller.AltaDonanteController.Solicitud;
+import ar.edu.utn.frba.entities.Rol;
+import ar.edu.utn.frba.entities.Usuario;
+import ar.edu.utn.frba.repository.RolesRepository;
+import ar.edu.utn.frba.repository.UsuariosRepository;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
+
+@Service
+public class AltaDonanteService {
+    private final UsuariosRepository usuarios;
+    private final RolesRepository roles;
+    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
+    public AltaDonanteService(UsuariosRepository usuarios, RolesRepository roles) {
+        this.usuarios = usuarios;
+        this.roles = roles;
+    }
+    public boolean disponible(String username) {
+        return usuarios.findByNombreDeUsuarioIgnoreCase(normalizar(username)).isEmpty();
+    }
+    @Transactional
+    public Usuario crear(Solicitud s) {
+        if (s == null || s.solicitudId() == null || s.nombre() == null || s.nombre().isBlank()
+                || s.password() == null || s.password().length() < 12
+                || s.password().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Datos de alta inválidos");
+        }
+        String email = normalizar(s.username());
+        Usuario existente = usuarios.findByNombreDeUsuarioIgnoreCase(email).orElse(null);
+        if (existente != null) {
+            // Solo el mismo intento puede recuperarse; nunca se modifica una cuenta previa.
+            if (s.solicitudId().equals(existente.getSolicitudAltaId())
+                    && encoder.matches(s.password(), existente.getContrasenia())
+                    && existente.getRoles().stream().anyMatch(r -> "DONANTE".equals(r.getNombre()))) {
+                return existente;
+            }
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El email ya tiene una cuenta");
+        }
+        Rol rol = roles.findByNombre("DONANTE").orElseGet(() -> {
+            Rol nuevo = new Rol(); nuevo.setNombre("DONANTE"); return roles.save(nuevo);
+        });
+        Usuario nuevo = new Usuario();
+        nuevo.setNombre(s.nombre().trim());
+        nuevo.setNombreDeUsuario(email);
+        nuevo.setContrasenia(encoder.encode(s.password()));
+        nuevo.setSolicitudAltaId(s.solicitudId());
+        nuevo.agregarRol(rol);
+        return usuarios.saveAndFlush(nuevo);
+    }
+    private String normalizar(String email) {
+        if (email == null || !email.trim().matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email inválido");
+        }
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
+}

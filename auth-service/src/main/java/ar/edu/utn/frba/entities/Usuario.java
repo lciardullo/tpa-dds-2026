@@ -21,6 +21,13 @@ public class Usuario {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
+    // Identifica un alta desde el frontend para poder reintentar una respuesta perdida.
+    @jakarta.persistence.Column(unique = true)
+    private UUID solicitudAltaId;
+
+    public UUID getSolicitudAltaId() { return solicitudAltaId; }
+    public void setSolicitudAltaId(UUID id) { solicitudAltaId = id; }
+
     private String nombre;
     @jakarta.persistence.Column(nullable = false, unique = true)
     private String nombreDeUsuario;
