@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Iniciar sesión · DonaTrack')}"/>
+<meta name="description" content="Acceso a DonaTrack para personas donantes, entidades beneficiarias y administración.">
+</head>
+<body>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+
+<div class="auth-shell">
+
+  <!-- Panel de marca -->
+  <section class="auth-brand" aria-label="Presentación de DonaTrack">
+    <div class="auth-brand-top">
+      <a class="brand-mark u-no-underline" th:href="@{/}"><span class="dot" aria-hidden="true"></span> DonaTrack</a>
+      <h1>Cada donación tiene un camino. Nosotros lo hacemos visible.</h1>
+      <p class="lede">Desde que un bien entra al depósito hasta que llega a destino, DonaTrack registra cada paso: quién dona, qué entidad lo recibe y qué camión lo traslada.</p>
+    </div>
+
+    <div class="auth-journey" aria-hidden="true">
+      <div class="route-stepper">
+        <div class="stop is-done">
+          <div class="stop-track"><div class="stop-node">01</div><div class="stop-line"></div></div>
+          <div class="stop-body">
+            <h4>Depósito</h4>
+            <p class="stop-meta">La donación queda registrada y a la espera de asignación.</p>
+          </div>
+        </div>
+        <div class="stop is-current">
+          <div class="stop-track"><div class="stop-node">02</div><div class="stop-line"></div></div>
+          <div class="stop-body">
+            <h4>En tránsito</h4>
+            <p class="stop-meta">Un camión de la flota la traslada. Se puede seguir en el mapa en vivo.</p>
+          </div>
+        </div>
+        <div class="stop">
+          <div class="stop-track"><div class="stop-node">03</div></div>
+          <div class="stop-body">
+            <h4>Entregada</h4>
+            <p class="stop-meta">La entidad confirma la recepción y carga fotos como respaldo.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-foot">
+      Iniciativa de la Subsecretaría de Asuntos Estudiantiles · <a th:href="@{/legal}">Información legal y de privacidad</a>
+    </div>
+  </section>
+
+  <!-- Panel de formulario -->
+  <main id="main-content" class="auth-panel">
+    <div class="auth-form-card">
+      <p class="eyebrow">Acceso a la plataforma</p>
+      <h1 class="u-mb-5">Iniciá sesión</h1>
+      <p class="role-hint u-block" th:if="${param.registrado != null}" role="status">¡Cuenta creada! Ya podés iniciar sesión.</p>
+      <p class="role-hint u-block" th:if="${param.salio != null}" role="status">Cerraste sesión correctamente.</p>
+      <p class="role-hint u-block" th:if="${param.expirada != null}" role="status">Tu sesión venció. Iniciá sesión de nuevo para continuar.</p>
+      <p class="error-msg u-block" th:if="${param.error != null}" role="alert" th:switch="${param.error[0]}">
+        <span th:case="'credenciales'">Usuario o contraseña incorrectos.</span>
+        <span th:case="'bloqueado'">Hiciste demasiados intentos. Esperá unos minutos y probá de nuevo.</span>
+        <span th:case="'sinrol'">Tu cuenta todavía no tiene un rol habilitado en DonaTrack. Contactá a administración.</span>
+        <span th:case="*">No pudimos comunicarnos con el servicio de acceso. Intentá nuevamente en unos minutos.</span>
+      </p>
+      <p class="role-hint u-block">Accedé con tu cuenta de persona donante, entidad beneficiaria o administración.</p>
+
+      <form class="u-mt-5" id="form-login" method="post" th:action="@{/login}">
+        <div class="field">
+          <label for="username">Usuario o correo electrónico</label>
+          <div class="input-with-icon">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="m4 6 8 7 8-7"/></svg>
+            <input type="text" id="username" name="username" placeholder="nombre@correo.com" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Contraseña</label>
+          <div class="input-with-icon">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <input type="password" id="password" name="password" placeholder="••••••••" autocomplete="current-password" required>
+          </div>
+        </div>
+
+        <div class="auth-links">
+          <!-- TODO: recuperación de contraseña (depende del auth-service) -->
+          <a href="#">¿Olvidaste tu contraseña?</a>
+        </div>
+
+        <button class="btn btn-primary btn-block u-mt-6" type="submit">
+          Iniciar sesión
+        </button>
+      </form>
+
+      <div class="divider-or">o</div>
+
+      <p class="u-text-center u-text-base">
+        ¿No tenés cuenta todavía? <a th:href="@{/registro}">Registrate como donante o entidad beneficiaria</a>
+      </p>
+      <p class="u-text-center u-text-sm u-mt-2">
+        <a th:href="@{/}">Ver donaciones entregadas sin iniciar sesión →</a>
+      </p>
+    </div>
+  </main>
+</div>
+
+</body>
+</html>

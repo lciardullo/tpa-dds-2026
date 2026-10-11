@@ -16,6 +16,7 @@
         <module>logistica-service</module>
         <module>auth-service</module>
         <module>security-commons</module>
+        <module>frontend-service</module>
     </modules>
 
     <properties>

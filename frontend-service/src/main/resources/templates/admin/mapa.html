@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Mapa en vivo · DonaTrack Administración')}"/>
+<th:block th:replace="~{fragments/layout :: leaflet-css}"/>
+<th:block th:replace="~{fragments/layout :: leaflet-js}"/>
+<script th:src="@{/js/admin-mapa.js}" defer></script>
+</head>
+<body>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<div class="overlay-scrim"></div>
+
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('mapa')}"></nav>
+
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Mapa en vivo')}"></header>
+
+    <main class="main u-max-w-wide" id="main-content">
+      <div class="main-header">
+        <div class="title-card">
+          <p class="eyebrow">Logística</p>
+          <h1>Mapa en vivo</h1>
+          <p>Camiones con ubicación reportada y donaciones ya entregadas. Hacé clic en un marcador para ver el detalle.</p>
+        </div>
+      </div>
+
+      <div class="map-layout">
+        <div class="stack">
+          <div class="card">
+            <h3>Capas</h3>
+            <label class="checkbox-row u-mb-3">
+              <input type="checkbox" id="layer-camiones" checked>
+              <span class="legend-dot u-bg-cargo"></span>
+              <span>Camiones con ubicación (<span th:text="${#lists.size(camiones)}">2</span>)</span>
+            </label>
+            <label class="checkbox-row u-mb-3">
+              <input type="checkbox" id="layer-entregadas" checked>
+              <span class="legend-dot u-bg-route"></span>
+              <span>Entregas del último mes (<span th:text="${cantidadEntregas}">4</span>)</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="layer-deposito" checked>
+              <span class="legend-dot u-bg-ink"></span>
+              <span>Depósito central</span>
+            </label>
+          </div>
+          <div class="card">
+            <h3>Camiones activos</h3>
+            <ul class="stack u-gap-4">
+              <li th:each="c : ${camiones}">
+                <div class="u-flex u-justify-between u-items-center">
+                  <span class="mono u-font-bold" th:text="${c.patente()}">AB 123 CD</span>
+                  <span class="chip chip-cargo">En traslado</span>
+                </div>
+                <p class="hint">Última actualización <span th:text="${c.actualizacion()}">hace 3 min</span></p>
+              </li>
+              <li class="text-mist" th:if="${#lists.isEmpty(camiones)}">Ningún camión reportó su ubicación todavía.</li>
+            </ul>
+          </div>
+        </div>
+        <div>
+          <div id="map" role="application" aria-label="Mapa interactivo de camiones y entregas de DonaTrack"></div>
+        </div>
+      </div>
+      <!-- Datos para static/js/admin-mapa.js (el JSON viene con "<" escapado desde el servicio). -->
+      <script id="mapa-data" type="application/json" th:utext="${mapaJson}">{}</script>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

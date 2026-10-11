@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Rutas y entregas · DonaTrack Administración')}"/>
+</head>
+<body>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<div class="overlay-scrim"></div>
+
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('rutas')}"></nav>
+
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Rutas y entregas')}"></header>
+
+    <main id="main-content" class="main">
+      <div class="main-header">
+        <div class="title-card">
+          <p class="eyebrow">Logística</p>
+          <h1>Rutas y entregas</h1>
+          <p>Seguimiento de las entregas en curso y planificación del próximo reparto.</p>
+        </div>
+      </div>
+
+      <div th:replace="~{fragments/app-shell :: avisos}"></div>
+
+      <div class="tabs u-max-w-smd u-mb-6" role="tablist" aria-label="Secciones de rutas">
+        <button role="tab" id="tab-hoy" aria-selected="true" aria-controls="panel-hoy" class="tab">Rutas de hoy</button>
+        <button role="tab" id="tab-manana" aria-selected="false" aria-controls="panel-manana" class="tab" tabindex="-1">Planificar mañana</button>
+      </div>
+
+      <!-- ================= PANEL: RUTAS DE HOY ================= -->
+      <section id="panel-hoy" role="tabpanel" aria-labelledby="tab-hoy" class="stack">
+        <div class="card" th:each="r : ${rutas}">
+          <div class="card-header u-items-start u-flex-wrap">
+            <div>
+              <h3 class="mono u-mb-4px" th:text="${r.patente()}">AB 123 CD</h3>
+              <p class="text-mist u-m-0">Chofer: <span th:text="${r.chofer()}">Rubén Ibáñez</span> · Inicio: <span th:text="${r.inicio()}">08:40</span> · <span th:text="${r.paradas()}">5</span> parada(s)</p>
+            </div>
+            <span class="chip" th:classappend="${r.chip()}" th:text="${r.estado()}">En traslado</span>
+          </div>
+          <div class="route-stepper">
+            <div class="stop" th:each="p, st : ${r.items()}" th:classappend="${p.hecha() ? 'is-done' : (p.actual() ? 'is-current' : '')}">
+              <div class="stop-track">
+                <div class="stop-node">
+                  <svg th:if="${p.hecha()}" class="icon u-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                  <th:block th:unless="${p.hecha()}" th:text="${p.numero()}">3</th:block>
+                </div>
+                <div class="stop-line" th:unless="${st.last}"></div>
+              </div>
+              <div class="stop-body">
+                <h4>
+                  <span th:text="${p.entidad()}">Hogar de Niños Esperanza</span>
+                  <span class="truck-flag" th:if="${p.actual() and r.estado() == 'En traslado'}">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h11v9H2z"/><path d="M13 11h4l4 3v3h-8z"/></svg>
+                    camión en camino
+                  </span>
+                </h4>
+                <p class="stop-meta" th:text="${p.detalle()}">30 prendas de abrigo</p>
+                <span class="chip" th:classappend="${p.chip()}" th:text="${p.estado()}">En traslado</span>
+              </div>
+            </div>
+          </div>
+          <p class="text-mist u-m-0" th:if="${#lists.isEmpty(r.items())}">Esta ruta todavía no tiene paradas.</p>
+        </div>
+
+        <div class="card" th:if="${#lists.isEmpty(rutas)}">
+          <h2>No hay rutas para hoy</h2>
+          <p class="text-mist u-m-0">Cuando se planifique un reparto, las rutas van a aparecer acá.</p>
+        </div>
+      </section>
+
+      <!-- ================= PANEL: PLANIFICAR MAÑANA ================= -->
+      <section id="panel-manana" role="tabpanel" aria-labelledby="tab-manana" hidden>
+        <div class="card" id="rutas-pendientes">
+          <h2>Entregas listas para planificar</h2>
+          <p>Hay <strong th:text="${planificacion.entregasPendientes()}">42</strong> entrega(s) <span class="chip chip-route">Pendientes</span>
+            esperando una ruta, y <strong th:text="${planificacion.camionesDisponibles()}">6</strong> camión(es) disponible(s) en este momento.</p>
+          <p class="hint">El componente externo de ruteo procesa como máximo 100 donaciones por ejecución. Se recomienda ejecutar este proceso en horario de baja carga.</p>
+          <form method="post" th:action="@{/admin/rutas/planificar}">
+            <button type="submit" class="btn btn-primary" id="btn-generar-rutas">Generar rutas del día</button>
+          </form>
+        </div>
+
+        <!-- La planificación es asincrónica: logística responde 202 y las rutas llegan después por callback. -->
+        <div class="card" id="rutas-generadas" th:if="${solicitudLotes != null}">
+          <div class="card-header">
+            <h2>Solicitud enviada al planificador</h2>
+            <span class="chip chip-route" th:text="${solicitudLotes > 0 ? 'En proceso' : 'Sin cambios'}">En proceso</span>
+          </div>
+          <p th:if="${solicitudLotes > 0}">Se enviaron <strong th:text="${solicitudLotes}">1</strong> lote(s) al planificador. Las rutas aparecen en "Rutas de hoy" cuando el componente de ruteo termina de armarlas.</p>
+          <p th:if="${solicitudMotivo != null}" th:text="${solicitudMotivo}">Motivo informado por el servicio.</p>
+          <a href="#panel-hoy" class="btn btn-secondary" data-goto-tab="tab-hoy">Ver rutas activas</a>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

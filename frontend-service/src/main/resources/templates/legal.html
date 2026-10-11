@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Información legal y de privacidad · DonaTrack')}"/>
+</head>
+<body>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+
+<header th:replace="~{fragments/public :: public-nav}"></header>
+
+<main class="section u-max-w-2xl" id="main-content">
+  <div class="title-card mt-6 u-mb-7">
+    <p class="eyebrow">Legal</p>
+    <h1>Información legal y de privacidad</h1>
+    <p>Esta página resume en lenguaje simple cómo tratamos tus datos y en qué condiciones usás DonaTrack. Es contenido de ejemplo para el maquetado del Trabajo Práctico.</p>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <h2>Términos y condiciones de uso</h2>
+      <p>DonaTrack es una plataforma de UTN Solidaria para organizar, registrar y dar trazabilidad a donaciones de bienes materiales entre personas donantes, entidades beneficiarias y la organización. Al crear una cuenta, aceptás usar la plataforma de buena fe y proveer información veraz sobre vos, tu organización o los bienes que donás o necesitás.</p>
+    </div>
+
+    <div class="card">
+      <h2>Qué datos recolectamos</h2>
+      <p>Según tu rol, podemos recolectar:</p>
+      <ul class="u-list-disc text-mist">
+        <li>Personas donantes: nombre, documento, dirección, medios de contacto y tu actividad de donación.</li>
+        <li>Entidades beneficiarias: razón social, dirección, personas representantes y necesidades registradas.</li>
+        <li>Choferes: ubicación del vehículo mientras una ruta está activa, únicamente con fines de seguimiento de la entrega.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Para qué usamos tus datos</h2>
+      <p>Usamos tu información para gestionar donaciones y entregas, enviarte notificaciones sobre el estado de tus donaciones o las que recibís, calcular incentivos y mejorar la asignación entre donaciones y necesidades. No vendemos datos personales a terceros.</p>
+    </div>
+
+    <div class="card">
+      <h2 id="accesibilidad">Accesibilidad</h2>
+      <p>DonaTrack sigue los lineamientos de las Web Content Accessibility Guidelines (WCAG) en su nivel AA y la normativa vigente de accesibilidad en páginas web, incluyendo estructura semántica, navegación por teclado, foco visible y soporte para lectores de pantalla.</p>
+    </div>
+
+    <div class="card">
+      <h2>Protección de datos personales</h2>
+      <p>El tratamiento de tus datos personales se realiza conforme a la normativa vigente en la materia. Podés solicitar acceso, rectificación o eliminación de tus datos escribiéndonos a través de los canales de contacto de UTN Solidaria.</p>
+    </div>
+
+    <div class="card">
+      <h2>Contacto</h2>
+      <p class="text-mist u-m-0">Subsecretaría de Asuntos Estudiantiles · UTN Facultad Regional Buenos Aires · Sede Medrano</p>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{fragments/public :: public-footer}"></footer>
+</body>
+</html>

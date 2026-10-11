@@ -1,0 +1,226 @@
+package ar.edu.utn.frba.frontend.services;
+
+import ar.edu.utn.frba.frontend.dto.ActualizarEntregaDTO;
+import ar.edu.utn.frba.frontend.dto.CategoriaDTO;
+import ar.edu.utn.frba.frontend.dto.DonacionAsignadaDTO;
+import ar.edu.utn.frba.frontend.dto.DonacionDTO;
+import ar.edu.utn.frba.frontend.dto.EntregaDTO;
+import ar.edu.utn.frba.frontend.dto.NecesidadDTO;
+import ar.edu.utn.frba.frontend.dto.NecesidadExtraordinariaCreateDTO;
+import ar.edu.utn.frba.frontend.dto.NecesidadRecurrenteCreateDTO;
+import ar.edu.utn.frba.frontend.dto.PortalVistas.CamionPin;
+import ar.edu.utn.frba.frontend.dto.PortalVistas.DonacionAsignadaFila;
+import ar.edu.utn.frba.frontend.dto.PortalVistas.EnCamino;
+import ar.edu.utn.frba.frontend.dto.PortalVistas.NecesidadVista;
+import ar.edu.utn.frba.frontend.services.NotificacionesVistaService.NotifFila;
+import ar.edu.utn.frba.frontend.services.admin.AdminDonacionesService;
+import ar.edu.utn.frba.frontend.services.internal.Intento;
+import org.springframework.stereotype.Service;
+
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Predicate;
+
+// Datos y acciones de las pantallas de la entidad beneficiaria. La entidad es el usuario logueado (UsuarioSesionService).
+@Service
+public class BeneficiariaPortalService {
+
+    private static final DateTimeFormatter DIA_MES = DateTimeFormatter.ofPattern("dd/MM");
+
+    private final UsuarioSesionService usuarios;
+    private final DonantesApiService donantes;
+    private final LogisticaApiService logistica;
+    private final AdminDonacionesService donaciones;
+    private final PortalEntregasService entregas;
+    private final NotificacionesVistaService notificaciones;
+
+    public BeneficiariaPortalService(UsuarioSesionService usuarios, DonantesApiService donantes,
+                                     LogisticaApiService logistica, AdminDonacionesService donaciones,
+                                     PortalEntregasService entregas, NotificacionesVistaService notificaciones) {
+        this.usuarios = usuarios;
+        this.donantes = donantes;
+        this.logistica = logistica;
+        this.donaciones = donaciones;
+        this.entregas = entregas;
+        this.notificaciones = notificaciones;
+    }
+
+    public record Resumen(String asignadas, String enCamino, String entregadas, String porConfirmar) {
+    }
+
+    // ------------------------------------------------------------ dashboard
+
+    public Resumen resumen() {
+        Long id = id();
+        if (id == null) return new Resumen("-", "-", "-", "-");
+        int asignadas = asignadas(id).size();
+        int enCamino = entregas.enCamino(esDeLaEntidad(id)).size();
+        long entregadas = entregas.entregas(esDeLaEntidad(id)).stream().filter(e -> "ENTREGADA".equals(e.estado())).count();
+        return new Resumen(String.valueOf(asignadas), String.valueOf(enCamino), String.valueOf(entregadas), String.valueOf(enCamino));
+    }
+
+    public List<NotifFila> actividadReciente() {
+        return notificaciones.deUsuario(idTexto()).stream().limit(3).toList();
+    }
+
+    // ------------------------------------------------------------ necesidades
+
+    // TODO: donantes-service no devuelve a qué entidad pertenece cada necesidad, ni su id, ni cuánto se cubrió.
+    //  Por eso se listan todas las registradas, sin progreso y sin poder eliminarlas ni marcarlas como cubiertas.
+    public List<NecesidadVista> necesidades() {
+        List<NecesidadVista> lista = new ArrayList<>();
+        for (NecesidadDTO n : Intento.de("necesidades extraordinarias", donantes::obtenerNecesidadesExtraordinarias, List.<NecesidadDTO>of())) {
+            lista.add(aVista(n, false));
+        }
+        for (NecesidadDTO n : Intento.de("necesidades recurrentes", donantes::obtenerNecesidadesRecurrentes, List.<NecesidadDTO>of())) {
+            lista.add(aVista(n, true));
+        }
+        return lista;
+    }
+
+    public List<CategoriaDTO> categorias() {
+        return donaciones.categorias();
+    }
+
+    // Lanza IllegalArgumentException (mensaje apto para mostrar) si falta algo.
+    public void registrarNecesidad(String tipo, Long subCategoriaId, String descripcion, Double cantidad, String frecuencia) {
+        Long id = id();
+        if (id == null) {
+            throw new IllegalArgumentException("No pudimos identificar a la entidad. Intentá de nuevo en unos minutos.");
+        }
+        if (subCategoriaId == null) throw new IllegalArgumentException("Elegí una categoría y subcategoría.");
+        if (cantidad == null || cantidad <= 0) throw new IllegalArgumentException("La cantidad necesaria debe ser mayor a cero.");
+        if (descripcion == null || descripcion.isBlank()) throw new IllegalArgumentException("Falta completar la descripción.");
+
+        if ("recurrente".equals(tipo)) {
+            if (frecuencia == null || frecuencia.isBlank()) throw new IllegalArgumentException("Elegí la frecuencia de la necesidad recurrente.");
+            donantes.crearNecesidadRecurrente(new NecesidadRecurrenteCreateDTO(id, subCategoriaId, descripcion.trim(), cantidad, frecuencia));
+        } else {
+            donantes.crearNecesidadExtraordinaria(new NecesidadExtraordinariaCreateDTO(id, subCategoriaId, descripcion.trim(), cantidad));
+        }
+    }
+
+    // ------------------------------------------------------------ donaciones asignadas
+
+    // Las donaciones asignadas a la entidad (donantes-service), con el estado de la entrega si ya está en logística.
+    public List<DonacionAsignadaFila> donacionesAsignadas() {
+        Long id = id();
+        if (id == null) return List.of();
+        List<DonacionAsignadaDTO> asignadas = asignadas(id);
+        List<EntregaDTO> misEntregas = entregas.entregas(esDeLaEntidad(id));
+        Map<UUID, String> nombres = donaciones.nombresDeDonantes();
+        Map<Long, UUID> donanteDeDonacion = Intento.de("donaciones", () -> {
+            Map<Long, UUID> m = new HashMap<>();
+            for (DonacionDTO d : donantes.obtenerDonaciones()) m.put(d.id(), d.idDonante());
+            return m;
+        }, Map.<Long, UUID>of());
+
+        List<DonacionAsignadaFila> filas = new ArrayList<>();
+        for (DonacionAsignadaDTO a : asignadas) {
+            DonacionDTO.BienDonadoDTO bien = a.bienDonado();
+            EntregaDTO entrega = misEntregas.stream()
+                    .filter(e -> e.donacion() != null && a.idDonacion() != null && a.idDonacion().equals(e.donacion().id()))
+                    .findFirst().orElse(null);
+            String estado = entrega == null ? "Asignación realizada" : switch (entrega.estado() == null ? "" : entrega.estado()) {
+                case "ENTREGADA" -> "Entregada" + (entrega.fechaEntrega() != null ? " · " + entrega.fechaEntrega().format(DIA_MES) : "");
+                case "EN_RUTA" -> "En traslado";
+                case "FALLIDA", "NO_RECIBIDA", "REPLANIFICABLE" -> "Entrega fallida";
+                default -> "Lista para entregar";
+            };
+            String chip = estado.startsWith("Entregada") ? "chip-neutral" : estado.equals("En traslado") ? "chip-cargo"
+                    : estado.equals("Entrega fallida") ? "chip-alert" : "chip-route";
+            String donante = nombres.getOrDefault(donanteDeDonacion.get(a.idDonacion()), "Donante anónimo");
+            String categoria = bien != null && bien.subCategoria() != null && bien.subCategoria().categoria() != null
+                    ? bien.subCategoria().categoria().nombre() : "—";
+            String descripcion = bien != null ? bien.descripcion() : "Donación";
+            String estadoFiltro = estado.startsWith("Entregada") ? "Entregada" : estado;
+            filas.add(new DonacionAsignadaFila(descripcion, donante, categoria,
+                    bien != null ? donaciones.cantidad(bien) : "—", estado, estadoFiltro, chip,
+                    (descripcion + " " + donante).toLowerCase(Locale.ROOT)));
+        }
+        return filas;
+    }
+
+    // ------------------------------------------------------------ confirmar recepción / mapa
+
+    public List<EnCamino> enCamino() {
+        Long id = id();
+        return id == null ? List.of() : entregas.enCamino(esDeLaEntidad(id));
+    }
+
+    public List<CamionPin> pines(List<EnCamino> activas) {
+        return activas.stream()
+                .filter(a -> a.lat() != null && a.lng() != null)
+                .map(a -> new CamionPin(a.lat(), a.lng(), a.patente(), a.actualizacion()))
+                .toList();
+    }
+
+    // TODO: las fotos del comprobante no se envían: no hay un servicio para guardar archivos.
+    public void confirmarRecepcion(Long rutaId, Long entregaId) {
+        verificarQuePertenece(rutaId, entregaId);
+        logistica.actualizarEntrega(rutaId, entregaId, new ActualizarEntregaDTO("CONFIRMAR", null, null, null));
+    }
+
+    public void reportarNoRecibida(Long rutaId, Long entregaId, String motivo) {
+        if (motivo == null || motivo.isBlank()) throw new IllegalArgumentException("Contanos el motivo para poder reportarlo.");
+        verificarQuePertenece(rutaId, entregaId);
+        logistica.actualizarEntrega(rutaId, entregaId, new ActualizarEntregaDTO("NO_RECIBIDA", null, motivo.trim(), null));
+    }
+
+    // ------------------------------------------------------------ notificaciones
+
+    public List<NotifFila> notificaciones() {
+        return notificaciones.deUsuario(idTexto());
+    }
+
+    public void marcarNotificacionesLeidas() {
+        notificaciones.marcarTodasComoLeidas(idTexto());
+    }
+
+    // ------------------------------------------------------------ helpers
+
+    private String idTexto() {
+        var usuario = usuarios.actual();   // el de la sesión; su id se resolvió por email en UsuarioSesionService
+        return usuario != null ? usuario.id() : null;
+    }
+
+    private Long id() {
+        String id = idTexto();
+        try {
+            return id == null ? null : Long.valueOf(id);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private Predicate<EntregaDTO> esDeLaEntidad(Long id) {
+        return e -> e.entidadBeneficiaria() != null && id.equals(e.entidadBeneficiaria().id());
+    }
+
+    private List<DonacionAsignadaDTO> asignadas(Long id) {
+        return Intento.de("donaciones asignadas", donantes::obtenerDonacionesAsignadas, List.<DonacionAsignadaDTO>of()).stream()
+                .filter(a -> id.equals(a.idEntidadBeneficiaria()))
+                .toList();
+    }
+
+    // Una entidad solo puede confirmar entregas que van hacia ella.
+    private void verificarQuePertenece(Long rutaId, Long entregaId) {
+        boolean esMia = enCamino().stream().anyMatch(a -> a.rutaId().equals(rutaId) && a.entregaId().equals(entregaId));
+        if (!esMia) {
+            throw new IllegalArgumentException("No encontramos esa entrega entre las que van hacia tu entidad.");
+        }
+    }
+
+    private NecesidadVista aVista(NecesidadDTO n, boolean recurrente) {
+        String cantidad = n.cantRequerida() == null ? "?"
+                : java.math.BigDecimal.valueOf(n.cantRequerida()).stripTrailingZeros().toPlainString();
+        String tipo = recurrente ? "Recurrente · " + (n.frecuencia() == null ? "" : n.frecuencia().toLowerCase(Locale.ROOT)) : "Extraordinaria";
+        return new NecesidadVista(n.descripcion(), n.subCategoria() != null ? n.subCategoria().nombre() : "—",
+                cantidad, tipo.trim(), recurrente);
+    }
+}

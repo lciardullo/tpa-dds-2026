@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('DonaTrack · Gestión y trazabilidad de donaciones')}"/>
+<meta name="description" content="DonaTrack organiza, registra y monitorea donaciones desde el depósito hasta las entidades beneficiarias. Iniciativa de UTN Solidaria.">
+<th:block th:replace="~{fragments/layout :: leaflet-css}"/>
+<th:block th:replace="~{fragments/layout :: leaflet-js}"/>
+<script th:src="@{/js/index.js}" defer></script>
+</head>
+<body>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+
+<header th:replace="~{fragments/public :: public-nav}"></header>
+
+<main id="main-content">
+  <!-- ===================== HERO ===================== -->
+  <section class="hero">
+    <div>
+      <p class="eyebrow">UTN Solidaria · Trabajo Práctico Anual</p>
+      <h1>Cada donación tiene un camino. Nosotros lo hacemos visible.</h1>
+      <p class="lede">DonaTrack organiza, registra y monitorea las donaciones desde que entran al depósito hasta que llegan a la entidad beneficiaria que las necesita — para que donar sea simple y transparente, y recibir también.</p>
+      <div class="hero-ctas">
+        <a th:href="@{/registro}" class="btn btn-primary">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.6 6.6L22 9l-5.4 4.6L18 21l-6-3.8L6 21l1.4-7.4L2 9l7.4-.4L12 2Z"/></svg>
+          Registrarse
+        </a>
+        <a href="#mapa" class="btn btn-secondary">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 3 5.5v15L9 18l6 2.5 6-2.5v-15L15 5.5 9 3Z"/><path d="M9 3v15M15 5.5v15"/></svg>
+          Ver el mapa de donaciones
+        </a>
+      </div>
+    </div>
+    <div aria-hidden="true">
+      <div class="route-stepper">
+        <div class="stop is-done">
+          <div class="stop-track"><div class="stop-node">01</div><div class="stop-line"></div></div>
+          <div class="stop-body"><h4>Depósito</h4><p class="stop-meta">La donación queda registrada y a la espera de asignación.</p></div>
+        </div>
+        <div class="stop is-current">
+          <div class="stop-track"><div class="stop-node">02</div><div class="stop-line"></div></div>
+          <div class="stop-body"><h4>En tránsito</h4><p class="stop-meta">Un camión de la flota la traslada hacia la entidad.</p></div>
+        </div>
+        <div class="stop">
+          <div class="stop-track"><div class="stop-node">03</div></div>
+          <div class="stop-body"><h4>Entregada</h4><p class="stop-meta">La entidad confirma la recepción y carga fotos como respaldo.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== IMPACTO (datos de los microservicios, "-" si no responden) ===================== -->
+  <section class="section u-pt-7 u-pb-7">
+    <div class="impact-stats">
+      <div><div class="num" th:text="${stats.donacionesEntregadas()}">1.284</div><div class="lbl">Donaciones entregadas</div></div>
+      <div><div class="num" th:text="${stats.entidadesActivas()}">36</div><div class="lbl">Entidades beneficiarias activas</div></div>
+      <div><div class="num" th:text="${stats.donantes()}">512</div><div class="lbl">Personas donantes</div></div>
+      <div><div class="num" th:text="${stats.camiones()}">9</div><div class="lbl">Camiones en la flota</div></div>
+    </div>
+  </section>
+
+  <!-- ===================== PROPÓSITO ===================== -->
+  <section class="section" id="proposito">
+    <div class="section-heading">
+      <p class="eyebrow">Nuestro propósito</p>
+      <h2>Una organización sin fines de lucro, un sistema para no perder de vista nada</h2>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="mission-icon u-mb-4"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7H9l-2-2H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Z"/></svg></div>
+        <h3>De dónde venimos</h3>
+        <p class="text-mist">UTN Solidaria es una iniciativa de la Subsecretaría de Asuntos Estudiantiles que reparte viandas y donaciones de alimentos, ropa, abrigo, colchones y frazadas alrededor de la sede Medrano, y acompaña instituciones como el Hospital Gandulfo y hogares de niños.</p>
+      </div>
+      <div class="card">
+        <div class="mission-icon u-mb-4"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 3 5.5v15L9 18l6 2.5 6-2.5v-15L15 5.5 9 3Z"/><path d="M9 3v15M15 5.5v15"/></svg></div>
+        <h3>Qué resuelve DonaTrack</h3>
+        <p class="text-mist">Sin un sistema unificado, las donaciones se pierden de vista: registros duplicados, poca claridad sobre a dónde fue cada bien. DonaTrack le da trazabilidad a cada donación, desde el depósito hasta la entrega, y fortalece la confianza de quienes donan y de quienes reciben.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DESTACADAS (últimas entregas con estado ENTREGADA) ===================== -->
+  <section class="section u-bg-surface-2 u-max-w-none" id="destacadas">
+    <div class="u-max-w-section u-mx-auto">
+      <div class="section-heading">
+        <p class="eyebrow">Este mes</p>
+        <h2>Donaciones destacadas</h2>
+        <p>Ejemplos de bienes que ya llegaron a destino, confirmados por cada entidad beneficiaria.</p>
+      </div>
+      <div class="highlight-grid">
+        <div class="highlight-card" th:each="d : ${destacadas}">
+          <!-- TODO: la entrega no trae foto en el back; se usa una imagen de relleno. -->
+          <img class="highlight-photo" src="https://placehold.co/400x300/e1ebfb/1f56c4?text=DonaTrack"
+               th:alt="${'Foto de la entrega de ' + d.detalle() + ' a ' + d.nombre()}" alt="Foto de la entrega" loading="lazy">
+          <div class="highlight-body">
+            <span class="chip chip-neutral u-mb-2" th:text="${'Entregada · ' + d.fechaCorta()}">Entregada · 02/08</span>
+            <h3 th:text="${d.detalle()}">100 paquetes de fideos secos</h3>
+            <p class="text-mist u-m-0" th:text="${'De ' + d.donante() + ' para ' + d.nombre()}">De Ana Pérez para Comedor Escobar Sonrisas</p>
+          </div>
+        </div>
+        <p class="text-mist" th:if="${#lists.isEmpty(destacadas)}">Todavía no hay donaciones entregadas para mostrar.</p>
+      </div>
+      <div class="u-text-center u-mt-7">
+        <a href="#mapa" class="btn btn-primary">Ver todas en el mapa interactivo →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MAPA PÚBLICO (incrustado, sin redirigir) ===================== -->
+  <section class="section" id="mapa">
+    <div class="section-heading">
+      <p class="eyebrow">Sin necesidad de iniciar sesión</p>
+      <h2>Donaciones ya entregadas, en el mapa</h2>
+      <p>Cada marcador es una donación confirmada por la entidad beneficiaria. Hacé clic para ver el detalle.</p>
+    </div>
+
+    <div class="map-layout">
+      <div class="stack">
+        <div class="card">
+          <h3>Filtrar</h3>
+          <div class="field">
+            <label for="filtro-periodo">Período</label>
+            <select id="filtro-periodo">
+              <option value="ultimo-mes">Último mes</option>
+              <option value="tres-meses">Últimos 3 meses</option>
+              <option value="todo" selected>Todo el historial</option>
+            </select>
+          </div>
+          <div class="field u-mb-0">
+            <label for="filtro-categoria">Categoría</label>
+            <!-- TODO: deshabilitado hasta que el back exponga la categoría de cada entrega. -->
+            <select id="filtro-categoria" disabled>
+              <option value="todas">Todas las categorías</option>
+              <option value="Alimentos">Alimentos</option>
+              <option value="Vestimenta">Vestimenta</option>
+              <option value="Mobiliario">Mobiliario</option>
+            </select>
+          </div>
+        </div>
+        <div class="card">
+          <h3>¿Querés ser parte?</h3>
+          <p class="text-mist">Registrate como persona donante y llevá tu próxima donación al depósito.</p>
+          <a th:href="@{/registro}" class="btn btn-primary btn-block">Registrarse</a>
+        </div>
+      </div>
+      <div>
+        <div id="map" role="application" aria-label="Mapa interactivo de donaciones entregadas a entidades beneficiarias"></div>
+      </div>
+    </div>
+    <!-- Datos del mapa para static/js/index.js. El JSON ya viene con "<" escapado desde LandingApiService. -->
+    <script id="entregas-data" type="application/json" th:utext="${entregasJson}">[]</script>
+  </section>
+
+  <!-- ===================== ACCESOS ===================== -->
+  <section class="section">
+    <div class="section-heading">
+      <p class="eyebrow">Accesos rápidos</p>
+      <h2>¿Qué querés hacer?</h2>
+    </div>
+    <div class="cta-grid">
+      <a href="#mapa" class="cta-tile">
+        <div class="cta-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7 9.6 4h4.8L16 7"/><circle cx="12" cy="13.5" r="3.2"/></svg></div>
+        <h3>Ver donaciones entregadas</h3>
+        <p class="text-mist">Explorá el mapa interactivo con las entregas ya realizadas, sin necesidad de iniciar sesión.</p>
+      </a>
+      <a th:href="@{/login}" class="cta-tile">
+        <div class="cta-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+        <h3>Registrate o iniciá sesión</h3>
+        <p class="text-mist">Como persona donante o como entidad beneficiaria, para hacer seguimiento de tus donaciones.</p>
+      </a>
+      <a th:href="@{/legal}" class="cta-tile">
+        <div class="cta-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v6M9 5h6"/><path d="M4 10h16l-1.5 10.5a2 2 0 0 1-2 1.5H7.5a2 2 0 0 1-2-1.5Z"/></svg></div>
+        <h3>Información legal y de privacidad</h3>
+        <p class="text-mist">Cómo tratamos tus datos personales y en qué condiciones usás la plataforma.</p>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer th:replace="~{fragments/public :: public-footer}"></footer>
+</body>
+</html>

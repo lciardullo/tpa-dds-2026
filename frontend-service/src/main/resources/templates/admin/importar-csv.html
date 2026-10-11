@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Importar donantes por CSV · DonaTrack Administración')}"/>
+</head>
+<body>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<div class="overlay-scrim"></div>
+
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('donantes-registrar')}"></nav>
+
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Importar donantes por CSV')}"></header>
+
+          <main class="main u-max-w-3xl" id="main-content">
+            <div class="main-header">
+              <div class="title-card">
+                <p class="eyebrow">Depósito y donaciones</p>
+                <h1>Importar donantes por CSV</h1>
+                <p>Migrá en forma masiva el histórico de personas donantes de la ONG.</p>
+              </div>
+            </div>
+    
+    <div class="card u-mb-5" role="note"><p class="hint u-m-0"><strong>Simulación de la interfaz.</strong> TODO: donantes-service todavía no tiene un endpoint de importación masiva, así que el archivo no se envía a ningún servicio y los números del resultado son de ejemplo.</p></div>
+            <div class="card u-mb-5">
+              <h2>Formato requerido</h2>
+              <p>Cada fila representa una persona donante, física o jurídica. Si el email ya está registrado, se actualiza
+                su información; si no, se crea el usuario y se le envían las credenciales de acceso.</p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>TipoPersona</th>
+                      <th>TipoDoc</th>
+                      <th>Documento</th>
+                      <th>Nombre/Razón Social</th>
+                      <th>Email</th>
+                      <th>Teléfono</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>HUMANA</td>
+                      <td>DNI</td>
+                      <td>12345678</td>
+                      <td>Ana Pérez</td>
+                      <td class="mono">ana@mail.com</td>
+                      <td>+54 11 5555-5555</td>
+                    </tr>
+                    <tr>
+                      <td>JURIDICA</td>
+                      <td>CUIT</td>
+                      <td>30-12345678-9</td>
+                      <td>Arcos Plateados S.A.</td>
+                      <td class="mono">contacto@empresa.com</td>
+                      <td>+54 11 4444-4444</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="hint">Con estos datos alcanza para ubicar a la persona donante en el sistema; si no existe, se le
+                crea un usuario nuevo.</p>
+            </div>
+    
+            <div class="card u-mb-5">
+              <h2>Subir archivo</h2>
+              <div class="uploader" id="csv-uploader" tabindex="0" role="button" aria-label="Subir archivo CSV de donantes">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+                </svg>
+                <p class="u-m-0 u-font-semibold u-text-ink">Arrastrá tu archivo .csv acá</p>
+                <p class="hint">o hacé clic para elegirlo desde tu dispositivo · admite más de 10.000 filas</p>
+              </div>
+              <input type="file" id="csv-input" accept=".csv" class="sr-only" aria-hidden="true">
+    
+              <div class="file-chip mt-6 u-justify-between u-flex u-w-full" id="csv-file-chip" hidden>
+                <span class="u-flex u-items-center u-gap-2">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                    <path d="M14 2v6h6" />
+                  </svg>
+                  <span class="file-name">donantes_historicos.csv</span>
+                </span>
+                <span class="text-mist">20.412 filas detectadas</span>
+              </div>
+    
+              <button type="button" class="btn btn-primary mt-6" id="btn-procesar-csv" disabled>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                Procesar archivo
+              </button>
+              <p class="hint">El procesamiento se hace en lotes para no afectar el desempeño del sistema. Vas a recibir un
+                resumen cuando termine.</p>
+            </div>
+    
+            <!-- Skeleton mientras procesa -->
+            <div class="card" id="csv-resultado-skeleton" hidden>
+              <h2 class="skeleton u-inline-block">Procesando</h2>
+              <div class="kpi-grid mt-6">
+                <div class="kpi-card">
+                  <div class="kpi-label skeleton">Cargando</div>
+                  <div class="kpi-value skeleton">0000</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label skeleton">Cargando</div>
+                  <div class="kpi-value skeleton">0000</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label skeleton">Cargando</div>
+                  <div class="kpi-value skeleton">0000</div>
+                </div>
+              </div>
+            </div>
+    
+            <!-- Resultado final -->
+            <div class="card" id="csv-resultado" hidden>
+              <div class="card-header">
+                <h2 class="u-m-0">Resultado de la importación</h2>
+                <span class="chip chip-route">Completado</span>
+              </div>
+              <div class="kpi-grid">
+                <div class="kpi-card">
+                  <div class="kpi-label">Usuarios creados</div>
+                  <div class="kpi-value">18.940</div>
+                  <div class="kpi-sub">Se les envió el correo de bienvenida</div>
+                </div>
+                <div class="kpi-card cargo">
+                  <div class="kpi-label">Registros actualizados</div>
+                  <div class="kpi-value">1.402</div>
+                  <div class="kpi-sub">Ya tenían una cuenta con ese email</div>
+                </div>
+                <div class="kpi-card alert">
+                  <div class="kpi-label">Filas con errores</div>
+                  <div class="kpi-value">70</div>
+                  <div class="kpi-sub">Descargar detalle de errores (próximamente)</div>
+                </div>
+              </div>
+            </div>
+          </main>
+  </div>
+</div>
+
+</body>
+</html>

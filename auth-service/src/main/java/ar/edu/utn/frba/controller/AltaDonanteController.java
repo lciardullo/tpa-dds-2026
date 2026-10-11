@@ -1,0 +1,30 @@
+package ar.edu.utn.frba.controller;
+
+import ar.edu.utn.frba.service.AltaDonanteService;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/auth/donantes")
+@PreAuthorize("hasRole('ADMIN')")
+public class AltaDonanteController {
+    private final AltaDonanteService altas;
+    public AltaDonanteController(AltaDonanteService altas) { this.altas = altas; }
+
+    @GetMapping("/disponibilidad")
+    public Disponibilidad disponibilidad(@RequestParam String username) {
+        return new Disponibilidad(altas.disponible(username));
+    }
+
+    @PostMapping
+    public UsuarioController.UsuarioResponse crear(@RequestBody Solicitud solicitud) {
+        return UsuarioController.UsuarioResponse.from(altas.crear(solicitud));
+    }
+
+    public record Disponibilidad(boolean disponible) {}
+    // El rol no viene del cliente: este endpoint solo crea DONANTE.
+    public record Solicitud(UUID solicitudId, String nombre, String username, String password) {
+        @Override public String toString() { return "Solicitud[solicitudId=" + solicitudId + "]"; }
+    }
+}

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Panel general · DonaTrack Entidad Beneficiaria')}"/>
+</head>
+<body>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<div class="overlay-scrim"></div>
+
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('dashboard')}"></nav>
+
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Panel general')}"></header>
+
+    <main id="main-content" class="main">
+      <div class="main-header">
+        <div class="title-card">
+          <p class="eyebrow">Entidad beneficiaria</p>
+          <h1>Hola, <span th:text="${usuario.nombre}">Hogar de Niños Esperanza</span> 👋</h1>
+          <p>Así está el estado de tus donaciones y necesidades hoy.</p>
+        </div>
+        <a th:href="@{/beneficiaria/necesidades}" class="btn btn-primary">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Registrar necesidad
+        </a>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Donaciones asignadas</div>
+          <div class="kpi-value" th:text="${resumen.asignadas()}">6</div>
+          <div class="kpi-sub"><a th:href="@{/beneficiaria/donaciones}">Ver donaciones →</a></div>
+        </div>
+        <div class="kpi-card cargo">
+          <div class="kpi-label">En camino ahora</div>
+          <div class="kpi-value" th:text="${resumen.enCamino()}">1</div>
+          <div class="kpi-sub"><a th:href="@{/beneficiaria/mapa}">Ver en el mapa →</a></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Entregadas</div>
+          <div class="kpi-value" th:text="${resumen.entregadas()}">3</div>
+          <div class="kpi-sub">Donaciones que ya recibiste</div>
+        </div>
+        <div class="kpi-card alert">
+          <div class="kpi-label">Por confirmar recepción</div>
+          <div class="kpi-value" th:text="${resumen.porConfirmar()}">1</div>
+          <div class="kpi-sub"><a th:href="@{/beneficiaria/confirmar}">Confirmar ahora →</a></div>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-6">
+        <div class="card">
+          <div class="card-header">
+            <h2>Necesidades registradas</h2>
+            <a th:href="@{/beneficiaria/necesidades}" class="btn btn-ghost btn-sm">Ver todas</a>
+          </div>
+          <!-- TODO: donantes-service no separa las necesidades por entidad ni informa el progreso. -->
+          <div class="stack">
+            <div th:each="n : ${necesidades}">
+              <div class="progress-row">
+                <span><span th:text="${n.descripcion()}">Sillas</span>
+                  <span class="chip u-ml-6px" th:classappend="${n.recurrente() ? 'chip-route' : 'chip-alert'}" th:text="${n.tipo()}">Extraordinaria</span></span>
+                <span class="value" th:text="${n.cantidad()}">30</span>
+              </div>
+            </div>
+            <p class="text-mist" th:if="${#lists.isEmpty(necesidades)}">No hay necesidades registradas por ahora.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Actividad reciente</h2>
+          </div>
+          <ul class="stack u-gap-3">
+            <li class="u-flex u-gap-3" th:each="n : ${actividad}">
+              <span class="chip chip-neutral u-flex-shrink-0">Aviso</span>
+              <span class="text-mist" th:text="${n.mensaje()}">Se te asignó una nueva donación.</span>
+            </li>
+            <li class="text-mist" th:if="${#lists.isEmpty(actividad)}">Todavía no tenés novedades.</li>
+          </ul>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Crear cuenta · DonaTrack')}"/>
+</head>
+<body>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+
+<header class="topbar u-static">
+  <div class="row">
+    <a th:href="@{/login}" class="btn btn-icon btn-secondary tap-target" aria-label="Volver al login">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+    </a>
+    <div>
+      <p class="topbar-eyebrow">Acceso a la plataforma</p>
+      <p class="topbar-title">Crear cuenta</p>
+    </div>
+  </div>
+</header>
+
+<main class="u-max-w-lg u-mx-auto u-p-standalone" id="main-content">
+  <h1>Registrate en DonaTrack</h1>
+  <p>Contanos quién sos para poder mostrarte la plataforma que te corresponde.</p>
+
+  <!-- Los radios están fuera del <form> en el layout, por eso se asocian con el atributo form="form-registro". -->
+  <div class="toggle-stack u-mb-6" role="radiogroup" aria-label="Tipo de cuenta a crear">
+    <input type="radio" name="rol" value="donante" id="reg-rol-donante" form="form-registro"
+           th:checked="${form == null or !form.esBeneficiaria()}">
+    <label class="toggle-option" for="reg-rol-donante">Quiero donar (persona donante)</label>
+
+    <input type="radio" name="rol" value="beneficiaria" id="reg-rol-beneficiaria" form="form-registro"
+           th:checked="${form != null and form.esBeneficiaria()}">
+    <label class="toggle-option" for="reg-rol-beneficiaria">Represento a una entidad beneficiaria</label>
+  </div>
+
+  <form id="form-registro" class="card" method="post" th:action="@{/registro}">
+
+    <div class="field" th:if="${error != null}">
+      <p class="error-msg" role="alert" th:text="${error}">Mensaje de error</p>
+    </div>
+
+    <!-- ===================== SECCIÓN DONANTE ===================== -->
+    <div id="seccion-donante">
+      <h2 id="titulo-datos-registro">Datos de la persona donante</h2>
+
+      <div id="selector-tipo-persona" class="toggle-stack u-mb-5" role="radiogroup" aria-label="Tipo de persona donante">
+        <input type="radio" name="tipoPersona" value="fisica" id="reg-tipo-fisica"
+               th:checked="${form == null or !form.esJuridica()}">
+        <label class="toggle-option" for="reg-tipo-fisica">Persona física</label>
+        <input type="radio" name="tipoPersona" value="juridica" id="reg-tipo-juridica"
+               th:checked="${form != null and form.esJuridica()}">
+        <label class="toggle-option" for="reg-tipo-juridica">Persona jurídica</label>
+      </div>
+
+      <!-- Persona física -->
+      <div id="campos-fisica">
+        <div class="grid-2">
+          <div class="field"><label for="d-nombre">Nombre</label><input type="text" id="d-nombre" name="nombre" placeholder="Ana" th:value="${form?.nombre()}" required></div>
+          <div class="field"><label for="d-apellido">Apellido</label><input type="text" id="d-apellido" name="apellido" placeholder="Pérez" th:value="${form?.apellido()}" required></div>
+        </div>
+        <!-- El back solo guarda DNI: se quitó el selector de tipo de documento de la maqueta. -->
+        <div class="grid-2">
+          <div class="field"><label for="d-doc">DNI</label><input type="text" id="d-doc" name="dni" placeholder="12345678" th:value="${form?.dni()}" required></div>
+          <div class="field"><label for="d-nacimiento">Fecha de nacimiento</label><input type="date" id="d-nacimiento" name="nacimiento" th:value="${form?.nacimiento()}" required></div>
+        </div>
+        <div class="field"><label for="d-genero">Género</label>
+          <select id="d-genero" name="genero">
+            <option value="FEMENINO" th:selected="${form?.genero() == 'FEMENINO'}">Femenino</option>
+            <option value="MASCULINO" th:selected="${form?.genero() == 'MASCULINO'}">Masculino</option>
+            <option value="BINARIO" th:selected="${form?.genero() == 'BINARIO'}">No binario</option>
+          </select>
+        </div>
+
+        <p class="eyebrow u-mt-5">Dirección</p>
+        <div class="grid-2">
+          <div class="field"><label for="d-calle">Calle</label><input type="text" id="d-calle" name="calle" placeholder="Av. Siempre Viva" th:value="${form?.calle()}" required></div>
+          <div class="field"><label for="d-numero">Número</label><input type="text" id="d-numero" name="numero" placeholder="742" th:value="${form?.numero()}" required></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label for="d-ciudad">Ciudad</label><input type="text" id="d-ciudad" name="ciudad" placeholder="Buenos Aires" th:value="${form?.ciudad()}" required></div>
+          <div class="field"><label for="d-provincia">Provincia</label><input type="text" id="d-provincia" name="provincia" placeholder="Buenos Aires" th:value="${form?.provincia()}" required></div>
+        </div>
+
+        <p class="eyebrow u-mt-5">Datos de contacto</p>
+        <div class="grid-2">
+          <div class="field"><label for="d-email">Email</label><input type="email" id="d-email" name="email" placeholder="ana@correo.com" th:value="${form?.email()}" required></div>
+          <div class="field"><label for="d-telefono">Teléfono / WhatsApp <span class="text-mist u-font-normal">(opcional)</span></label><input type="tel" id="d-telefono" name="telefono" placeholder="+54 11 1234-5678" th:value="${form?.telefono()}"></div>
+        </div>
+        <div class="field">
+          <label for="d-contacto-preferido">Medio de contacto preferido para notificaciones</label>
+          <select id="d-contacto-preferido" name="contactoPreferido">
+            <option value="EMAIL" th:selected="${form?.contactoPreferido() == 'EMAIL'}">Email</option>
+            <option value="WHATSAPP" th:selected="${form?.contactoPreferido() == 'WHATSAPP'}">WhatsApp</option>
+            <option value="TELEFONO" th:selected="${form?.contactoPreferido() == 'TELEFONO'}">Teléfono</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Persona jurídica -->
+      <div id="campos-juridica" hidden>
+        <div class="field"><label for="j-razon">Razón social</label><input type="text" id="j-razon" name="razonSocial" placeholder="Arcos Plateados S.A." th:value="${form?.razonSocial()}" required></div>
+        <div class="grid-2">
+          <div class="field"><label for="j-tipo">Tipo</label>
+            <select id="j-tipo" name="tipoAsociacion">
+              <option value="EMPRESA" th:selected="${form?.tipoAsociacion() == 'EMPRESA'}">Empresa</option>
+              <option value="GUBERNAMENTAL" th:selected="${form?.tipoAsociacion() == 'GUBERNAMENTAL'}">Gubernamental</option>
+              <option value="ONG" th:selected="${form?.tipoAsociacion() == 'ONG'}">ONG</option>
+              <option value="INSTITUCION" th:selected="${form?.tipoAsociacion() == 'INSTITUCION'}">Institución</option>
+            </select>
+          </div>
+          <div class="field"><label for="j-rubro">Rubro</label>
+            <!-- Los rubros salen de GET /api/v1/rubros (donantes-service). -->
+            <select id="j-rubro" name="rubroId" required>
+              <option value="" disabled th:selected="${form?.rubroId() == null}">Elegí un rubro</option>
+              <option th:each="r : ${rubros}" th:value="${r.id()}" th:text="${r.nombreRubro()}"
+                      th:selected="${form?.rubroId() == r.id()}">Industria alimenticia</option>
+            </select>
+            <p class="hint" th:if="${#lists.isEmpty(rubros)}">No pudimos cargar los rubros. Probá de nuevo en unos minutos.</p>
+          </div>
+        </div>
+        <div class="field"><label for="j-email">Email de contacto</label><input type="email" id="j-email" name="jEmail" placeholder="contacto@empresa.com" th:value="${form?.jEmail()}" required></div>
+
+        <p class="eyebrow u-mt-5">Dirección</p>
+        <div class="grid-2">
+          <div class="field"><label for="j-calle">Calle</label><input type="text" id="j-calle" name="jCalle" placeholder="Av. Corrientes" th:value="${form?.jCalle()}" required></div>
+          <div class="field"><label for="j-numero">Número</label><input type="text" id="j-numero" name="jNumero" placeholder="1234" th:value="${form?.jNumero()}" required></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label for="j-ciudad">Ciudad</label><input type="text" id="j-ciudad" name="jCiudad" placeholder="Buenos Aires" th:value="${form?.jCiudad()}" required></div>
+          <div class="field"><label for="j-provincia">Provincia</label><input type="text" id="j-provincia" name="jProvincia" placeholder="Buenos Aires" th:value="${form?.jProvincia()}" required></div>
+        </div>
+
+        <p class="eyebrow u-mt-5">Persona representante</p>
+        <div class="grid-2">
+          <div class="field"><label for="j-rep-nombre">Nombre</label><input type="text" id="j-rep-nombre" name="repNombre" placeholder="Nombre" th:value="${form?.repNombre()}" required></div>
+          <div class="field"><label for="j-rep-apellido">Apellido</label><input type="text" id="j-rep-apellido" name="repApellido" placeholder="Apellido" th:value="${form?.repApellido()}" required></div>
+        </div>
+        <!-- TODO: el back no guarda el documento de la persona representante. -->
+        <div class="field"><label for="j-rep-doc">N° de documento</label><input type="text" id="j-rep-doc" name="repDoc" placeholder="Nro DNI" th:value="${form?.repDoc()}" required></div>
+      </div>
+    </div>
+
+    <!-- ===================== SECCIÓN BENEFICIARIA ===================== -->
+    <div id="seccion-beneficiaria" hidden>
+      <h2>Datos de la entidad beneficiaria</h2>
+      <div class="field"><label for="b-razon">Razón social</label><input type="text" id="b-razon" name="bRazonSocial" placeholder="Comedor Escobar Sonrisas" th:value="${form?.bRazonSocial()}" required></div>
+
+      <p class="eyebrow u-mt-5">Dirección</p>
+      <div class="grid-2">
+        <div class="field"><label for="b-calle">Calle</label><input type="text" id="b-calle" name="bCalle" placeholder="Calle" th:value="${form?.bCalle()}" required></div>
+        <div class="field"><label for="b-numero">Número</label><input type="text" id="b-numero" name="bNumero" placeholder="123" th:value="${form?.bNumero()}" required></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="b-ciudad">Ciudad</label><input type="text" id="b-ciudad" name="bCiudad" placeholder="Localidad" th:value="${form?.bCiudad()}" required></div>
+        <div class="field"><label for="b-provincia">Provincia</label><input type="text" id="b-provincia" name="bProvincia" placeholder="Buenos Aires" th:value="${form?.bProvincia()}" required></div>
+      </div>
+
+      <p class="eyebrow u-mt-5">Datos de contacto</p>
+      <div class="grid-2">
+        <div class="field"><label for="b-telefono">Teléfono</label><input type="tel" id="b-telefono" name="bTelefono" placeholder="+54 11 1234-5678" th:value="${form?.bTelefono()}" required></div>
+        <div class="field"><label for="b-email">Email de la entidad</label><input type="email" id="b-email" name="bEmail" placeholder="contacto@entidad.org" th:value="${form?.bEmail()}" required></div>
+      </div>
+      <!-- TODO: el back no guarda a la persona representante de la entidad; estos datos se descartan por ahora. -->
+      <p class="eyebrow u-mt-5">Persona representante</p>
+      <div class="grid-2">
+        <div class="field"><label for="b-rep-nombre">Nombre y apellido</label><input type="text" id="b-rep-nombre" name="bRepNombre" placeholder="Nombre completo" th:value="${form?.bRepNombre()}" required></div>
+        <div class="field"><label for="b-rep-email">Email de la persona representante</label><input type="email" id="b-rep-email" name="bRepEmail" placeholder="representante@entidad.org" th:value="${form?.bRepEmail()}" required></div>
+      </div>
+      <p class="hint">Podrás sumar más personas representantes habilitadas a operar en nombre de la entidad más adelante, desde tu perfil.</p>
+    </div>
+
+    <!-- TODO: la contraseña solo se valida; se guardará cuando exista el auth-service. -->
+    <div class="grid-2 u-mt-6">
+      <div class="field">
+        <label for="password-registro">Contraseña</label>
+        <input type="password" id="password-registro" name="password" placeholder="Mínimo 8 caracteres" minlength="8" autocomplete="new-password" required>
+      </div>
+      <div class="field">
+        <label for="password-confirmacion">Confirmar contraseña</label>
+        <input type="password" id="password-confirmacion" name="passwordConfirmacion" placeholder="Repetí la contraseña" minlength="8" autocomplete="new-password" aria-describedby="password-confirmacion-error" required>
+        <p id="password-confirmacion-error" class="error-msg" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-block u-mt-3" type="submit">Crear cuenta</button>
+    <p class="u-text-center u-text-sm u-mt-4">
+      ¿Ya tenés cuenta? <a th:href="@{/login}">Iniciá sesión</a>
+    </p>
+  </form>
+</main>
+
+</body>
+</html>

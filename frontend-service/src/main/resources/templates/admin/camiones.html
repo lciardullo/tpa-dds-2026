@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Flota de camiones · DonaTrack Administración')}"/>
+<script th:src="@{/js/admin-camiones.js}" defer></script>
+</head>
+<body>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<div class="overlay-scrim"></div>
+
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('camiones')}"></nav>
+
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Flota de camiones')}"></header>
+
+    <main id="main-content" class="main" data-filter-scope>
+      <div class="main-header">
+        <div class="title-card">
+          <p class="eyebrow">Logística</p>
+          <h1>Flota de camiones</h1>
+          <p><span th:text="${#lists.size(camiones)}">9</span> camiones registrados · todos pueden transportar cualquier tipo de bien.</p>
+        </div>
+        <button class="btn btn-primary" data-open-modal="modal-camion">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Nuevo camión
+        </button>
+      </div>
+
+      <div th:replace="~{fragments/app-shell :: avisos}"></div>
+
+      <div class="card u-mb-5 u-p-4">
+        <div class="u-flex u-gap-3 u-flex-wrap u-items-center">
+          <div class="input-with-icon u-flex-1 u-min-w-md">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" placeholder="Buscar por patente…" aria-label="Buscar camión por patente" data-filter="search">
+          </div>
+          <select class="u-max-w-2xs" aria-label="Filtrar por estado" data-filter="estado">
+            <option>Todos los estados</option>
+            <option>Disponible</option>
+            <option>En ruta</option>
+            <option>Inactivo</option>
+          </select>
+          <button class="btn btn-secondary">Buscar</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Patente</th>
+              <th>Volumen (m³)</th>
+              <th>Altura (m)</th>
+              <th>Carga (kg)</th>
+              <th>Chofer</th>
+              <th>Ubicación</th>
+              <th>Estado</th>
+              <th class="sr-only">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="c : ${camiones}" data-filter-item th:attr="data-search-text=${c.searchText()},data-estado=${c.estado()}">
+              <td class="mono" th:text="${c.patente()}">AB 123 CD</td>
+              <td th:text="${c.volumen()}">28</td>
+              <td th:text="${c.altura()}">3</td>
+              <td th:text="${#numbers.formatInteger(c.carga(), 1, 'POINT')}">3.500</td>
+              <td th:text="${c.chofer()}">Rubén Ibáñez</td>
+              <!-- Última ubicación reportada (monitoreo de logística), en latitud, longitud. -->
+              <td th:text="${c.ubicacion()}">—</td>
+              <td>
+                <span class="chip"
+                      th:classappend="${c.estado() == 'En ruta' ? 'chip-cargo' : (c.estado() == 'Inactivo' ? 'chip-alert' : 'chip-route')}"
+                      th:text="${c.estado()}">Disponible</span>
+              </td>
+              <td class="row-actions">
+                <button type="button" class="btn btn-icon btn-secondary tap-target" data-open-modal="modal-camion"
+                        data-tooltip="Editar" th:attr="aria-label=${'Editar camión ' + c.patente()},data-camion-id=${c.id},data-camion-patente=${c.patente()},data-camion-volumen=${c.volumen()},data-camion-altura=${c.altura()},data-camion-carga=${c.carga()}">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                </button>
+                <form method="post" th:action="@{|/admin/camiones/${c.id}/eliminar|}" class="u-inline-block">
+                  <button type="submit" class="btn btn-icon btn-secondary tap-target" data-tooltip="Eliminar"
+                          th:attr="aria-label=${'Eliminar camión ' + c.patente()},data-confirm-delete=${'Camión ' + c.patente()}">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/></svg>
+                  </button>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="empty-state u-text-center" th:if="${#lists.isEmpty(camiones)}">Todavía no hay camiones registrados.</p>
+      <p class="empty-state u-text-center" data-filter-empty hidden>No encontramos camiones que coincidan con la búsqueda.</p>
+    </main>
+  </div>
+</div>
+
+<!-- Modal: nuevo / editar camión. admin-camiones.js cambia el título, los valores y el action según el botón. -->
+<div class="modal-overlay" id="modal-camion">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-camion-title">
+    <div class="modal-header">
+      <h2 id="modal-camion-title">Nuevo camión</h2>
+      <button class="modal-close tap-target" data-close-modal aria-label="Cerrar">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="form-camion" method="post" th:action="@{/admin/camiones}"
+          th:attr="data-crear-url=@{/admin/camiones},data-actualizar-base=@{/admin/camiones}">
+      <div class="field">
+        <label for="patente">Patente</label>
+        <input type="text" id="patente" name="patente" placeholder="AB 123 CD" required>
+      </div>
+      <!-- logistica-service guarda volumen, altura y carga como números enteros. -->
+      <div class="grid-2">
+        <div class="field">
+          <label for="volumen">Capacidad en volumen (m³)</label>
+          <input type="number" id="volumen" name="volumen" min="1" step="1" placeholder="28" required>
+        </div>
+        <div class="field">
+          <label for="altura">Altura (m)</label>
+          <input type="number" id="altura" name="altura" min="1" step="1" placeholder="3" required>
+        </div>
+      </div>
+      <div class="field">
+        <label for="carga">Capacidad de carga (kg)</label>
+        <input type="number" id="carga" name="carga" min="1" step="50" placeholder="3500" required>
+        <p class="hint">Todos los camiones pueden transportar cualquier tipo de bien. El chofer se asigna al armar cada ruta.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal>Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar camión</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+</body>
+</html>

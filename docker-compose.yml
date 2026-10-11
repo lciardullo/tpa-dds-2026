@@ -256,6 +256,32 @@ services:
     networks:
       - donnatrack
 
+  frontend-service:
+    build:
+      context: .
+      dockerfile: frontend-service/Dockerfile
+      args:
+        SERVICE_NAME: frontend-service
+    container_name: donnatrack-frontend-service
+    depends_on:
+      donantes-service:
+        condition: service_started
+      incentivos-service:
+        condition: service_started
+      logistica-service:
+        condition: service_started
+      notificaciones-service:
+        condition: service_started
+    ports:
+      - "8085:8085"
+    environment:
+      DONANTES_SERVICE_URL: http://donantes-service:8083
+      INCENTIVOS_SERVICE_URL: http://incentivos-service:8081
+      LOGISTICA_SERVICE_URL: http://logistica-service:8082
+      NOTIFICACIONES_SERVICE_URL: http://notificaciones-service:8080
+    networks:
+      - donnatrack
+
 networks:
   donnatrack:
     driver: bridge

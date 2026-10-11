@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Ranking de donantes · DonaTrack Administración')}"/>
+</head>
+<body>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<div class="overlay-scrim"></div>
+
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('ranking')}"></nav>
+
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Ranking de donantes')}"></header>
+
+    <main id="main-content" class="main">
+      <div class="main-header">
+        <div class="title-card">
+          <p class="eyebrow">Incentivos</p>
+          <h1>Ranking de donantes</h1>
+          <p>Los donantes más activos, calculados por cantidad de misiones cumplidas en el período.</p>
+        </div>
+      </div>
+
+      <div th:replace="~{fragments/app-shell :: avisos}"></div>
+
+      <div class="tabs u-max-w-md u-mb-6" role="tablist" aria-label="Secciones de ranking">
+        <button role="tab" id="tab-actual" aria-selected="true" aria-controls="panel-actual" class="tab">Ranking del mes</button>
+        <button role="tab" id="tab-historial" aria-selected="false" aria-controls="panel-historial" class="tab" tabindex="-1">Historial</button>
+      </div>
+
+      <!-- ================= RANKING DEL MES (incentivos-service) ================= -->
+      <section id="panel-actual" role="tabpanel" aria-labelledby="tab-actual">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="u-m-0" id="ranking-mes-titulo" th:text="${tituloMes}">Septiembre 2026</h2>
+            <!-- Al cambiar el mes se recarga la página con ?mes=yyyy-MM (el select hace submit del form GET). -->
+            <form method="get" th:action="@{/admin/ranking}">
+              <select class="u-max-w-2xs" aria-label="Seleccionar mes" id="ranking-mes-select" name="mes" data-autosubmit>
+                <option th:each="m : ${meses}" th:value="${m.valor()}" th:text="${m.etiqueta()}"
+                        th:selected="${m.valor() == mesSeleccionado}">Septiembre 2026</option>
+              </select>
+            </form>
+          </div>
+
+          <div class="table-wrap u-border-0" th:if="${posiciones != null}">
+            <table>
+              <thead>
+                <tr><th>Puesto</th><th>Donante</th><th>Misiones cumplidas</th></tr>
+              </thead>
+              <tbody>
+                <tr th:each="p : ${posiciones}">
+                  <td th:text="${'#' + p.posicion()}">#1</td>
+                  <td th:text="${p.nombre()}">Arcos Plateados S.A.</td>
+                  <td th:text="${p.misionesCumplidasEnPeriodo()}">8</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(posiciones)}">
+                  <td colspan="3" class="text-mist">No hay donantes en este ranking.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- El ranking mensual hay que generarlo antes de poder consultarlo. -->
+          <div th:if="${posiciones == null}">
+            <p class="text-mist">El ranking de este mes todavía no se generó (o el servicio de incentivos no responde).</p>
+            <form method="post" th:action="@{/admin/ranking/generar}">
+              <input type="hidden" name="mes" th:value="${mesSeleccionado}">
+              <button type="submit" class="btn btn-primary">Generar ranking de <span th:text="${tituloMes}">este mes</span></button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= HISTORIAL: top 3 de cada mes ================= -->
+      <section id="panel-historial" role="tabpanel" aria-labelledby="tab-historial" hidden>
+        <div class="card">
+          <h2>Podio de meses anteriores</h2>
+          <div class="table-wrap u-border-0">
+            <table>
+              <thead>
+                <tr><th>Mes</th><th>1°</th><th>2°</th><th>3°</th></tr>
+              </thead>
+              <tbody>
+                <tr th:each="h : ${historial}">
+                  <td th:text="${h.mes()}">Agosto 2026</td>
+                  <td th:text="${h.primero()}">Arcos Plateados S.A.</td>
+                  <td th:text="${h.segundo()}">Ana Pérez</td>
+                  <td th:text="${h.tercero()}">Molinos del Sur</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="hint">Un "—" significa que ese mes no tiene ranking generado.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

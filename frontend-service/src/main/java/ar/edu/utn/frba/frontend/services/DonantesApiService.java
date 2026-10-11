@@ -1,0 +1,127 @@
+package ar.edu.utn.frba.frontend.services;
+
+import ar.edu.utn.frba.frontend.dto.DonantePersonaDTO;
+import ar.edu.utn.frba.frontend.dto.CategoriaDTO;
+import ar.edu.utn.frba.frontend.dto.DonacionAsignadaDTO;
+import ar.edu.utn.frba.frontend.dto.DonacionCreateDTO;
+import ar.edu.utn.frba.frontend.dto.DonacionDTO;
+import ar.edu.utn.frba.frontend.dto.DonantePersonaCreateDTO;
+import ar.edu.utn.frba.frontend.dto.DonantePersonaJuridicaCreateDTO;
+import ar.edu.utn.frba.frontend.dto.DonantePersonaJuridicaDTO;
+import ar.edu.utn.frba.frontend.dto.EntidadBeneficiariaCreateDTO;
+import ar.edu.utn.frba.frontend.dto.EntidadBeneficiariaDTO;
+import ar.edu.utn.frba.frontend.dto.NecesidadDTO;
+import ar.edu.utn.frba.frontend.dto.NecesidadExtraordinariaCreateDTO;
+import ar.edu.utn.frba.frontend.dto.NecesidadRecurrenteCreateDTO;
+import ar.edu.utn.frba.frontend.dto.RubroDTO;
+import ar.edu.utn.frba.frontend.services.internal.WebApiCallerService;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class DonantesApiService {
+
+    private final WebApiCallerService apiCaller;
+    private final String donantesServiceUrl;
+
+    public DonantesApiService(
+            WebApiCallerService apiCaller,
+            @Value("${services.donantes.base-url}") String donantesServiceUrl) {
+        this.apiCaller = apiCaller;
+        this.donantesServiceUrl = donantesServiceUrl;
+    }
+
+    public List<DonantePersonaDTO> obtenerPersonas() {
+        List<DonantePersonaDTO> response = apiCaller.getList(
+                donantesServiceUrl + "/api/v1/donantes/personas",
+                DonantePersonaDTO.class
+        );
+        return response != null ? response : List.of();
+    }
+
+    public List<EntidadBeneficiariaDTO> obtenerEntidadesBeneficiarias() {
+        List<EntidadBeneficiariaDTO> response = apiCaller.getList(
+                donantesServiceUrl + "/api/v1/entidades-beneficiarias",
+                EntidadBeneficiariaDTO.class
+        );
+        return response != null ? response : List.of();
+    }
+
+    public List<DonacionDTO> obtenerDonaciones() {
+        List<DonacionDTO> response = apiCaller.getList(
+                donantesServiceUrl + "/api/v1/donaciones",
+                DonacionDTO.class
+        );
+        return response != null ? response : List.of();
+    }
+
+    public List<DonacionAsignadaDTO> obtenerDonacionesAsignadas() {
+        List<DonacionAsignadaDTO> response = apiCaller.getList(
+                donantesServiceUrl + "/api/v1/donaciones/segmentadas/asignadas",
+                DonacionAsignadaDTO.class
+        );
+        return response != null ? response : List.of();
+    }
+
+    public List<CategoriaDTO> obtenerCategorias() {
+        List<CategoriaDTO> response = apiCaller.getList(
+                donantesServiceUrl + "/api/v1/categorias",
+                CategoriaDTO.class
+        );
+        return response != null ? response : List.of();
+    }
+
+    public void crearDonacion(DonacionCreateDTO request) {
+        apiCaller.post(donantesServiceUrl + "/api/v1/donaciones", request, Void.class);
+    }
+
+    public List<NecesidadDTO> obtenerNecesidadesExtraordinarias() {
+        List<NecesidadDTO> response = apiCaller.getList(
+                donantesServiceUrl + "/api/v1/necesidades/extraordinarias", NecesidadDTO.class);
+        return response != null ? response : List.of();
+    }
+
+    public List<NecesidadDTO> obtenerNecesidadesRecurrentes() {
+        List<NecesidadDTO> response = apiCaller.getList(
+                donantesServiceUrl + "/api/v1/necesidades/recurrentes", NecesidadDTO.class);
+        return response != null ? response : List.of();
+    }
+
+    public void crearNecesidadExtraordinaria(NecesidadExtraordinariaCreateDTO request) {
+        apiCaller.post(donantesServiceUrl + "/api/v1/necesidades/extraordinarias", request, Void.class);
+    }
+
+    public void crearNecesidadRecurrente(NecesidadRecurrenteCreateDTO request) {
+        apiCaller.post(donantesServiceUrl + "/api/v1/necesidades/recurrentes", request, Void.class);
+    }
+
+    public List<RubroDTO> obtenerRubros() {
+        List<RubroDTO> response = apiCaller.getList(
+                donantesServiceUrl + "/api/v1/rubros",
+                RubroDTO.class
+        );
+        return response != null ? response : List.of();
+    }
+
+    public void crearPersona(DonantePersonaCreateDTO request) {
+        apiCaller.post(donantesServiceUrl + "/api/v1/donantes/personas", request, Void.class);
+    }
+
+    public void crearPersonaJuridica(DonantePersonaJuridicaCreateDTO request) {
+        apiCaller.post(donantesServiceUrl + "/api/v1/donantes/personas-juridicas", request, Void.class);
+    }
+
+    public void crearEntidadBeneficiaria(EntidadBeneficiariaCreateDTO request) {
+        apiCaller.post(donantesServiceUrl + "/api/v1/entidades-beneficiarias", request, Void.class);
+    }
+
+    public List<DonantePersonaJuridicaDTO> obtenerPersonasJuridicas() {
+        List<DonantePersonaJuridicaDTO> response = apiCaller.getList(
+                donantesServiceUrl + "/api/v1/donantes/personas-juridicas",
+                DonantePersonaJuridicaDTO.class
+        );
+        return response != null ? response : List.of();
+    }
+}
