@@ -21,20 +21,20 @@ public class NecesidadRecurrenteController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'DONANTE', 'ENTIDAD_BENEFICIARIA')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'DONANTE', 'ENTIDAD', 'ENTIDAD_BENEFICIARIA')")
     public List<NecesidadRecurrenteResponse> getAll() {
         return necesidadRecurrenteService.findAll();
     }
 
     @GetMapping({"/{id}"})
-    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'DONANTE', 'ENTIDAD_BENEFICIARIA')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'DONANTE', 'ENTIDAD', 'ENTIDAD_BENEFICIARIA')")
     public NecesidadRecurrenteResponse getById(@PathVariable Long id) {
         return necesidadRecurrenteService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAuthority('CREAR_NECESIDADES')")
+    @PreAuthorize("hasAuthority('CREAR_NECESIDADES') or hasRole('SERVICE')")
     public void create(@RequestBody NecesidadRecurrenteCreateRequest necesidadRecurrente) {
         necesidadRecurrenteService.crearNecesidadRecurrente(necesidadRecurrente);
     }

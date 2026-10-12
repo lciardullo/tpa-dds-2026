@@ -163,13 +163,13 @@ public class BeneficiariaPortalService {
     // TODO: las fotos del comprobante no se envían: no hay un servicio para guardar archivos.
     public void confirmarRecepcion(Long rutaId, Long entregaId) {
         verificarQuePertenece(rutaId, entregaId);
-        logistica.actualizarEntrega(rutaId, entregaId, new ActualizarEntregaDTO("CONFIRMAR", null, null, null));
+        logistica.actualizarEntregaDelPortal(rutaId, entregaId, new ActualizarEntregaDTO("CONFIRMAR", null, null, null));
     }
 
     public void reportarNoRecibida(Long rutaId, Long entregaId, String motivo) {
         if (motivo == null || motivo.isBlank()) throw new IllegalArgumentException("Contanos el motivo para poder reportarlo.");
         verificarQuePertenece(rutaId, entregaId);
-        logistica.actualizarEntrega(rutaId, entregaId, new ActualizarEntregaDTO("NO_RECIBIDA", null, motivo.trim(), null));
+        logistica.actualizarEntregaDelPortal(rutaId, entregaId, new ActualizarEntregaDTO("NO_RECIBIDA", null, motivo.trim(), null));
     }
 
     // ------------------------------------------------------------ notificaciones

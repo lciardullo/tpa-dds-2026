@@ -74,6 +74,7 @@
                 <select th:id="${'bien-subcategoria-' + i}" name="subCategoriaId" required>
                   <optgroup th:each="c : ${categorias}" th:label="${c.nombre()}">
                     <option th:each="s : ${c.subCategorias()}" th:value="${s.id()}" th:text="${s.nombre()}"
+                            th:attr="data-requiere-vencimiento=${c.requiereFechaVencimiento()},data-requiere-estado=${c.requiereEstado()}"
                             th:selected="${form != null and form.subCategoriaId().size() > i and s.id() == form.subCategoriaId().get(i)}">Fideos secos</option>
                   </optgroup>
                 </select>
@@ -107,7 +108,7 @@
               </div>
               <div class="grid-2">
                 <div class="field">
-                  <label th:for="${'bien-estado-' + i}">Estado del bien <span class="text-mist u-font-normal">(si aplica: mobiliario o vestimenta)</span></label>
+                  <label th:for="${'bien-estado-' + i}">Estado del bien <span class="text-mist u-font-normal" data-requisito-estado>(según categoría)</span></label>
                   <select th:id="${'bien-estado-' + i}" name="estado">
                     <option value="" th:selected="${form == null or form.estado().size() <= i or form.estado().get(i) == null or form.estado().get(i).isEmpty()}">No aplica</option>
                     <option value="NUEVO" th:selected="${form != null and form.estado().size() > i and form.estado().get(i) == 'NUEVO'}">Nuevo</option>
@@ -115,7 +116,7 @@
                   </select>
                 </div>
                 <div class="field">
-                  <label th:for="${'bien-vencimiento-' + i}">Fecha de vencimiento <span class="text-mist u-font-normal">(si es perecedero)</span></label>
+                  <label th:for="${'bien-vencimiento-' + i}">Fecha de vencimiento <span class="text-mist u-font-normal" data-requisito-vencimiento>(según categoría)</span></label>
                   <input type="date" th:id="${'bien-vencimiento-' + i}" name="vencimiento"
                          th:value="${form != null and form.vencimiento().size() > i ? form.vencimiento().get(i) : null}">
                 </div>

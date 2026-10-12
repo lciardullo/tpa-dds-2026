@@ -21,20 +21,20 @@ public class NecesidadExtraordinariaController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'DONANTE', 'ENTIDAD_BENEFICIARIA')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'DONANTE', 'ENTIDAD', 'ENTIDAD_BENEFICIARIA')")
     public List<NecesidadExtraordinariaResponse> getAll() {
         return necesidadExtraordinariaService.findAll();
     }
 
     @GetMapping({"/{id}"})
-    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'DONANTE', 'ENTIDAD_BENEFICIARIA')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'DONANTE', 'ENTIDAD', 'ENTIDAD_BENEFICIARIA')")
     public NecesidadExtraordinariaResponse getById(@PathVariable Long id) {
         return necesidadExtraordinariaService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAuthority('CREAR_NECESIDADES')")
+    @PreAuthorize("hasAuthority('CREAR_NECESIDADES') or hasRole('SERVICE')")
     public void create(@RequestBody NecesidadExtraordinariaCreateRequest necesidadExtraordinaria) {
         necesidadExtraordinariaService.crearNecesidadExtraordinaria(necesidadExtraordinaria);
     }

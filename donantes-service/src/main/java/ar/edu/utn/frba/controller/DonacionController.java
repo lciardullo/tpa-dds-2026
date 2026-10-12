@@ -3,6 +3,7 @@ package ar.edu.utn.frba.controller;
 import ar.edu.utn.frba.dtos.donacion.*;
 import ar.edu.utn.frba.service.donacionService.Interface.DonacionService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,8 +19,13 @@ public class DonacionController {
     this.donacionService = donacionService;
   }
 
+  @ExceptionHandler(IllegalArgumentException.class)
+  public ResponseEntity<java.util.Map<String, String>> datosInvalidos(IllegalArgumentException exception) {
+    return ResponseEntity.badRequest().body(java.util.Map.of("mensaje", exception.getMessage()));
+  }
+
   @GetMapping
-  @PreAuthorize("hasRole('ADMIN')")
+  @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
   public List<DonacionResponse> getAll() {
     return donacionService.findAll();
   }
@@ -32,20 +38,20 @@ public class DonacionController {
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
-  @PreAuthorize("hasAuthority('CREAR_DONACIONES')")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('CREAR_DONACIONES')")
   public List<DonacionSegmentadaResponse> create(@RequestBody DonacionCreateRequest request) {
     return donacionService.create(request);
   }
 
   @PutMapping
-  @PreAuthorize("hasAuthority('EDITAR_DONACIONES')")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('EDITAR_DONACIONES')")
   public DonacionResponse update(@RequestBody DonacionUpdateRequest request) {
     return donacionService.update(request);
   }
 
   @DeleteMapping({"/{id}"})
   @ResponseStatus(HttpStatus.NO_CONTENT)
-  @PreAuthorize("hasAuthority('ELIMINAR_DONACIONES')")
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('ELIMINAR_DONACIONES')")
   public void delete(@PathVariable long id) {
     donacionService.deleteById(id);
   }
@@ -99,7 +105,7 @@ public class DonacionController {
   }
 
   @GetMapping("/segmentadas/asignadas")
-  @PreAuthorize("hasRole('SERVICE')")
+  @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
   public List<DonacionAsignadaResponse> getSegmentadasAsignadas() {
     return donacionService.findSegmentadasAsignadas();
   }

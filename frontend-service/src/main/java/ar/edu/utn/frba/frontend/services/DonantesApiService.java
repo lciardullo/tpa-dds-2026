@@ -90,11 +90,11 @@ public class DonantesApiService {
     }
 
     public void crearNecesidadExtraordinaria(NecesidadExtraordinariaCreateDTO request) {
-        apiCaller.post(donantesServiceUrl + "/api/v1/necesidades/extraordinarias", request, Void.class);
+        apiCaller.postDelPortal(donantesServiceUrl + "/api/v1/necesidades/extraordinarias", request, Void.class);
     }
 
     public void crearNecesidadRecurrente(NecesidadRecurrenteCreateDTO request) {
-        apiCaller.post(donantesServiceUrl + "/api/v1/necesidades/recurrentes", request, Void.class);
+        apiCaller.postDelPortal(donantesServiceUrl + "/api/v1/necesidades/recurrentes", request, Void.class);
     }
 
     public List<RubroDTO> obtenerRubros() {

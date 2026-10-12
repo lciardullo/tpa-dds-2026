@@ -43,6 +43,9 @@
                 <li><a class="sidebar-link" th:href="@{|${usuario.rutaBase}/donantes/registrar|}" th:attr="aria-current=${activo == 'donantes-registrar' ? 'page' : null}">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M19 8v6M22 11h-6"/></svg>
                     Registrar donante</a></li>
+                <li><a class="sidebar-link" th:href="@{/admin/entidades/registrar}" th:attr="aria-current=${activo == 'entidades-registrar' ? 'page' : null}">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h1M14 9h1"/></svg>
+                    Registrar entidad</a></li>
                 <li><a class="sidebar-link" th:href="@{|${usuario.rutaBase}/donaciones/nueva|}" th:attr="aria-current=${activo == 'donaciones-nueva' ? 'page' : null}">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v14H3zM3 7l3-4h12l3 4M12 11v6M9 14h6"/></svg>
                     Registrar donación</a></li>

@@ -67,6 +67,11 @@ public class LogisticaApiService {
         apiCaller.patch(logisticaServiceUrl + "/api/v1/rutas/" + rutaId + "/entregas/" + entregaId, request, RutaDTO.class);
     }
 
+    // BeneficiariaPortalService comprueba que la entrega pertenece a la entidad de la sesión.
+    public void actualizarEntregaDelPortal(Long rutaId, Long entregaId, ActualizarEntregaDTO request) {
+        apiCaller.patchDelPortal(logisticaServiceUrl + "/api/v1/rutas/" + rutaId + "/entregas/" + entregaId, request, RutaDTO.class);
+    }
+
     private <T> List<T> orVacia(List<T> lista) {
         return lista != null ? lista : List.of();
     }

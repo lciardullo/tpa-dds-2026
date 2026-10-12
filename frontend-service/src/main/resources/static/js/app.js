@@ -299,6 +299,25 @@
   let bienCounter = 1;
   const bienesContainer = document.querySelector('#bienes-container');
   const btnAgregarBien = document.querySelector('#btn-agregar-bien');
+  function actualizarRequisitosBien(linea) {
+    const opcion = linea.querySelector('[name="subCategoriaId"]')?.selectedOptions[0];
+    for (const [campo, atributo, indicador] of [
+      ['vencimiento', 'requiereVencimiento', '[data-requisito-vencimiento]'],
+      ['estado', 'requiereEstado', '[data-requisito-estado]']
+    ]) {
+      const obligatorio = opcion?.dataset[atributo] === 'true';
+      const input = linea.querySelector(`[name="${campo}"]`);
+      if (input) input.required = obligatorio;
+      const etiqueta = linea.querySelector(indicador);
+      if (etiqueta) etiqueta.textContent = obligatorio ? '(obligatorio para esta categoría)' : '(opcional para esta categoría)';
+    }
+  }
+  if (bienesContainer) {
+    bienesContainer.querySelectorAll('.line-item').forEach(actualizarRequisitosBien);
+    bienesContainer.addEventListener('change', (e) => {
+      if (e.target.matches('[name="subCategoriaId"]')) actualizarRequisitosBien(e.target.closest('.line-item'));
+    });
+  }
   if (btnAgregarBien && bienesContainer) {
     btnAgregarBien.addEventListener('click', () => {
       bienCounter += 1;
@@ -316,6 +335,7 @@
       const heading = clone.querySelector('.line-item-title');
       if (heading) heading.textContent = 'Bien #' + bienCounter;
       bienesContainer.appendChild(clone);
+      actualizarRequisitosBien(clone);
     });
     bienesContainer.addEventListener('click', (e) => {
       const btn = e.target.closest('.remove-line');

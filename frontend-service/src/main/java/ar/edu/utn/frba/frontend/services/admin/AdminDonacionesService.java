@@ -143,6 +143,7 @@ public class AdminDonacionesService {
             throw new IllegalArgumentException("Hay bienes con datos incompletos. Revisalos e intentá de nuevo.");
         }
 
+        List<CategoriaDTO> categorias = donantes.obtenerCategorias();
         List<BienDonadoCreateDTO> bienes = new ArrayList<>();
         for (int i = 0; i < cantidadDeBienes; i++) {
             if (f.bienDescripcion().get(i) == null || f.bienDescripcion().get(i).isBlank()
@@ -151,6 +152,17 @@ public class AdminDonacionesService {
             }
             String estado = f.estado().get(i);
             String vencimiento = f.vencimiento().get(i);
+            Long subCategoriaId = f.subCategoriaId().get(i);
+            CategoriaDTO categoria = categorias.stream()
+                    .filter(c -> c.subCategorias() != null && c.subCategorias().stream()
+                            .anyMatch(s -> subCategoriaId.equals(s.id())))
+                    .findFirst().orElseThrow(() -> new IllegalArgumentException("La subcategoría elegida no está disponible."));
+            if (categoria.requiereFechaVencimiento() && (vencimiento == null || vencimiento.isBlank())) {
+                throw new IllegalArgumentException("El bien #" + (i + 1) + " requiere fecha de vencimiento por su categoría (" + categoria.nombre() + ").");
+            }
+            if (categoria.requiereEstado() && (estado == null || estado.isBlank())) {
+                throw new IllegalArgumentException("El bien #" + (i + 1) + " requiere indicar su estado por su categoría (" + categoria.nombre() + ").");
+            }
             bienes.add(new BienDonadoCreateDTO(
                     f.bienDescripcion().get(i).trim(),
                     f.cantidad().get(i),

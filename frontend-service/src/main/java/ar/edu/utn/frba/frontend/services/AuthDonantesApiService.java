@@ -27,6 +27,11 @@ public class AuthDonantesApiService {
                 .bodyValue(new Solicitud(solicitudId, nombre, email, password))
                 .retrieve().toBodilessEntity().block(Duration.ofSeconds(5));
     }
+    public void crearEntidad(UUID solicitudId, String nombre, String email, String password) {
+        api.post().uri(base + "/api/auth/entidades")
+                .bodyValue(new Solicitud(solicitudId, nombre, email, password))
+                .retrieve().toBodilessEntity().block(Duration.ofSeconds(5));
+    }
     public record Disponibilidad(boolean disponible) {}
     public record Solicitud(UUID solicitudId, String nombre, String username, String password) {
         @Override public String toString() { return "Solicitud[solicitudId=" + solicitudId + "]"; }

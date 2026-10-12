@@ -30,39 +30,39 @@ public class CamionController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('GESTIONAR_CAMIONES') or hasRole('SERVICE')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_CAMIONES') or hasRole('SERVICE')")
     public List<CamionResponse> getAll() {
         return camionService.findAll();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAuthority('GESTIONAR_CAMIONES') or hasRole('SERVICE')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_CAMIONES') or hasRole('SERVICE')")
     public CamionResponse getById(@PathVariable Long id) {
         return camionService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAuthority('GESTIONAR_CAMIONES')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_CAMIONES')")
     public CamionResponse create(@RequestBody CamionCreateRequest request) {
         return camionService.create(request);
     }
 
     @PutMapping
-    @PreAuthorize("hasAuthority('GESTIONAR_CAMIONES')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_CAMIONES')")
     public CamionResponse update(@RequestBody CamionUpdateRequest request) {
         return camionService.update(request);
     }
 
     @PatchMapping("/{id}/baja")
-    @PreAuthorize("hasAuthority('GESTIONAR_CAMIONES')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_CAMIONES')")
     public CamionResponse darDeBaja(@PathVariable Long id) {
         return camionService.darDeBaja(id);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasAuthority('GESTIONAR_CAMIONES')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_CAMIONES')")
     public void delete(@PathVariable Long id) {
         camionService.deleteById(id);
     }

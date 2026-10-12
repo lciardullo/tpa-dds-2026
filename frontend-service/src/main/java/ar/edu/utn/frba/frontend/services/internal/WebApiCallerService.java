@@ -1,6 +1,8 @@
 package ar.edu.utn.frba.frontend.services.internal;
 
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.reactive.function.client.WebClient;
 
 import java.time.Duration;
@@ -14,14 +16,67 @@ public class WebApiCallerService {
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
 
     private final WebClient webClient;
+    private final String apiToken;
+    private final String rolEntidad;
 
-    public WebApiCallerService(WebClient webClient) {
+    public WebApiCallerService(WebClient webClient, @Value("${API_TOKEN:}") String apiToken,
+                               @Value("${seguridad.rol-entidad:ENTIDAD}") String rolEntidad) {
         this.webClient = webClient;
+        this.apiToken = apiToken;
+        this.rolEntidad = "ROLE_" + rolEntidad.toUpperCase(java.util.Locale.ROOT);
+    }
+
+    // El portal actúa como servicio interno al leer y filtra perfiles/donaciones/entregas
+    // por el usuario de la sesión antes de renderizar. El secreto nunca llega al navegador.
+    // Las escrituras generales conservan el JWT; las del portal tienen métodos explícitos.
+    private void autenticarLectura(org.springframework.http.HttpHeaders headers) {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.isAuthenticated() && !apiToken.isBlank()
+                && auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_DONANTE")
+                    || a.getAuthority().equals(rolEntidad))) {
+            headers.set("X-API-Token", apiToken);
+        }
+    }
+
+    private void autenticarServicio(org.springframework.http.HttpHeaders headers) {
+        if (apiToken.isBlank()) throw new IllegalStateException("Falta configurar API_TOKEN en el frontend.");
+        headers.set("X-API-Token", apiToken);
+    }
+
+    // Solo para operaciones del BFF que validan previamente el recurso de la sesión.
+    // Nunca se recibe una URL del navegador.
+    public <T> T postDelPortal(String url, Object body, Class<T> responseType) {
+        exigirRolPortal(false);
+        return webClient.post().uri(url).headers(this::autenticarServicio).bodyValue(body)
+                .retrieve().bodyToMono(responseType).block(TIMEOUT);
+    }
+
+    public <T> T patchDelPortal(String url, Object body, Class<T> responseType) {
+        exigirRolPortal(true);
+        var request = webClient.patch().uri(url).headers(this::autenticarServicio);
+        return (body == null ? request : request.bodyValue(body))
+                .retrieve().bodyToMono(responseType).block(TIMEOUT);
+    }
+
+    private void exigirRolPortal(boolean admiteDonante) {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || auth.getAuthorities().stream().noneMatch(a ->
+                a.getAuthority().equals(rolEntidad)
+                || (admiteDonante && a.getAuthority().equals("ROLE_DONANTE")))) {
+            throw new org.springframework.security.access.AccessDeniedException("Esta acción requiere una sesión del portal.");
+        }
+    }
+
+    // La landing reduce estas lecturas a estadísticas y entregas públicas antes de renderizar.
+    public <T> List<T> getListInterno(String url, Class<T> responseType) {
+        return webClient.get().uri(url).headers(this::autenticarServicio)
+                .retrieve().bodyToFlux(responseType).collectList().block(TIMEOUT);
     }
 
     public <T> T get(String url, Class<T> responseType) {
         return webClient.get()
                 .uri(url)
+                .headers(this::autenticarLectura)
                 .retrieve()
                 .bodyToMono(responseType)
                 .block(TIMEOUT);
@@ -30,6 +85,7 @@ public class WebApiCallerService {
     public <T> List<T> getList(String url, Class<T> responseType) {
         return webClient.get()
                 .uri(url)
+                .headers(this::autenticarLectura)
                 .retrieve()
                 .bodyToFlux(responseType)
                 .collectList()

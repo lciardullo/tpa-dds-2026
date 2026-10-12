@@ -1,9 +1,9 @@
 package ar.edu.utn.frba.frontend.services;
 
-import ar.edu.utn.frba.frontend.dto.EntregaDTO;
-import ar.edu.utn.frba.frontend.dto.EntregaPublicaDTO;
-import ar.edu.utn.frba.frontend.dto.LandingStatsDTO;
 import ar.edu.utn.frba.frontend.services.internal.Intento;
+import ar.edu.utn.frba.frontend.services.internal.WebApiCallerService;
+import ar.edu.utn.frba.frontend.dto.*;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -35,18 +35,23 @@ public class LandingApiService {
             {-34.660, -58.560}, {-34.618, -58.404}, {-34.590, -58.450}
     };
 
-    private final DonantesApiService donantesApi;
-    private final LogisticaApiService logisticaApi;
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
+    private final WebApiCallerService api;
+    private final String donantesUrl;
+    private final String logisticaUrl;
 
-    public LandingApiService(DonantesApiService donantesApi, LogisticaApiService logisticaApi) {
-        this.donantesApi = donantesApi;
-        this.logisticaApi = logisticaApi;
+    public LandingApiService(WebApiCallerService api,
+                             @Value("${services.donantes.base-url}") String donantesUrl,
+                             @Value("${services.logistica.base-url}") String logisticaUrl) {
+        this.api = api;
+        this.donantesUrl = donantesUrl;
+        this.logisticaUrl = logisticaUrl;
     }
 
     // Entregas con estado ENTREGADA, de la más reciente a la más antigua.
     public List<EntregaPublicaDTO> obtenerEntregasPublicas() {
-        List<EntregaDTO> entregas = Intento.de("entregas", logisticaApi::obtenerEntregas, List.<EntregaDTO>of());
+        List<EntregaDTO> entregas = Intento.de("entregas públicas",
+                () -> api.getListInterno(logisticaUrl + "/api/v1/entregas", EntregaDTO.class), List.<EntregaDTO>of());
         LocalDate hoy = LocalDate.now();
 
         List<EntregaDTO> entregadas = entregas.stream()
@@ -60,15 +65,19 @@ public class LandingApiService {
     }
 
     public List<EntregaPublicaDTO> destacadas(List<EntregaPublicaDTO> entregas) {
-        return entregas.stream().limit(CANTIDAD_DESTACADAS).toList();
+        return entregas.stream().filter(e -> "ultimo-mes".equals(e.periodo()))
+                .limit(CANTIDAD_DESTACADAS).toList();
     }
 
     // No hay un endpoint de estadísticas: se cuentan los listados existentes.
     public LandingStatsDTO obtenerEstadisticas(List<EntregaPublicaDTO> entregasPublicas) {
-        String entidades = contar("entidades", () -> donantesApi.obtenerEntidadesBeneficiarias().size());
-        String camiones = contar("camiones", () -> logisticaApi.obtenerCamiones().size());
+        String entidades = contar("entidades", () -> api.getListInterno(
+                donantesUrl + "/api/v1/entidades-beneficiarias", EntidadBeneficiariaDTO.class).size());
+        String camiones = contar("camiones", () -> api.getListInterno(
+                logisticaUrl + "/api/v1/camiones", CamionDTO.class).size());
         String donantes = contar("donantes", () ->
-                donantesApi.obtenerPersonas().size() + donantesApi.obtenerPersonasJuridicas().size());
+                api.getListInterno(donantesUrl + "/api/v1/donantes/personas", DonantePersonaDTO.class).size()
+                + api.getListInterno(donantesUrl + "/api/v1/donantes/personas-juridicas", DonantePersonaJuridicaDTO.class).size());
         return new LandingStatsDTO(formatear(entregasPublicas.size()), entidades, donantes, camiones);
     }
 

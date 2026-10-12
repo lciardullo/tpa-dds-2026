@@ -33,13 +33,13 @@ public class MonitoreoCamionController {
     }
 
     @GetMapping("/ubicaciones/ultimas")
-    @PreAuthorize("hasAnyRole('SERVICE', 'CHOFER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'CHOFER')")
     public List<UbicacionCamionResponse> obtenerUltimasUbicaciones() {
         return monitoreoCamionService.obtenerUltimasUbicaciones();
     }
 
     @GetMapping("/camiones/{camionId}/ubicacion-actual")
-    @PreAuthorize("hasAnyRole('SERVICE', 'CHOFER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'CHOFER')")
     public UbicacionCamionResponse obtenerUltimaUbicacionDeCamion(@PathVariable Long camionId) {
         return monitoreoCamionService.obtenerUltimaUbicacionDeCamion(camionId);
     }

@@ -26,13 +26,13 @@ public class RankingController {
     }
 
     @GetMapping("/mensual/{anio}/{mes}")
-    @PreAuthorize("hasAnyRole('DONANTE', 'SERVICE') or hasAuthority('VER_RANKING')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DONANTE', 'SERVICE') or hasAuthority('VER_RANKING')")
     public RankingDonantesResponse obtenerRankingMensual(@PathVariable int anio, @PathVariable int mes) {
         return rankingService.obtenerRankingMensual(anio, mes);
     }
 
     @GetMapping("/mensual/{anio}/{mes}/top-tres")
-    @PreAuthorize("hasAnyRole('DONANTE', 'SERVICE') or hasAuthority('VER_RANKING')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DONANTE', 'SERVICE') or hasAuthority('VER_RANKING')")
     public List<PosicionRankingResponse> obtenerTopTresRankingMensual(@PathVariable int anio, @PathVariable int mes) {
         return rankingService.obtenerTopTresRankingMensual(anio, mes);
     }
@@ -44,7 +44,7 @@ public class RankingController {
     }
 
     @GetMapping("/historico")
-    @PreAuthorize("hasAnyRole('DONANTE', 'SERVICE') or hasAuthority('VER_RANKING')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DONANTE', 'SERVICE') or hasAuthority('VER_RANKING')")
     public RankingDonantesResponse obtenerRankingHistorico() {
         return rankingService.obtenerRankingHistorico();
     }

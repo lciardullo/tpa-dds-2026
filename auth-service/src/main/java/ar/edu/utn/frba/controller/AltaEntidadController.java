@@ -1,0 +1,19 @@
+package ar.edu.utn.frba.controller;
+
+import ar.edu.utn.frba.service.AltaDonanteService;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/auth/entidades")
+@PreAuthorize("hasRole('ADMIN')")
+public class AltaEntidadController {
+    private final AltaDonanteService altas;
+    public AltaEntidadController(AltaDonanteService altas) { this.altas = altas; }
+
+    // El rol se fija en el servidor: el formulario no puede crear administradores.
+    @PostMapping
+    public UsuarioController.UsuarioResponse crear(@RequestBody AltaDonanteController.Solicitud solicitud) {
+        return UsuarioController.UsuarioResponse.from(altas.crearEntidad(solicitud));
+    }
+}

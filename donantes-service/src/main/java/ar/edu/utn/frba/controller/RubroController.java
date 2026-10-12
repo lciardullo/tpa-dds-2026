@@ -25,13 +25,13 @@ public class RubroController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'DONANTE', 'ENTIDAD_BENEFICIARIA')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'DONANTE', 'ENTIDAD', 'ENTIDAD_BENEFICIARIA')")
     public List<RubroResponse> getAll() {
         return rubroService.findAll();
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'DONANTE', 'ENTIDAD_BENEFICIARIA')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'DONANTE', 'ENTIDAD', 'ENTIDAD_BENEFICIARIA')")
     public RubroResponse getById(@PathVariable Long id) {
         return rubroService.findById(id);
     }

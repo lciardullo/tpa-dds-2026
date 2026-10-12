@@ -38,4 +38,34 @@ class AltaDonanteServiceTest {
         assertThrows(ResponseStatusException.class, () -> servicio.crear(
                 new Solicitud(UUID.randomUUID(), "Prueba", "persona@example.com", "ClavePrueba2026!")));
     }
+    @Test void entidadTieneSoloSuRolYPasswordHasheada() {
+        when(usuarios.findByNombreDeUsuarioIgnoreCase(anyString())).thenReturn(Optional.empty());
+        when(roles.findByNombre("ENTIDAD")).thenReturn(Optional.empty());
+        when(roles.save(any())).thenAnswer(i -> i.getArgument(0));
+        when(usuarios.saveAndFlush(any())).thenAnswer(i -> i.getArgument(0));
+        Usuario u = servicio.crearEntidad(new Solicitud(UUID.randomUUID(), "Entidad", "ENTIDAD@example.com", "ClavePrueba2026!"));
+        assertEquals("entidad@example.com", u.getNombreDeUsuario());
+        assertTrue(new BCryptPasswordEncoder().matches("ClavePrueba2026!", u.getContrasenia()));
+        assertEquals(1, u.getRoles().size());
+        assertEquals("ENTIDAD", u.getRoles().getFirst().getNombre());
+    }
+    @Test void reintentarEntidadNoCambiaRolDeUnaCuentaDonante() {
+        UUID id = UUID.randomUUID();
+        Usuario u = new Usuario(); u.setSolicitudAltaId(id);
+        u.setContrasenia(new BCryptPasswordEncoder().encode("ClavePrueba2026!"));
+        Rol r = new Rol(); r.setNombre("DONANTE"); u.agregarRol(r);
+        when(usuarios.findByNombreDeUsuarioIgnoreCase(anyString())).thenReturn(Optional.of(u));
+        assertThrows(ResponseStatusException.class, () -> servicio.crearEntidad(
+                new Solicitud(id, "Entidad", "entidad@example.com", "ClavePrueba2026!")));
+        verify(usuarios, never()).saveAndFlush(any());
+    }
+    @Test void reintentarEntidadRecuperaElMismoIntento() {
+        UUID id = UUID.randomUUID();
+        Usuario u = new Usuario(); u.setSolicitudAltaId(id);
+        u.setContrasenia(new BCryptPasswordEncoder().encode("ClavePrueba2026!"));
+        Rol r = new Rol(); r.setNombre("ENTIDAD"); u.agregarRol(r);
+        when(usuarios.findByNombreDeUsuarioIgnoreCase(anyString())).thenReturn(Optional.of(u));
+        assertSame(u, servicio.crearEntidad(new Solicitud(id, "Entidad", "entidad@example.com", "ClavePrueba2026!")));
+        verify(usuarios, never()).saveAndFlush(any());
+    }
 }

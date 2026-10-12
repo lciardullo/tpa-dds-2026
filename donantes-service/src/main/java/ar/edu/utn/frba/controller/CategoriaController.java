@@ -14,11 +14,11 @@ public class CategoriaController {
     private final CategoriaService service;
     public CategoriaController(CategoriaService service) { this.service = service; }
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'DONANTE', 'ENTIDAD', 'ENTIDAD_BENEFICIARIA')")
     @GetMapping public List<CategoriaResponse> getAll() { return service.findAll(); }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'DONANTE', 'ENTIDAD', 'ENTIDAD_BENEFICIARIA')")
     public CategoriaResponse getById(@PathVariable Long id) {
         return service.findById(id);
     }

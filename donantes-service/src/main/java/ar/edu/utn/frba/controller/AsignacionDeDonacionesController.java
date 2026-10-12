@@ -17,7 +17,7 @@ public class AsignacionDeDonacionesController {
     }
 
     @PostMapping("/donaciones-segmentadas/{donacionSegmentadaId}/ranking")
-    @PreAuthorize("hasAuthority('ASIGNAR_DONACIONES')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ASIGNAR_DONACIONES')")
     public RankingAsignacionResponse ejecutarAlgoritmosADemanda(
             @PathVariable Long donacionSegmentadaId,
             @RequestParam(defaultValue = "TODOS") TipoAlgoritmoAsignacion algoritmo

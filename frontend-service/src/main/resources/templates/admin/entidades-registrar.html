@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{fragments/layout :: base('Registrar entidad · DonaTrack Administración')}"/></head>
+<body>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<div class="overlay-scrim"></div>
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('entidades-registrar')}"></nav>
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Registrar entidad beneficiaria')}"></header>
+    <main class="main" id="main-content">
+      <div class="u-max-w-xxl u-mx-auto">
+        <div class="main-header"><div class="title-card">
+          <p class="eyebrow">Entidades beneficiarias</p>
+          <h1>Registrar entidad beneficiaria</h1>
+          <p>Creá la entidad y su cuenta para registrar necesidades y consultar las donaciones que recibe.</p>
+        </div></div>
+        <div th:replace="~{fragments/app-shell :: avisos}"></div>
+        <form class="card" method="post" th:action="@{/admin/entidades/registrar}">
+          <h2>Datos de la entidad</h2>
+          <div class="field"><label for="ent-razon">Razón social</label><input id="ent-razon" name="razonSocial" type="text" maxlength="255" th:value="${form?.razonSocial()}" required></div>
+          <div class="grid-2">
+            <div class="field"><label for="ent-email">Email de acceso y contacto</label><input id="ent-email" name="email" type="email" maxlength="255" th:value="${form?.email()}" required></div>
+            <div class="field"><label for="ent-telefono">Teléfono</label><input id="ent-telefono" name="telefono" type="tel" maxlength="255" th:value="${form?.telefono()}" required></div>
+          </div>
+          <h2>Dirección</h2>
+          <div class="grid-2">
+            <div class="field"><label for="ent-calle">Calle</label><input id="ent-calle" name="calle" type="text" th:value="${form?.calle()}" required></div>
+            <div class="field"><label for="ent-numero">Número</label><input id="ent-numero" name="numero" type="text" th:value="${form?.numero()}" required></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label for="ent-ciudad">Ciudad</label><input id="ent-ciudad" name="ciudad" type="text" th:value="${form?.ciudad()}" required></div>
+            <div class="field"><label for="ent-provincia">Provincia</label><input id="ent-provincia" name="provincia" type="text" th:value="${form?.provincia()}" required></div>
+          </div>
+          <h2>Cuenta de acceso</h2>
+          <p class="hint">El usuario será el email de la entidad. La contraseña debe tener al menos 12 caracteres.</p>
+          <div class="grid-2">
+            <div class="field"><label for="ent-password">Contraseña</label><input id="ent-password" name="password" type="password" minlength="12" autocomplete="new-password" required></div>
+            <div class="field"><label for="ent-password-confirm">Confirmar contraseña</label><input id="ent-password-confirm" name="passwordConfirmacion" type="password" minlength="12" autocomplete="new-password" required></div>
+          </div>
+          <button class="btn btn-primary" type="submit">Crear entidad y cuenta</button>
+        </form>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

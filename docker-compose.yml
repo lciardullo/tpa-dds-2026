@@ -8,7 +8,7 @@ services:
     ports:
       - "3309:3306"
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysql --protocol=TCP -h127.0.0.1 -uroot -D $$MYSQL_DATABASE -e 'SELECT 1'"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -31,7 +31,7 @@ services:
     ports:
       - "8084:8084"
     environment:
-      AUTH_DB_URL: jdbc:mysql://mysql-auth:3306/donatrack_auth?createDatabaseIfNotExist=true&serverTimezone=UTC
+      AUTH_DB_URL: jdbc:mysql://mysql-auth:3306/donatrack_auth?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       AUTH_DB_USERNAME: root
       AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:-donatrack}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET debe estar definido con al menos 32 caracteres}
@@ -48,7 +48,7 @@ services:
     ports:
       - "3306:3306"
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysql --protocol=TCP -h127.0.0.1 -uroot -D $$MYSQL_DATABASE -e 'SELECT 1'"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -67,7 +67,7 @@ services:
     ports:
       - "3307:3306"
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysql --protocol=TCP -h127.0.0.1 -uroot -D $$MYSQL_DATABASE -e 'SELECT 1'"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -86,7 +86,7 @@ services:
     ports:
       - "3308:3306"
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysql --protocol=TCP -h127.0.0.1 -uroot -D $$MYSQL_DATABASE -e 'SELECT 1'"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -248,7 +248,7 @@ services:
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
-      DONACIONES_DB_URL: jdbc:mysql://mysql-donaciones:3306/donatrack_donaciones?createDatabaseIfNotExist=true&serverTimezone=UTC
+      DONACIONES_DB_URL: jdbc:mysql://mysql-donaciones:3306/donatrack_donaciones?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DONACIONES_DB_USERNAME: root
       DONACIONES_DB_PASSWORD: ${DONACIONES_DB_PASSWORD:-donatrack}
       JWT_SECRET: ${JWT_SECRET}
@@ -264,6 +264,8 @@ services:
         SERVICE_NAME: frontend-service
     container_name: donnatrack-frontend-service
     depends_on:
+      auth-service:
+        condition: service_started
       donantes-service:
         condition: service_started
       incentivos-service:
@@ -275,6 +277,11 @@ services:
     ports:
       - "8085:8085"
     environment:
+      AUTH_SERVICE_URL: http://auth-service:8084
+      API_TOKEN: ${API_TOKEN:?API_TOKEN debe estar definido para las lecturas internas del portal}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      ROL_ENTIDAD: ${ROL_ENTIDAD:-ENTIDAD}
+      SERVER_SERVLET_SESSION_TIMEOUT: ${FRONTEND_SESSION_TIMEOUT:-30m}
       DONANTES_SERVICE_URL: http://donantes-service:8083
       INCENTIVOS_SERVICE_URL: http://incentivos-service:8081
       LOGISTICA_SERVICE_URL: http://logistica-service:8082

@@ -23,7 +23,7 @@ public class DonantePersonaController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
     public List<DonantePersonaResponse> getAll() {
         return donantePersonaService.findAll();
     }
@@ -36,19 +36,19 @@ public class DonantePersonaController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('SERVICE') or hasAuthority('CREAR_DONANTES')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('SERVICE') or hasAuthority('CREAR_DONANTES')")
     public DonantePersonaResponse create(@RequestBody DonantePersonaCreateRequest donante) {
         return donantePersonaService.crearDonante(donante);
     }
 
     @PutMapping
-    @PreAuthorize("hasAuthority('EDITAR_DONANTES')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('EDITAR_DONANTES')")
     public DonantePersonaResponse update(@RequestBody DonantePersonaUpdateRequest request) {
         return donantePersonaService.update(request);
     }
 
     @PatchMapping("/{id}/mediopreferidos")
-    @PreAuthorize("hasAuthority('EDITAR_DONANTES')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('EDITAR_DONANTES')")
     public DonantePersonaResponse actualizarMedioPreferido(@PathVariable UUID id,
                                                            @RequestBody MedioContactoRequest request) {
         return donantePersonaService.actualizarMedioPreferido(id, request);
@@ -56,7 +56,7 @@ public class DonantePersonaController {
 
     @DeleteMapping({"/{id}"})
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasAuthority('ELIMINAR_DONANTES')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ELIMINAR_DONANTES')")
     public void delete(@PathVariable UUID id) {
         donantePersonaService.deleteById(id);
     }

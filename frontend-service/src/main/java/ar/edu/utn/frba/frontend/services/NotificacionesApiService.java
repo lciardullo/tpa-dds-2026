@@ -35,7 +35,8 @@ public class NotificacionesApiService {
     }
 
     public void marcarComoLeida(String notificacionId) {
-        apiCaller.patchSinBody(
-                notificacionesServiceUrl + "/api/v1/notificaciones/" + notificacionId + "/leida", Void.class);
+        // NotificacionesVistaService solo pasa IDs obtenidos del destinatario de la sesión.
+        apiCaller.patchDelPortal(
+                notificacionesServiceUrl + "/api/v1/notificaciones/" + notificacionId + "/leida", null, Void.class);
     }
 }

@@ -1,0 +1,57 @@
+package ar.edu.utn.frba.frontend.services;
+
+import ar.edu.utn.frba.frontend.dto.*;
+import ar.edu.utn.frba.frontend.dto.PortalVistas.EnCamino;
+import ar.edu.utn.frba.frontend.services.admin.AdminDonacionesService;
+import org.junit.jupiter.api.Test;
+import java.util.List;
+import java.util.Map;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.*;
+
+class PortalPropiedadTest {
+    private final UsuarioSesionService usuarios = mock(UsuarioSesionService.class);
+    private final DonantesApiService donantes = mock(DonantesApiService.class);
+    private final LogisticaApiService logistica = mock(LogisticaApiService.class);
+    private final PortalEntregasService entregas = mock(PortalEntregasService.class);
+    private final BeneficiariaPortalService portal = new BeneficiariaPortalService(usuarios, donantes,
+            logistica, mock(AdminDonacionesService.class), entregas, mock(NotificacionesVistaService.class));
+
+    private void sesionEntidad() {
+        when(usuarios.actual()).thenReturn(new UsuarioActualDTO("Entidad", "EN", "BENEFICIARIA",
+                "Entidad", "/beneficiaria", Map.of(), null, 0, "7"));
+    }
+
+    @Test void recepcionAjenaNoSeEnviaAlBackend() {
+        sesionEntidad();
+        when(entregas.enCamino(any())).thenReturn(List.of());
+        assertThrows(IllegalArgumentException.class, () -> portal.confirmarRecepcion(1L, 99L));
+        verifyNoInteractions(logistica);
+    }
+
+    @Test void recepcionPropiaSeConfirma() {
+        sesionEntidad();
+        when(entregas.enCamino(any())).thenReturn(List.of(new EnCamino(1L, 2L,
+                "ABC123", "Chofer", "Donación", "Entidad", "Donante", "ahora", null, null)));
+        portal.confirmarRecepcion(1L, 2L);
+        verify(logistica).actualizarEntregaDelPortal(eq(1L), eq(2L),
+                eq(new ActualizarEntregaDTO("CONFIRMAR", null, null, null)));
+    }
+
+    @Test void necesidadUsaLaEntidadDeLaSesion() {
+        sesionEntidad();
+        portal.registrarNecesidad("extraordinaria", 3L, "Abrigos", 5.0, null);
+        verify(donantes).crearNecesidadExtraordinaria(new NecesidadExtraordinariaCreateDTO(7L, 3L, "Abrigos", 5.0));
+    }
+
+    @Test void notificacionesAjenasNoSeMarcan() {
+        NotificacionesApiService api = mock(NotificacionesApiService.class);
+        when(api.obtenerDestinatarios()).thenReturn(List.of(new DestinatarioDTO("propio", "7", "Entidad"),
+                new DestinatarioDTO("ajeno", "8", "Otra entidad")));
+        when(api.obtenerPorDestinatario("propio")).thenReturn(List.of(new NotificacionDTO("n1", "Aviso", null, false)));
+        new NotificacionesVistaService(api).marcarTodasComoLeidas("7");
+        verify(api).marcarComoLeida("n1");
+        verify(api, never()).obtenerPorDestinatario("ajeno");
+    }
+}

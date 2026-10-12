@@ -22,13 +22,13 @@ public class EntidadBeneficiariaController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'DONANTE', 'ENTIDAD_BENEFICIARIA')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'DONANTE', 'ENTIDAD', 'ENTIDAD_BENEFICIARIA')")
     public List<EntidadBeneficiariaResponse> getAll() {
         return entidadBeneficiariaService.findAll();
     }
 
     @GetMapping({"/{id}"})
-    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'DONANTE', 'ENTIDAD_BENEFICIARIA')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE', 'DONANTE', 'ENTIDAD', 'ENTIDAD_BENEFICIARIA')")
     public EntidadBeneficiariaResponse getById(@PathVariable Long id) {
         return entidadBeneficiariaService.findById(id);
     }
@@ -53,7 +53,7 @@ public class EntidadBeneficiariaController {
     }
 
     @PostMapping("/{entidadId}/donaciones-segmentadas/{donacionSegmentadaId}")
-    @PreAuthorize("hasRole('SERVICE') or hasAuthority('ASIGNAR_DONACIONES')")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('SERVICE') or hasAuthority('ASIGNAR_DONACIONES')")
     public EntidadBeneficiariaResponse asignarDonacion(@PathVariable Long entidadId,
                                                        @PathVariable Long donacionSegmentadaId) {
         return entidadBeneficiariaService.asignarDonacion(entidadId, donacionSegmentadaId);

@@ -27,6 +27,13 @@ public class AltaDonanteService {
     }
     @Transactional
     public Usuario crear(Solicitud s) {
+        return crearConRol(s, "DONANTE");
+    }
+    @Transactional
+    public Usuario crearEntidad(Solicitud s) {
+        return crearConRol(s, "ENTIDAD");
+    }
+    private Usuario crearConRol(Solicitud s, String nombreRol) {
         if (s == null || s.solicitudId() == null || s.nombre() == null || s.nombre().isBlank()
                 || s.password() == null || s.password().length() < 12
                 || s.password().getBytes(StandardCharsets.UTF_8).length > 72) {
@@ -38,13 +45,13 @@ public class AltaDonanteService {
             // Solo el mismo intento puede recuperarse; nunca se modifica una cuenta previa.
             if (s.solicitudId().equals(existente.getSolicitudAltaId())
                     && encoder.matches(s.password(), existente.getContrasenia())
-                    && existente.getRoles().stream().anyMatch(r -> "DONANTE".equals(r.getNombre()))) {
+                    && existente.getRoles().stream().anyMatch(r -> nombreRol.equals(r.getNombre()))) {
                 return existente;
             }
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El email ya tiene una cuenta");
         }
-        Rol rol = roles.findByNombre("DONANTE").orElseGet(() -> {
-            Rol nuevo = new Rol(); nuevo.setNombre("DONANTE"); return roles.save(nuevo);
+        Rol rol = roles.findByNombre(nombreRol).orElseGet(() -> {
+            Rol nuevo = new Rol(); nuevo.setNombre(nombreRol); return roles.save(nuevo);
         });
         Usuario nuevo = new Usuario();
         nuevo.setNombre(s.nombre().trim());

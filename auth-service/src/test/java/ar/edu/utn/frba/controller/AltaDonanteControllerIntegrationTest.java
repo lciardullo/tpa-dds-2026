@@ -58,6 +58,30 @@ class AltaDonanteControllerIntegrationTest {
     }
 
     @Test
+    void altaDeEntidadSoloAdmiteAdminYPermiteLogin() throws Exception {
+        String body = """
+                {"solicitudId":"51212722-57ac-4ef6-ac31-073bbff28e70", "nombre":"Entidad prueba",
+                 "username":"entidad@example.com", "password":"ClavePrueba2026!"}
+                """;
+        mockMvc.perform(post("/api/auth/entidades").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().is4xxClientError());
+        for (int i = 0; i < 2; i++) {
+            mockMvc.perform(post("/api/auth/entidades")
+                    .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                    .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.roles[0]").value("ENTIDAD"));
+        }
+        assertThat(usuariosRepository.count()).isEqualTo(2);
+        Usuario entidad = usuariosRepository.findByNombreDeUsuario("entidad@example.com").orElseThrow();
+        mockMvc.perform(post("/api/auth/entidades")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtUtil.generarAccessToken(entidad))
+                .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/auth").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\":\"entidad@example.com\",\"password\":\"ClavePrueba2026!\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.accessToken").isNotEmpty());
+    }
+
+    @Test
     void soloAdminPuedeCrearYReintentarElAlta() throws Exception {
         String body = """
                 {"solicitudId":"31212722-57ac-4ef6-ac31-073bbff28e70", "nombre":"Donante prueba",

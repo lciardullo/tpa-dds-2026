@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.security;
 
+import jakarta.servlet.DispatcherType;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -24,6 +25,7 @@ public final class SecurityCommons {
         .exceptionHandling(e -> e.authenticationEntryPoint(
             new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
         .authorizeHttpRequests(auth -> auth
+            .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
             .requestMatchers(RUTA_HEALTH).permitAll()
             .requestMatchers(RUTAS_DOCUMENTACION).permitAll())
         .addFilterBefore(apiTokenFilter, UsernamePasswordAuthenticationFilter.class)
