@@ -1,6 +1,0 @@
-interface:
-  display_name: "Desarrollo SOLID"
-  short_description: "Aplicar SOLID respetando las convenciones del proyecto"
-  default_prompt: "Usá $solid-development para implementar este cambio con responsabilidades claras y contratos pequeños."
-policy:
-  allow_implicit_invocation: true
