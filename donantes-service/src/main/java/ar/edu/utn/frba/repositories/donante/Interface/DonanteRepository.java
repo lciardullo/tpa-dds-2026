@@ -11,6 +11,8 @@ public interface DonanteRepository {
 
     Optional<Donante> findById(UUID id);
 
+    List<Donante> findByEmail(String email);
+
     Donante save(Donante donante);
 
     void delete(Donante donante);

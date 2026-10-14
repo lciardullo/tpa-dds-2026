@@ -72,7 +72,9 @@ public class NecesidadRecurrenteServiceImp implements NecesidadRecurrenteService
                 necesidadRecurrente.getDescripcion(),
                 CategoriaDtoMapper.toResponse(necesidadRecurrente.getSubCategoria()),
                 necesidadRecurrente.getCantRequerida(),
-                necesidadRecurrente.getFrecuencia()
+                necesidadRecurrente.getFrecuencia(),
+                necesidadRecurrente.getEntidadBeneficiaria() == null ? null
+                        : necesidadRecurrente.getEntidadBeneficiaria().getId()
         );
     }
 

@@ -35,6 +35,31 @@ class AltaDonanteControllerIntegrationTest {
 
     private String adminToken;
 
+    @Test
+    void importacionCreaCuentaPermiteLoginYNoReemplazaPasswordAlReimportar() throws Exception {
+        String body = """
+                {"solicitudId":"61212722-57ac-4ef6-ac31-073bbff28e70", "nombre":"Donante CSV",
+                 "username":"csv@example.com", "password":"Dt_ClaveAleatoria2026!"}
+                """;
+        mockMvc.perform(post("/api/auth/donantes/importacion").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().is4xxClientError());
+        for (int i = 0; i < 2; i++) {
+            mockMvc.perform(post("/api/auth/donantes/importacion").header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                    .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.credencialesGeneradas").value(true));
+        }
+        mockMvc.perform(post("/api/auth/donantes/importacion").header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON).content(body.replace("61212722", "71212722").replace("Dt_ClaveAleatoria2026!", "OtraClaveAleatoria2026!")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.credencialesGeneradas").value(false));
+        mockMvc.perform(post("/api/auth").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\":\"csv@example.com\",\"password\":\"Dt_ClaveAleatoria2026!\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.accessToken").isNotEmpty());
+        Usuario usuario = usuariosRepository.findByNombreDeUsuario("csv@example.com").orElseThrow();
+        mockMvc.perform(post("/api/auth/donantes/importacion").header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtUtil.generarAccessToken(usuario))
+                .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isForbidden());
+        assertThat(usuariosRepository.count()).isEqualTo(2);
+    }
+
     @BeforeEach
     void prepararDatos() {
         usuariosRepository.deleteAll();

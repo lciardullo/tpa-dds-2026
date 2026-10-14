@@ -347,37 +347,6 @@
     });
   }
 
-  /* ---------- Importar CSV de donantes ---------- */
-  const csvInput = document.querySelector('#csv-input');
-  const csvUploader = document.querySelector('#csv-uploader');
-  const csvFileChip = document.querySelector('#csv-file-chip');
-  const btnProcesarCsv = document.querySelector('#btn-procesar-csv');
-  if (csvUploader && csvInput) {
-    csvUploader.addEventListener('click', () => csvInput.click());
-    csvInput.addEventListener('change', () => {
-      const file = csvInput.files && csvInput.files[0];
-      if (file && csvFileChip) {
-        csvFileChip.hidden = false;
-        csvFileChip.querySelector('.file-name').textContent = file.name;
-        if (btnProcesarCsv) btnProcesarCsv.disabled = false;
-      }
-    });
-  }
-  if (btnProcesarCsv) {
-    btnProcesarCsv.addEventListener('click', () => {
-      btnProcesarCsv.disabled = true;
-      btnProcesarCsv.innerHTML = '<span class="spinner" aria-hidden="true"></span> Procesando 20.412 filas en lotes…';
-      const skeleton = document.querySelector('#csv-resultado-skeleton');
-      const resultado = document.querySelector('#csv-resultado');
-      if (skeleton) skeleton.hidden = false;
-      setTimeout(() => {
-        if (skeleton) skeleton.hidden = true;
-        if (resultado) resultado.hidden = false;
-        window.showToast('Importación completa: 18.940 creados, 1.402 actualizados, 70 con errores.');
-      }, 2200);
-    });
-  }
-
   /* ---------- Cambiar estado de un camión desde la tabla (reemplaza onchange inline) ---------- */
   document.querySelectorAll('[data-truck-status-select]').forEach((select) => {
     select.addEventListener('change', () => {
@@ -426,69 +395,6 @@
     const tabDelHash = document.querySelector('[role="tab"][aria-controls="' + CSS.escape(window.location.hash.slice(1)) + '"]');
     if (tabDelHash) tabDelHash.click();
   }
-
-  /* ---------- Confirmación de contraseña en registro ---------- */
-  const registroForm = document.querySelector('#form-registro');
-  if (registroForm) {
-    const rolDonante = document.querySelector('#reg-rol-donante');
-    const rolBeneficiaria = document.querySelector('#reg-rol-beneficiaria');
-    const opcionJuridica = registroForm.querySelector('label[for="reg-tipo-juridica"]');
-    const selectorTipoPersona = registroForm.querySelector('#selector-tipo-persona');
-    const tituloDatosRegistro = registroForm.querySelector('#titulo-datos-registro');
-    const seccionDonante = registroForm.querySelector('#seccion-donante');
-    const seccionBeneficiaria = registroForm.querySelector('#seccion-beneficiaria');
-
-    function actualizarRegistro() {
-      const esBeneficiaria = rolBeneficiaria.checked;
-      seccionDonante.hidden = esBeneficiaria;
-      seccionBeneficiaria.hidden = !esBeneficiaria;
-      selectorTipoPersona.hidden = esBeneficiaria;
-      tituloDatosRegistro.textContent = esBeneficiaria
-        ? 'Registrar representante'
-        : 'Datos de la persona donante';
-      regTipoJuridica.hidden = esBeneficiaria;
-      regTipoJuridica.disabled = esBeneficiaria;
-      opcionJuridica.hidden = esBeneficiaria;
-      if (esBeneficiaria) regTipoFisica.checked = true;
-      actualizarTipoPersona();
-      sincronizarCamposOcultos(seccionDonante, seccionBeneficiaria);
-    }
-
-    [rolDonante, rolBeneficiaria, regTipoFisica, regTipoJuridica].forEach((opcion) => {
-      opcion.addEventListener('change', actualizarRegistro);
-    });
-    actualizarRegistro();
-
-    const password = registroForm.querySelector('#password-registro');
-    const confirmacion = registroForm.querySelector('#password-confirmacion');
-    const error = registroForm.querySelector('#password-confirmacion-error');
-
-    function validarConfirmacion() {
-      const mensaje = confirmacion.value && password.value !== confirmacion.value
-        ? 'Las contraseñas no coinciden.'
-        : '';
-      confirmacion.setCustomValidity(mensaje);
-      confirmacion.setAttribute('aria-invalid', mensaje ? 'true' : 'false');
-      error.textContent = mensaje;
-    }
-
-    [password, confirmacion].forEach((campo) => {
-      campo.addEventListener('input', validarConfirmacion);
-      campo.addEventListener('change', validarConfirmacion);
-    });
-    registroForm.addEventListener('submit', (e) => {
-      validarConfirmacion();
-      if (!registroForm.reportValidity()) e.preventDefault();
-    });
-    registroForm.addEventListener('reset', () => {
-      confirmacion.setCustomValidity('');
-      confirmacion.removeAttribute('aria-invalid');
-      error.textContent = '';
-    });
-    validarConfirmacion();
-  }
-
-
 
   /* ---------- Confirmación de recepción: alternar entre "sí" y "no" la recibí (por tarjeta de entrega) ---------- */
   function mostrarPanelRecepcion(btn, clase) {

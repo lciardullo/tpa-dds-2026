@@ -32,6 +32,7 @@ public class DonantePersonaJuridica {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String razonSocial;
+    private String numeroDocumento;
     @Enumerated(EnumType.STRING)
     private TipoAsociacion tipo;
     @ManyToOne

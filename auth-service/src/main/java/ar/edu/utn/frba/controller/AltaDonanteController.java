@@ -23,6 +23,16 @@ public class AltaDonanteController {
     }
 
     public record Disponibilidad(boolean disponible) {}
+
+    @GetMapping("/importacion")
+    public void validarImportacion(@RequestParam String username) { altas.validarImportacion(username); }
+
+    @PostMapping("/importacion")
+    public ImportacionRespuesta importar(@RequestBody Solicitud solicitud) {
+        return new ImportacionRespuesta(altas.importar(solicitud));
+    }
+
+    public record ImportacionRespuesta(boolean credencialesGeneradas) {}
     // El rol no viene del cliente: este endpoint solo crea DONANTE.
     public record Solicitud(UUID solicitudId, String nombre, String username, String password) {
         @Override public String toString() { return "Solicitud[solicitudId=" + solicitudId + "]"; }

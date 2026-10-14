@@ -53,7 +53,6 @@
     <div class="auth-form-card">
       <p class="eyebrow">Acceso a la plataforma</p>
       <h1 class="u-mb-5">Iniciá sesión</h1>
-      <p class="role-hint u-block" th:if="${param.registrado != null}" role="status">¡Cuenta creada! Ya podés iniciar sesión.</p>
       <p class="role-hint u-block" th:if="${param.salio != null}" role="status">Cerraste sesión correctamente.</p>
       <p class="role-hint u-block" th:if="${param.expirada != null}" role="status">Tu sesión venció. Iniciá sesión de nuevo para continuar.</p>
       <p class="error-msg u-block" th:if="${param.error != null}" role="alert" th:switch="${param.error[0]}">
@@ -91,10 +90,8 @@
         </button>
       </form>
 
-      <div class="divider-or">o</div>
-
       <p class="u-text-center u-text-base">
-        ¿No tenés cuenta todavía? <a th:href="@{/registro}">Registrate como donante o entidad beneficiaria</a>
+        ¿No tenés cuenta todavía? Contactá a administración para solicitar el alta.
       </p>
       <p class="u-text-center u-text-sm u-mt-2">
         <a th:href="@{/}">Ver donaciones entregadas sin iniciar sesión →</a>

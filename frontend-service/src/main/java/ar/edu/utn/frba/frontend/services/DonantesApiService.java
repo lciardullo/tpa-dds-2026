@@ -25,6 +25,15 @@ import java.util.List;
 @Service
 public class DonantesApiService {
 
+    public ImportacionResultado importarDonante(ImportacionFila fila) {
+        var respuesta = apiCaller.post(donantesServiceUrl + "/api/v1/donantes/importacion", fila, ImportacionResultado.class);
+        if (respuesta == null) throw new IllegalStateException("Donantes no confirmó la fila.");
+        return respuesta;
+    }
+
+    public record ImportacionFila(String tipoPersona, String tipoDoc, String documento, String nombre, String email, String telefono) {}
+    public record ImportacionResultado(java.util.UUID donanteId, boolean creado) {}
+
     public List<DonacionSegmentadaDTO> obtenerDonacionesSegmentadas() {
         var response = apiCaller.getList(donantesServiceUrl + "/api/v1/donaciones/segmentadas",
                 DonacionSegmentadaDTO.class);

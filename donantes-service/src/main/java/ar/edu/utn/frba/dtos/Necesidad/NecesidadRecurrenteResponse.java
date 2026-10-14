@@ -7,6 +7,7 @@ public record NecesidadRecurrenteResponse(
         String descripcion,
         SubCategoriaResponse subCategoria,
         Double cantRequerida,
-        Frecuencia frecuencia
+        Frecuencia frecuencia,
+        Long idEntidadBeneficiaria
 ) {
 }

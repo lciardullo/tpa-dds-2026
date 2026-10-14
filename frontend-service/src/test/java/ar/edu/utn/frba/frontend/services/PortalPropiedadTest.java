@@ -45,6 +45,48 @@ class PortalPropiedadTest {
         verify(donantes).crearNecesidadExtraordinaria(new NecesidadExtraordinariaCreateDTO(7L, 3L, "Abrigos", 5.0));
     }
 
+    @Test void listaSoloNecesidadesPropiasDeAmbosTipos() {
+        sesionEntidad();
+        when(donantes.obtenerNecesidadesExtraordinarias()).thenReturn(List.of(
+                new NecesidadDTO("Abrigos propios", null, 5.0, null, 7L),
+                new NecesidadDTO("Abrigos ajenos", null, 5.0, null, 8L),
+                new NecesidadDTO("Sin entidad", null, 5.0, null, null)));
+        when(donantes.obtenerNecesidadesRecurrentes()).thenReturn(List.of(
+                new NecesidadDTO("Leche propia", null, 10.0, "SEMANAL", 7L),
+                new NecesidadDTO("Leche ajena", null, 10.0, "SEMANAL", 8L),
+                new NecesidadDTO("Sin entidad", null, 10.0, "SEMANAL", null)));
+
+        var necesidades = portal.necesidades();
+
+        assertEquals(List.of("Abrigos propios", "Leche propia"),
+                necesidades.stream().map(n -> n.descripcion()).toList());
+        assertFalse(necesidades.get(0).recurrente());
+        assertTrue(necesidades.get(1).recurrente());
+    }
+
+    @Test void entidadSinNecesidadesNoVeLasDeOtra() {
+        sesionEntidad();
+        when(donantes.obtenerNecesidadesExtraordinarias()).thenReturn(List.of(
+                new NecesidadDTO("Ajena", null, 5.0, null, 8L)));
+        when(donantes.obtenerNecesidadesRecurrentes()).thenReturn(List.of(
+                new NecesidadDTO("Ajena recurrente", null, 10.0, "SEMANAL", 8L)));
+
+        assertTrue(portal.necesidades().isEmpty());
+    }
+
+    @Test void sinEntidadVinculadaNoConsultaNecesidades() {
+        when(usuarios.actual()).thenReturn(new UsuarioActualDTO("Entidad", "EN", "BENEFICIARIA",
+                "Entidad", "/beneficiaria", Map.of(), null, 0, null));
+
+        assertTrue(portal.necesidades().isEmpty());
+        verifyNoInteractions(donantes);
+    }
+
+    @Test void sinSesionNoConsultaNecesidades() {
+        assertTrue(portal.necesidades().isEmpty());
+        verifyNoInteractions(donantes);
+    }
+
     @Test void notificacionesAjenasNoSeMarcan() {
         NotificacionesApiService api = mock(NotificacionesApiService.class);
         when(api.obtenerDestinatarios()).thenReturn(List.of(new DestinatarioDTO("propio", "7", "Entidad"),

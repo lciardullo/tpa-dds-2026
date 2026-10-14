@@ -48,7 +48,8 @@ class NecesidadesControllerTest {
                 "Camperas para invierno",
                 subCategoria,
                 12.0,
-                Frecuencia.MENSUAL
+                Frecuencia.MENSUAL,
+                1L
         );
 
         when(necesidadRecurrenteService.findAll()).thenReturn(List.of(response));
@@ -57,6 +58,7 @@ class NecesidadesControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].descripcion").value("Camperas para invierno"))
                 .andExpect(jsonPath("$[0].subCategoria.nombre").value("Ropa de abrigo"))
+                .andExpect(jsonPath("$[0].idEntidadBeneficiaria").value(1))
                 .andExpect(jsonPath("$[0].cantRequerida").value(12.0))
                 .andExpect(jsonPath("$[0].frecuencia").value("MENSUAL"));
     }
@@ -68,7 +70,8 @@ class NecesidadesControllerTest {
                 "Leche larga vida",
                 subCategoria,
                 20.0,
-                Frecuencia.SEMANAL
+                Frecuencia.SEMANAL,
+                1L
         );
 
         when(necesidadRecurrenteService.findById(7L)).thenReturn(response);
@@ -117,7 +120,8 @@ class NecesidadesControllerTest {
                 "Paracetamol",
                 subCategoria("Medicamentos", "Salud"),
                 30.0,
-                Frecuencia.MENSUAL
+                Frecuencia.MENSUAL,
+                1L
         );
 
         when(necesidadRecurrenteService.update(any())).thenReturn(response);
@@ -147,7 +151,8 @@ class NecesidadesControllerTest {
         NecesidadExtraordinariaResponse response = new NecesidadExtraordinariaResponse(
                 "Colchones por inundacion",
                 subCategoria,
-                8.0
+                8.0,
+                2L
         );
 
         when(necesidadExtraordinariaService.findAll()).thenReturn(List.of(response));
@@ -156,6 +161,7 @@ class NecesidadesControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].descripcion").value("Colchones por inundacion"))
                 .andExpect(jsonPath("$[0].subCategoria.nombre").value("Colchones"))
+                .andExpect(jsonPath("$[0].idEntidadBeneficiaria").value(2))
                 .andExpect(jsonPath("$[0].cantRequerida").value(8.0));
     }
 
@@ -193,7 +199,8 @@ class NecesidadesControllerTest {
         NecesidadExtraordinariaResponse response = new NecesidadExtraordinariaResponse(
                 "Bidones de agua",
                 subCategoria("Agua", "Alimentos"),
-                40.0
+                40.0,
+                2L
         );
 
         when(necesidadExtraordinariaService.update(any())).thenReturn(response);

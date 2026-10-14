@@ -70,15 +70,15 @@ public class BeneficiariaPortalService {
 
     // ------------------------------------------------------------ necesidades
 
-    // TODO: donantes-service no devuelve a qué entidad pertenece cada necesidad, ni su id, ni cuánto se cubrió.
-    //  Por eso se listan todas las registradas, sin progreso y sin poder eliminarlas ni marcarlas como cubiertas.
     public List<NecesidadVista> necesidades() {
+        Long id = id();
+        if (id == null) return List.of();
         List<NecesidadVista> lista = new ArrayList<>();
         for (NecesidadDTO n : Intento.de("necesidades extraordinarias", donantes::obtenerNecesidadesExtraordinarias, List.<NecesidadDTO>of())) {
-            lista.add(aVista(n, false));
+            if (id.equals(n.idEntidadBeneficiaria())) lista.add(aVista(n, false));
         }
         for (NecesidadDTO n : Intento.de("necesidades recurrentes", donantes::obtenerNecesidadesRecurrentes, List.<NecesidadDTO>of())) {
-            lista.add(aVista(n, true));
+            if (id.equals(n.idEntidadBeneficiaria())) lista.add(aVista(n, true));
         }
         return lista;
     }

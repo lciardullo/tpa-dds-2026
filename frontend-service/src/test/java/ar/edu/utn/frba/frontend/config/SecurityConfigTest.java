@@ -58,6 +58,20 @@ class SecurityConfigTest {
     }
 
     @Test
+    void registroPublicoNoEstaDisponible() throws Exception {
+        mvc.perform(get("/registro")).andExpect(redirectedUrl("/login"));
+        for (String rol : java.util.List.of("ADMIN", "DONANTE", "ENTIDAD")) {
+            MockHttpSession session = new MockHttpSession();
+            String token = tokenRenderizado(session);
+            session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                    sesionConRol(rol).getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY));
+            mvc.perform(get("/registro").session(session)).andExpect(status().isForbidden());
+            mvc.perform(post("/registro").session(session).param("_csrf", token))
+                    .andExpect(status().isForbidden());
+        }
+    }
+
+    @Test
     void rolIncorrectoRecibe403() throws Exception {
         mvc.perform(get("/admin").session(sesionConRol("DONANTE"))).andExpect(status().isForbidden());
         mvc.perform(get("/donante").session(sesionConRol("ADMIN"))).andExpect(status().isForbidden());
@@ -122,9 +136,12 @@ class SecurityConfigTest {
 
     @Test
     void elFormularioDeLoginTraeElTokenCsrf() throws Exception {
-        mvc.perform(get("/login"))
+        String html = mvc.perform(get("/login"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("name=\"_csrf\"")));
+                .andExpect(content().string(containsString("name=\"_csrf\"")))
+                .andReturn().getResponse().getContentAsString();
+        assertFalse(html.contains("/registro"));
+        assertTrue(html.contains("Contactá a administración"));
     }
 
     @Test

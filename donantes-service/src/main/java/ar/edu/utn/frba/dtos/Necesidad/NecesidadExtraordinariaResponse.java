@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dtos.donacion.SubCategoriaResponse;
 public record NecesidadExtraordinariaResponse(
         String descripcion,
         SubCategoriaResponse subCategoria,
-        Double cantRequerida
+        Double cantRequerida,
+        Long idEntidadBeneficiaria
 ) {
 }

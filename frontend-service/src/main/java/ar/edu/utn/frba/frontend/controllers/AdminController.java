@@ -42,9 +42,4 @@ public class AdminController {
         return "admin/notificaciones";
     }
 
-    // TODO: donantes-service no tiene importación masiva; la pantalla es una simulación de la interfaz.
-    @GetMapping("/importar-csv")
-    public String importarCsv() {
-        return "admin/importar-csv";
-    }
 }

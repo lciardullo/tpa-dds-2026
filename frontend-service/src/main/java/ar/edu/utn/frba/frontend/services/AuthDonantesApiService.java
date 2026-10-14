@@ -33,6 +33,22 @@ public class AuthDonantesApiService {
                 .retrieve().toBodilessEntity().block(Duration.ofSeconds(5));
     }
     public record Disponibilidad(boolean disponible) {}
+
+    public void validarImportacion(String email) {
+        var url = UriComponentsBuilder.fromUriString(base + "/api/auth/donantes/importacion")
+                .queryParam("username", "{email}").encode().buildAndExpand(email).toUri();
+        api.get().uri(url).retrieve().toBodilessEntity().block(Duration.ofSeconds(5));
+    }
+
+    public boolean importar(UUID solicitudId, String nombre, String email, String password) {
+        var respuesta = api.post().uri(base + "/api/auth/donantes/importacion")
+                .bodyValue(new Solicitud(solicitudId, nombre, email, password)).retrieve()
+                .bodyToMono(ImportacionRespuesta.class).block(Duration.ofSeconds(10));
+        if (respuesta == null) throw new IllegalStateException("Auth no confirmó la cuenta.");
+        return respuesta.credencialesGeneradas();
+    }
+
+    public record ImportacionRespuesta(boolean credencialesGeneradas) {}
     public record Solicitud(UUID solicitudId, String nombre, String username, String password) {
         @Override public String toString() { return "Solicitud[solicitudId=" + solicitudId + "]"; }
     }

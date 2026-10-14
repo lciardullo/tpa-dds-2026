@@ -25,6 +25,25 @@ public class AltaDonanteService {
     public boolean disponible(String username) {
         return usuarios.findByNombreDeUsuarioIgnoreCase(normalizar(username)).isEmpty();
     }
+
+    public void validarImportacion(String username) {
+        Usuario usuario = usuarios.findByNombreDeUsuarioIgnoreCase(normalizar(username)).orElse(null);
+        if (usuario != null && (usuario.getRoles().size() != 1
+                || !"DONANTE".equals(usuario.getRoles().getFirst().getNombre()))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El email pertenece a una cuenta que no es exclusivamente donante");
+        }
+    }
+
+    @Transactional
+    public boolean importar(Solicitud solicitud) {
+        validarSolicitud(solicitud);
+        validarImportacion(solicitud.username());
+        Usuario existente = usuarios.findByNombreDeUsuarioIgnoreCase(normalizar(solicitud.username())).orElse(null);
+        if (existente == null) { crearConRol(solicitud, "DONANTE"); return true; }
+        // Un reintento de esta misma fila puede recuperar las credenciales de una respuesta perdida.
+        return solicitud.solicitudId().equals(existente.getSolicitudAltaId())
+                && encoder.matches(solicitud.password(), existente.getContrasenia());
+    }
     @Transactional
     public Usuario crear(Solicitud s) {
         return crearConRol(s, "DONANTE");
@@ -34,11 +53,7 @@ public class AltaDonanteService {
         return crearConRol(s, "ENTIDAD");
     }
     private Usuario crearConRol(Solicitud s, String nombreRol) {
-        if (s == null || s.solicitudId() == null || s.nombre() == null || s.nombre().isBlank()
-                || s.password() == null || s.password().length() < 12
-                || s.password().getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Datos de alta inválidos");
-        }
+        validarSolicitud(s);
         String email = normalizar(s.username());
         Usuario existente = usuarios.findByNombreDeUsuarioIgnoreCase(email).orElse(null);
         if (existente != null) {
@@ -60,6 +75,14 @@ public class AltaDonanteService {
         nuevo.setSolicitudAltaId(s.solicitudId());
         nuevo.agregarRol(rol);
         return usuarios.saveAndFlush(nuevo);
+    }
+
+    private void validarSolicitud(Solicitud s) {
+        if (s == null || s.solicitudId() == null || s.nombre() == null || s.nombre().isBlank()
+                || s.password() == null || s.password().length() < 12
+                || s.password().getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Datos de alta inválidos");
+        }
     }
     private String normalizar(String email) {
         if (email == null || !email.trim().matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
