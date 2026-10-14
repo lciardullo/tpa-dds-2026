@@ -41,7 +41,7 @@
             <option>Todos los estados</option>
             <option>En depósito</option>
             <option>Asignación realizada</option>
-            <option>Vencida</option>
+            <option>Vencida</option><option>Lista para entregar</option><option>En traslado</option><option>Entregada</option><option>Entrega fallida</option>
           </select>
           <button class="btn btn-secondary">Buscar</button>
         </div>
@@ -72,7 +72,7 @@
               <td><span class="chip" th:classappend="${f.chip()}" th:text="${f.estado()}">En depósito</span></td>
               <td class="row-actions">
                 <button th:if="${f.asignable()}" class="btn btn-primary btn-sm" data-open-modal="modal-asignar"
-                        th:attr="data-donante=${f.donante()},data-bien=${f.bien()}">Asignar</button>
+                        th:attr="data-donante=${f.donante()},data-bien=${f.bien()},data-segmentada-id=${f.idSegmentada()}">Asignar</button>
               </td>
             </tr>
           </tbody>
@@ -97,48 +97,28 @@
       </button>
     </div>
 
-    <!--
-      TODO: la asignación está simulada. Para pedir el ranking real
-      (POST /api/v1/asignaciones/donaciones-segmentadas/{id}/ranking) y asignar
-      (POST /api/v1/entidades-beneficiarias/{entidadId}/donaciones-segmentadas/{id}) hace falta el id de la
-      donación segmentada, que GET /api/v1/donaciones no devuelve. Las entidades de abajo son de ejemplo.
-    -->
-    <div class="card u-mb-4" role="note">
-      <p class="hint u-m-0"><strong>Vista de ejemplo.</strong> Todavía no está conectada al servicio de asignación: las entidades que se muestran son ficticias y confirmar solo cambia la fila en pantalla (al recargar vuelve al estado real).</p>
+    <p class="hint">Resultado de los algoritmos de selección. Solo pueden elegirse las entidades habilitadas por el resultado final.</p>
+    <p id="asignar-estado" role="status" aria-live="polite"></p>
+    <button type="button" class="btn btn-secondary" id="asignar-reintentar" hidden>Volver a consultar</button>
+    <div id="asignar-rankings" hidden>
+      <h4>Compatibilidad semántica</h4>
+      <ol id="ranking-semantica"></ol>
+      <h4>Prioridad a sub-atendidos</h4>
+      <ol id="ranking-prioridad"></ol>
     </div>
-
-    <p class="hint">Resultado de los algoritmos de selección. Elegí la entidad que debe recibir esta donación.</p>
-
-    <h4 class="u-mb-2">Algoritmo de Compatibilidad Semántica</h4>
-    <div class="stack u-gap-0 u-mb-5">
-      <div class="candidate-row is-match">
-        <span class="candidate-rank">#1</span>
-        <span class="candidate-name">Comedor Escobar Sonrisas</span>
-        <span class="match-badge">Coincide en ambos algoritmos</span>
-      </div>
-      <div class="candidate-row"><span class="candidate-rank">#2</span><span class="candidate-name">Merendero San Cayetano</span></div>
-      <div class="candidate-row"><span class="candidate-rank">#3</span><span class="candidate-name">Centro Comunitario Los Álamos</span></div>
-    </div>
-
-    <h4 class="u-mb-2">Algoritmo de Prioridad a sub-atendidos</h4>
-    <div class="stack u-gap-0 u-mb-5">
-      <div class="candidate-row is-match">
-        <span class="candidate-rank">#1</span>
-        <span class="candidate-name">Comedor Escobar Sonrisas</span>
-        <span class="match-badge">Coincide en ambos algoritmos</span>
-      </div>
-      <div class="candidate-row"><span class="candidate-rank">#2</span><span class="candidate-name">Escuela Rural N°10</span></div>
-      <div class="candidate-row"><span class="candidate-rank">#3</span><span class="candidate-name">Jardín Maternal Pasos Chiquitos</span></div>
-    </div>
-
-    <p class="hint">Hacé clic en una entidad de cualquiera de las dos listas para seleccionarla.</p>
-
+    <form id="asignar-form" method="post" th:action="@{/admin/donaciones/segmentadas/0/asignar}">
+      <fieldset id="asignar-candidatos" hidden>
+        <legend>Entidades habilitadas para la selección final</legend>
+        <div id="asignar-opciones" class="stack"></div>
+      </fieldset>
     <div class="modal-footer">
       <button type="button" class="btn btn-secondary" data-close-modal>Cancelar</button>
-      <button type="button" class="btn btn-primary" id="btn-confirmar-asignacion" disabled>Confirmar asignación</button>
+      <button type="submit" class="btn btn-primary" id="btn-confirmar-asignacion" disabled>Confirmar asignación</button>
     </div>
+    </form>
   </div>
 </div>
+<script th:src="@{/js/admin-asignaciones.js}" defer></script>
 
 </body>
 </html>

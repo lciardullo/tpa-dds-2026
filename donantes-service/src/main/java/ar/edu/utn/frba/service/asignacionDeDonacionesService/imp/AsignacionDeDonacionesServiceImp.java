@@ -45,6 +45,7 @@ public class AsignacionDeDonacionesServiceImp implements AsignacionDeDonacionesS
     @Override
     public RankingAsignacionResponse obtenerRankingDeAsignacion(Long donacionSegmentadaId, TipoAlgoritmoAsignacion algoritmo) {
         DonacionSegmentada donacion = getDonacionSegmentadaOrThrow(donacionSegmentadaId);
+        donacion.validarNoVencida();
 
         if (donacion.getEstadoActual() == null || !(donacion.getEstadoActual() instanceof EnDeposito)) {
             throw new BusinessException("La donacion debe estar en deposito para generar ranking. Estado actual: "

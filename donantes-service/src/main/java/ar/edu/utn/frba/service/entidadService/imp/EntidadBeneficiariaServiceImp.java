@@ -160,6 +160,7 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
     }
 
     private void validarAsignacionFinal(EntidadBeneficiaria entidadBeneficiaria, DonacionSegmentada donacionSegmentada) {
+        donacionSegmentada.validarNoVencida();
         if (donacionSegmentada.getEstadoActual() == null || !(donacionSegmentada.getEstadoActual() instanceof EnDeposito)) {
             throw new BusinessException("La donacion segmentada con id " + donacionSegmentada.getId()
                     + " no esta en deposito");

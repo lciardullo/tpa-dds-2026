@@ -98,6 +98,7 @@ services:
 
   rabbitmq:
     image: rabbitmq:3-management
+    hostname: rabbitmq
     container_name: donnatrack-rabbitmq
     ports:
       - "5672:5672"
@@ -105,6 +106,8 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "ping"]
       interval: 10s
@@ -237,13 +240,10 @@ services:
         condition: service_healthy
       notificaciones-service:
         condition: service_started
-      incentivos-service:
-        condition: service_started
     ports:
       - "8083:8083"
     environment:
       NOTIFICACIONES_SERVICE_URL: http://notificaciones-service:8080
-      INCENTIVOS_SERVICE_URL: http://incentivos-service:8081
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: guest
@@ -294,6 +294,7 @@ networks:
     driver: bridge
 
 volumes:
+  rabbitmq-data:
   mysql-auth-data:
   mysql-donaciones-data:
   mysql-notificaciones-data:

@@ -23,7 +23,14 @@ public final class AdminDonacionesVistas {
             String searchText,
             boolean asignable,
             String bien,
-            String descripcion) {
+            String descripcion,
+            Long idSegmentada) {
+        public DonacionFila(String donante, String categoria, String subcategoria, String cantidad,
+                String vencimiento, String entidad, String estado, String chip, String searchText,
+                boolean asignable, String bien, String descripcion) {
+            this(donante, categoria, subcategoria, cantidad, vencimiento, entidad, estado, chip,
+                    searchText, asignable, bien, descripcion, null);
+        }
     }
 
     public record DonanteOpcion(UUID id, String etiqueta) {

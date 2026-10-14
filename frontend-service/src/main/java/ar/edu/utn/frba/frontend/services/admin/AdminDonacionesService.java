@@ -12,6 +12,7 @@ import ar.edu.utn.frba.frontend.dto.DonacionDTO.BienDonadoDTO;
 import ar.edu.utn.frba.frontend.dto.DonantePersonaDTO;
 import ar.edu.utn.frba.frontend.dto.DonantePersonaJuridicaDTO;
 import ar.edu.utn.frba.frontend.dto.EntidadBeneficiariaDTO;
+import ar.edu.utn.frba.frontend.dto.RankingAsignacionDTO;
 import ar.edu.utn.frba.frontend.services.DonantesApiService;
 import ar.edu.utn.frba.frontend.services.internal.Intento;
 import org.springframework.stereotype.Service;
@@ -37,6 +38,50 @@ public class AdminDonacionesService {
     }
 
     // ------------------------------------------------------------ listado
+
+    public List<DonacionFila> filasAdmin() {
+        var segmentos = donantes.obtenerDonacionesSegmentadas();
+        Map<UUID, String> nombres = nombresDeDonantes();
+        Map<Long, String> entidades = new HashMap<>();
+        for (var entidad : donantes.obtenerEntidadesBeneficiarias()) entidades.put(entidad.id(), entidad.razonSocial());
+        return segmentos.stream().map(d -> {
+            var bien = d.bienDonado();
+            boolean vencida = bien.fechaVencimiento() != null && bien.fechaVencimiento().isBefore(LocalDate.now());
+            boolean enDeposito = "En Depósito".equals(d.estado());
+            String estado = switch (d.estado() == null ? "" : d.estado()) {
+                case "En Depósito" -> vencida ? "Vencida" : "En depósito";
+                case "Asignada" -> "Asignación realizada";
+                case "Lista Para Entregar" -> "Lista para entregar";
+                case "En Traslado" -> "En traslado";
+                case "Entrega Fallida" -> "Entrega fallida";
+                default -> d.estado() == null ? "Sin estado" : d.estado();
+            };
+            String donante = nombres.getOrDefault(d.idDonante(), "Donante sin identificar");
+            String entidad = d.idEntidadBeneficiaria() == null ? "—"
+                    : entidades.getOrDefault(d.idEntidadBeneficiaria(), "Entidad #" + d.idEntidadBeneficiaria());
+            String categoria = bien.subCategoria() != null && bien.subCategoria().categoria() != null
+                    ? bien.subCategoria().categoria().nombre() : "—";
+            String subcategoria = bien.subCategoria() == null ? "—" : bien.subCategoria().nombre();
+            return new DonacionFila(donante, categoria, subcategoria, cantidad(bien),
+                    bien.fechaVencimiento() == null ? "No aplica" : bien.fechaVencimiento().format(FECHA),
+                    entidad, estado, "Vencida".equals(estado) ? "chip-alert" : "chip-route",
+                    (donante + " " + subcategoria + " " + bien.descripcion() + " " + entidad).toLowerCase(Locale.ROOT),
+                    enDeposito && !vencida && d.idEntidadBeneficiaria() == null,
+                    bien.descripcion() + " · " + cantidad(bien), bien.descripcion(), d.id());
+        }).toList();
+    }
+
+    public RankingAsignacionDTO ranking(Long id) {
+        if (id == null || id <= 0) throw new IllegalArgumentException("La donación elegida no es válida.");
+        return donantes.rankingAsignacion(id);
+    }
+
+    public void asignar(Long id, Long entidadId) {
+        if (id == null || id <= 0 || entidadId == null || entidadId <= 0)
+            throw new IllegalArgumentException("Elegí una donación y una entidad válidas.");
+        // El backend verifica el estado y que la entidad pertenezca al ranking persistido.
+        donantes.asignarDonacion(id, entidadId);
+    }
 
     // TODO: donantes-service no devuelve el id de cada bien ni su estado de entrega. Por eso el estado se
     //  deduce de lo que sí hay: "Vencida" por fecha, "Asignación realizada" si el bien aparece en

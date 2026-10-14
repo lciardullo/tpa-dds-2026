@@ -110,4 +110,10 @@ public class DonacionController {
     return donacionService.findSegmentadasAsignadas();
   }
 
+  @GetMapping("/segmentadas")
+  @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+  public List<DonacionSegmentadaVistaResponse> getSegmentadas() {
+    return donacionService.findSegmentadas();
+  }
+
 }

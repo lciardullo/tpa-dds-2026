@@ -14,6 +14,31 @@ class AdminDonacionesServiceTest {
     private final DonantesApiService api = mock(DonantesApiService.class);
     private final AdminDonacionesService service = new AdminDonacionesService(api);
 
+    @Test void listadoAdminUsaIdDelSegmentoYCantidadAgrupada() {
+        var bien = new ar.edu.utn.frba.frontend.dto.DonacionDTO.BienDonadoDTO("Camperas",
+                new BigDecimal("5"), null, "USADO", "UNIDAD", null);
+        when(api.obtenerDonacionesSegmentadas()).thenReturn(List.of(
+                new ar.edu.utn.frba.frontend.dto.DonacionSegmentadaDTO(71L, 10L, UUID.randomUUID(), bien, "En Depósito", null),
+                new ar.edu.utn.frba.frontend.dto.DonacionSegmentadaDTO(72L, 10L, UUID.randomUUID(), bien, "En Traslado", 9L)));
+        var filas = service.filasAdmin();
+        assertEquals(71L, filas.getFirst().idSegmentada());
+        assertEquals("5 u.", filas.getFirst().cantidad());
+        assertTrue(filas.getFirst().asignable());
+        assertEquals("En traslado", filas.getLast().estado());
+        assertFalse(filas.getLast().asignable());
+        assertEquals("Entidad #9", filas.getLast().entidad());
+        verify(api, never()).obtenerDonaciones();
+    }
+
+    @Test void vencidaNoOfreceAsignacion() {
+        var bien = new ar.edu.utn.frba.frontend.dto.DonacionDTO.BienDonadoDTO("Conservas", BigDecimal.ONE,
+                java.time.LocalDate.now().minusDays(1), null, "UNIDAD", null);
+        when(api.obtenerDonacionesSegmentadas()).thenReturn(List.of(
+                new ar.edu.utn.frba.frontend.dto.DonacionSegmentadaDTO(71L, 10L, UUID.randomUUID(), bien, "En Depósito", null)));
+        assertFalse(service.filasAdmin().getFirst().asignable());
+        assertEquals("Vencida", service.filasAdmin().getFirst().estado());
+    }
+
     private void categoria(boolean estado, boolean vencimiento) {
         when(api.obtenerCategorias()).thenReturn(List.of(new CategoriaDTO(1L, "Alimentos", estado,
                 vencimiento, List.of(new CategoriaDTO.SubCategoriaResumenDTO(2L, "Conservas")))));

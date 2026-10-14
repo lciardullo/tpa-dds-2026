@@ -12,6 +12,20 @@ public final class ErroresApi {
     private ErroresApi() {
     }
 
+    public static String mensajeAsignacion(RuntimeException e) {
+        if (e instanceof WebClientResponseException respuesta
+                && (respuesta.getStatusCode().value() == 409 || respuesta.getStatusCode().value() == 404)) {
+            try {
+                var body = tools.jackson.databind.json.JsonMapper.builder().build().readTree(respuesta.getResponseBodyAsString());
+                var mensaje = body.get("mensaje");
+                if (mensaje != null && mensaje.isString() && !mensaje.asString().isBlank()) return mensaje.asString();
+            } catch (tools.jackson.core.JacksonException ignored) {
+                // Una respuesta sin JSON usa el mensaje genérico.
+            }
+        }
+        return mensaje(e, "el servicio de asignación");
+    }
+
     public static String mensaje(RuntimeException e, String servicio) {
         if (e instanceof IllegalArgumentException) {
             return e.getMessage();

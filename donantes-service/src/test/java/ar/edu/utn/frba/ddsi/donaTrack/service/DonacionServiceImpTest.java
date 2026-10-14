@@ -36,6 +36,37 @@ import ar.edu.utn.frba.exceptions.BusinessException;
 class DonacionServiceImpTest {
 
     @Test
+    void listadoSegmentadoConservaIdEstadoYEntidadDuranteTraslado() {
+        var repository = mock(DonacionRepository.class);
+        var service = new DonacionServiceImp(repository, mock(EntidadBeneficiariaRepository.class),
+                mock(CategoriaService.class), mock(DonanteRepository.class));
+        var segmentada = crearDonacionSegmentada(73L);
+        var entidad = mock(ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria.class);
+        when(entidad.getId()).thenReturn(9L);
+        segmentada.asociarAEntidadBeneficiaria(entidad);
+        segmentada.transicionarA(new Asignada(), null);
+        segmentada.transicionarA(new ListaParaEntregar(), null);
+        segmentada.transicionarA(new EnTraslado(), null);
+        when(repository.obtenerDonacionesSegmentadas()).thenReturn(List.of(segmentada));
+        var resultado = service.findSegmentadas().getFirst();
+        org.junit.jupiter.api.Assertions.assertEquals(73L, resultado.id());
+        org.junit.jupiter.api.Assertions.assertEquals(segmentada.getIdDonante(), resultado.idDonante());
+        org.junit.jupiter.api.Assertions.assertEquals("En Traslado", resultado.estado());
+        org.junit.jupiter.api.Assertions.assertEquals(9L, resultado.idEntidadBeneficiaria());
+        org.junit.jupiter.api.Assertions.assertEquals(segmentada.getCantidadTotal(), resultado.bienDonado().cantidad());
+    }
+
+    @Test
+    void noPermiteAsignarUnSegmentoConBienesVencidos() {
+        var categoria = new Categoria("Alimentos", false, true).agregarSubCategoria("Conservas");
+        var bien = new BienDonado("Conservas", java.math.BigDecimal.ONE, null,
+                java.time.LocalDate.now().minusDays(1), null, UnidadMedida.UNIDAD, categoria);
+        var donacion = new DonacionSegmentada(List.of(bien), crearDonacionSegmentada(74L).getDonacion());
+        org.junit.jupiter.api.Assertions.assertThrows(ar.edu.utn.frba.exceptions.BusinessException.class,
+                donacion::validarNoVencida);
+    }
+
+    @Test
     void deberiaMarcarDonacionComoEnDeposito() {
         DonacionRepository donacionRepository = mock(DonacionRepository.class);
         EntidadBeneficiariaRepository entidadBeneficiariaRepository = mock(EntidadBeneficiariaRepository.class);

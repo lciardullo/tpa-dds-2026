@@ -1,0 +1,158 @@
+{
+  "algoritmoSolicitado": "TODOS",
+  "compatibilidadSemantica": [
+    {
+      "entidad": {
+        "id": 6,
+        "razonSocial": "QAFLUJO220024 Entidad A",
+        "telefono": {
+          "valor": "1111111111"
+        },
+        "mails": [
+          {
+            "valor": "qaflujo220024-entidada@donatrack.invalid"
+          }
+        ],
+        "direccion": {
+          "calle": "Prueba",
+          "numero": "123",
+          "ciudad": "Buenos Aires",
+          "provincia": "Buenos Aires"
+        }
+      },
+      "puntuacion": 50.0
+    }
+  ],
+  "prioridadSubAtendidos": [
+    {
+      "entidad": {
+        "id": 2,
+        "razonSocial": "Fundacion Manos Abiertas",
+        "telefono": {
+          "valor": "+541122223333"
+        },
+        "mails": [
+          {
+            "valor": "lucas252ciardu@gmail.com"
+          }
+        ],
+        "direccion": {
+          "calle": "San Martin",
+          "numero": "456",
+          "ciudad": "La Plata",
+          "provincia": "Buenos Aires"
+        }
+      },
+      "puntuacion": 100
+    },
+    {
+      "entidad": {
+        "id": 6,
+        "razonSocial": "QAFLUJO220024 Entidad A",
+        "telefono": {
+          "valor": "1111111111"
+        },
+        "mails": [
+          {
+            "valor": "qaflujo220024-entidada@donatrack.invalid"
+          }
+        ],
+        "direccion": {
+          "calle": "Prueba",
+          "numero": "123",
+          "ciudad": "Buenos Aires",
+          "provincia": "Buenos Aires"
+        }
+      },
+      "puntuacion": 100
+    },
+    {
+      "entidad": {
+        "id": 7,
+        "razonSocial": "QAFLUJO220024 Entidad B",
+        "telefono": {
+          "valor": "1111111111"
+        },
+        "mails": [
+          {
+            "valor": "qaflujo220024-entidadb@donatrack.invalid"
+          }
+        ],
+        "direccion": {
+          "calle": "Prueba",
+          "numero": "123",
+          "ciudad": "Buenos Aires",
+          "provincia": "Buenos Aires"
+        }
+      },
+      "puntuacion": 100
+    },
+    {
+      "entidad": {
+        "id": 1,
+        "razonSocial": "Fundacion Manos Abiertas",
+        "telefono": {
+          "valor": "+541122223333"
+        },
+        "mails": [
+          {
+            "valor": "lucas252ciardu@gmail.com"
+          }
+        ],
+        "direccion": {
+          "calle": "San Martin",
+          "numero": "456",
+          "ciudad": "La Plata",
+          "provincia": "Buenos Aires"
+        }
+      },
+      "puntuacion": 60
+    }
+  ],
+  "coincidencias": [
+    {
+      "entidad": {
+        "id": 6,
+        "razonSocial": "QAFLUJO220024 Entidad A",
+        "telefono": {
+          "valor": "1111111111"
+        },
+        "mails": [
+          {
+            "valor": "qaflujo220024-entidada@donatrack.invalid"
+          }
+        ],
+        "direccion": {
+          "calle": "Prueba",
+          "numero": "123",
+          "ciudad": "Buenos Aires",
+          "provincia": "Buenos Aires"
+        }
+      },
+      "puntuacion": 150.0
+    }
+  ],
+  "candidatosParaSeleccionFinal": [
+    {
+      "entidad": {
+        "id": 6,
+        "razonSocial": "QAFLUJO220024 Entidad A",
+        "telefono": {
+          "valor": "1111111111"
+        },
+        "mails": [
+          {
+            "valor": "qaflujo220024-entidada@donatrack.invalid"
+          }
+        ],
+        "direccion": {
+          "calle": "Prueba",
+          "numero": "123",
+          "ciudad": "Buenos Aires",
+          "provincia": "Buenos Aires"
+        }
+      },
+      "puntuacion": 150.0
+    }
+  ]
+}

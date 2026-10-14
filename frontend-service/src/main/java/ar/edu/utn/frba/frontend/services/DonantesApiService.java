@@ -5,6 +5,8 @@ import ar.edu.utn.frba.frontend.dto.CategoriaDTO;
 import ar.edu.utn.frba.frontend.dto.DonacionAsignadaDTO;
 import ar.edu.utn.frba.frontend.dto.DonacionCreateDTO;
 import ar.edu.utn.frba.frontend.dto.DonacionDTO;
+import ar.edu.utn.frba.frontend.dto.DonacionSegmentadaDTO;
+import ar.edu.utn.frba.frontend.dto.RankingAsignacionDTO;
 import ar.edu.utn.frba.frontend.dto.DonantePersonaCreateDTO;
 import ar.edu.utn.frba.frontend.dto.DonantePersonaJuridicaCreateDTO;
 import ar.edu.utn.frba.frontend.dto.DonantePersonaJuridicaDTO;
@@ -22,6 +24,22 @@ import java.util.List;
 
 @Service
 public class DonantesApiService {
+
+    public List<DonacionSegmentadaDTO> obtenerDonacionesSegmentadas() {
+        var response = apiCaller.getList(donantesServiceUrl + "/api/v1/donaciones/segmentadas",
+                DonacionSegmentadaDTO.class);
+        return response == null ? List.of() : response;
+    }
+
+    public RankingAsignacionDTO rankingAsignacion(Long id) {
+        return apiCaller.postSinBody(donantesServiceUrl + "/api/v1/asignaciones/donaciones-segmentadas/"
+                + id + "/ranking?algoritmo=TODOS", RankingAsignacionDTO.class);
+    }
+
+    public void asignarDonacion(Long id, Long entidadId) {
+        apiCaller.postSinBody(donantesServiceUrl + "/api/v1/entidades-beneficiarias/" + entidadId
+                + "/donaciones-segmentadas/" + id, Void.class);
+    }
 
     private final WebApiCallerService apiCaller;
     private final String donantesServiceUrl;

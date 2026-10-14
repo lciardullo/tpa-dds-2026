@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dtos.donacion.*;
 import java.util.List;
 
 public interface DonacionService {
+    List<DonacionSegmentadaVistaResponse> findSegmentadas();
     List<DonacionResponse> findAll();
 
     DonacionResponse findById(Long id);

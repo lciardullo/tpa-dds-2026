@@ -20,6 +20,8 @@ spring:
     port: ${SPRING_RABBITMQ_PORT:5672}
     username: ${SPRING_RABBITMQ_USERNAME:guest}
     password: ${SPRING_RABBITMQ_PASSWORD:guest}
+    publisher-confirm-type: correlated
+    publisher-returns: true
 
 server:
   port: 8083
@@ -27,8 +29,6 @@ server:
 services:
   notificaciones:
     base-url: ${NOTIFICACIONES_SERVICE_URL:http://localhost:8080}
-  incentivos:
-    base-url: ${INCENTIVOS_SERVICE_URL:http://localhost:8081}
 
 springdoc:
   swagger-ui:
@@ -41,6 +41,8 @@ donnatrack:
       inactividad-prolongada: donante.inactivo
       donacion-asignada: donacion.asignada
       aviso-donante: donante.aviso
+      incentivos-perfil: incentivos.perfil
+      incentivos-donacion: incentivos.donacion
 
 jwt:
   secret: ${JWT_SECRET}

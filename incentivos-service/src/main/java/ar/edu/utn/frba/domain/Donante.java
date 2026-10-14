@@ -33,6 +33,9 @@ public class Donante {
     @Column(name = "donante_id", unique = true, nullable = false)
     private UUID donanteId;
 
+    @Column(name = "ultima_version_perfil", nullable = false)
+    private long ultimaVersionPerfil;
+
     @Enumerated(value=EnumType.STRING)
     @Column(name = "tipo_donante", nullable = false)
     private TipoDonante tipoDonante;

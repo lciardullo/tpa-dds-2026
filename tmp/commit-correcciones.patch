@@ -1,0 +1,573 @@
+--- a/donantes-service/src/main/java/ar/edu/utn/frba/domain/estadoDonaciones/EstadoDonacion.java
++++ b/donantes-service/src/main/java/ar/edu/utn/frba/domain/estadoDonaciones/EstadoDonacion.java
+@@ -1,6 +1,6 @@
+ package ar.edu.utn.frba.domain.estadoDonaciones;
+ 
+-import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
++import ar.edu.utn.frba.exceptions.BusinessException;
+ import lombok.Getter;
+ import org.jspecify.annotations.NonNull;
+ 
+@@ -9,11 +9,11 @@
+ @Getter
+ public abstract class EstadoDonacion {
+     String nombre;
+-    List<Class<? extends EstadoDonacion>> estadosFuturos = new ArrayList<>();;
++    List<Class<? extends EstadoDonacion>> estadosFuturos = new ArrayList<>();
+ 
+     public void validarTransicion(@NonNull EstadoDonacion nuevoEstado) {
+         if (!estadosFuturos.contains(nuevoEstado.getClass())) {
+-            throw new IllegalStateException("Transición inválida desde " + this.nombre + " hacia " + nuevoEstado.getNombre());
++            throw new BusinessException("Transición inválida desde " + this.nombre + " hacia " + nuevoEstado.getNombre());
+         }
+     }
+ 
+--- a/donantes-service/src/main/java/ar/edu/utn/frba/domain/estadoDonaciones/Entregada.java
++++ b/donantes-service/src/main/java/ar/edu/utn/frba/domain/estadoDonaciones/Entregada.java
+@@ -1,14 +1,12 @@
+ package ar.edu.utn.frba.domain.estadoDonaciones;
+ 
+-import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
+-
+-import java.util.Arrays;
++import java.util.List;
+ 
+ public class Entregada extends EstadoDonacion {
+ 
+ 
+     public Entregada() {
+         this.nombre = "Entregada";
+-        this.estadosFuturos = null;
++        this.estadosFuturos = List.of();
+     }
+ }
+--- a/donantes-service/src/main/java/ar/edu/utn/frba/domain/estadoDonaciones/Vencida.java
++++ b/donantes-service/src/main/java/ar/edu/utn/frba/domain/estadoDonaciones/Vencida.java
+@@ -1,13 +1,11 @@
+ package ar.edu.utn.frba.domain.estadoDonaciones;
+ 
+-import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
+-
+-import java.util.Arrays;
++import java.util.List;
+ 
+ public class Vencida extends EstadoDonacion {
+ 
+     public Vencida() {
+         this.nombre = "Vencida";
+-        this.estadosFuturos = null;
++        this.estadosFuturos = List.of();
+     }
+ }
+--- a/donantes-service/src/test/java/ar/edu/utn/frba/ddsi/donaTrack/controller/DonacionValidacionControllerTest.java
++++ b/donantes-service/src/test/java/ar/edu/utn/frba/ddsi/donaTrack/controller/DonacionValidacionControllerTest.java
+@@ -1,14 +1,28 @@
+ package ar.edu.utn.frba.ddsi.donaTrack.controller;
+ 
+ import ar.edu.utn.frba.controller.DonacionController;
++import ar.edu.utn.frba.controller.DonacionErroresHandler;
++import ar.edu.utn.frba.exceptions.BusinessException;
+ import ar.edu.utn.frba.service.donacionService.Interface.DonacionService;
+ import org.junit.jupiter.api.Test;
+ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+ import static org.mockito.Mockito.*;
+ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+ 
+ class DonacionValidacionControllerTest {
++    @Test void retrocederUnaEntregadaResponde409ConElMotivo() throws Exception {
++        DonacionService service = mock(DonacionService.class);
++        doThrow(new BusinessException("Transición inválida desde Entregada hacia Lista Para Entregar"))
++                .when(service).marcarListaParaEntregar(23L);
++        MockMvcBuilders.standaloneSetup(new DonacionController(service))
++                .setControllerAdvice(new DonacionErroresHandler()).build()
++                .perform(patch("/api/v1/donaciones/segmentadas/23/lista-para-entregar"))
++                .andExpect(status().isConflict())
++                .andExpect(jsonPath("$.mensaje").value("Transición inválida desde Entregada hacia Lista Para Entregar"));
++    }
++
+     @Test void fechaRequeridaFaltanteResponde400ConElMotivo() throws Exception {
+         DonacionService service = mock(DonacionService.class);
+         when(service.create(any())).thenThrow(new IllegalArgumentException(
+--- a/logistica-service/src/main/java/ar/edu/utn/frba/service/planificacion/MaterializacionRutasPlanificadasService.java
++++ b/logistica-service/src/main/java/ar/edu/utn/frba/service/planificacion/MaterializacionRutasPlanificadasService.java
+@@ -2,18 +2,28 @@
+ 
+ import ar.edu.utn.frba.domain.chofer.Chofer;
+ import ar.edu.utn.frba.domain.adapter.adapterDonaciones.DonacionesAdapter;
++import ar.edu.utn.frba.domain.entrega.Entrega;
++import ar.edu.utn.frba.domain.enumeracion.EstadoEntrega;
++import ar.edu.utn.frba.domain.enumeracion.EstadoRuta;
+ import ar.edu.utn.frba.domain.resultadoPlanificacion.RutaPlanificada;
+ import ar.edu.utn.frba.exceptions.BusinessException;
+ import ar.edu.utn.frba.repositories.chofer.Interface.ChoferRepository;
+ import ar.edu.utn.frba.repositories.ruta.Interface.RutaRepository;
+ import org.springframework.stereotype.Service;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ 
++import java.util.ArrayList;
+ import java.util.HashSet;
+ import java.util.List;
++import java.util.Objects;
+ import java.util.Set;
++import java.util.stream.Collectors;
+ 
+ @Service
+ public class MaterializacionRutasPlanificadasService {
++
++    private static final Logger log = LoggerFactory.getLogger(MaterializacionRutasPlanificadasService.class);
+ 
+     private final RutaRepository rutaRepository;
+     private final ChoferRepository choferRepository;
+@@ -27,26 +37,57 @@
+         this.donacionesAdapter = donacionesAdapter;
+     }
+ 
+-    public void materializar(List<RutaPlanificada> rutasPlanificadas) {
++    public List<RutaPlanificada> materializar(List<RutaPlanificada> rutasPlanificadas) {
+         if (rutasPlanificadas == null || rutasPlanificadas.isEmpty()) {
+-            return;
++            return List.of();
+         }
+ 
+-        List<Chofer> choferesDisponibles = choferRepository.findAll().stream()
+-                .filter(Chofer::isActivo)
+-                .filter(chofer -> !rutaRepository.existsRutaActivaByChoferId(chofer.getId()))
+-                .toList();
+-
+         Set<Long> choferesReservados = new HashSet<>();
++        List<RutaPlanificada> rutasMaterializadas = new ArrayList<>();
+ 
+         for (RutaPlanificada rutaPlanificada : rutasPlanificadas) {
++            // El resultado externo puede haber quedado obsoleto mientras se calculaba la ruta.
++            Set<Long> segmentosAsignados = donacionesAdapter.obtenerDonacionesAsignadas().stream()
++                    .map(donacion -> donacion.idDonacionSegmentada())
++                    .filter(Objects::nonNull)
++                    .collect(Collectors.toSet());
++            Set<String> segmentosEnOtrasRutas = segmentosEnRutasVigentes();
++            List<Entrega> entregasValidas = rutaPlanificada.getEntregas().stream()
++                    .filter(entrega -> entrega.getEstado() == EstadoEntrega.PENDIENTE)
++                    .filter(entrega -> segmentosAsignados.contains(
++                            parseId(entrega.getIdDonacionSegmentada(), "donacion segmentada")))
++                    .filter(entrega -> !segmentosEnOtrasRutas.contains(entrega.getIdDonacionSegmentada()))
++                    .toList();
++            rutaPlanificada.setEntregas(new ArrayList<>(entregasValidas));
++            if (entregasValidas.isEmpty()) {
++                log.info("Ruta descartada: ninguna entrega sigue disponible para planificar");
++                continue;
++            }
++
++            List<Chofer> choferesDisponibles = choferRepository.findAll().stream()
++                    .filter(Chofer::isActivo)
++                    .filter(chofer -> !rutaRepository.existsRutaActivaByChoferId(chofer.getId()))
++                    .toList();
+             rutaPlanificada.setChofer(seleccionarChoferDisponible(choferesDisponibles, choferesReservados));
+             rutaPlanificada.validarConsistencia();
+             rutaPlanificada.getEntregas().forEach(entrega ->
+                     donacionesAdapter.marcarListaParaEntregar(parseId(entrega.getIdDonacionSegmentada(), "donacion segmentada"))
+             );
+             rutaRepository.saveRuta(rutaPlanificada);
++            rutasMaterializadas.add(rutaPlanificada);
+         }
++        return List.copyOf(rutasMaterializadas);
++    }
++
++    private Set<String> segmentosEnRutasVigentes() {
++        return rutaRepository.findAllRutas().stream()
++                .filter(ruta -> ruta.getEstado() == EstadoRuta.PENDIENTE || ruta.getEstado() == EstadoRuta.EN_CURSO)
++                .flatMap(ruta -> ruta.getEntregas().stream())
++                .filter(entrega -> entrega.getEstado() == EstadoEntrega.PENDIENTE
++                        || entrega.getEstado() == EstadoEntrega.EN_RUTA)
++                .map(Entrega::getIdDonacionSegmentada)
++                .filter(Objects::nonNull)
++                .collect(Collectors.toSet());
+     }
+ 
+     private Chofer seleccionarChoferDisponible(List<Chofer> choferesDisponibles, Set<Long> choferesReservados) {
+--- a/logistica-service/src/main/java/ar/edu/utn/frba/service/planificacion/ProcesamientoResultadoPlanificacionService.java
++++ b/logistica-service/src/main/java/ar/edu/utn/frba/service/planificacion/ProcesamientoResultadoPlanificacionService.java
+@@ -66,7 +66,7 @@
+                     requestId, asignaciones.size(), rutasPlanificadas.size());
+ 
+             if (!rutasPlanificadas.isEmpty()) {
+-                materializacionRutasPlanificadasService.materializar(rutasPlanificadas);
++                rutasPlanificadas = materializacionRutasPlanificadasService.materializar(rutasPlanificadas);
+             }
+ 
+             ResultadoPlanificacion resultadoPlanificacion = new ResultadoPlanificacion();
+--- a/logistica-service/src/test/java/ar/edu/utn/frba/service/planificacion/MaterializacionRutasPlanificadasServiceTest.java
++++ b/logistica-service/src/test/java/ar/edu/utn/frba/service/planificacion/MaterializacionRutasPlanificadasServiceTest.java
+@@ -3,8 +3,10 @@
+ import ar.edu.utn.frba.domain.camion.Camion;
+ import ar.edu.utn.frba.domain.chofer.Chofer;
+ import ar.edu.utn.frba.domain.adapter.adapterDonaciones.DonacionesAdapter;
++import ar.edu.utn.frba.domain.adapter.adapterDonaciones.Donacion;
+ import ar.edu.utn.frba.domain.entrega.Entrega;
+ import ar.edu.utn.frba.domain.enumeracion.EstadoEntrega;
++import ar.edu.utn.frba.domain.enumeracion.EstadoRuta;
+ import ar.edu.utn.frba.domain.resultadoPlanificacion.RutaPlanificada;
+ import ar.edu.utn.frba.repositories.chofer.Interface.ChoferRepository;
+ import ar.edu.utn.frba.repositories.ruta.Interface.RutaRepository;
+@@ -13,12 +15,20 @@
+ import org.mockito.ArgumentCaptor;
+ import org.mockito.Mock;
+ import org.mockito.junit.jupiter.MockitoExtension;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.EnumSource;
+ 
+ import java.util.List;
+ 
+ import static org.junit.jupiter.api.Assertions.assertEquals;
+ import static org.junit.jupiter.api.Assertions.assertNotNull;
+ import static org.junit.jupiter.api.Assertions.assertSame;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++import static org.mockito.ArgumentMatchers.any;
++import static org.mockito.ArgumentMatchers.anyLong;
++import static org.mockito.Mockito.never;
++import static org.mockito.Mockito.verifyNoInteractions;
+ import static org.mockito.Mockito.verify;
+ import static org.mockito.Mockito.when;
+ 
+@@ -54,6 +64,7 @@
+ 
+         when(choferRepository.findAll()).thenReturn(List.of(choferDisponible));
+         when(rutaRepository.existsRutaActivaByChoferId(9L)).thenReturn(false);
++        when(donacionesAdapter.obtenerDonacionesAsignadas()).thenReturn(List.of(asignada(99L)));
+         service.materializar(List.of(rutaCruda));
+ 
+         ArgumentCaptor<RutaPlanificada> captor = ArgumentCaptor.forClass(RutaPlanificada.class);
+@@ -77,4 +88,126 @@
+         assertEquals(rutaCruda.getEntregas().getFirst().getDireccion(), entregaPersistida.getDireccion());
+         verify(donacionesAdapter).marcarListaParaEntregar(99L);
+     }
++
++    @Test
++    void descartaElResultadoAtrasadoSiElSegmentoYaNoEstaAsignado() {
++        RutaPlanificada ruta = ruta(entrega(15L, 99L, EstadoEntrega.PENDIENTE));
++        when(donacionesAdapter.obtenerDonacionesAsignadas()).thenReturn(List.of());
++
++        assertTrue(service().materializar(List.of(ruta)).isEmpty());
++
++        verify(donacionesAdapter, never()).marcarListaParaEntregar(anyLong());
++        verify(rutaRepository, never()).saveRuta(any());
++        verifyNoInteractions(choferRepository);
++    }
++
++    @ParameterizedTest
++    @EnumSource(value = EstadoEntrega.class, names = {"EN_RUTA", "ENTREGADA", "FALLIDA", "REPLANIFICABLE", "NO_RECIBIDA"})
++    void noMaterializaUnaEntregaQueYaAvanzoDeEstado(EstadoEntrega estado) {
++        when(donacionesAdapter.obtenerDonacionesAsignadas()).thenReturn(List.of(asignada(99L)));
++
++        assertTrue(service().materializar(List.of(ruta(entrega(15L, 99L, estado)))).isEmpty());
++
++        verify(donacionesAdapter, never()).marcarListaParaEntregar(anyLong());
++        verify(rutaRepository, never()).saveRuta(any());
++    }
++
++    @Test
++    void conservaSoloLasEntregasQueSiguenDisponibles() {
++        Entrega pendiente = entrega(16L, 100L, EstadoEntrega.PENDIENTE);
++        RutaPlanificada ruta = ruta(entrega(15L, 99L, EstadoEntrega.PENDIENTE), pendiente);
++        when(donacionesAdapter.obtenerDonacionesAsignadas()).thenReturn(List.of(asignada(100L)));
++        prepararChofer();
++
++        assertEquals(List.of(ruta), service().materializar(List.of(ruta)));
++
++        assertEquals(List.of(pendiente), ruta.getEntregas());
++        verify(donacionesAdapter, never()).marcarListaParaEntregar(99L);
++        verify(donacionesAdapter).marcarListaParaEntregar(100L);
++        verify(rutaRepository).saveRuta(ruta);
++    }
++
++    @ParameterizedTest
++    @EnumSource(value = EstadoRuta.class, names = {"PENDIENTE", "EN_CURSO"})
++    void excluyeUnSegmentoQueYaPerteneceAOtraRutaVigente(EstadoRuta estadoRuta) {
++        RutaPlanificada existente = ruta(entrega(17L, 99L, EstadoEntrega.EN_RUTA));
++        existente.setEstado(estadoRuta);
++        when(rutaRepository.findAllRutas()).thenReturn(List.of(existente));
++        when(donacionesAdapter.obtenerDonacionesAsignadas()).thenReturn(List.of(asignada(99L)));
++
++        assertTrue(service().materializar(List.of(ruta(entrega(15L, 99L, EstadoEntrega.PENDIENTE)))).isEmpty());
++
++        verify(rutaRepository, never()).saveRuta(any());
++        verify(donacionesAdapter, never()).marcarListaParaEntregar(anyLong());
++    }
++
++    @Test
++    void unaEntregaReplanificableEnOtraRutaNoBloqueaLaNuevaPlanificacion() {
++        RutaPlanificada existente = ruta(entrega(17L, 99L, EstadoEntrega.REPLANIFICABLE));
++        existente.setEstado(EstadoRuta.EN_CURSO);
++        when(rutaRepository.findAllRutas()).thenReturn(List.of(existente));
++        when(donacionesAdapter.obtenerDonacionesAsignadas()).thenReturn(List.of(asignada(99L)));
++        prepararChofer();
++        RutaPlanificada nueva = ruta(entrega(15L, 99L, EstadoEntrega.PENDIENTE));
++
++        assertEquals(List.of(nueva), service().materializar(List.of(nueva)));
++        verify(rutaRepository).saveRuta(nueva);
++    }
++
++    @Test
++    void unaRutaFinalizadaNoReservaElSegmento() {
++        RutaPlanificada existente = ruta(entrega(17L, 99L, EstadoEntrega.PENDIENTE));
++        existente.setEstado(EstadoRuta.FINALIZADA);
++        when(rutaRepository.findAllRutas()).thenReturn(List.of(existente));
++        when(donacionesAdapter.obtenerDonacionesAsignadas()).thenReturn(List.of(asignada(99L)));
++        prepararChofer();
++        RutaPlanificada nueva = ruta(entrega(15L, 99L, EstadoEntrega.PENDIENTE));
++
++        assertEquals(List.of(nueva), service().materializar(List.of(nueva)));
++    }
++
++    @Test
++    void unaRutaDescartadaNoConsumeElChoferDeLaSiguiente() {
++        RutaPlanificada vacia = ruta(entrega(15L, 99L, EstadoEntrega.PENDIENTE));
++        RutaPlanificada valida = ruta(entrega(16L, 100L, EstadoEntrega.PENDIENTE));
++        when(donacionesAdapter.obtenerDonacionesAsignadas()).thenReturn(List.of(asignada(100L)));
++        prepararChofer();
++
++        assertEquals(List.of(valida), service().materializar(List.of(vacia, valida)));
++        verify(rutaRepository, never()).saveRuta(vacia);
++        verify(rutaRepository).saveRuta(valida);
++    }
++
++    @Test
++    void noModificaEstadosSiNoPuedeConsultarLaDisponibilidadActual() {
++        when(donacionesAdapter.obtenerDonacionesAsignadas()).thenThrow(new IllegalStateException("Servicio caído"));
++
++        assertThrows(IllegalStateException.class,
++                () -> service().materializar(List.of(ruta(entrega(15L, 99L, EstadoEntrega.PENDIENTE)))));
++
++        verify(donacionesAdapter, never()).marcarListaParaEntregar(anyLong());
++        verify(rutaRepository, never()).saveRuta(any());
++    }
++
++    private MaterializacionRutasPlanificadasService service() {
++        return new MaterializacionRutasPlanificadasService(rutaRepository, choferRepository, donacionesAdapter);
++    }
++
++    private Donacion asignada(Long segmentoId) {
++        return new Donacion(22L, "Donación", null, null, null, 1d, 1d, segmentoId);
++    }
++
++    private Entrega entrega(Long id, Long segmentoId, EstadoEntrega estado) {
++        return new Entrega(id, "10", "22", segmentoId.toString(), null, 1d, 1d, estado, null, null, false);
++    }
++
++    private RutaPlanificada ruta(Entrega... entregas) {
++        return new RutaPlanificada(new Camion("AAA111", 10, 3, 1000), List.of(entregas));
++    }
++
++    private void prepararChofer() {
++        Chofer chofer = new Chofer("Ana", "Perez", "12345678", "1122334455");
++        chofer.setId(9L);
++        when(choferRepository.findAll()).thenReturn(List.of(chofer));
++    }
+ }
+--- a/logistica-service/src/test/java/ar/edu/utn/frba/service/planificacion/ProcesamientoResultadoPlanificacionServiceTest.java
++++ b/logistica-service/src/test/java/ar/edu/utn/frba/service/planificacion/ProcesamientoResultadoPlanificacionServiceTest.java
+@@ -105,6 +105,7 @@
+         when(entregaRepository.findById(2L)).thenReturn(Optional.of(entrega));
+         when(solicitudPlanificacionPendienteRepository.claimByRequestId("req-456")).thenReturn(true);
+         when(transformadorPlanificacion.transformar(any())).thenReturn(rutas);
++        when(materializacionRutasPlanificadasService.materializar(rutas)).thenReturn(rutas);
+         when(planificadorCallbackService.registrarResultado(any(ResultadoPlanificacion.class)))
+                 .thenAnswer(invocation -> invocation.getArgument(0));
+ 
+@@ -114,4 +115,29 @@
+         verify(planificadorCallbackService).registrarResultado(any(ResultadoPlanificacion.class));
+         verify(solicitudPlanificacionPendienteRepository).deleteByRequestId("req-456");
+     }
++
++    @Test
++    void registraUnResultadoVacioSiTodasLasRutasQuedaronObsoletas() {
++        ProcesamientoResultadoPlanificacionService service = new ProcesamientoResultadoPlanificacionService(
++                planificadorRutasAdapter, transformadorPlanificacion, camionRepository, entregaRepository,
++                materializacionRutasPlanificadasService, solicitudPlanificacionPendienteRepository,
++                planificadorCallbackService);
++        Camion camion = new Camion("AAA111", 10, 3, 1000);
++        Entrega entrega = new Entrega(2L, "1", "10", "99", null, 1d, 1d,
++                EstadoEntrega.PENDIENTE, null, null, false);
++        List<RutaPlanificada> rutas = List.of(new RutaPlanificada(camion, List.of(entrega)));
++        when(camionRepository.findById(1L)).thenReturn(Optional.of(camion));
++        when(entregaRepository.findById(2L)).thenReturn(Optional.of(entrega));
++        when(solicitudPlanificacionPendienteRepository.claimByRequestId("req-obsoleto")).thenReturn(true);
++        when(transformadorPlanificacion.transformar(any())).thenReturn(rutas);
++        when(materializacionRutasPlanificadasService.materializar(rutas)).thenReturn(List.of());
++        when(planificadorCallbackService.registrarResultado(any()))
++                .thenAnswer(invocation -> invocation.getArgument(0));
++
++        ResultadoPlanificacion resultado = service.procesarResultadoExitoso("req-obsoleto",
++                new DatosRutasPlanificadas(List.of(new RutaPlanificadaDatos(1L, List.of(2L)))));
++
++        assertTrue(resultado.getRutasPlanificadas().isEmpty());
++        verify(solicitudPlanificacionPendienteRepository).deleteByRequestId("req-obsoleto");
++    }
+ }
+--- a/donantes-service/src/main/java/ar/edu/utn/frba/domain/donacion/DonacionSegmentada.java
++++ b/donantes-service/src/main/java/ar/edu/utn/frba/domain/donacion/DonacionSegmentada.java
+@@ -52,7 +52,7 @@
+     @Column(name = "volumen_m3_total", precision = 19, scale = 4)
+     private BigDecimal volumenM3Total;
+     @OneToMany(mappedBy = "donacionSegmentada", cascade = CascadeType.ALL, orphanRemoval = true)
+-    @OrderBy("fechaHora ASC")
++    @OrderBy("fechaHora ASC, id ASC")
+     private List<HistorialDeEstado> historialDeEstados;
+     private Date fechaAsignacion;
+     @OneToMany(mappedBy = "donacionSegmentada", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+@@ -138,8 +138,10 @@
+     }
+ 
+     public void transicionarA(EstadoDonacion nuevoEstado, String justificacion) {
+-        if (this.estadoActual != null) {
+-            this.estadoActual.validarTransicion(nuevoEstado);
++        // El campo temporal estadoActual no se reconstruye al cargar desde la base.
++        EstadoDonacion estadoVigente = getEstadoActual();
++        if (estadoVigente != null) {
++            estadoVigente.validarTransicion(nuevoEstado);
+         }
+ 
+         this.setEstadoActual(nuevoEstado);
+--- a/donantes-service/src/test/java/ar/edu/utn/frba/ddsi/donaTrack/service/DonacionServiceImpTest.java
++++ b/donantes-service/src/test/java/ar/edu/utn/frba/ddsi/donaTrack/service/DonacionServiceImpTest.java
+@@ -28,6 +28,10 @@
+ import static org.mockito.Mockito.mock;
+ import static org.mockito.Mockito.verify;
+ import static org.mockito.Mockito.when;
++import static org.mockito.Mockito.never;
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++import ar.edu.utn.frba.exceptions.BusinessException;
+ 
+ class DonacionServiceImpTest {
+ 
+@@ -91,6 +95,41 @@
+         verify(donacionRepository).saveSegmentadaIndividual(donacion);
+     }
+ 
++    @Test
++    void unaDonacionEntregadaNoPuedeRetrocederNiDuplicarSuHistorial() {
++        DonacionRepository repository = mock(DonacionRepository.class);
++        DonacionServiceImp service = new DonacionServiceImp(repository, mock(EntidadBeneficiariaRepository.class),
++                mock(CategoriaService.class), mock(DonanteRepository.class));
++        DonacionSegmentada donacion = crearDonacionSegmentada(23L);
++        donacion.transicionarA(new Asignada(), null);
++        donacion.transicionarA(new ListaParaEntregar(), null);
++        donacion.transicionarA(new EnTraslado(), null);
++        donacion.transicionarA(new Entregada(), null);
++        int historialAntes = donacion.getHistorialDeEstados().size();
++        when(repository.findSegmentadaById(23L)).thenReturn(Optional.of(donacion));
++
++        List<java.util.function.Consumer<Long>> cambios = List.of(service::marcarListaParaEntregar,
++                service::marcarEnTraslado, service::marcarEnDeposito, service::marcarEntregaFallida,
++                service::replanificar, service::marcarEntregada);
++        for (var cambio : cambios) {
++            BusinessException error = assertThrows(BusinessException.class, () -> cambio.accept(23L));
++            org.junit.jupiter.api.Assertions.assertTrue(error.getMessage().contains("desde Entregada"));
++            assertInstanceOf(Entregada.class, donacion.getEstadoActual());
++            assertEquals(historialAntes, donacion.getHistorialDeEstados().size());
++        }
++        verify(repository, never()).saveSegmentadaIndividual(donacion);
++    }
++
++    @Test
++    void elEstadoVencidaTambienRechazaTransicionesConErrorDeNegocio() {
++        var donacion = crearDonacionSegmentada(24L);
++        donacion.transicionarA(new ar.edu.utn.frba.domain.estadoDonaciones.Vencida(), null);
++
++        assertThrows(BusinessException.class, () -> donacion.transicionarA(new Asignada(), null));
++        assertEquals("Vencida", donacion.getEstadoActual().getNombre());
++        assertEquals(2, donacion.getHistorialDeEstados().size());
++    }
++
+     private DonacionSegmentada crearDonacionSegmentada(Long id) {
+         SubCategoria subCategoria = new Categoria("Vestimenta", false, false).agregarSubCategoria("Abrigo");
+         BienDonado bienDonado = new BienDonado("Campera", 2.0, "foto", null, null, UnidadMedida.KG, subCategoria);
+--- a/donantes-service/src/test/java/ar/edu/utn/frba/ddsi/donaTrack/integration/PersistenciaDonacionesIntegrationTest.java
++++ b/donantes-service/src/test/java/ar/edu/utn/frba/ddsi/donaTrack/integration/PersistenciaDonacionesIntegrationTest.java
+@@ -59,6 +59,56 @@
+     private NecesidadRecurrenteRepository necesidadRecurrenteRepository;
+     @Autowired
+     private NecesidadExtraoridinariaRepository necesidadExtraordinariaRepository;
++
++    @Autowired
++    private jakarta.persistence.EntityManager entityManager;
++
++    @Test
++    void protegeElEstadoEntregadaDespuesDeRecargarDesdeLaBase() {
++        var donante = donanteRepository.save(new Donante("QA estado final",
++                new MedioContacto(TipoMedio.EMAIL, "estado-final@example.invalid")));
++        var categoria = new Categoria("Estado final QA", false, false);
++        var subCategoria = categoria.agregarSubCategoria("Bien QA");
++        categoriaRepository.save(categoria);
++        var donacion = new Donacion(donante, "Prueba estado final");
++        donacion.agregarBien(new BienDonado("Bien", BigDecimal.ONE, null, null, null,
++                UnidadMedida.UNIDAD, subCategoria));
++        donacion = donacionRepository.save(donacion);
++        Long id = donacionRepository.saveSegmentadas(donacion, Segmentador.segmentarDonacion(donacion)).getFirst().getId();
++        var service = new ar.edu.utn.frba.service.donacionService.imp.DonacionServiceImp(donacionRepository,
++                entidadBeneficiariaRepository, org.mockito.Mockito.mock(ar.edu.utn.frba.service.categoria.CategoriaService.class),
++                donanteRepository);
++        var segmento = donacionRepository.findSegmentadaById(id).orElseThrow();
++        segmento.transicionarA(new ar.edu.utn.frba.domain.estadoDonaciones.Asignada(), null);
++        donacionRepository.saveSegmentadaIndividual(segmento);
++        entityManager.flush();
++        entityManager.clear();
++        org.junit.jupiter.api.Assertions.assertThrows(ar.edu.utn.frba.exceptions.BusinessException.class,
++                () -> service.marcarEntregada(id));
++        service.marcarListaParaEntregar(id);
++        entityManager.flush();
++        entityManager.clear();
++        service.marcarEnTraslado(id);
++        entityManager.flush();
++        entityManager.clear();
++        service.marcarEntregada(id);
++        entityManager.flush();
++        entityManager.clear();
++
++        List<java.util.function.Consumer<Long>> cambios = List.of(service::marcarListaParaEntregar,
++                service::marcarEnTraslado, service::marcarEnDeposito, service::marcarEntregaFallida,
++                service::replanificar, service::marcarEntregada);
++        for (var cambio : cambios) {
++            org.junit.jupiter.api.Assertions.assertThrows(ar.edu.utn.frba.exceptions.BusinessException.class,
++                    () -> cambio.accept(id));
++            entityManager.flush();
++            entityManager.clear();
++            var recargada = donacionRepository.findSegmentadaById(id).orElseThrow();
++            assertThat(recargada.getEstadoActual().getNombre()).isEqualTo("Entregada");
++            assertThat(recargada.getHistorialDeEstados()).hasSize(5);
++            entityManager.clear();
++        }
++    }
+ 
+     @Test
+     void persisteUnaDonacionConSuDonanteBienYCategoria() {
+diff --git a/donantes-service/src/main/java/ar/edu/utn/frba/controller/DonacionErroresHandler.java b/donantes-service/src/main/java/ar/edu/utn/frba/controller/DonacionErroresHandler.java
+new file mode 100644
+--- /dev/null
++++ b/donantes-service/src/main/java/ar/edu/utn/frba/controller/DonacionErroresHandler.java
+@@ -0,0 +1,22 @@
++package ar.edu.utn.frba.controller;
++
++import ar.edu.utn.frba.exceptions.BusinessException;
++import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
++import org.springframework.http.ResponseEntity;
++import org.springframework.web.bind.annotation.ExceptionHandler;
++import org.springframework.web.bind.annotation.RestControllerAdvice;
++
++import java.util.Map;
++
++@RestControllerAdvice(assignableTypes = DonacionController.class)
++public class DonacionErroresHandler {
++    @ExceptionHandler(BusinessException.class)
++    public ResponseEntity<Map<String, String>> conflicto(BusinessException exception) {
++        return ResponseEntity.status(409).body(Map.of("mensaje", exception.getMessage()));
++    }
++
++    @ExceptionHandler(ResourceNotFoundException.class)
++    public ResponseEntity<Map<String, String>> noEncontrado(ResourceNotFoundException exception) {
++        return ResponseEntity.status(404).body(Map.of("mensaje", exception.getMessage()));
++    }
++}

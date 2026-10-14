@@ -25,7 +25,6 @@ import jakarta.transaction.Transactional;
 import java.time.LocalDate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -53,7 +52,6 @@ public class DonanteServiceImpl implements DonanteService {
         this.metricaPeriodoRepository= metricaPeriodoRepository;
     }
 
-    @Async
     @Transactional
     @Override
     public void procesarDonacion(DonacionProcesada donacion) {
@@ -124,6 +122,7 @@ public class DonanteServiceImpl implements DonanteService {
         repository.save(donante);
     }
 
+    @Transactional
     @Override
     public void sincronizarPerfil(UUID donanteId, String nombre, TipoDonante tipoDonante, MedioContacto medioPreferido) {
         Donante perfil = repository.findByDonanteId(donanteId).orElse(this.crearPerfilVacio());

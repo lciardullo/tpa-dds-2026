@@ -1,0 +1,322 @@
+[
+  {
+    "caso": "Login qaflujo220024-admin@donatrack.invalid",
+    "resultado": "PASA",
+    "detalle": "HTTP 200 http://localhost:8085/admin"
+  },
+  {
+    "caso": "E1 anónimo /admin/camiones",
+    "resultado": "PASA",
+    "detalle": "302 http://localhost:8085/login"
+  },
+  {
+    "caso": "E1 anónimo /admin/donaciones",
+    "resultado": "PASA",
+    "detalle": "302 http://localhost:8085/login"
+  },
+  {
+    "caso": "E1 anónimo /beneficiaria",
+    "resultado": "PASA",
+    "detalle": "302 http://localhost:8085/login"
+  },
+  {
+    "caso": "E1 anónimo /donante",
+    "resultado": "PASA",
+    "detalle": "302 http://localhost:8085/login"
+  },
+  {
+    "caso": "E1 API sin token /api/v1/donaciones",
+    "resultado": "PASA",
+    "detalle": "HTTP 401"
+  },
+  {
+    "caso": "E1 API sin token /api/v1/camiones",
+    "resultado": "PASA",
+    "detalle": "HTTP 401"
+  },
+  {
+    "caso": "Alta administrativa donante",
+    "resultado": "PASA",
+    "detalle": "Perfil y cuenta confirmados por readback y login posterior."
+  },
+  {
+    "caso": "Login qaflujo220024-donante@donatrack.invalid",
+    "resultado": "PASA",
+    "detalle": "HTTP 200 http://localhost:8085/donante"
+  },
+  {
+    "caso": "Alta administrativa entidad A",
+    "resultado": "PASA",
+    "detalle": "Perfil y cuenta confirmados por readback y login posterior."
+  },
+  {
+    "caso": "Alta administrativa entidad B",
+    "resultado": "PASA",
+    "detalle": "Perfil y cuenta confirmados por readback y login posterior."
+  },
+  {
+    "caso": "Login qaflujo220024-entidada@donatrack.invalid",
+    "resultado": "PASA",
+    "detalle": "HTTP 200 http://localhost:8085/beneficiaria"
+  },
+  {
+    "caso": "Login qaflujo220024-entidadb@donatrack.invalid",
+    "resultado": "PASA",
+    "detalle": "HTTP 200 http://localhost:8085/beneficiaria"
+  },
+  {
+    "caso": "E1 donante /admin/camiones",
+    "resultado": "PASA",
+    "detalle": "HTTP 403"
+  },
+  {
+    "caso": "E1 donante /admin/donaciones",
+    "resultado": "PASA",
+    "detalle": "HTTP 403"
+  },
+  {
+    "caso": "E1 donante matchmaking",
+    "resultado": "PASA",
+    "detalle": "HTTP 403"
+  },
+  {
+    "caso": "E1 token vencido",
+    "resultado": "PASA",
+    "detalle": "HTTP 401"
+  },
+  {
+    "caso": "F2 necesidad extraordinaria",
+    "resultado": "PASA",
+    "detalle": ""
+  },
+  {
+    "caso": "F2 necesidad recurrente",
+    "resultado": "PASA",
+    "detalle": ""
+  },
+  {
+    "caso": "F2 listado ambas necesidades",
+    "resultado": "PASA",
+    "detalle": "Se encuentran ambas descripciones; cobertura requiere verificación adicional."
+  },
+  {
+    "caso": "Aislamiento necesidades A/B",
+    "resultado": "FALLA",
+    "detalle": "Entidad B ve la necesidad de A"
+  },
+  {
+    "caso": "E2 necesidad inválida -3 ",
+    "resultado": "PASA",
+    "detalle": "La cantidad necesaria debe ser mayor a cero.; cantidad DB 2"
+  },
+  {
+    "caso": "E2 necesidad inválida 3 vacía",
+    "resultado": "PASA",
+    "detalle": "Falta completar la descripción.; cantidad DB 2"
+  },
+  {
+    "caso": "F3 recepción lote UI",
+    "resultado": "PASA",
+    "detalle": ""
+  },
+  {
+    "caso": "F3 segmentación persistida",
+    "resultado": "PASA",
+    "detalle": "[{\"id\": 13, \"estado\": \"En Depósito\", \"cantidad\": 6.0}, {\"id\": 14, \"estado\": \"En Depósito\", \"cantidad\": 1.0}, {\"id\": 15, \"estado\": \"En Depósito\", \"cantidad\": 100.0}, {\"id\": 16, \"estado\": \"En Depósito\", \"cantidad\": 50.0}]"
+  },
+  {
+    "caso": "F3 foto en formulario",
+    "resultado": "FALLA",
+    "detalle": "El input encontrado pertenece a la foto de perfil; AdminDonacionesService envía fotoUrl=null para todos los bienes."
+  },
+  {
+    "caso": "E2 vencimiento pasado",
+    "resultado": "FALLA",
+    "detalle": "; persistida=True"
+  },
+  {
+    "caso": "F4 ranking segmento 13",
+    "resultado": "PASA",
+    "detalle": "HTTP 200; {\"algoritmoSolicitado\": \"TODOS\", \"compatibilidadSemantica\": [{\"entidad\": {\"id\": 6, \"razonSocial\": \"QAFLUJO220024 Entidad A\", \"telefono\": {\"valor\": \"1111111111\"}, \"mails\": [{\"valor\": \"qaflujo220024-entidada@donatrack.invalid\"}], \"direccion\": {\"calle\": \"Prueba\", \"numero\": \"123\", \"ciudad\": \"Buenos Aires\", \"provincia\": \"Buenos Aires\"}}, \"puntuacion\": 50.0}], \"prioridadSubAtendidos\": [{\"entidad\": {\"id\": 2, \"razonSocial\": \"Fundacion Manos Abiertas\", \"telefono\": {\"valor\": \"+541122223333\"}, \"mails\": [{\"valor\": \"lucas252ciardu@gmail.com\"}], \"direccion\": {\"calle\": \"San Martin\", \"numero\": \"456\", \"ciudad\": \"La Plata\", \"provincia\": \"Buenos Aires\"}}, \"puntuacion\": 100}, {\"entidad\": {\"id\": 6, \"razonSocial\": \"QAFLUJO220024 Entidad A\", \"telefono\": {\"valor\": \"1111111111\"}, \"mails\": [{\"valor\": \"qaflujo220024-entidada@donatrack.invalid\"}], \"direccion\": {\"calle\": \"Prueba\", \"numero\": \"123\", \"ciudad\": \"Buenos "
+  },
+  {
+    "caso": "F4 asignación persistida 13",
+    "resultado": "PASA",
+    "detalle": "Estado backend Asignada; entidad destino confirmada en readback."
+  },
+  {
+    "caso": "F4 ranking segmento 15",
+    "resultado": "PASA",
+    "detalle": "HTTP 200; {\"algoritmoSolicitado\": \"TODOS\", \"compatibilidadSemantica\": [{\"entidad\": {\"id\": 6, \"razonSocial\": \"QAFLUJO220024 Entidad A\", \"telefono\": {\"valor\": \"1111111111\"}, \"mails\": [{\"valor\": \"qaflujo220024-entidada@donatrack.invalid\"}], \"direccion\": {\"calle\": \"Prueba\", \"numero\": \"123\", \"ciudad\": \"Buenos Aires\", \"provincia\": \"Buenos Aires\"}}, \"puntuacion\": 50.0}], \"prioridadSubAtendidos\": [{\"entidad\": {\"id\": 2, \"razonSocial\": \"Fundacion Manos Abiertas\", \"telefono\": {\"valor\": \"+541122223333\"}, \"mails\": [{\"valor\": \"lucas252ciardu@gmail.com\"}], \"direccion\": {\"calle\": \"San Martin\", \"numero\": \"456\", \"ciudad\": \"La Plata\", \"provincia\": \"Buenos Aires\"}}, \"puntuacion\": 100}, {\"entidad\": {\"id\": 7, \"razonSocial\": \"QAFLUJO220024 Entidad B\", \"telefono\": {\"valor\": \"1111111111\"}, \"mails\": [{\"valor\": \"qaflujo220024-entidadb@donatrack.invalid\"}], \"direccion\": {\"calle\": \"Prueba\", \"numero\": \"123\", \"ciudad\": \"Buenos "
+  },
+  {
+    "caso": "F4 asignación persistida 15",
+    "resultado": "PASA",
+    "detalle": "Estado backend Asignada; entidad destino confirmada en readback."
+  },
+  {
+    "caso": "E1 POST sin CSRF",
+    "resultado": "PASA",
+    "detalle": "HTTP 403"
+  },
+  {
+    "caso": "F4 notificaciones recibidas",
+    "resultado": "PASA",
+    "detalle": "Correos de prueba en Mailpit: 4"
+  },
+  {
+    "caso": "F8 métricas",
+    "resultado": "FALLA",
+    "detalle": "HTTP 200 con cuerpo vacío; el perfil no se sincronizó. Donantes -> incentivos devuelve 401 y descarta el error."
+  },
+  {
+    "caso": "F8 misiones",
+    "resultado": "FALLA",
+    "detalle": "HTTP 500 {\"timestamp\": \"2026-10-14T01:00:43.332Z\", \"status\": 500, \"error\": \"Internal Server Error\", \"message\": \"No se encontro donante con id 7ce8b7ec-5185-4aec-bd8b-7909ef7d1c36\", \"path\": \"/misiones/7ce8b7ec-5185-4aec-bd8b-7909ef7d1c36\"}"
+  },
+  {
+    "caso": "F5 alta camión",
+    "resultado": "PASA",
+    "detalle": "HTTP 201"
+  },
+  {
+    "caso": "F5 alta chofer",
+    "resultado": "PASA",
+    "detalle": "HTTP 201"
+  },
+  {
+    "caso": "F5 planificación externa desde UI",
+    "resultado": "PASA",
+    "detalle": "Solicitud externa aceptada PENDING, luego COMPLETED; rutas materializadas: [4]"
+  },
+  {
+    "caso": "Precondición ruta API F6/E3",
+    "resultado": "PASA",
+    "detalle": "HTTP 201"
+  },
+  {
+    "caso": "F5 inicio ruta creada por API",
+    "resultado": "FALLA",
+    "detalle": "HTTP 400 {'timestamp': '2026-10-14T01:04:09.633Z', 'status': 400, 'error': 'Bad Request', 'message': 'El id de donacion segmentada no es valido', 'path': '/api/v1/rutas/2'}"
+  },
+  {
+    "caso": "F6 inicio con precondición corregida",
+    "resultado": "PASA",
+    "detalle": "HTTP 200; vínculo segmento precargado explícitamente."
+  },
+  {
+    "caso": "Login qaflujo220024-entidadb@donatrack.invalid",
+    "resultado": "PASA",
+    "detalle": "HTTP 200 http://localhost:8085/beneficiaria"
+  },
+  {
+    "caso": "E1 confirmación entidad ajena",
+    "resultado": "PASA",
+    "detalle": "Estado posterior EN_RUTA"
+  },
+  {
+    "caso": "R detener notificaciones",
+    "resultado": "PASA",
+    "detalle": "Contenedor detenido para la prueba."
+  },
+  {
+    "caso": "F6/R confirmar sin notificaciones",
+    "resultado": "PASA",
+    "detalle": "HTTP portal 200; entrega=ENTREGADA"
+  },
+  {
+    "caso": "F6 donación estado final",
+    "resultado": "PASA",
+    "detalle": "Estado=Entregada"
+  },
+  {
+    "caso": "R restaurar notificaciones",
+    "resultado": "PASA",
+    "detalle": "Contenedor iniciado; recepción pendiente de verificar."
+  },
+  {
+    "caso": "Concurrencia planificación y entrega",
+    "resultado": "FALLA",
+    "detalle": "Después de confirmar recepción, materializar una solicitud pendiente sobrescribió el estado a Lista Para Entregar"
+  },
+  {
+    "caso": "R recuperación correos pendientes",
+    "resultado": "PASA",
+    "detalle": "Correos de recepción después de reiniciar: 2; total prueba=10"
+  },
+  {
+    "caso": "F5 enlace seguimiento notificado",
+    "resultado": "FALLA",
+    "detalle": "HTTP autenticado 404 para http://localhost:8082/api/v1/rutas/2/seguimiento"
+  },
+  {
+    "caso": "F6 reporte GPS SERVICE -58.42",
+    "resultado": "PASA",
+    "detalle": "HTTP 201"
+  },
+  {
+    "caso": "F6 reporte GPS SERVICE -58.41",
+    "resultado": "PASA",
+    "detalle": "HTTP 201"
+  },
+  {
+    "caso": "F6 última posición GPS",
+    "resultado": "PASA",
+    "detalle": "{\"id\": 2, \"camionId\": 4, \"latitud\": -34.6, \"longitud\": -58.41, \"velocidadKmh\": 25.0, \"fechaHoraRecepcion\": \"2026-10-14T01:09:30.124\", \"fechaHoraReporte\": \"2026-10-13T22:09:30.119\"}"
+  },
+  {
+    "caso": "F6 mapa donante",
+    "resultado": "PASA",
+    "detalle": "[{\"lat\": -34.6, \"lng\": -58.41, \"patente\": \"QAFLUJO220024\", \"actualizacion\": \"hace 3 h\"}]"
+  },
+  {
+    "caso": "F6 mapa beneficiaria",
+    "resultado": "PASA",
+    "detalle": "[{\"lat\": -34.6, \"lng\": -58.41, \"patente\": \"QAFLUJO220024\", \"actualizacion\": \"hace 3 h\"}]"
+  },
+  {
+    "caso": "E3 registrar entrega fallida API",
+    "resultado": "PASA",
+    "detalle": "HTTP 200"
+  },
+  {
+    "caso": "E3 estado y replanificación",
+    "resultado": "PASA",
+    "detalle": "Donación Entrega Fallida; entrega REPLANIFICABLE; replanificable=True"
+  },
+  {
+    "caso": "F7 cobertura parcial tras recepción",
+    "resultado": "FALLA",
+    "detalle": "QAFLUJO220024 Sillas inundación\t30\t0\nQAFLUJO220024 Fideos semanales\t100\t0"
+  },
+  {
+    "caso": "F7 balance visible",
+    "resultado": "FALLA",
+    "detalle": "El listado muestra cantidad objetivo y tipo, sin cantidad recibida/restante ni estado satisfecha."
+  },
+  {
+    "caso": "F8 ranking mensual generado",
+    "resultado": "PASA",
+    "detalle": "HTTP 200 {\"id\": 2, \"anio\": 2026, \"mes\": 10, \"fechaInicio\": \"2026-10-01\", \"fechaFin\": \"2026-10-31\", \"generadoEn\": \"2026-10-14T01:09:31.868067\", \"posiciones\": []}"
+  },
+  {
+    "caso": "F8 donante de prueba en ranking",
+    "resultado": "FALLA",
+    "detalle": "El donante con asignaciones no fue sincronizado en incentivos."
+  },
+  {
+    "caso": "F1 CSV 10001 persistencia",
+    "resultado": "FALLA",
+    "detalle": "La UI procesa un CSV sintético de 10001 filas y muestra 20412; no existe envío HTTP ni endpoint de importación. Altas CSV en DB: 0"
+  },
+  {
+    "caso": "E3 avisos donante/entidad",
+    "resultado": "PASA",
+    "detalle": "Dos avisos SMTP capturados con el motivo y replanificable=si."
+  },
+  {
+    "caso": "E3 aviso administrador",
+    "resultado": "FALLA",
+    "detalle": "El publisher de incidente solo genera destinatarios donante y entidad."
+  }
+]

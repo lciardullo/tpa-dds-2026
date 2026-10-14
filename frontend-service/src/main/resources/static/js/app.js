@@ -378,53 +378,6 @@
     });
   }
 
-  /* ---------- Asignar entidad beneficiaria final (algoritmos de selección) ---------- */
-  let filaAAsignar = null;
-  document.querySelectorAll('[data-open-modal="modal-asignar"]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      filaAAsignar = btn.closest('[data-filter-item]');
-      const contexto = document.querySelector('#asignar-contexto');
-      if (contexto && btn.dataset.bien) {
-        contexto.textContent = btn.dataset.bien + ' · donado por ' + btn.dataset.donante;
-      }
-      const confirmBtn = document.querySelector('#btn-confirmar-asignacion');
-      if (confirmBtn) { confirmBtn.disabled = true; delete confirmBtn.dataset.entidad; }
-      document.querySelectorAll('.candidate-row').forEach((r) => { r.style.outline = 'none'; });
-    });
-  });
-  document.querySelectorAll('.candidate-row').forEach((row) => {
-    row.addEventListener('click', () => {
-      document.querySelectorAll('.candidate-row').forEach((r) => r.classList.remove('is-selected'));
-      row.style.outline = '2.5px solid var(--cargo)';
-      document.querySelectorAll('.candidate-row').forEach((r) => { if (r !== row) r.style.outline = 'none'; });
-      const confirmBtn = document.querySelector('#btn-confirmar-asignacion');
-      if (confirmBtn) {
-        confirmBtn.disabled = false;
-        confirmBtn.dataset.entidad = row.querySelector('.candidate-name').textContent;
-      }
-    });
-  });
-  const confirmAsignacionBtn = document.querySelector('#btn-confirmar-asignacion');
-  if (confirmAsignacionBtn) {
-    confirmAsignacionBtn.addEventListener('click', () => {
-      const modal = document.querySelector('#modal-asignar');
-      if (modal) modal.classList.remove('is-open');
-      const entidad = confirmAsignacionBtn.dataset.entidad || 'la entidad seleccionada';
-      if (filaAAsignar) {
-        const cells = filaAAsignar.querySelectorAll('td');
-        if (cells[5]) cells[5].textContent = entidad;
-        const chip = filaAAsignar.querySelector('.chip');
-        if (chip) { chip.textContent = 'Asignación realizada'; chip.className = 'chip chip-route'; }
-        filaAAsignar.dataset.estado = 'Asignación realizada';
-        const asignarBtn = filaAAsignar.querySelector('[data-open-modal="modal-asignar"]');
-        if (asignarBtn) {
-          asignarBtn.outerHTML = '<button class="btn btn-secondary btn-sm">Ver</button>';
-        }
-      }
-      window.showToast('Donación asignada a ' + entidad + '.');
-    });
-  }
-
   /* ---------- Cambiar estado de un camión desde la tabla (reemplaza onchange inline) ---------- */
   document.querySelectorAll('[data-truck-status-select]').forEach((select) => {
     select.addEventListener('change', () => {

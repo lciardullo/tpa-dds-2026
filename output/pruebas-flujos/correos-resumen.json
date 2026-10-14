@@ -1,0 +1,102 @@
+[
+  {
+    "ID": "MQPpBmgvgpo2PxEhbnZM9N",
+    "MessageID": "1067370780.3.1791939640580@318e3d002e90",
+    "Read": false,
+    "From": {
+      "Name": "",
+      "Address": "prueba@donatrack.invalid"
+    },
+    "To": [
+      {
+        "Name": "",
+        "Address": "qaflujo220024-donante@donatrack.invalid"
+      }
+    ],
+    "Cc": null,
+    "Bcc": null,
+    "ReplyTo": [],
+    "Subject": "Notificacion",
+    "Created": "2026-10-14T01:00:40.582Z",
+    "Username": "",
+    "Tags": [],
+    "Size": 666,
+    "Attachments": 0,
+    "Snippet": "Hola QAFLUJO220024, Tu donacion fue asignada a una entidad beneficiaria."
+  },
+  {
+    "ID": "52XCnZSpUmxAGfo7PBbkBS",
+    "MessageID": "497301973.2.1791939640545@318e3d002e90",
+    "Read": false,
+    "From": {
+      "Name": "",
+      "Address": "prueba@donatrack.invalid"
+    },
+    "To": [
+      {
+        "Name": "",
+        "Address": "qaflujo220024-entidada@donatrack.invalid"
+      }
+    ],
+    "Cc": null,
+    "Bcc": null,
+    "ReplyTo": [],
+    "Subject": "Notificacion",
+    "Created": "2026-10-14T01:00:40.546Z",
+    "Username": "",
+    "Tags": [],
+    "Size": 651,
+    "Attachments": 0,
+    "Snippet": "Hola QAFLUJO220024 Entidad A, se te asigno una donacion."
+  },
+  {
+    "ID": "GrBH67FFBkxbAVFhac7N8m",
+    "MessageID": "1403066842.1.1791939640020@318e3d002e90",
+    "Read": false,
+    "From": {
+      "Name": "",
+      "Address": "prueba@donatrack.invalid"
+    },
+    "To": [
+      {
+        "Name": "",
+        "Address": "qaflujo220024-donante@donatrack.invalid"
+      }
+    ],
+    "Cc": null,
+    "Bcc": null,
+    "ReplyTo": [],
+    "Subject": "Notificacion",
+    "Created": "2026-10-14T01:00:40.023Z",
+    "Username": "",
+    "Tags": [],
+    "Size": 666,
+    "Attachments": 0,
+    "Snippet": "Hola QAFLUJO220024, Tu donacion fue asignada a una entidad beneficiaria."
+  },
+  {
+    "ID": "8ULuKqAXKR8PHPchpWJ2VS",
+    "MessageID": "214750177.0.1791939640020@318e3d002e90",
+    "Read": false,
+    "From": {
+      "Name": "",
+      "Address": "prueba@donatrack.invalid"
+    },
+    "To": [
+      {
+        "Name": "",
+        "Address": "qaflujo220024-entidada@donatrack.invalid"
+      }
+    ],
+    "Cc": null,
+    "Bcc": null,
+    "ReplyTo": [],
+    "Subject": "Notificacion",
+    "Created": "2026-10-14T01:00:40.023Z",
+    "Username": "",
+    "Tags": [],
+    "Size": 651,
+    "Attachments": 0,
+    "Snippet": "Hola QAFLUJO220024 Entidad A, se te asigno una donacion."
+  }
+]

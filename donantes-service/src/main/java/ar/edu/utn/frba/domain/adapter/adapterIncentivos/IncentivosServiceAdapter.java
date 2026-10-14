@@ -2,6 +2,9 @@ package ar.edu.utn.frba.domain.adapter.adapterIncentivos;
 
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import org.springframework.stereotype.Component;
+import ar.edu.utn.frba.event.outbox.IncentivosEventStore;
+import ar.edu.utn.frba.repositories.donante.Interface.DonanteRepository;
+import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -10,15 +13,17 @@ import java.util.UUID;
 @Component
 public class IncentivosServiceAdapter implements IncentivosAdapter {
 
-    private final IncentivosClient incentivosClient;
+    private final IncentivosEventStore eventStore;
+    private final DonanteRepository donanteRepository;
 
-    public IncentivosServiceAdapter(IncentivosClient incentivosClient) {
-        this.incentivosClient = incentivosClient;
+    public IncentivosServiceAdapter(IncentivosEventStore eventStore, DonanteRepository donanteRepository) {
+        this.eventStore = eventStore;
+        this.donanteRepository = donanteRepository;
     }
 
     @Override
     public void sincronizarDonante(UUID donanteId, String nombre, String tipoDonante, MedioContacto medioPreferido) {
-        incentivosClient.sincronizarDonante(new DonantePerfilSyncRequest(
+        eventStore.guardarPerfil(new DonantePerfilSyncRequest(
                 donanteId,
                 nombre,
                 tipoDonante,
@@ -35,7 +40,12 @@ public class IncentivosServiceAdapter implements IncentivosAdapter {
                                  BigDecimal valorEstimado,
                                  String estado,
                                  LocalDateTime fechaDonacion) {
-        incentivosClient.procesarDonacion(new DonacionProcesadaRequest(
+        var donante = donanteRepository.findById(donanteId)
+                .orElseThrow(() -> new IllegalArgumentException("No se encontró el donante para publicar incentivos"));
+        var perfil = new DonantePerfilSyncRequest(donanteId, donante.getNombre(),
+                donante.getTipoDonante() == TipoDonante.PERSONA ? "PERSONA_HUMANA" : "PERSONA_JURIDICA",
+                donante.getMedioPreferido());
+        eventStore.guardarDonacion(perfil, new DonacionProcesadaRequest(
                 donacionId,
                 donanteId,
                 organizacionId,

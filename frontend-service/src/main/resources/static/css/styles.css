@@ -597,6 +597,10 @@ td.mono { font-family: var(--font-mono); font-size: 0.85rem; }
   margin-bottom: var(--sp-2); background: var(--surface);
 }
 .candidate-row.is-match { border-color: var(--route); background: var(--route-tint); }
+.candidate-row:has(input:checked) { border-color: var(--route); background: var(--route-tint); }
+.candidate-row:focus-within { outline: 2px solid var(--route); outline-offset: 2px; }
+.candidate-row:has(input) { cursor: pointer; }
+.candidate-row input[type="radio"] { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--route); }
 .candidate-rank { font-family: var(--font-mono); font-weight: 700; color: var(--mist); width: 28px; flex-shrink: 0; }
 .candidate-name { flex: 1; font-weight: 600; }
 .match-badge { font-size: 0.72rem; font-weight: 700; color: var(--route-dark); background: var(--surface); padding: 2px 9px; border-radius: var(--radius-pill); border: 1px solid var(--route); }

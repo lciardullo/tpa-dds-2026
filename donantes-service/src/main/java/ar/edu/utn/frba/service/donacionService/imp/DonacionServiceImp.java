@@ -49,6 +49,14 @@ public class DonacionServiceImp implements DonacionService {
     }
 
     @Override
+    public List<DonacionSegmentadaVistaResponse> findSegmentadas() {
+        return donacionRepository.obtenerDonacionesSegmentadas().stream().map(d ->
+                new DonacionSegmentadaVistaResponse(d.getId(), d.getIdDonacion(), d.getIdDonante(),
+                        toBienDonadoResponse(d), d.getEstadoActual() == null ? null : d.getEstadoActual().getNombre(),
+                        d.getEntidadBeneficiaria() == null ? null : d.getEntidadBeneficiaria().getId())).toList();
+    }
+
+    @Override
     public DonacionResponse findById(Long id) {
         return toResponse(getDonacionOrThrow(id));
     }

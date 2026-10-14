@@ -111,6 +111,55 @@ class PersistenciaDonacionesIntegrationTest {
     }
 
     @Test
+    void rankingRealAsignacionYRecargaMantienenLaEntidadYElEstado() {
+        var donante = donanteRepository.save(new Donante("QA", new MedioContacto(TipoMedio.EMAIL, "qa@example.invalid")));
+        var categoria = new Categoria("Abrigo QA", false, false);
+        var subCategoria = categoria.agregarSubCategoria("Camperas QA");
+        categoriaRepository.save(categoria);
+        var entidad = new EntidadBeneficiaria("Entidad QA", new Direccion("Prueba", "1", "CABA", "Buenos Aires"),
+                new MedioContacto(TipoMedio.TELEFONO, "1100000000"));
+        entidad.agregarEmails(new MedioContacto(TipoMedio.EMAIL, "entidad@example.invalid"));
+        entidad.agregarNecesidadesExtraordinarias(new Necesidad(TipoNecesidad.EXTRAORDINARIA, subCategoria, "Abrigo", 5.0, null));
+        entidad = entidadBeneficiariaRepository.save(entidad);
+        var donacion = new Donacion(donante, "Asignación QA");
+        donacion.agregarBien(new BienDonado("Campera", BigDecimal.ONE, null, null, null, UnidadMedida.UNIDAD, subCategoria));
+        donacion = donacionRepository.save(donacion);
+        var segmento = donacionRepository.saveSegmentadas(donacion, Segmentador.segmentarDonacion(donacion)).getFirst();
+        Long segmentoId = segmento.getId();
+        Long entidadId = entidad.getId();
+        entityManager.flush();
+        entityManager.clear();
+
+        var selector = new ar.edu.utn.frba.domain.asignacion.SelectorDeAsignaciones(List.of(
+                new ar.edu.utn.frba.domain.asignacion.AlgoritmoCompatibilidadSemantica(),
+                new ar.edu.utn.frba.domain.asignacion.AlgoritmoPrioridadSubAtendidos()));
+        var rankings = new ar.edu.utn.frba.service.asignacionDeDonacionesService.imp.AsignacionDeDonacionesServiceImp(
+                donacionRepository, entidadBeneficiariaRepository, selector);
+        var ranking = rankings.obtenerRankingDeAsignacion(segmentoId, ar.edu.utn.frba.domain.enumeracion.TipoAlgoritmoAsignacion.TODOS);
+        assertThat(ranking.coincidencias()).singleElement().satisfies(c -> assertThat(c.entidad().id()).isEqualTo(entidadId));
+        entityManager.flush();
+        entityManager.clear();
+
+        var publisher = org.mockito.Mockito.mock(ar.edu.utn.frba.event.DonacionAsignadaPublisher.class);
+        var incentivos = org.mockito.Mockito.mock(ar.edu.utn.frba.domain.adapter.adapterIncentivos.IncentivosAdapter.class);
+        var asignaciones = new ar.edu.utn.frba.service.entidadService.imp.EntidadBeneficiariaServiceImp(
+                entidadBeneficiariaRepository, donacionRepository, donanteRepository, publisher, incentivos);
+        asignaciones.asignarDonacion(entidadId, segmentoId);
+        entityManager.flush();
+        entityManager.clear();
+
+        var listado = new ar.edu.utn.frba.service.donacionService.imp.DonacionServiceImp(donacionRepository,
+                entidadBeneficiariaRepository, org.mockito.Mockito.mock(ar.edu.utn.frba.service.categoria.CategoriaService.class), donanteRepository);
+        var recargada = listado.findSegmentadas().stream().filter(d -> d.id().equals(segmentoId)).findFirst().orElseThrow();
+        assertThat(recargada.estado()).isEqualTo("Asignada");
+        assertThat(recargada.idEntidadBeneficiaria()).isEqualTo(entidadId);
+        org.junit.jupiter.api.Assertions.assertThrows(ar.edu.utn.frba.exceptions.BusinessException.class,
+                () -> asignaciones.asignarDonacion(entidadId, segmentoId));
+        org.mockito.Mockito.verify(publisher).publicarAsignacionAEntidad(org.mockito.ArgumentMatchers.any());
+        org.mockito.Mockito.verify(publisher).publicarAvisoADonante(org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
     void persisteUnaDonacionConSuDonanteBienYCategoria() {
         Donante donante = new Donante("Ana", new MedioContacto(TipoMedio.EMAIL, "ana@example.com"));
         donante.setDireccion(new Direccion("Siempre Viva", "123", "CABA", "Buenos Aires"));

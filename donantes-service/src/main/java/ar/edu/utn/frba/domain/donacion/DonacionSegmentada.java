@@ -102,6 +102,13 @@ public class DonacionSegmentada {
         return bienesDonados.getFirst();
     }
 
+    public void validarNoVencida() {
+        if (bienesDonados.stream().anyMatch(b -> b.getFechaVencimiento() != null
+                && b.getFechaVencimiento().isBefore(java.time.LocalDate.now()))) {
+            throw new ar.edu.utn.frba.exceptions.BusinessException("La donación está vencida y no puede asignarse.");
+        }
+    }
+
     public BigDecimal getCantidadTotal() {
         return cantidadTotal;
     }
