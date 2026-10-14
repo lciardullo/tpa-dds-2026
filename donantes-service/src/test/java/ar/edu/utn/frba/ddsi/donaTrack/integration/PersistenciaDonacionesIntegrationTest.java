@@ -60,6 +60,56 @@ class PersistenciaDonacionesIntegrationTest {
     @Autowired
     private NecesidadExtraoridinariaRepository necesidadExtraordinariaRepository;
 
+    @Autowired
+    private jakarta.persistence.EntityManager entityManager;
+
+    @Test
+    void protegeElEstadoEntregadaDespuesDeRecargarDesdeLaBase() {
+        var donante = donanteRepository.save(new Donante("QA estado final",
+                new MedioContacto(TipoMedio.EMAIL, "estado-final@example.invalid")));
+        var categoria = new Categoria("Estado final QA", false, false);
+        var subCategoria = categoria.agregarSubCategoria("Bien QA");
+        categoriaRepository.save(categoria);
+        var donacion = new Donacion(donante, "Prueba estado final");
+        donacion.agregarBien(new BienDonado("Bien", BigDecimal.ONE, null, null, null,
+                UnidadMedida.UNIDAD, subCategoria));
+        donacion = donacionRepository.save(donacion);
+        Long id = donacionRepository.saveSegmentadas(donacion, Segmentador.segmentarDonacion(donacion)).getFirst().getId();
+        var service = new ar.edu.utn.frba.service.donacionService.imp.DonacionServiceImp(donacionRepository,
+                entidadBeneficiariaRepository, org.mockito.Mockito.mock(ar.edu.utn.frba.service.categoria.CategoriaService.class),
+                donanteRepository);
+        var segmento = donacionRepository.findSegmentadaById(id).orElseThrow();
+        segmento.transicionarA(new ar.edu.utn.frba.domain.estadoDonaciones.Asignada(), null);
+        donacionRepository.saveSegmentadaIndividual(segmento);
+        entityManager.flush();
+        entityManager.clear();
+        org.junit.jupiter.api.Assertions.assertThrows(ar.edu.utn.frba.exceptions.BusinessException.class,
+                () -> service.marcarEntregada(id));
+        service.marcarListaParaEntregar(id);
+        entityManager.flush();
+        entityManager.clear();
+        service.marcarEnTraslado(id);
+        entityManager.flush();
+        entityManager.clear();
+        service.marcarEntregada(id);
+        entityManager.flush();
+        entityManager.clear();
+
+        List<java.util.function.Consumer<Long>> cambios = List.of(service::marcarListaParaEntregar,
+                service::marcarEnTraslado, service::marcarEnDeposito, service::marcarEntregaFallida,
+                service::replanificar, service::marcarEntregada);
+        for (var cambio : cambios) {
+            org.junit.jupiter.api.Assertions.assertThrows(ar.edu.utn.frba.exceptions.BusinessException.class,
+                    () -> cambio.accept(id));
+            entityManager.flush();
+            entityManager.clear();
+            var recargada = donacionRepository.findSegmentadaById(id).orElseThrow();
+            assertThat(recargada.getEstadoActual().getNombre()).isEqualTo("Entregada");
+            assertThat(recargada.getHistorialDeEstados()).hasSize(5);
+            entityManager.clear();
+        }
+    }
+
     @Test
     void persisteUnaDonacionConSuDonanteBienYCategoria() {
         Donante donante = new Donante("Ana", new MedioContacto(TipoMedio.EMAIL, "ana@example.com"));

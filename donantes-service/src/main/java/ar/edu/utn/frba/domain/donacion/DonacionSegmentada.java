@@ -52,7 +52,7 @@ public class DonacionSegmentada {
     @Column(name = "volumen_m3_total", precision = 19, scale = 4)
     private BigDecimal volumenM3Total;
     @OneToMany(mappedBy = "donacionSegmentada", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("fechaHora ASC")
+    @OrderBy("fechaHora ASC, id ASC")
     private List<HistorialDeEstado> historialDeEstados;
     private Date fechaAsignacion;
     @OneToMany(mappedBy = "donacionSegmentada", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
@@ -138,8 +138,10 @@ public class DonacionSegmentada {
     }
 
     public void transicionarA(EstadoDonacion nuevoEstado, String justificacion) {
-        if (this.estadoActual != null) {
-            this.estadoActual.validarTransicion(nuevoEstado);
+        // El campo temporal estadoActual no se reconstruye al cargar desde la base.
+        EstadoDonacion estadoVigente = getEstadoActual();
+        if (estadoVigente != null) {
+            estadoVigente.validarTransicion(nuevoEstado);
         }
 
         this.setEstadoActual(nuevoEstado);

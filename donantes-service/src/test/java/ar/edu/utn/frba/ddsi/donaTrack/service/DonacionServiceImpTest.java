@@ -28,6 +28,10 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.never;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import ar.edu.utn.frba.exceptions.BusinessException;
 
 class DonacionServiceImpTest {
 
@@ -89,6 +93,41 @@ class DonacionServiceImpTest {
 
         assertInstanceOf(Entregada.class, donacion.getEstadoActual());
         verify(donacionRepository).saveSegmentadaIndividual(donacion);
+    }
+
+    @Test
+    void unaDonacionEntregadaNoPuedeRetrocederNiDuplicarSuHistorial() {
+        DonacionRepository repository = mock(DonacionRepository.class);
+        DonacionServiceImp service = new DonacionServiceImp(repository, mock(EntidadBeneficiariaRepository.class),
+                mock(CategoriaService.class), mock(DonanteRepository.class));
+        DonacionSegmentada donacion = crearDonacionSegmentada(23L);
+        donacion.transicionarA(new Asignada(), null);
+        donacion.transicionarA(new ListaParaEntregar(), null);
+        donacion.transicionarA(new EnTraslado(), null);
+        donacion.transicionarA(new Entregada(), null);
+        int historialAntes = donacion.getHistorialDeEstados().size();
+        when(repository.findSegmentadaById(23L)).thenReturn(Optional.of(donacion));
+
+        List<java.util.function.Consumer<Long>> cambios = List.of(service::marcarListaParaEntregar,
+                service::marcarEnTraslado, service::marcarEnDeposito, service::marcarEntregaFallida,
+                service::replanificar, service::marcarEntregada);
+        for (var cambio : cambios) {
+            BusinessException error = assertThrows(BusinessException.class, () -> cambio.accept(23L));
+            org.junit.jupiter.api.Assertions.assertTrue(error.getMessage().contains("desde Entregada"));
+            assertInstanceOf(Entregada.class, donacion.getEstadoActual());
+            assertEquals(historialAntes, donacion.getHistorialDeEstados().size());
+        }
+        verify(repository, never()).saveSegmentadaIndividual(donacion);
+    }
+
+    @Test
+    void elEstadoVencidaTambienRechazaTransicionesConErrorDeNegocio() {
+        var donacion = crearDonacionSegmentada(24L);
+        donacion.transicionarA(new ar.edu.utn.frba.domain.estadoDonaciones.Vencida(), null);
+
+        assertThrows(BusinessException.class, () -> donacion.transicionarA(new Asignada(), null));
+        assertEquals("Vencida", donacion.getEstadoActual().getNombre());
+        assertEquals(2, donacion.getHistorialDeEstados().size());
     }
 
     private DonacionSegmentada crearDonacionSegmentada(Long id) {
