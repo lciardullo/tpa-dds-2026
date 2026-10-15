@@ -47,7 +47,7 @@ class AdminAsignacionControllerTest {
                 new ar.edu.utn.frba.frontend.services.imagenes.FotosEntregasService.Galeria(15L, List.of(foto), false)));
         mvc.perform(get("/admin/donaciones").session(session("ADMIN")))
                 .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("src=\"" + foto + "\"")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("/admin/donaciones/entregas/15/fotos")));
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("/admin/donaciones/entregas/15/fotos"))));
     }
 
     private MockHttpSession session(String rol) {

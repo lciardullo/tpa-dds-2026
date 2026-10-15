@@ -17,6 +17,38 @@ class AltaDonanteServiceTest {
     RolesRepository roles = mock(RolesRepository.class);
     AltaDonanteService servicio = new AltaDonanteService(usuarios, roles);
 
+    @Test void vinculaAmbosRolesEnLaMismaCuentaSinCambiarCredencialesYReintentaSinDuplicar() {
+        for (String primero : java.util.List.of("DONANTE", "ENTIDAD")) {
+            reset(usuarios, roles);
+            String segundo = primero.equals("DONANTE") ? "ENTIDAD" : "DONANTE";
+            Usuario u = new Usuario(); u.setId(UUID.randomUUID()); u.setNombre("Original");
+            UUID inicial = UUID.randomUUID(); u.setSolicitudAltaId(inicial);
+            String hash = new BCryptPasswordEncoder().encode("ClavePrueba2026!"); u.setContrasenia(hash);
+            Rol r = new Rol(); r.setNombre(primero); u.agregarRol(r);
+            when(usuarios.findByNombreDeUsuarioIgnoreCase(anyString())).thenReturn(Optional.of(u));
+            Rol nuevo = new Rol(); nuevo.setNombre(segundo); when(roles.findByNombre(segundo)).thenReturn(Optional.of(nuevo));
+            when(usuarios.saveAndFlush(any())).thenAnswer(i -> i.getArgument(0));
+            Solicitud s = new Solicitud(UUID.randomUUID(), "Segundo perfil", "CUENTA@example.com", "ClavePrueba2026!");
+            Usuario result = segundo.equals("ENTIDAD") ? servicio.crearEntidad(s) : servicio.crear(s);
+            assertSame(u, result); assertEquals(2, u.getRoles().size());
+            assertEquals(hash, u.getContrasenia()); assertEquals("Original", u.getNombre());
+            assertSame(u, segundo.equals("ENTIDAD") ? servicio.crearEntidad(s) : servicio.crear(s));
+            Solicitud retryInicial = new Solicitud(inicial, "Original", "cuenta@example.com", "ClavePrueba2026!");
+            assertSame(u, primero.equals("DONANTE") ? servicio.crear(retryInicial) : servicio.crearEntidad(retryInicial));
+            verify(usuarios, times(1)).saveAndFlush(u);
+        }
+    }
+
+    @Test void vincularRequierePasswordActualYNoAdmiteCuentasAdministrativas() {
+        Usuario u = new Usuario(); u.setContrasenia(new BCryptPasswordEncoder().encode("ClavePrueba2026!"));
+        Rol r = new Rol(); r.setNombre("DONANTE"); u.agregarRol(r);
+        when(usuarios.findByNombreDeUsuarioIgnoreCase(anyString())).thenReturn(Optional.of(u));
+        assertThrows(ResponseStatusException.class, () -> servicio.crearEntidad(new Solicitud(UUID.randomUUID(), "Entidad", "cuenta@example.com", "OtraPassword2026!")));
+        r.setNombre("ADMIN");
+        assertThrows(ResponseStatusException.class, () -> servicio.crearEntidad(new Solicitud(UUID.randomUUID(), "Entidad", "cuenta@example.com", "ClavePrueba2026!")));
+        assertEquals(1, u.getRoles().size()); verify(usuarios, never()).saveAndFlush(any());
+    }
+
     @Test void importacionConservaLaPasswordDeUnaCuentaExistente() {
         Usuario usuario = new Usuario();
         usuario.setSolicitudAltaId(UUID.randomUUID());

@@ -37,4 +37,19 @@ public final class ErroresApi {
         log.warn("No se pudo llamar a {}: {}", servicio, e.getMessage());
         return "No pudimos comunicarnos con " + servicio + ". Intentá nuevamente en unos minutos.";
     }
+
+    public static String mensajeGestion(RuntimeException e, String servicio) {
+        if (e instanceof WebClientResponseException respuesta
+                && (respuesta.getStatusCode().value() == 400 || respuesta.getStatusCode().value() == 404
+                    || respuesta.getStatusCode().value() == 409)) {
+            try {
+                var body = tools.jackson.databind.json.JsonMapper.builder().build().readTree(respuesta.getResponseBodyAsString());
+                for (String campo : java.util.List.of("mensaje", "reason", "detail", "message")) {
+                    var valor = body.get(campo);
+                    if (valor != null && valor.isString() && !valor.asString().isBlank()) return valor.asString();
+                }
+            } catch (tools.jackson.core.JacksonException ignored) { }
+        }
+        return mensaje(e, servicio);
+    }
 }

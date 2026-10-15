@@ -52,6 +52,13 @@ public class AdminCamionesController {
         return ejecutar(flash, "Camión eliminado correctamente.", () -> logistica.eliminarCamion(id));
     }
 
+    @PostMapping("/{id}/gps")
+    public String vincularGps(@PathVariable Long id,
+                             @RequestParam(required = false) String identificadorGps,
+                             RedirectAttributes flash) {
+        return ejecutar(flash, "Dispositivo GPS actualizado.", () -> logistica.vincularGps(id, identificadorGps));
+    }
+
     private String ejecutar(RedirectAttributes flash, String exito, Runnable accion) {
         try {
             accion.run();

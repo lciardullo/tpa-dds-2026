@@ -63,7 +63,7 @@ public class AdminLogisticaService {
             String ubicacion = ubicaciones.containsKey(c.id())
                     ? coordenada(ubicaciones.get(c.id())) : "—";
             return new CamionFila(c.id(), c.patente(), c.capacidadVolumenM3(), c.alturaM(), c.capacidadCargaKg(),
-                    chofer, ubicacion, estado, (c.patente() + " " + chofer).toLowerCase(Locale.ROOT));
+                    chofer, ubicacion, estado, (c.patente() + " " + chofer).toLowerCase(Locale.ROOT), c.identificadorGps());
         }).toList();
     }
 
@@ -73,7 +73,9 @@ public class AdminLogisticaService {
     public List<RutaTarjeta> rutasDeHoy() {
         LocalDate hoy = LocalDate.now();
         return Intento.de("rutas", logistica::obtenerRutas, List.<RutaDTO>of()).stream()
-                .filter(r -> !"FINALIZADA".equals(r.estado()) || terminoHoy(r, hoy))
+                .filter(r -> !"FINALIZADA".equals(r.estado()) || terminoHoy(r, hoy)
+                        || (r.entregas() != null && r.entregas().stream().anyMatch(e ->
+                            "NO_RECIBIDA".equals(e.estado()) || "REPLANIFICABLE".equals(e.estado()))))
                 .sorted(Comparator.comparing(RutaDTO::fechaInicio, Comparator.nullsLast(Comparator.naturalOrder())))
                 .map(this::aTarjeta)
                 .toList();
@@ -140,9 +142,10 @@ public class AdminLogisticaService {
         int numero = 1;
         for (EntregaDTO e : entregas) {
             boolean hecha = "ENTREGADA".equals(e.estado());
-            boolean actual = !hecha && !hayActual;
+            boolean actual = ("PENDIENTE".equals(e.estado()) || "EN_RUTA".equals(e.estado())) && !hayActual;
             if (actual) hayActual = true;
-            paradas.add(new Parada(numero++, entidadDe(e), detalleDe(e), etiquetaEntrega(e), chipEntrega(e.estado()), hecha, actual));
+            paradas.add(new Parada(numero++, entidadDe(e), detalleDe(e), etiquetaEntrega(e), chipEntrega(e.estado()),
+                    hecha, actual, e.id(), e.estado()));
         }
         String estado = switch (ruta.estado() == null ? "" : ruta.estado()) {
             case "EN_CURSO" -> "En traslado";
@@ -160,7 +163,8 @@ public class AdminLogisticaService {
         boolean enCurso = "EN_CURSO".equals(ruta.estado());
         boolean entregasActivas = entregas.stream().anyMatch(e -> "PENDIENTE".equals(e.estado()) || "EN_RUTA".equals(e.estado()));
         return new RutaTarjeta(ruta.id(), patente, chofer, inicio, entregas.size(), estado, chip, paradas,
-                "PENDIENTE".equals(ruta.estado()), enCurso, enCurso && !entregasActivas);
+                "PENDIENTE".equals(ruta.estado()), enCurso, enCurso && !entregasActivas,
+                ruta.chofer() != null ? ruta.chofer().id() : null);
     }
 
     private boolean terminoHoy(RutaDTO r, LocalDate hoy) {

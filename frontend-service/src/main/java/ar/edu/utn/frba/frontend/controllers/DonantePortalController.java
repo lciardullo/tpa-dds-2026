@@ -74,6 +74,13 @@ public class DonantePortalController {
         return "donante/notificaciones";
     }
 
+    @GetMapping("/mapa/ubicaciones")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public org.springframework.http.ResponseEntity<List<EnCamino>> ubicaciones() {
+        return org.springframework.http.ResponseEntity.ok()
+                .cacheControl(org.springframework.http.CacheControl.noStore()).body(portal.enCaminoActualizado());
+    }
+
     @PostMapping("/notificaciones/leer-todas")
     public String leerTodas(RedirectAttributes flash) {
         try {

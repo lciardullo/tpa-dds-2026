@@ -26,9 +26,17 @@ class AltaEntidadAdminServiceTest {
                 List.of(new EntidadBeneficiariaCreateDTO.ValorDTO("entidad@example.com"))));
         verify(auth).crearEntidad(any(UUID.class), eq("Entidad"), eq("entidad@example.com"), eq("ClavePrueba2026!"));
     }
-    @Test void cuentaExistenteNoCreaOtroPerfil() {
+    @Test void cuentaExistenteSinValidarPasswordNoCreaOtroPerfil() {
+        doThrow(new IllegalArgumentException("Password incorrecta")).when(auth).validarVinculo(anyString(), anyString(), eq(true));
         assertThrows(IllegalArgumentException.class, () -> altas.registrar(form));
-        verifyNoInteractions(donantes);
+        verify(donantes, never()).crearEntidadBeneficiaria(any());
+    }
+    @Test void cuentaDonantePuedeVincularSuEntidadSinDuplicarElDonante() {
+        altas.registrar(form);
+        var orden = inOrder(auth, donantes);
+        orden.verify(auth).validarVinculo("entidad@example.com", "ClavePrueba2026!", true);
+        orden.verify(donantes).crearEntidadBeneficiaria(any());
+        orden.verify(auth).crearEntidad(any(), anyString(), eq("entidad@example.com"), eq("ClavePrueba2026!"));
     }
     @Test void passwordInvalidaNoEscribeYNoSeConservaEnElFormulario() {
         var invalido = new AltaEntidadForm("Entidad", "entidad@example.com", "11", "Prueba", "1", "CABA", "BA", "corta", "corta");

@@ -532,7 +532,7 @@
   function openPanel() {
     panel.hidden = false;
     trigger.setAttribute('aria-expanded', 'true');
-    const firstItem = panel.querySelector('.user-menu-item, a');
+    const firstItem = panel.querySelector('.user-menu-item:not(:disabled), a');
     if (firstItem) firstItem.focus();
   }
 

@@ -218,4 +218,27 @@ class RutaServiceImpTest {
                 "http://localhost:8082/api/v1/rutas"
         );
     }
+
+    @Test
+    void cambiarChoferNoRecreaEntregasNiModificaSusIds() {
+        var ruta = rutaPendienteConEntrega();
+        var originales = List.copyOf(ruta.getEntregas());
+        var nuevo = new Chofer("Ana", "Perez", "30111222", "1122334455"); nuevo.setId(8L);
+        when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
+        when(choferRepository.findById(8L)).thenReturn(Optional.of(nuevo));
+        when(rutaRepository.findAllRutas()).thenReturn(List.of(ruta));
+        when(rutaRepository.saveRuta(ruta)).thenReturn(ruta);
+        service().asignarChofer(10L, 8L);
+        assertEquals(nuevo, ruta.getChofer());
+        org.junit.jupiter.api.Assertions.assertSame(originales.getFirst(), ruta.getEntregas().getFirst());
+        assertEquals(20L, ruta.getEntregas().getFirst().getId());
+    }
+
+    @Test
+    void noCambiaChoferDeUnaRutaEnCurso() {
+        var ruta = rutaEnCursoConEntrega(EstadoEntrega.EN_RUTA);
+        when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
+        assertThrows(BusinessException.class, () -> service().asignarChofer(10L, 8L));
+        verify(rutaRepository, never()).saveRuta(any());
+    }
 }

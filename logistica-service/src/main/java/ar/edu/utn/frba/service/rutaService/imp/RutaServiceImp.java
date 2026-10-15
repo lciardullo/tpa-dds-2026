@@ -121,6 +121,17 @@ public class RutaServiceImp implements RutaService {
     }
 
     @Override
+    public RutaResponse asignarChofer(Long rutaId, Long choferId) {
+        RutaPlanificada ruta = getRutaOrThrow(rutaId);
+        if (ruta.getEstado() != EstadoRuta.PENDIENTE) {
+            throw new BusinessException("Solo se puede cambiar el chofer antes de iniciar la ruta");
+        }
+        if (choferId == null) throw new BusinessException("Selecciona un chofer");
+        ruta.setChofer(getChoferDisponibleParaRutaOrThrow(choferId, rutaId));
+        return toRutaResponse(rutaRepository.saveRuta(ruta));
+    }
+
+    @Override
     public RutaResponse iniciarRuta(Long id) {
         RutaPlanificada rutaPlanificada = getRutaOrThrow(id);
         if (!rutaPlanificada.getEstado().equals(EstadoRuta.PENDIENTE)) {

@@ -54,8 +54,18 @@ class AltaDonanteAdminServiceTest {
     }
     @Test void cuentaExistenteNoCreaPerfil() {
         when(auth.disponible(anyString())).thenReturn(false);
+        doThrow(new IllegalArgumentException("Password incorrecta")).when(auth).validarVinculo(anyString(), anyString(), eq(false));
         assertThrows(IllegalArgumentException.class, () -> altas.registrar(form));
         verifyNoInteractions(registro);
+    }
+    @Test void entidadExistenteVinculaDonanteSinReenviarSuPasswordPorEmail() {
+        when(auth.disponible(anyString())).thenReturn(false);
+        altas.registrar(form);
+        var orden = inOrder(auth, registro);
+        orden.verify(auth).validarVinculo("persona@example.com", "ClavePrueba2026!", false);
+        orden.verify(registro).registrarDonante(form);
+        orden.verify(auth).crear(any(), anyString(), eq("persona@example.com"), eq("ClavePrueba2026!"));
+        verify(donantes, never()).enviarBienvenida(anyString(), anyString());
     }
     @Test void dniYaRegistradoConOtroEmailNoCreaPerfilNiCuenta() {
         when(form.dni()).thenReturn("12.345.678");

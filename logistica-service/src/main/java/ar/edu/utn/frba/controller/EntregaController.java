@@ -24,7 +24,7 @@ public class EntregaController {
 
     @org.springframework.web.bind.annotation.PatchMapping("/{id}/fotos")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('SERVICE')")
     public void actualizarFotos(@PathVariable Long id, @RequestBody FotosRequest request) {
         entregaService.actualizarFotos(id, request.fotos(), request.publicas());
     }

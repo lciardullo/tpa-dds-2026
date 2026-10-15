@@ -17,7 +17,8 @@ public final class AdminLogisticaVistas {
             String chofer,
             String ubicacion,
             String estado,
-            String searchText) {
+            String searchText,
+            String identificadorGps) {
     }
 
     public record Parada(
@@ -27,7 +28,13 @@ public final class AdminLogisticaVistas {
             String estado,
             String chip,
             boolean hecha,
-            boolean actual) {
+            boolean actual,
+            Long entregaId,
+            String estadoCodigo) {
+        public boolean enTraslado() { return "EN_RUTA".equals(estadoCodigo); }
+        public boolean puedeVolverAPendiente() {
+            return "NO_RECIBIDA".equals(estadoCodigo) || "REPLANIFICABLE".equals(estadoCodigo);
+        }
     }
 
     public record RutaTarjeta(
@@ -41,7 +48,8 @@ public final class AdminLogisticaVistas {
             List<Parada> items,
             boolean puedeIniciar,
             boolean enCurso,
-            boolean puedeFinalizar) {
+            boolean puedeFinalizar,
+            Long choferId) {
     }
 
     public record Planificacion(int entregasPendientes, int camionesDisponibles) {

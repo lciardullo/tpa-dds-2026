@@ -24,6 +24,11 @@ public class AltaDonanteController {
 
     public record Disponibilidad(boolean disponible) {}
 
+    @PostMapping("/validar-vinculo")
+    public void validarVinculo(@RequestBody Solicitud solicitud) {
+        altas.validarVinculo(solicitud.username(), solicitud.password(), "DONANTE");
+    }
+
     @GetMapping("/importacion")
     public void validarImportacion(@RequestParam String username) { altas.validarImportacion(username); }
 

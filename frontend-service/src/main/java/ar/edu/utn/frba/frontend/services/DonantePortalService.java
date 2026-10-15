@@ -142,6 +142,11 @@ public class DonantePortalService {
         return id == null ? List.of() : entregas.enCamino(esDelDonante(id));
     }
 
+    public List<EnCamino> enCaminoActualizado() {
+        UUID id = id();
+        return id == null ? List.of() : entregas.enCaminoActualizado(esDelDonante(id));
+    }
+
     public List<CamionPin> pines(List<EnCamino> activas) {
         return activas.stream()
                 .filter(a -> a.lat() != null && a.lng() != null)

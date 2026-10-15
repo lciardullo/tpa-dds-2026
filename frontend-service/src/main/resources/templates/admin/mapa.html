@@ -32,7 +32,7 @@
             <label class="checkbox-row u-mb-3">
               <input type="checkbox" id="layer-camiones" checked>
               <span class="legend-dot u-bg-cargo"></span>
-              <span>Camiones con ubicación (<span th:text="${#lists.size(camiones)}">2</span>)</span>
+              <span>Camiones con ubicación (<span id="cantidad-camiones" th:text="${#lists.size(camiones)}">2</span>)</span>
             </label>
             <label class="checkbox-row u-mb-3">
               <input type="checkbox" id="layer-entregadas" checked>
@@ -46,12 +46,12 @@
             </label>
           </div>
           <div class="card">
-            <h3>Camiones activos</h3>
-            <ul class="stack u-gap-4">
+            <h3>Camiones con ubicación</h3>
+            <ul class="stack u-gap-4" id="camiones-en-mapa">
               <li th:each="c : ${camiones}">
                 <div class="u-flex u-justify-between u-items-center">
                   <span class="mono u-font-bold" th:text="${c.patente()}">AB 123 CD</span>
-                  <span class="chip chip-cargo">En traslado</span>
+                  <span class="chip chip-cargo">Última ubicación</span>
                 </div>
                 <p class="hint">Última actualización <span th:text="${c.actualizacion()}">hace 3 min</span></p>
               </li>
@@ -60,7 +60,8 @@
           </div>
         </div>
         <div>
-          <div id="map" role="application" aria-label="Mapa interactivo de camiones y entregas de DonaTrack"></div>
+          <p id="mapa-estado" class="hint" role="status">Actualización automática cada 5 segundos.</p>
+          <div id="map" th:attr="data-ubicaciones-url=@{/admin/mapa/ubicaciones}" role="application" aria-label="Mapa interactivo de camiones y entregas de DonaTrack"></div>
         </div>
       </div>
       <!-- Datos para static/js/admin-mapa.js (el JSON viene con "<" escapado desde el servicio). -->

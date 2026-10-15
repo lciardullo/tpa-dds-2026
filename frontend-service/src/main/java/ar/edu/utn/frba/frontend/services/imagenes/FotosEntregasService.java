@@ -29,8 +29,12 @@ public class FotosEntregasService {
         }
         return resultado;
     }
-    public void actualizarAdmin(Long id, List<MultipartFile> archivos, boolean publicas) {
-        var entrega = logistica.obtenerEntregas().stream().filter(e -> id.equals(e.id()) && "ENTREGADA".equals(e.estado())).findFirst()
+    public void actualizarEntidad(Long id, List<MultipartFile> archivos, boolean publicas) {
+        var usuario = usuarios.actual();
+        if (!sesion.autenticada() || usuario == null || !"BENEFICIARIA".equals(usuario.rol()) || usuario.id() == null)
+            throw new org.springframework.security.access.AccessDeniedException("Esta acción requiere una sesión de entidad beneficiaria.");
+        var entrega = logistica.obtenerEntregas().stream().filter(e -> id.equals(e.id()) && "ENTREGADA".equals(e.estado())
+                        && e.entidadBeneficiaria() != null && usuario.id().equals(String.valueOf(e.entidadBeneficiaria().id()))).findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Elegí una entrega confirmada para cargar sus fotos."));
         var fotos = imagenes.guardarComprobantes(archivos, publicas, lectores(entrega));
         if (fotos.isEmpty()) throw new IllegalArgumentException("Elegí al menos una foto de la recepción.");

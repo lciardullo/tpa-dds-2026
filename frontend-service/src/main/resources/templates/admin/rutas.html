@@ -2,6 +2,7 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
 <th:block th:replace="~{fragments/layout :: base('Rutas y entregas · DonaTrack Administración')}"/>
+<script th:src="@{/js/admin-rutas.js}" defer></script>
 </head>
 <body>
 <a th:replace="~{fragments/layout :: skip-link}"></a>
@@ -25,7 +26,7 @@
       <div th:replace="~{fragments/app-shell :: avisos}"></div>
 
       <div class="tabs u-max-w-smd u-mb-6" role="tablist" aria-label="Secciones de rutas">
-        <button role="tab" id="tab-hoy" aria-selected="true" aria-controls="panel-hoy" class="tab">Rutas de hoy</button>
+        <button role="tab" id="tab-hoy" aria-selected="true" aria-controls="panel-hoy" class="tab">Rutas y casos pendientes</button>
         <button role="tab" id="tab-manana" aria-selected="false" aria-controls="panel-manana" class="tab" tabindex="-1">Planificar mañana</button>
       </div>
 
@@ -39,7 +40,16 @@
             </div>
             <span class="chip" th:classappend="${r.chip()}" th:text="${r.estado()}">En traslado</span>
           </div>
-          <div class="route-stepper">
+          <form method="post" th:if="${r.puedeIniciar()}" th:action="@{|/admin/rutas/${r.id()}/chofer|}" class="u-mb-4">
+            <div class="field"><label th:for="${'chofer-ruta-' + r.id()}">Chofer de esta ruta</label>
+              <select name="choferId" th:id="${'chofer-ruta-' + r.id()}" required>
+                <option value="">Seleccionar chofer activo</option>
+                <option th:each="c : ${choferes}" th:value="${c.id()}" th:selected="${c.id() == r.choferId()}" th:text="${c.nombre() + ' ' + c.apellido() + ' · DNI ' + c.dni()}"></option>
+              </select></div>
+            <button class="btn btn-secondary btn-sm" type="submit">Asignar chofer</button>
+          </form>
+          <details><summary>Ver entregas y registrar novedades (<span th:text="${r.paradas()}"></span>)</summary>
+          <div class="route-stepper u-mt-4">
             <div class="stop" th:each="p, st : ${r.items()}" th:classappend="${p.hecha() ? 'is-done' : (p.actual() ? 'is-current' : '')}">
               <div class="stop-track">
                 <div class="stop-node">
@@ -58,10 +68,41 @@
                 </h4>
                 <p class="stop-meta" th:text="${p.detalle()}">30 prendas de abrigo</p>
                 <span class="chip" th:classappend="${p.chip()}" th:text="${p.estado()}">En traslado</span>
+                <form method="post" enctype="multipart/form-data" class="stack u-mt-4" data-entrega-form
+                      th:if="${p.entregaId() != null and ((r.enCurso() and p.enTraslado()) or p.puedeVolverAPendiente())}"
+                      th:action="@{|/admin/rutas/${r.id()}/entregas/${p.entregaId()}|}">
+                  <div class="field"><label th:for="${'accion-' + r.id() + '-' + p.entregaId()}">Registrar novedad de esta entrega</label>
+                    <select name="accion" th:id="${'accion-' + r.id() + '-' + p.entregaId()}" required>
+                      <option value="">Seleccionar acción</option>
+                      <th:block th:if="${r.enCurso() and p.enTraslado()}">
+                        <option value="CONFIRMAR">Confirmar entrega realizada</option>
+                        <option value="FALLAR">Registrar entrega fallida</option>
+                        <option value="NO_RECIBIDA">Informar entrega no recibida</option>
+                      </th:block>
+                      <option th:if="${p.puedeVolverAPendiente()}" value="VOLVER_A_PENDIENTE">Regresó al depósito: volver a pendiente</option>
+                    </select>
+                  </div>
+                  <p class="hint" data-accion-campos="CONFIRMAR" hidden>Las fotos de recepción las carga la entidad beneficiaria desde su portal.</p>
+                  <div class="field" data-accion-campos="FALLAR NO_RECIBIDA" hidden>
+                    <label th:for="${'motivo-' + r.id() + '-' + p.entregaId()}">Motivo</label>
+                    <textarea name="motivo" th:id="${'motivo-' + r.id() + '-' + p.entregaId()}" data-required disabled></textarea>
+                  </div>
+                  <div class="field" data-accion-campos="FALLAR" hidden>
+                    <label th:for="${'replanificable-' + r.id() + '-' + p.entregaId()}">¿Puede replanificarse?</label>
+                    <select name="replanificable" th:id="${'replanificable-' + r.id() + '-' + p.entregaId()}" data-required disabled>
+                      <option value="">Seleccionar</option><option value="true">Sí, puede volver a repartirse</option><option value="false">No, no puede replanificarse</option>
+                    </select>
+                  </div>
+                  <label class="checkbox-row" data-accion-campos="VOLVER_A_PENDIENTE" hidden>
+                    <input type="checkbox" name="regresoDeposito" value="true" data-required disabled> Confirmo que la donación regresó al depósito
+                  </label>
+                  <div><button class="btn btn-secondary btn-sm" type="submit">Registrar novedad</button></div>
+                </form>
               </div>
             </div>
           </div>
           <p class="text-mist u-m-0" th:if="${#lists.isEmpty(r.items())}">Esta ruta todavía no tiene paradas.</p>
+          </details>
           <div class="mt-6" th:if="${r.puedeIniciar() or r.enCurso()}">
             <form method="post" th:if="${r.puedeIniciar()}" th:action="@{/admin/rutas/{id}/iniciar(id=${r.id()})}">
               <button type="submit" class="btn btn-primary">Iniciar ruta</button>

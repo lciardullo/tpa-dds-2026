@@ -156,6 +156,11 @@ public class BeneficiariaPortalService {
         return id == null ? List.of() : entregas.enCamino(esDeLaEntidad(id));
     }
 
+    public List<EnCamino> enCaminoActualizado() {
+        Long id = id();
+        return id == null ? List.of() : entregas.enCaminoActualizado(esDeLaEntidad(id));
+    }
+
     public List<CamionPin> pines(List<EnCamino> activas) {
         return activas.stream()
                 .filter(a -> a.lat() != null && a.lng() != null)

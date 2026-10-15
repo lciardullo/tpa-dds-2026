@@ -18,6 +18,22 @@ class UsuariosRepositoryTest {
     @Autowired private PermisosRepository permisosRepository;
     @Autowired private EntityManager entityManager;
 
+    @Test void conservaAmbosRolesYSusIntentosDespuesDeRecargarLaCuenta() {
+        var altas = new ar.edu.utn.frba.service.AltaDonanteService(usuariosRepository, rolesRepository);
+        var primero = new ar.edu.utn.frba.controller.AltaDonanteController.Solicitud(java.util.UUID.randomUUID(), "Donante", "ambos@example.com", "ClavePrueba2026!");
+        var segundo = new ar.edu.utn.frba.controller.AltaDonanteController.Solicitud(java.util.UUID.randomUUID(), "Entidad", "AMBOS@example.com", "ClavePrueba2026!");
+        Usuario original = altas.crear(primero);
+        var id = original.getId(); String hash = original.getContrasenia();
+        altas.crearEntidad(segundo);
+        entityManager.clear();
+        Usuario recargado = usuariosRepository.findById(id).orElseThrow();
+        assertThat(recargado.getRoles()).extracting(Rol::getNombre).containsExactlyInAnyOrder("DONANTE", "ENTIDAD");
+        assertThat(recargado.getSolicitudesAltaRol()).containsEntry("DONANTE", primero.solicitudId()).containsEntry("ENTIDAD", segundo.solicitudId());
+        assertThat(recargado.getContrasenia()).isEqualTo(hash);
+        assertThat(altas.crearEntidad(segundo).getId()).isEqualTo(id);
+        assertThat(usuariosRepository.count()).isEqualTo(1);
+    }
+
     @Test void guardaFotoSoloEnLaCuentaActualSinCambiarLaContrasenia() {
         Usuario actual = new Usuario(); actual.setNombreDeUsuario("Fotos@example.invalid"); actual.setContrasenia("hash-original");
         Usuario otra = new Usuario(); otra.setNombreDeUsuario("otra@example.invalid"); otra.setContrasenia("otro-hash");

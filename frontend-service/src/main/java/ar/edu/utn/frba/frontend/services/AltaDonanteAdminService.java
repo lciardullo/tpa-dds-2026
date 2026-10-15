@@ -17,6 +17,7 @@ public class AltaDonanteAdminService {
     private RegistroForm perfilPendiente;
     private UUID solicitudId;
     private boolean resultadoPerfilIncierto;
+    private boolean cuentaExistente;
 
     public AltaDonanteAdminService(RegistroService registro, DonantesApiService donantes, AuthDonantesApiService auth) {
         this.registro = registro; this.donantes = donantes; this.auth = auth;
@@ -28,7 +29,6 @@ public class AltaDonanteAdminService {
             throw new IllegalArgumentException("No se pudo confirmar el alta anterior. Revisá en Donantes si se guardó antes de iniciar otro registro. No vuelvas a enviarlo para evitar duplicados.");
         }
         if (perfilPendiente == null) {
-            if (!auth.disponible(email)) throw new IllegalArgumentException("Ese email ya tiene una cuenta. Usá otro email para un donante nuevo.");
             var personas = donantes.obtenerPersonas();
             if (!form.esJuridica() && personas.stream().anyMatch(p -> normalizarDni(p.dni()).equals(normalizarDni(form.dni())))) {
                 throw new IllegalArgumentException("Ya existe un donante con ese DNI.");
@@ -39,6 +39,11 @@ public class AltaDonanteAdminService {
                     .anyMatch(p -> p.email() != null && email.equalsIgnoreCase(p.email().valor()));
             if (existePersona || existeJuridica) {
                 throw new IllegalArgumentException("Ya existe un donante con ese email. Este formulario es para altas nuevas; no vuelvas a registrar el perfil existente.");
+            }
+            cuentaExistente = !auth.disponible(email);
+            if (cuentaExistente) {
+                try { auth.validarVinculo(email, form.password(), false); }
+                catch (RuntimeException e) { throw new IllegalArgumentException("No se pudo vincular la cuenta. Usá la contraseña actual de una entidad que todavía no tenga perfil donante."); }
             }
             // Si el POST pierde su respuesta no repetimos una escritura cuyo resultado desconocemos.
             try {
@@ -64,12 +69,13 @@ public class AltaDonanteAdminService {
             throw new IllegalArgumentException("El donante ya se guardó, pero no pudimos confirmar su cuenta. Mantené esta sesión e ingresá nuevamente la misma contraseña en ambos campos para reintentar. Si persiste, revisá Auth.");
         }
         try {
-            donantes.enviarBienvenida(email, form.password());
+            if (!cuentaExistente) donantes.enviarBienvenida(email, form.password());
         } catch (RuntimeException e) {
             throw new IllegalArgumentException("La cuenta está creada, pero no pudimos confirmar su bienvenida. Reintentá con los mismos datos y contraseña para completar el envío sin duplicarla.");
         }
         perfilPendiente = null;
         solicitudId = null;
+        cuentaExistente = false;
     }
     private void validar(RegistroForm f) {
         if (f == null || f.esBeneficiaria()) throw new IllegalArgumentException("Solo se admite el alta de donantes.");

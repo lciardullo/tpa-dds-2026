@@ -27,7 +27,7 @@ public class AdminEntidadesController {
             catch (RuntimeException e) { error = ErroresApi.mensaje(e, "los servicios de registro"); }
         }
         if (error == null) {
-            flash.addFlashAttribute("mensaje", "Entidad y cuenta de acceso creadas. Podrá iniciar sesión con su email.");
+            flash.addFlashAttribute("mensaje", "Entidad registrada y acceso habilitado. Podrá iniciar sesión con su email; si ya tenía cuenta donante, conserva su contraseña y puede cambiar de perfil desde el menú.");
             return "redirect:/admin/entidades/registrar";
         }
         model.addAttribute("form", form.sinCredenciales());

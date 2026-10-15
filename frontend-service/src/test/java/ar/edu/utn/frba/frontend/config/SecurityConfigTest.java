@@ -75,6 +75,12 @@ class SecurityConfigTest {
 
     @Test
     void rolIncorrectoRecibe403() throws Exception {
+        mvc.perform(get("/admin/mapa/ubicaciones")).andExpect(redirectedUrl("/login"));
+        mvc.perform(get("/admin/mapa/ubicaciones").session(sesionConRol("DONANTE"))).andExpect(status().isForbidden());
+        mvc.perform(get("/donante/mapa/ubicaciones")).andExpect(redirectedUrl("/login"));
+        mvc.perform(get("/beneficiaria/mapa/ubicaciones")).andExpect(redirectedUrl("/login"));
+        mvc.perform(get("/donante/mapa/ubicaciones").session(sesionConRol("ENTIDAD"))).andExpect(status().isForbidden());
+        mvc.perform(get("/beneficiaria/mapa/ubicaciones").session(sesionConRol("DONANTE"))).andExpect(status().isForbidden());
         mvc.perform(get("/admin").session(sesionConRol("DONANTE"))).andExpect(status().isForbidden());
         mvc.perform(get("/donante").session(sesionConRol("ADMIN"))).andExpect(status().isForbidden());
         mvc.perform(get("/beneficiaria").session(sesionConRol("DONANTE"))).andExpect(status().isForbidden());

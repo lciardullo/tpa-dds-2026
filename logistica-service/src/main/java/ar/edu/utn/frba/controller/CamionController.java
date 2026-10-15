@@ -60,6 +60,14 @@ public class CamionController {
         return camionService.darDeBaja(id);
     }
 
+    public record VinculoGpsRequest(String identificadorGps) { }
+
+    @PutMapping("/{id}/gps")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_CAMIONES')")
+    public CamionResponse vincularGps(@PathVariable Long id, @RequestBody VinculoGpsRequest request) {
+        return camionService.vincularGps(id, request.identificadorGps());
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_CAMIONES')")

@@ -21,13 +21,10 @@ public class AdminDonacionesController {
 
     private final AdminDonacionesService donaciones;
     private final ar.edu.utn.frba.frontend.services.imagenes.ImagenesService imagenes;
-    private final ar.edu.utn.frba.frontend.services.imagenes.FotosEntregasService fotosEntregas;
 
-    public AdminDonacionesController(AdminDonacionesService donaciones, ar.edu.utn.frba.frontend.services.imagenes.ImagenesService imagenes,
-            ar.edu.utn.frba.frontend.services.imagenes.FotosEntregasService fotosEntregas) {
+    public AdminDonacionesController(AdminDonacionesService donaciones, ar.edu.utn.frba.frontend.services.imagenes.ImagenesService imagenes) {
         this.donaciones = donaciones;
         this.imagenes = imagenes;
-        this.fotosEntregas = fotosEntregas;
     }
 
     @GetMapping
@@ -119,14 +116,6 @@ public class AdminDonacionesController {
 
     private void cargarOpciones(Model model) {
         model.addAttribute("categorias", donaciones.categorias());
-    }
-
-    @PostMapping("/entregas/{id}/fotos")
-    public String fotosRecepcion(@PathVariable Long id, @RequestParam java.util.List<org.springframework.web.multipart.MultipartFile> fotos,
-            @RequestParam(defaultValue = "false") boolean publicas, RedirectAttributes flash) {
-        try { fotosEntregas.actualizarAdmin(id, fotos, publicas); flash.addFlashAttribute("mensaje", "Fotos de recepción guardadas."); }
-        catch (RuntimeException e) { flash.addFlashAttribute("error", ErroresApi.mensaje(e, "el servicio de logística")); }
-        return "redirect:/admin/donaciones";
     }
 
     @PostMapping("/segmentadas/{id}/foto")

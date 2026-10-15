@@ -50,7 +50,9 @@
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v14H3zM3 7l3-4h12l3 4M12 11v6M9 14h6"/></svg>
                     Registrar donación</a></li>
             </ul>
+            <ul><li><a class="sidebar-link" th:href="@{/admin/catalogos}" th:attr="aria-current=${activo == 'catalogos' ? 'page' : null}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h7l3 3h8v13H3z"/><path d="M7 11h10M7 15h6"/></svg><span>Categorías y rubros</span></a></li></ul>
             <div class="sidebar-section">Logística</div>
+            <ul><li><a class="sidebar-link" th:href="@{/admin/choferes}" th:attr="aria-current=${activo == 'choferes' ? 'page' : null}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3M9 17l3 3 3-3"/></svg><span>Choferes</span></a></li></ul>
             <ul>
                 <li><a class="sidebar-link" th:href="@{|${usuario.rutaBase}/camiones|}" th:attr="aria-current=${activo == 'camiones' ? 'page' : null}">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h11v9H2z"/><path d="M13 11h4l4 3v3h-8z"/><circle cx="6.5" cy="19" r="1.8"/><circle cx="16.5" cy="19" r="1.8"/></svg>
@@ -67,7 +69,7 @@
                 <li><a class="sidebar-link" th:href="@{|${usuario.rutaBase}/ranking|}" th:attr="aria-current=${activo == 'ranking' ? 'page' : null}">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.6 6.6L22 9l-5.4 4.6L18 21l-6-3.8L6 21l1.4-7.4L2 9l7.4-.4L12 2Z"/></svg>
                     Ranking de donantes</a></li>
-                <li><a class="sidebar-link" th:href="@{/admin/misiones}" th:attr="aria-current=${activo == 'misiones' ? 'page' : null}">Misiones e insignias</a></li>
+                <li><a class="sidebar-link" th:href="@{/admin/misiones}" th:attr="aria-current=${activo == 'misiones' ? 'page' : null}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 4 5 4-5M5 3h14l-4 7H9z"/><circle cx="12" cy="15" r="6"/><path d="m12 12 .9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2-1.4-1.4 2-.3z"/></svg><span>Misiones e insignias</span></a></li>
             </ul>
         </th:block>
 
@@ -149,6 +151,19 @@
                         <p class="user-menu-name" th:text="${usuario.nombre}">Usuario</p>
                         <p class="user-menu-role" th:text="${usuario.rolEtiqueta}">Rol</p>
                     </div>
+                </div>
+                <div class="user-menu-section" th:if="${rolesDisponibles != null and #lists.size(rolesDisponibles) > 1}">
+                    <p class="user-menu-section-title">Operar como</p>
+                    <p class="hint">Las vistas y acciones corresponden al perfil seleccionado.</p>
+                    <form method="post" th:action="@{/perfil/rol}" class="role-switcher" th:each="opcion : ${rolesDisponibles}">
+                        <button type="submit" name="rol" th:value="${opcion.valor}" class="user-menu-item role-option"
+                                th:classappend="${opcion.activo ? 'is-active' : ''}" th:disabled="${opcion.activo}"
+                                th:attr="aria-pressed=${opcion.activo}">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4M4 7h12a4 4 0 0 1 4 4M16 21l4-4-4-4M20 17H8a4 4 0 0 1-4-4"/></svg>
+                            <span th:text="${opcion.etiqueta}">Donante</span>
+                            <span class="role-active-label" th:if="${opcion.activo}">Activo</span>
+                        </button>
+                    </form>
                 </div>
                 <div class="user-menu-section" th:if="${usuario.insignia != null}">
                     <p class="user-menu-section-title">Insignia actual</p>

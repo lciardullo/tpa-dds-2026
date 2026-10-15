@@ -25,6 +25,15 @@ public class Usuario {
     @jakarta.persistence.Column(unique = true)
     private UUID solicitudAltaId;
 
+    @JsonIgnore
+    @jakarta.persistence.ElementCollection(fetch = FetchType.EAGER)
+    @jakarta.persistence.CollectionTable(name = "usuario_altas_rol", joinColumns = @JoinColumn(name = "usuario_id"))
+    @jakarta.persistence.MapKeyColumn(name = "rol")
+    @jakarta.persistence.Column(name = "solicitud_id")
+    private java.util.Map<String, UUID> solicitudesAltaRol = new java.util.HashMap<>();
+
+    public java.util.Map<String, UUID> getSolicitudesAltaRol() { return solicitudesAltaRol; }
+
     public UUID getSolicitudAltaId() { return solicitudAltaId; }
     public void setSolicitudAltaId(UUID id) { solicitudAltaId = id; }
 

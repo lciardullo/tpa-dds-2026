@@ -3,6 +3,13 @@ spring:
     name: frontend-service
   thymeleaf:
     cache: false
+  web:
+    resources:
+      chain:
+        strategy:
+          content:
+            enabled: true
+            paths: /css/**,/js/**
   servlet:
     multipart:
       max-file-size: 20MB

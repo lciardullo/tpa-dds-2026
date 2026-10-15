@@ -1,4 +1,58 @@
 services:
+  mysql-traccar:
+    image: mysql:8.4
+    container_name: donnatrack-mysql-traccar
+    restart: unless-stopped
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: traccar
+      MYSQL_USER: traccar
+      MYSQL_PASSWORD: ${TRACCAR_DB_PASSWORD:-traccar-local}
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql --protocol=TCP -h127.0.0.1 -u$$MYSQL_USER -D $$MYSQL_DATABASE -e 'SELECT 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 180s
+    volumes:
+      - mysql-traccar-data:/var/lib/mysql
+    networks:
+      - donnatrack
+
+  traccar:
+    image: traccar/traccar:6.16.0-alpine
+    container_name: donnatrack-traccar
+    restart: unless-stopped
+    depends_on:
+      mysql-traccar:
+        condition: service_healthy
+    environment:
+      CONFIG_USE_ENVIRONMENT_VARIABLES: "true"
+      DATABASE_DRIVER: com.mysql.cj.jdbc.Driver
+      DATABASE_URL: "jdbc:mysql://mysql-traccar:3306/traccar?zeroDateTimeBehavior=round&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false&allowMultiQueries=true&autoReconnect=true&useUnicode=yes&characterEncoding=UTF-8&sessionVariables=sql_mode=''"
+      DATABASE_USER: traccar
+      DATABASE_PASSWORD: ${TRACCAR_DB_PASSWORD:-traccar-local}
+      FORWARD_TYPE: json
+      FORWARD_URL: http://logistica-service:8082/api/v1/logistica/monitoreo/traccar
+      FORWARD_HEADER: "X-API-Token: ${API_TOKEN:?API_TOKEN debe estar definido para integrar Traccar}"
+      FORWARD_RETRY_ENABLE: "true"
+      FORWARD_RETRY_DELAY: "1000"
+      FORWARD_RETRY_COUNT: "10"
+      FORWARD_RETRY_LIMIT: "1000"
+    ports:
+      - "${TRACCAR_WEB_PORT:-8086}:8082"
+      - "${TRACCAR_CLIENT_PORT:-5055}:5055"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8082/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 300s
+    volumes:
+      - traccar-logs:/opt/traccar/logs
+    networks:
+      - donnatrack
+
   imagenes-service:
     image: nginx:stable-alpine
     container_name: donnatrack-imagenes-service
@@ -319,6 +373,8 @@ networks:
     driver: bridge
 
 volumes:
+  mysql-traccar-data:
+  traccar-logs:
   imagenes-data:
   rabbitmq-data:
   mysql-auth-data:

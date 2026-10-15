@@ -30,7 +30,7 @@ public class AdminMapaService {
         this.landing = landing;
     }
 
-    public record CamionPin(double lat, double lng, String patente, String actualizacion) {
+    public record CamionPin(double lat, double lng, String patente, String actualizacion, Long camionId) {
     }
 
     public record Deposito(double lat, double lng) {
@@ -50,7 +50,7 @@ public class AdminMapaService {
                         List.<UbicacionCamionDTO>of()).stream()
                 .filter(u -> u.latitud() != null && u.longitud() != null)
                 .map(u -> new CamionPin(u.latitud(), u.longitud(),
-                        patentes.getOrDefault(u.camionId(), "Camión #" + u.camionId()), haceCuanto(u.fechaHoraReporte())))
+                        patentes.getOrDefault(u.camionId(), "Camión #" + u.camionId()), haceCuanto(u.fechaHoraReporte()), u.camionId()))
                 .toList();
 
         // TODO: las coordenadas de las entregas son de ejemplo (ver LandingApiService).
@@ -63,6 +63,17 @@ public class AdminMapaService {
 
     public String aJson(MapaDatos datos) {
         return landing.aJsonSeguro(datos);
+    }
+
+    public List<CamionPin> camionesActualizados() {
+        Map<Long, String> patentes = new HashMap<>();
+        for (CamionDTO camion : logistica.obtenerCamiones()) patentes.put(camion.id(), camion.patente());
+        return logistica.obtenerUltimasUbicaciones().stream()
+                .filter(u -> u.latitud() != null && u.longitud() != null)
+                .map(u -> new CamionPin(u.latitud(), u.longitud(),
+                        patentes.getOrDefault(u.camionId(), "Camión #" + u.camionId()),
+                        haceCuanto(u.fechaHoraReporte()), u.camionId()))
+                .toList();
     }
 
     private String haceCuanto(LocalDateTime fecha) {

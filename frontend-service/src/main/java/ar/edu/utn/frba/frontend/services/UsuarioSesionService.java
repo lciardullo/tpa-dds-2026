@@ -58,12 +58,13 @@ public class UsuarioSesionService {
             return null;
         }
         String username = auth.getName();
-        UsuarioActualDTO enSesion = perfilSesion.vigente(username, VIGENCIA_MS);
+        String clavePerfil = username + ":" + auth.getAuthorities().stream().map(a -> a.getAuthority()).sorted().toList();
+        UsuarioActualDTO enSesion = perfilSesion.vigente(clavePerfil, VIGENCIA_MS);
         if (enSesion != null) {
             return enSesion;
         }
         UsuarioActualDTO armado = armar(username, auth);
-        perfilSesion.guardar(username, armado);
+        perfilSesion.guardar(clavePerfil, armado);
         return armado;
     }
 

@@ -26,7 +26,7 @@
       </div>
 
       <div class="map-layout">
-        <div class="stack">
+        <div class="stack" id="entregas-activas" data-portal="beneficiaria" th:attr="data-confirmar-url=@{/beneficiaria/confirmar}">
           <div class="card" th:each="a : ${activas}">
             <h3>Entrega en camino</h3>
             <div class="u-flex u-justify-between u-items-center u-mb-2">
@@ -44,7 +44,8 @@
           </div>
         </div>
         <div>
-          <div id="map" role="application" aria-label="Mapa interactivo con la ubicación del camión en camino"></div>
+          <p id="mapa-estado" class="hint" role="status">Actualización automática cada 5 segundos.</p>
+          <div id="map" th:attr="data-ubicaciones-url=@{/beneficiaria/mapa/ubicaciones}" role="application" aria-label="Mapa interactivo con la ubicación del camión en camino"></div>
         </div>
       </div>
       <!-- Pines para static/js/portal-mapa.js. TODO: la llegada estimada no se muestra: logística no la informa. -->

@@ -44,7 +44,7 @@ public class UbicacionCamionRepositoryImp implements UbicacionCamionRepository {
     public Optional<UbicacionCamion> findUltimaByCamionId(Long camionId) {
         return Optional.ofNullable(datastore.find(
                         UbicacionCamion.class,
-                        new dev.morphia.query.FindOptions().sort(Sort.descending("fechaHoraRecepcion"))
+                        new dev.morphia.query.FindOptions().sort(Sort.descending("fechaHoraReporte"), Sort.descending("fechaHoraRecepcion"))
                 )
                 .filter(Filters.eq("camionId", camionId))
                 .first());

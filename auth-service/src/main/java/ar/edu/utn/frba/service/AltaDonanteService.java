@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
+import java.util.UUID;
 
 @Service
 public class AltaDonanteService {
@@ -24,6 +25,19 @@ public class AltaDonanteService {
     }
     public boolean disponible(String username) {
         return usuarios.findByNombreDeUsuarioIgnoreCase(normalizar(username)).isEmpty();
+    }
+
+    public void validarVinculo(String username, String password, String nombreRol) {
+        Usuario existente = usuarios.findByNombreDeUsuarioIgnoreCase(normalizar(username))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "La cuenta ya no existe"));
+        if (existente.getRoles().isEmpty() || existente.getRoles().stream().anyMatch(r ->
+                !java.util.Set.of("DONANTE", "ENTIDAD").contains(r.getNombre()))
+                || existente.getRoles().stream().anyMatch(r -> nombreRol.equals(r.getNombre()))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "La cuenta ya tiene ese perfil o no admite vincular perfiles del portal");
+        }
+        if (password == null || !encoder.matches(password, existente.getContrasenia())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Para vincular el perfil, ingresá la contraseña actual de la cuenta");
+        }
     }
 
     public void validarImportacion(String username) {
@@ -57,24 +71,41 @@ public class AltaDonanteService {
         String email = normalizar(s.username());
         Usuario existente = usuarios.findByNombreDeUsuarioIgnoreCase(email).orElse(null);
         if (existente != null) {
-            // Solo el mismo intento puede recuperarse; nunca se modifica una cuenta previa.
-            if (s.solicitudId().equals(existente.getSolicitudAltaId())
+            UUID intento = existente.getSolicitudesAltaRol().get(nombreRol);
+            if (intento == null && existente.getSolicitudesAltaRol().isEmpty()) intento = existente.getSolicitudAltaId();
+            if (s.solicitudId().equals(intento)
                     && encoder.matches(s.password(), existente.getContrasenia())
                     && existente.getRoles().stream().anyMatch(r -> nombreRol.equals(r.getNombre()))) {
                 return existente;
             }
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "El email ya tiene una cuenta");
+            // Cada perfil tiene su propio intento: recuperamos respuestas perdidas sin duplicar roles.
+            if (s.solicitudId().equals(existente.getSolicitudAltaId())
+                    || existente.getSolicitudesAltaRol().containsValue(s.solicitudId())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "El intento pertenece a otro perfil");
+            }
+            validarVinculo(email, s.password(), nombreRol);
+            if (existente.getSolicitudesAltaRol().isEmpty() && existente.getSolicitudAltaId() != null) {
+                for (Rol anterior : existente.getRoles()) existente.getSolicitudesAltaRol().put(anterior.getNombre(), existente.getSolicitudAltaId());
+            }
+            existente.agregarRol(obtenerRol(nombreRol));
+            existente.getSolicitudesAltaRol().put(nombreRol, s.solicitudId());
+            return usuarios.saveAndFlush(existente);
         }
-        Rol rol = roles.findByNombre(nombreRol).orElseGet(() -> {
-            Rol nuevo = new Rol(); nuevo.setNombre(nombreRol); return roles.save(nuevo);
-        });
+        Rol rol = obtenerRol(nombreRol);
         Usuario nuevo = new Usuario();
         nuevo.setNombre(s.nombre().trim());
         nuevo.setNombreDeUsuario(email);
         nuevo.setContrasenia(encoder.encode(s.password()));
         nuevo.setSolicitudAltaId(s.solicitudId());
+        nuevo.getSolicitudesAltaRol().put(nombreRol, s.solicitudId());
         nuevo.agregarRol(rol);
         return usuarios.saveAndFlush(nuevo);
+    }
+
+    private Rol obtenerRol(String nombre) {
+        return roles.findByNombre(nombre).orElseGet(() -> {
+            Rol nuevo = new Rol(); nuevo.setNombre(nombre); return roles.save(nuevo);
+        });
     }
 
     private void validarSolicitud(Solicitud s) {

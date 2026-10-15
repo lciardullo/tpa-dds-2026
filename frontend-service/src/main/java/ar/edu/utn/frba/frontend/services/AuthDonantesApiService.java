@@ -34,6 +34,12 @@ public class AuthDonantesApiService {
     }
     public record Disponibilidad(boolean disponible) {}
 
+    public void validarVinculo(String email, String password, boolean entidad) {
+        api.post().uri(base + "/api/auth/" + (entidad ? "entidades" : "donantes") + "/validar-vinculo")
+                .bodyValue(new Solicitud(null, null, email, password)).retrieve()
+                .toBodilessEntity().block(Duration.ofSeconds(5));
+    }
+
     public void validarImportacion(String email) {
         var url = UriComponentsBuilder.fromUriString(base + "/api/auth/donantes/importacion")
                 .queryParam("username", "{email}").encode().buildAndExpand(email).toUri();

@@ -47,11 +47,42 @@
   }
   var capaDeposito = L.layerGroup(marcadoresDeposito).addTo(map);
 
-  var capaCamiones = L.layerGroup((datos.camiones || []).map(function (c) {
-    return L.marker([c.lat, c.lng], { icon: camionIcon }).bindPopup(
-      popup(c.patente, ['Última actualización: ' + c.actualizacion], { clase: 'chip-cargo', texto: 'En traslado' })
-    );
-  })).addTo(map);
+  var capaCamiones = L.layerGroup().addTo(map);
+  var camiones = new Map();
+  var encuadrado = false;
+  function actualizarCamiones(lista) {
+    var presentes = new Set();
+    var detalle = document.createDocumentFragment();
+    lista.forEach(function (c) {
+      if (!Number.isFinite(c.lat) || !Number.isFinite(c.lng)) return;
+      var clave = c.camionId;
+      presentes.add(clave);
+      var contenido = popup(c.patente, ['Última actualización: ' + c.actualizacion]);
+      if (camiones.has(clave)) camiones.get(clave).setLatLng([c.lat, c.lng]).setPopupContent(contenido);
+      else {
+        var marker = L.marker([c.lat, c.lng], { icon: camionIcon }).bindPopup(contenido);
+        capaCamiones.addLayer(marker);
+        camiones.set(clave, marker);
+      }
+      var fila = el('li');
+      fila.appendChild(el('span', 'mono u-font-bold', c.patente));
+      fila.appendChild(el('p', 'hint', 'Última ubicación: ' + c.actualizacion));
+      detalle.appendChild(fila);
+    });
+    camiones.forEach(function (marker, id) {
+      if (!presentes.has(id)) { capaCamiones.removeLayer(marker); camiones.delete(id); }
+    });
+    if (!camiones.size) detalle.appendChild(el('li', 'text-mist', 'Ningún camión reportó su ubicación todavía.'));
+    document.getElementById('camiones-en-mapa').replaceChildren(detalle);
+    document.getElementById('cantidad-camiones').textContent = camiones.size;
+    if (!encuadrado && camiones.size) {
+      var markers = Array.from(camiones.values());
+      if (markers.length === 1) map.setView(markers[0].getLatLng(), 14);
+      else map.fitBounds(L.featureGroup(markers).getBounds().pad(0.3));
+      encuadrado = true;
+    }
+  }
+  actualizarCamiones(datos.camiones || []);
 
   var capaEntregas = L.layerGroup((datos.entregas || []).map(function (e) {
     return L.marker([e.lat, e.lng], { icon: entregaIcon }).bindPopup(
@@ -67,4 +98,44 @@
   conectar('layer-camiones', capaCamiones);
   conectar('layer-entregadas', capaEntregas);
   conectar('layer-deposito', capaDeposito);
+
+  var estado = document.getElementById('mapa-estado');
+  var detenido = false;
+  var timer;
+  var solicitud;
+  async function consultar() {
+    if (detenido) return;
+    if (document.hidden) { timer = setTimeout(consultar, 5000); return; }
+    var actual = new AbortController();
+    solicitud = actual;
+    var limite = setTimeout(function () { actual.abort(); }, 15000);
+    try {
+      var respuesta = await fetch(document.getElementById('map').dataset.ubicacionesUrl, {
+        credentials: 'same-origin', cache: 'no-store', signal: actual.signal, headers: { Accept: 'application/json' }
+      });
+      if (respuesta.redirected || respuesta.status === 401 || respuesta.status === 403) {
+        detenido = true; actualizarCamiones([]);
+        estado.textContent = 'Tu sesión terminó o ya no tenés acceso. Volvé a iniciar sesión.';
+        return;
+      }
+      if (!respuesta.ok) throw new Error('Error al consultar');
+      var lista = await respuesta.json();
+      if (!Array.isArray(lista)) throw new Error('Respuesta inesperada');
+      if (detenido || solicitud !== actual) return;
+      actualizarCamiones(lista);
+      estado.textContent = 'Consulta actualizada. Cada camión indica la antigüedad de su último reporte GPS.';
+    } catch (error) {
+      if (!detenido && solicitud === actual) estado.textContent = 'No se pudo actualizar. Se conserva la última información; reintentando…';
+    } finally {
+      clearTimeout(limite);
+      if (!detenido && solicitud === actual) timer = setTimeout(consultar, 5000);
+    }
+  }
+  window.addEventListener('pagehide', function () {
+    detenido = true; clearTimeout(timer); if (solicitud) solicitud.abort();
+  });
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) { detenido = false; consultar(); }
+  });
+  consultar();
 })();

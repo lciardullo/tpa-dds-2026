@@ -33,7 +33,7 @@
             <div class="field"><label for="ent-provincia">Provincia</label><input id="ent-provincia" name="provincia" type="text" th:value="${form?.provincia()}" required></div>
           </div>
           <h2>Cuenta de acceso</h2>
-          <p class="hint">El usuario será el email de la entidad. La contraseña debe tener al menos 12 caracteres.</p>
+          <p class="hint">El usuario será el email de la entidad. La contraseña debe tener al menos 12 caracteres. Si el email ya tiene una cuenta donante, ingresá su contraseña actual: se agregará el perfil de entidad a esa misma cuenta y conservará su contraseña.</p>
           <div class="grid-2">
             <div class="field"><label for="ent-password">Contraseña</label><input id="ent-password" name="password" type="password" minlength="12" autocomplete="new-password" required></div>
             <div class="field"><label for="ent-password-confirm">Confirmar contraseña</label><input id="ent-password-confirm" name="passwordConfirmacion" type="password" minlength="12" autocomplete="new-password" required></div>

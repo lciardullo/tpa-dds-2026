@@ -24,18 +24,111 @@
     return node;
   }
 
-  var marcadores = pines.map(function (p) {
+  var contenedor = document.getElementById('entregas-activas');
+  var estado = document.getElementById('mapa-estado');
+  var marcadores = new Map();
+  var centrado = false;
+
+  function popup(p) {
     var box = el('div', 'map-popup');
     box.appendChild(el('h4', null, p.patente));
     box.appendChild(el('p', null, 'En camino'));
     box.appendChild(el('p', 'mono text-mist', 'Actualizado ' + p.actualizacion));
-    return L.marker([p.lat, p.lng], { icon: camionIcon }).addTo(map).bindPopup(box);
-  });
-
-  if (marcadores.length === 1) {
-    map.setView(marcadores[0].getLatLng(), 14);
-    marcadores[0].openPopup();
-  } else if (marcadores.length > 1) {
-    map.fitBounds(L.featureGroup(marcadores).getBounds().pad(0.3));
+    return box;
   }
+
+  function dibujarPines(lista) {
+    var visibles = new Set();
+    lista.forEach(function (p) {
+      if (!Number.isFinite(p.lat) || !Number.isFinite(p.lng)) return;
+      var clave = p.patente;
+      visibles.add(clave);
+      if (marcadores.has(clave)) {
+        marcadores.get(clave).setLatLng([p.lat, p.lng]).setPopupContent(popup(p));
+      } else {
+        marcadores.set(clave, L.marker([p.lat, p.lng], { icon: camionIcon }).addTo(map).bindPopup(popup(p)));
+      }
+    });
+    marcadores.forEach(function (marker, clave) {
+      if (!visibles.has(clave)) { map.removeLayer(marker); marcadores.delete(clave); }
+    });
+    // Respetar el zoom y el desplazamiento del usuario despues del primer encuadre.
+    if (!centrado && marcadores.size) {
+      var listaMarcadores = Array.from(marcadores.values());
+      if (listaMarcadores.length === 1) map.setView(listaMarcadores[0].getLatLng(), 14);
+      else map.fitBounds(L.featureGroup(listaMarcadores).getBounds().pad(0.3));
+      centrado = true;
+    }
+  }
+
+  function dibujarEntregas(activas) {
+    var fragmento = document.createDocumentFragment();
+    activas.forEach(function (a) {
+      var card = el('div', 'card');
+      card.appendChild(el('h3', null, 'Entrega en camino'));
+      card.appendChild(el('p', 'mono', a.patente));
+      card.appendChild(el('span', 'chip chip-cargo', 'En traslado'));
+      card.appendChild(el('p', 'hint', a.detalle + ' → ' + a.entidad));
+      card.appendChild(el('p', 'hint', 'Chofer: ' + a.chofer + ' · Última ubicación: ' + a.actualizacion));
+      if (a.lat === null || a.lng === null) card.appendChild(el('p', 'hint', 'Esperando una ubicación GPS.'));
+      if (contenedor.dataset.portal === 'beneficiaria') {
+        var enlace = el('a', 'btn btn-primary btn-sm', 'Ir a confirmar recepción');
+        enlace.href = contenedor.dataset.confirmarUrl;
+        card.appendChild(enlace);
+      }
+      fragmento.appendChild(card);
+    });
+    if (!activas.length) {
+      var vacio = el('div', 'card');
+      vacio.appendChild(el('p', 'text-mist', 'No tenés entregas en tránsito en este momento.'));
+      fragmento.appendChild(vacio);
+    }
+    contenedor.replaceChildren(fragmento);
+  }
+
+  dibujarPines(pines);
+  var detenido = false;
+  var temporizador;
+  var solicitud;
+
+  async function actualizar() {
+    if (detenido) return;
+    if (document.hidden) { temporizador = setTimeout(actualizar, 5000); return; }
+    solicitud = new AbortController();
+    var limite = setTimeout(function () { solicitud.abort(); }, 15000);
+    try {
+      var respuesta = await fetch(document.getElementById('map').dataset.ubicacionesUrl, {
+        credentials: 'same-origin', cache: 'no-store', signal: solicitud.signal,
+        headers: { Accept: 'application/json' }
+      });
+      if (respuesta.redirected || respuesta.status === 401 || respuesta.status === 403) {
+        detenido = true;
+        dibujarPines([]);
+        contenedor.replaceChildren();
+        estado.textContent = 'Tu sesión terminó o ya no tenés acceso. Volvé a iniciar sesión.';
+        return;
+      }
+      if (!respuesta.ok) throw new Error('No se pudo consultar la ubicación');
+      var activas = await respuesta.json();
+      if (!Array.isArray(activas)) throw new Error('Respuesta inesperada');
+      dibujarEntregas(activas);
+      dibujarPines(activas);
+      estado.textContent = 'Consulta actualizada. La hora de cada ubicación indica el último reporte GPS.';
+    } catch (error) {
+      if (!detenido) estado.textContent = 'No se pudo actualizar. Se muestra la última información recibida; reintentando…';
+    } finally {
+      clearTimeout(limite);
+      if (!detenido) temporizador = setTimeout(actualizar, 5000);
+    }
+  }
+
+  window.addEventListener('pagehide', function () {
+    detenido = true;
+    clearTimeout(temporizador);
+    if (solicitud) solicitud.abort();
+  });
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) { detenido = false; actualizar(); }
+  });
+  actualizar();
 })();

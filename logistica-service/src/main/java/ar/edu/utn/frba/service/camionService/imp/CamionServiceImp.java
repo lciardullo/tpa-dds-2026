@@ -68,6 +68,19 @@ public class CamionServiceImp implements CamionService {
     }
 
     @Override
+    public synchronized CamionResponse vincularGps(Long id, String identificadorGps) {
+        Camion camion = getCamionOrThrow(id);
+        String identificador = identificadorGps == null || identificadorGps.isBlank()
+                ? null : identificadorGps.trim();
+        if (identificador != null && camionRepository.findAll().stream().anyMatch(c ->
+                !id.equals(c.getId()) && identificador.equals(c.getIdentificadorGps()))) {
+            throw new BusinessException("El dispositivo GPS ya esta asociado a otro camion");
+        }
+        camion.setIdentificadorGps(identificador);
+        return toResponse(camionRepository.save(camion));
+    }
+
+    @Override
     public void deleteById(Long id) {
         Camion camion = getCamionOrThrow(id);
         if (rutaRepository.existsRutaByCamionId(id)) {
@@ -88,7 +101,8 @@ public class CamionServiceImp implements CamionService {
                 camion.getCapacidadVolumenM3(),
                 camion.getAlturaM(),
                 camion.getCapacidadCargaKg(),
-                camion.isActivo()
+                camion.isActivo(),
+                camion.getIdentificadorGps()
         );
     }
 

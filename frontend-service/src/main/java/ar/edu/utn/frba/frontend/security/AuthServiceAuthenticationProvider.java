@@ -22,8 +22,8 @@ import java.util.Locale;
 import java.util.Set;
 
 // Las credenciales no se validan en el front: se las mandamos al auth-service. Si las acepta,
-// guardamos los tokens en la sesión del servidor (SesionUsuario) y los roles del JWT pasan a
-// ser las authorities de Spring Security (con prefijo ROLE_, que es lo que espera hasRole()).
+// guardamos los tokens en la sesión del servidor (SesionUsuario). Un único rol del JWT queda
+// activo como authority; el selector permite elegir otro de los roles otorgados por Auth.
 @Component
 public class AuthServiceAuthenticationProvider implements AuthenticationProvider {
 
@@ -64,6 +64,8 @@ public class AuthServiceAuthenticationProvider implements AuthenticationProvider
         List<GrantedAuthority> authorities = info.roles().stream()
                 .map(rol -> rol.toUpperCase(Locale.ROOT))
                 .filter(rolesHabilitados::contains)
+                .sorted(java.util.Comparator.comparingInt(rol -> RolesProperties.ADMIN.equals(rol) ? 0 : RolesProperties.DONANTE.equals(rol) ? 1 : 2))
+                .limit(1)
                 .<GrantedAuthority>map(rol -> new SimpleGrantedAuthority("ROLE_" + rol))
                 .toList();
         if (authorities.isEmpty()) {

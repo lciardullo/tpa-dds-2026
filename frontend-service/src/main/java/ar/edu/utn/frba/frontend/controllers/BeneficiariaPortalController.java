@@ -23,10 +23,13 @@ public class BeneficiariaPortalController {
 
     private final BeneficiariaPortalService portal;
     private final LandingApiService json;
+    private final ar.edu.utn.frba.frontend.services.imagenes.FotosEntregasService fotosEntregas;
 
-    public BeneficiariaPortalController(BeneficiariaPortalService portal, LandingApiService json) {
+    public BeneficiariaPortalController(BeneficiariaPortalService portal, LandingApiService json,
+            ar.edu.utn.frba.frontend.services.imagenes.FotosEntregasService fotosEntregas) {
         this.portal = portal;
         this.json = json;
+        this.fotosEntregas = fotosEntregas;
     }
 
     @GetMapping
@@ -113,6 +116,13 @@ public class BeneficiariaPortalController {
         return "beneficiaria/notificaciones";
     }
 
+    @GetMapping("/mapa/ubicaciones")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public org.springframework.http.ResponseEntity<List<EnCamino>> ubicaciones() {
+        return org.springframework.http.ResponseEntity.ok()
+                .cacheControl(org.springframework.http.CacheControl.noStore()).body(portal.enCaminoActualizado());
+    }
+
     @PostMapping("/notificaciones/leer-todas")
     public String leerTodas(RedirectAttributes flash) {
         try {
@@ -122,5 +132,16 @@ public class BeneficiariaPortalController {
             flash.addFlashAttribute("error", ErroresApi.mensaje(e, "el servicio de notificaciones"));
         }
         return "redirect:/beneficiaria/notificaciones";
+    }
+
+    @PostMapping("/entregas/{id}/fotos")
+    public String fotosRecepcion(@PathVariable Long id,
+            @RequestParam java.util.List<org.springframework.web.multipart.MultipartFile> fotos,
+            @RequestParam(defaultValue = "false") boolean publicas, RedirectAttributes flash) {
+        try {
+            fotosEntregas.actualizarEntidad(id, fotos, publicas);
+            flash.addFlashAttribute("mensaje", "Fotos de recepción guardadas.");
+        } catch (RuntimeException e) { flash.addFlashAttribute("error", ErroresApi.mensajeGestion(e, "el servicio de logística")); }
+        return "redirect:/beneficiaria/donaciones";
     }
 }

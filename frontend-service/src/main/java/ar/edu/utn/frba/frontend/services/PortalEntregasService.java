@@ -29,11 +29,21 @@ public class PortalEntregasService {
     // Entregas EN_RUTA de rutas en curso que cumplan el filtro (las del donante o las de la entidad).
     public List<EnCamino> enCamino(Predicate<EntregaDTO> mias) {
         List<RutaDTO> rutas = Intento.de("rutas", logistica::obtenerRutas, List.<RutaDTO>of());
-        Map<Long, UbicacionCamionDTO> ubicaciones = Intento.de("ubicaciones",
-                () -> logistica.obtenerUltimasUbicaciones().stream()
-                        .filter(u -> u.camionId() != null)
-                        .collect(Collectors.toMap(UbicacionCamionDTO::camionId, Function.identity(), (a, b) -> a)),
-                Map.<Long, UbicacionCamionDTO>of());
+        List<UbicacionCamionDTO> ubicaciones = Intento.de("ubicaciones",
+                logistica::obtenerUltimasUbicaciones, List.<UbicacionCamionDTO>of());
+        return enCamino(mias, rutas, ubicaciones);
+    }
+
+    // El refresco automatico debe informar una caida del backend, no simular que no hay entregas.
+    public List<EnCamino> enCaminoActualizado(Predicate<EntregaDTO> mias) {
+        return enCamino(mias, logistica.obtenerRutas(), logistica.obtenerUltimasUbicaciones());
+    }
+
+    private List<EnCamino> enCamino(Predicate<EntregaDTO> mias, List<RutaDTO> rutas,
+                                  List<UbicacionCamionDTO> posiciones) {
+        Map<Long, UbicacionCamionDTO> ubicaciones = posiciones.stream()
+                .filter(u -> u.camionId() != null)
+                .collect(Collectors.toMap(UbicacionCamionDTO::camionId, Function.identity(), (a, b) -> a));
 
         List<EnCamino> resultado = new ArrayList<>();
         for (RutaDTO ruta : rutas) {

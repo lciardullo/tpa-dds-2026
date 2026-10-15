@@ -48,7 +48,7 @@ public class AdminDonantesController {
             }
         }
         if (error == null) {
-            flash.addFlashAttribute("mensaje", "Donante y cuenta de acceso creados. El usuario es su email.");
+            flash.addFlashAttribute("mensaje", "Donante registrado y acceso habilitado. El usuario es su email; si ya tenía cuenta de entidad, conserva su contraseña y puede cambiar de perfil desde el menú.");
             return "redirect:/admin/donaciones/nueva";
         }
         model.addAttribute("form", form.sinCredenciales());

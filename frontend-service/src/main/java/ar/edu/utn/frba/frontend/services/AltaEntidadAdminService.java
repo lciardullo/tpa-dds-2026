@@ -29,12 +29,13 @@ public class AltaEntidadAdminService {
         if (resultadoIncierto) throw new IllegalArgumentException(
                 "No pudimos confirmar si se guardó la entidad anterior. Revisá los registros antes de volver a enviarla para evitar duplicados.");
         if (pendiente == null) {
-            if (!auth.disponible(email)) throw new IllegalArgumentException("Ese email ya tiene una cuenta de acceso.");
             boolean existe = donantes.obtenerEntidadesBeneficiarias().stream().anyMatch(e ->
                     e.mails() != null && e.mails().stream().anyMatch(m -> email.equalsIgnoreCase(m.valor())));
-            existe |= donantes.obtenerPersonas().stream().anyMatch(p -> p.email() != null && email.equalsIgnoreCase(p.email().valor()));
-            existe |= donantes.obtenerPersonasJuridicas().stream().anyMatch(p -> p.email() != null && email.equalsIgnoreCase(p.email().valor()));
-            if (existe) throw new IllegalArgumentException("Ya existe un perfil con ese email. Usá otro para una entidad nueva.");
+            if (existe) throw new IllegalArgumentException("Ya existe una entidad con ese email.");
+            if (!auth.disponible(email)) {
+                try { auth.validarVinculo(email, f.password(), true); }
+                catch (RuntimeException e) { throw new IllegalArgumentException("No se pudo vincular la cuenta. Usá la contraseña actual de una cuenta donante que todavía no tenga perfil de entidad."); }
+            }
             try {
                 donantes.crearEntidadBeneficiaria(new EntidadBeneficiariaCreateDTO(f.razonSocial().trim(),
                         new DireccionDTO(f.calle().trim(), f.numero().trim(), f.ciudad().trim(), f.provincia().trim()),

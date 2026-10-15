@@ -31,8 +31,38 @@ public class LogisticaApiService {
         return orVacia(apiCaller.getList(logisticaServiceUrl + "/api/v1/entregas", EntregaDTO.class));
     }
 
+    public List<ar.edu.utn.frba.frontend.dto.ChoferDTO> obtenerChoferes() {
+        return orVacia(apiCaller.getList(logisticaServiceUrl + "/api/v1/choferes", ar.edu.utn.frba.frontend.dto.ChoferDTO.class));
+    }
+
+    public void crearChofer(ar.edu.utn.frba.frontend.dto.ChoferForm form) {
+        apiCaller.post(logisticaServiceUrl + "/api/v1/choferes", form, Void.class);
+    }
+
+    public void actualizarChofer(Long id, ar.edu.utn.frba.frontend.dto.ChoferForm form) {
+        apiCaller.put(logisticaServiceUrl + "/api/v1/choferes", java.util.Map.of("id", id,
+                "nombre", form.nombre(), "apellido", form.apellido(), "dni", form.dni(), "telefono", form.telefono()), Void.class);
+    }
+
+    public void darDeBajaChofer(Long id) {
+        apiCaller.patchSinBody(logisticaServiceUrl + "/api/v1/choferes/" + id + "/baja", Void.class);
+    }
+
+    public void eliminarChofer(Long id) {
+        apiCaller.delete(logisticaServiceUrl + "/api/v1/choferes/" + id);
+    }
+
+    public void asignarChofer(Long rutaId, Long choferId) {
+        apiCaller.patch(logisticaServiceUrl + "/api/v1/rutas/" + rutaId + "/chofer",
+                java.util.Map.of("choferId", choferId), Void.class);
+    }
+
+    public RutaDTO obtenerRuta(Long id) {
+        return apiCaller.get(logisticaServiceUrl + "/api/v1/rutas/" + id, RutaDTO.class);
+    }
+
     public void actualizarFotosEntrega(Long id, List<String> fotos, boolean publicas) {
-        apiCaller.patch(logisticaServiceUrl + "/api/v1/entregas/" + id + "/fotos", java.util.Map.of("fotos", fotos, "publicas", publicas), Void.class);
+        apiCaller.patchDeEntidad(logisticaServiceUrl + "/api/v1/entregas/" + id + "/fotos", java.util.Map.of("fotos", fotos, "publicas", publicas), Void.class);
     }
 
     public List<CamionDTO> obtenerCamiones() {
@@ -49,6 +79,11 @@ public class LogisticaApiService {
 
     public void eliminarCamion(Long id) {
         apiCaller.delete(logisticaServiceUrl + "/api/v1/camiones/" + id);
+    }
+
+    public void vincularGps(Long id, String identificadorGps) {
+        apiCaller.put(logisticaServiceUrl + "/api/v1/camiones/" + id + "/gps",
+                java.util.Map.of("identificadorGps", identificadorGps == null ? "" : identificadorGps), Void.class);
     }
 
     public List<RutaDTO> obtenerRutas() {

@@ -35,6 +35,34 @@ class AltaDonanteControllerIntegrationTest {
 
     private String adminToken;
 
+    @Test void mismoEmailVinculaDosPerfilesSoloConAdminYPasswordActual() throws Exception {
+        String donante = """
+                {"solicitudId":"91212722-57ac-4ef6-ac31-073bbff28e70", "nombre":"Donante",
+                 "username":"ambos@example.com", "password":"ClavePrueba2026!"}
+                """;
+        mockMvc.perform(post("/api/auth/donantes").header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON).content(donante)).andExpect(status().isOk());
+        Usuario original = usuariosRepository.findByNombreDeUsuario("ambos@example.com").orElseThrow();
+        String entidad = donante.replace("91212722", "81212722").replace("Donante", "Entidad");
+        mockMvc.perform(post("/api/auth/entidades/validar-vinculo")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwtUtil.generarAccessToken(original))
+                .contentType(MediaType.APPLICATION_JSON).content(entidad)).andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/auth/entidades/validar-vinculo").header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON).content(entidad.replace("ClavePrueba2026!", "ClaveDiferente2026!"))).andExpect(status().isConflict());
+        mockMvc.perform(post("/api/auth/entidades/validar-vinculo").header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON).content(entidad)).andExpect(status().isOk());
+        for (int i = 0; i < 2; i++) mockMvc.perform(post("/api/auth/entidades").header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken)
+                .contentType(MediaType.APPLICATION_JSON).content(entidad)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.roles", org.hamcrest.Matchers.containsInAnyOrder("DONANTE", "ENTIDAD")));
+        Usuario ambos = usuariosRepository.findByNombreDeUsuario("ambos@example.com").orElseThrow();
+        assertThat(ambos.getId()).isEqualTo(original.getId());
+        assertThat(ambos.getContrasenia()).isEqualTo(original.getContrasenia());
+        assertThat(usuariosRepository.count()).isEqualTo(2);
+        mockMvc.perform(post("/api/auth").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\":\"ambos@example.com\",\"password\":\"ClavePrueba2026!\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.accessToken").isNotEmpty());
+    }
+
     @Test
     void importacionCreaCuentaPermiteLoginYNoReemplazaPasswordAlReimportar() throws Exception {
         String body = """

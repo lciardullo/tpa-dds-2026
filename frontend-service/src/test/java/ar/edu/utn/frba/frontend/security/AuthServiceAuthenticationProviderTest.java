@@ -76,6 +76,14 @@ class AuthServiceAuthenticationProviderTest {
         assertEquals("ROLE_ENTIDAD", auth.getAuthorities().iterator().next().getAuthority());
     }
 
+    @Test void variosRolesConservanSoloUnoActivoYLosDisponiblesEnElToken() {
+        when(authApi.login(anyString(), anyString())).thenReturn(new TokenResponseDTO(jwt("[\"ENTIDAD\",\"DONANTE\"]"), "r"));
+        Authentication auth = provider.authenticate(intento("ana", "x"));
+        assertEquals(1, auth.getAuthorities().size());
+        assertEquals("ROLE_DONANTE", auth.getAuthorities().iterator().next().getAuthority());
+        assertEquals(2, sesion.info().roles().size());
+    }
+
     @Test
     void credencialesInvalidasNoGuardanNada() {
         when(authApi.login(anyString(), anyString())).thenThrow(http(401));

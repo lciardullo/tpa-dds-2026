@@ -131,6 +131,22 @@ public class DonantesApiService {
         apiCaller.post(donantesServiceUrl + "/api/v1/donaciones", request, Void.class);
     }
 
+    public record CategoriaCreate(String nombre, boolean requiereEstado, boolean requiereFechaVencimiento) { }
+
+    public void crearCategoria(String nombre, boolean requiereEstado, boolean requiereFechaVencimiento) {
+        apiCaller.post(donantesServiceUrl + "/api/v1/categorias",
+                new CategoriaCreate(nombre, requiereEstado, requiereFechaVencimiento), Void.class);
+    }
+
+    public void crearSubCategoria(Long categoriaId, String nombre) {
+        apiCaller.post(donantesServiceUrl + "/api/v1/categorias/" + categoriaId + "/subcategorias",
+                java.util.Map.of("nombre", nombre), Void.class);
+    }
+
+    public void crearRubro(String nombre) {
+        apiCaller.post(donantesServiceUrl + "/api/v1/rubros", java.util.Map.of("nombreRubro", nombre), Void.class);
+    }
+
     public List<NecesidadDTO> obtenerNecesidadesExtraordinarias() {
         List<NecesidadDTO> response = apiCaller.getList(
                 donantesServiceUrl + "/api/v1/necesidades/extraordinarias", NecesidadDTO.class);

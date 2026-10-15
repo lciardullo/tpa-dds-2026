@@ -81,11 +81,32 @@ public class RutaController {
         }
     }
 
+    public record AsignarChoferRequest(Long choferId) { }
+
+    @PatchMapping("/{id}/chofer")
+    @PreAuthorize("hasRole('ADMIN')")
+    public RutaResponse asignarChofer(@PathVariable Long id, @RequestBody AsignarChoferRequest request) {
+        try {
+            return rutaService.asignarChofer(id, request.choferId());
+        } catch (BusinessException exception) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, exception.getMessage(), exception);
+        }
+    }
+
     @PatchMapping("/{rutaId}/entregas/{entregaId}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE') or hasAnyAuthority('CONFIRMAR_RECEPCION', 'INICIAR_RUTA')")
     public RutaResponse actualizarEntrega(@PathVariable Long rutaId,
                                           @PathVariable Long entregaId,
                                           @RequestBody(required = false) ActualizarEntregaRequest request) {
+        boolean contieneFotos = request != null && ((request.fotos() != null && !request.fotos().isEmpty())
+                || Boolean.TRUE.equals(request.fotosPublicas())
+                || request.comprobanteUrl() != null && !request.comprobanteUrl().isBlank());
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        // El portal de la entidad valida pertenencia antes de enviar sus fotos con el token interno.
+        if (contieneFotos && (auth == null || auth.getAuthorities().stream().noneMatch(a ->
+                a.getAuthority().equals("ROLE_SERVICE")))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Las fotos de recepción las carga la entidad beneficiaria");
+        }
         try {
             return rutaService.actualizarEntrega(rutaId, entregaId, request);
         } catch (BusinessException exception) {

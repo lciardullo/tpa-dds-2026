@@ -26,7 +26,7 @@
       </div>
 
       <div class="map-layout">
-        <div class="stack">
+        <div class="stack" id="entregas-activas" data-portal="donante">
           <div class="card" th:if="${!#lists.isEmpty(activas)}">
             <h3>Tu donación en camino</h3>
             <div th:each="a, st : ${activas}" th:classappend="${st.first ? '' : 'u-mt-4'}">
@@ -45,7 +45,8 @@
           </div>
         </div>
         <div>
-          <div id="map" role="application" aria-label="Mapa interactivo con la ubicación del camión que traslada tu donación"></div>
+          <p id="mapa-estado" class="hint" role="status">Actualización automática cada 5 segundos.</p>
+          <div id="map" th:attr="data-ubicaciones-url=@{/donante/mapa/ubicaciones}" role="application" aria-label="Mapa interactivo con la ubicación del camión que traslada tu donación"></div>
         </div>
       </div>
       <!-- Pines para static/js/portal-mapa.js. TODO: el destino no se dibuja porque el back no expone coordenadas. -->

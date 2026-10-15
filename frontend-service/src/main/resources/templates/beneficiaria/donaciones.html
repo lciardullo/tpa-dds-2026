@@ -48,7 +48,19 @@
               <td th:text="${f.categoria()}">Vestimenta</td>
               <td th:text="${f.cantidad()}">30 u.</td>
               <td><span class="chip" th:classappend="${f.chip()}" th:text="${f.estado()}">En traslado</span></td>
-              <td><div th:replace="~{fragments/app-shell :: fotosRecepcion(${f.idSegmentada() != null ? fotosEntregas[f.idSegmentada()] : null})}"></div></td>
+              <td th:with="recepcion=${f.idSegmentada() != null ? fotosEntregas[f.idSegmentada()] : null}">
+                <div th:replace="~{fragments/app-shell :: fotosRecepcion(${recepcion})}"></div>
+                <details th:if="${recepcion != null}" class="table-action-menu">
+                  <summary>Cargar fotos de recepción</summary>
+                  <form method="post" enctype="multipart/form-data" th:action="@{|/beneficiaria/entregas/${recepcion.entregaId()}/fotos|}">
+                    <div class="field"><label th:for="${'recepcion-' + recepcion.entregaId()}">Fotos de la donación recibida</label>
+                      <input type="file" name="fotos" th:id="${'recepcion-' + recepcion.entregaId()}" accept="image/jpeg,image/png" multiple required></div>
+                    <p class="hint">Entre 1 y 4 fotos. Reemplazan el comprobante fotográfico anterior.</p>
+                    <label class="checkbox-row"><input type="checkbox" name="publicas" value="true"> Permitir mostrarlas públicamente</label>
+                    <button type="submit" class="btn btn-primary btn-sm">Guardar fotos</button>
+                  </form>
+                </details>
+              </td>
             </tr>
           </tbody>
         </table>

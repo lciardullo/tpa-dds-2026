@@ -51,23 +51,22 @@
         <table>
           <thead>
             <tr>
-              <th>Donante</th>
-              <th>Foto</th>
-              <th>Categoría</th>
-              <th>Subcategoría</th>
+              <th>Donación / Donante</th>
+              <th>Clasificación</th>
               <th>Cantidad</th>
               <th>Vencimiento</th>
               <th>Entidad beneficiaria</th>
               <th>Estado</th>
-              <th class="sr-only">Acciones</th>
+              <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
             <tr th:each="f : ${filas}" data-filter-item th:attr="data-search-text=${f.searchText()},data-estado=${f.estado()}">
-              <td th:text="${f.donante()}">Ana Pérez</td>
-              <td><a th:if="${f.fotoUrl() != null}" th:href="${f.fotoUrl()}" target="_blank" rel="noopener"><img class="foto-mini" th:src="${f.fotoUrl()}" th:alt="${f.descripcion()}" loading="lazy"></a><span th:unless="${f.fotoUrl() != null}">—</span></td>
-              <td th:text="${f.categoria()}">Vestimenta</td>
-              <td th:text="${f.subcategoria()}">Camperas de abrigo</td>
+              <td><div class="table-primary">
+                <a th:if="${f.fotoUrl() != null}" th:href="${f.fotoUrl()}" target="_blank" rel="noopener"><img class="foto-mini" th:src="${f.fotoUrl()}" th:alt="${f.descripcion()}" loading="lazy"></a>
+                <div><strong th:text="${f.descripcion()}">Prendas de abrigo</strong><span class="table-secondary" th:text="${f.donante()}">Ana Pérez</span></div>
+              </div></td>
+              <td><span th:text="${f.subcategoria()}">Camperas de abrigo</span><span class="table-secondary" th:text="${f.categoria()}">Vestimenta</span></td>
               <td th:text="${f.cantidad()}">30 u.</td>
               <td>
                 <span th:text="${f.vencimiento()}">No aplica</span>
@@ -76,23 +75,26 @@
               <td th:text="${f.entidad()}">Hogar de Niños Esperanza</td>
               <td><span class="chip" th:classappend="${f.chip()}" th:text="${f.estado()}">En depósito</span></td>
               <td class="row-actions" th:with="recepcion=${f.idSegmentada() != null ? fotosEntregas[f.idSegmentada()] : null}">
-                <div th:replace="~{fragments/app-shell :: fotosRecepcion(${recepcion})}"></div>
-                <form th:if="${recepcion != null}" method="post" enctype="multipart/form-data"
-                      th:action="@{/admin/donaciones/entregas/{id}/fotos(id=${recepcion.entregaId()})}">
-                  <label>Fotos de recepción <input type="file" name="fotos" multiple accept="image/jpeg,image/png" required></label>
-                  <label><input type="checkbox" name="publicas" value="true"> Publicar las fotos nuevas en la landing</label>
-                  <button type="submit" class="btn btn-secondary btn-sm">Guardar fotos de recepción</button>
-                </form>
+                <div class="table-actions">
+                <details class="table-action-menu" th:if="${recepcion != null and !#lists.isEmpty(recepcion.fotos())}">
+                  <summary>Ver recepción</summary>
+                  <div th:replace="~{fragments/app-shell :: fotosRecepcion(${recepcion})}"></div>
+                </details>
+                <details class="table-action-menu" th:if="${f.idSegmentada() != null}">
+                <summary>Foto del bien</summary>
                 <form method="post" enctype="multipart/form-data" th:action="@{/admin/donaciones/segmentadas/{id}/foto(id=${f.idSegmentada()})}">
-                  <input type="file" name="foto" accept="image/jpeg,image/png" required aria-label="Foto de la donación">
+                  <div class="field"><label th:for="${'foto-bien-' + f.idSegmentada()}">Actualizar foto del bien donado</label>
+                  <input type="file" name="foto" th:id="${'foto-bien-' + f.idSegmentada()}" accept="image/jpeg,image/png" required></div>
                   <button type="submit" class="btn btn-secondary btn-sm">Guardar foto</button>
                 </form>
+                </details>
                 <form th:if="${f.puedeMarcarVencida()}" method="post"
                       th:action="@{/admin/donaciones/segmentadas/{id}/vencida(id=${f.idSegmentada()})}">
                   <button type="submit" class="btn btn-secondary btn-sm">Marcar vencida</button>
                 </form>
                 <button th:if="${f.asignable()}" class="btn btn-primary btn-sm" data-open-modal="modal-asignar"
                         th:attr="data-donante=${f.donante()},data-bien=${f.bien()},data-segmentada-id=${f.idSegmentada()}">Asignar</button>
+                </div>
               </td>
             </tr>
           </tbody>

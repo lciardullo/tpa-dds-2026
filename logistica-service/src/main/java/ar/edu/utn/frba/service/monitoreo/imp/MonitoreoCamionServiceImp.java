@@ -72,15 +72,15 @@ public class MonitoreoCamionServiceImp implements MonitoreoCamionService {
             throw new BusinessException("El id del camion es obligatorio");
         }
 
-        if (request.latitud() == null || request.latitud() < -90 || request.latitud() > 90) {
+        if (request.latitud() == null || !Double.isFinite(request.latitud()) || request.latitud() < -90 || request.latitud() > 90) {
             throw new BusinessException("La latitud debe estar entre -90 y 90");
         }
 
-        if (request.longitud() == null || request.longitud() < -180 || request.longitud() > 180) {
+        if (request.longitud() == null || !Double.isFinite(request.longitud()) || request.longitud() < -180 || request.longitud() > 180) {
             throw new BusinessException("La longitud debe estar entre -180 y 180");
         }
 
-        if (request.velocidadKmh() != null && request.velocidadKmh() < 0) {
+        if (request.velocidadKmh() != null && (!Double.isFinite(request.velocidadKmh()) || request.velocidadKmh() < 0)) {
             throw new BusinessException("La velocidad no puede ser negativa");
         }
     }

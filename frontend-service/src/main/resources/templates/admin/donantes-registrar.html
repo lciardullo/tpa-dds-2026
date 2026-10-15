@@ -133,7 +133,7 @@
               <div class="field"><label for="cuenta-password">Contraseña</label><input id="cuenta-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="72" required aria-describedby="cuenta-ayuda"></div>
               <div class="field"><label for="cuenta-confirmacion">Confirmar contraseña</label><input id="cuenta-confirmacion" name="passwordConfirmacion" type="password" autocomplete="new-password" minlength="12" maxlength="72" required></div>
             </div>
-            <p class="hint" id="cuenta-ayuda">Usá al menos 12 caracteres. Por seguridad, si ocurre un error deberás volver a ingresar la contraseña.</p>
+            <p class="hint" id="cuenta-ayuda">Usá al menos 12 caracteres. Si el email ya tiene una cuenta de entidad, ingresá su contraseña actual: se agregará el perfil donante a esa misma cuenta y conservará su contraseña. Por seguridad, si ocurre un error deberás volver a ingresarla.</p>
           </section>
           <div class="u-flex u-justify-end u-gap-3 u-mt-6">
             <a th:href="@{/admin/importar-csv}" class="btn btn-ghost">¿Preferís importar por CSV? →</a>

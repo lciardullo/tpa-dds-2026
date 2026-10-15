@@ -23,4 +23,11 @@ public class AdminMapaController {
         model.addAttribute("mapaJson", mapa.aJson(datos));
         return "admin/mapa";
     }
+
+    @GetMapping("/admin/mapa/ubicaciones")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public org.springframework.http.ResponseEntity<java.util.List<AdminMapaService.CamionPin>> ubicaciones() {
+        return org.springframework.http.ResponseEntity.ok()
+                .cacheControl(org.springframework.http.CacheControl.noStore()).body(mapa.camionesActualizados());
+    }
 }

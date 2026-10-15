@@ -14,10 +14,20 @@ public class UsuarioActualAdvice {
 
     private final UsuarioSesionService usuarios;
     private final ar.edu.utn.frba.frontend.services.imagenes.FotoPerfilService fotos;
+    private final ar.edu.utn.frba.frontend.security.SeleccionRolService roles;
 
-    public UsuarioActualAdvice(UsuarioSesionService usuarios, ar.edu.utn.frba.frontend.services.imagenes.FotoPerfilService fotos) {
+    public UsuarioActualAdvice(UsuarioSesionService usuarios, ar.edu.utn.frba.frontend.services.imagenes.FotoPerfilService fotos,
+                              ar.edu.utn.frba.frontend.security.SeleccionRolService roles) {
         this.usuarios = usuarios;
         this.fotos = fotos;
+        this.roles = roles;
+    }
+
+    @ModelAttribute("rolesDisponibles")
+    public java.util.List<ar.edu.utn.frba.frontend.security.SeleccionRolService.Opcion> rolesDisponibles(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        return esRuta(path, "/admin") || esRuta(path, "/donante") || esRuta(path, "/beneficiaria")
+                ? roles.opciones() : java.util.List.of();
     }
 
     @ModelAttribute("fotoPerfilUrl")

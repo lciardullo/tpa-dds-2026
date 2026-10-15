@@ -25,14 +25,14 @@ public class CategoriaController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('SERVICE') or hasAuthority('CREAR_CATEGORIA')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE') or hasAuthority('CREAR_CATEGORIA')")
     public CategoriaResponse create(@RequestBody CategoriaCreateRequest request) {
         return service.create(request);
     }
 
     @PostMapping("/{id}/subcategorias")
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasRole('SERVICE') or hasAuthority('CREAR_SUBCATEGORIA')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE') or hasAuthority('CREAR_SUBCATEGORIA')")
     public SubCategoriaResponse addSubCategoria(@PathVariable Long id,
                                                  @RequestBody SubCategoriaCreateRequest request) {
         return service.addSubCategoria(id, request);

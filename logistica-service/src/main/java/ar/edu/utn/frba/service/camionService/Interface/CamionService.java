@@ -16,6 +16,8 @@ public interface CamionService {
 
     CamionResponse update(CamionUpdateRequest request);
 
+    CamionResponse vincularGps(Long id, String identificadorGps);
+
     CamionResponse darDeBaja(Long id);
 
     void deleteById(Long id);

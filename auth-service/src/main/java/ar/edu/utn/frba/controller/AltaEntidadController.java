@@ -11,6 +11,11 @@ public class AltaEntidadController {
     private final AltaDonanteService altas;
     public AltaEntidadController(AltaDonanteService altas) { this.altas = altas; }
 
+    @PostMapping("/validar-vinculo")
+    public void validarVinculo(@RequestBody AltaDonanteController.Solicitud solicitud) {
+        altas.validarVinculo(solicitud.username(), solicitud.password(), "ENTIDAD");
+    }
+
     // El rol se fija en el servidor: el formulario no puede crear administradores.
     @PostMapping
     public UsuarioController.UsuarioResponse crear(@RequestBody AltaDonanteController.Solicitud solicitud) {

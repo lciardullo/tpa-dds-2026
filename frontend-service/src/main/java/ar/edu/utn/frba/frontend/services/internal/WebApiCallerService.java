@@ -58,6 +58,12 @@ public class WebApiCallerService {
                 .retrieve().bodyToMono(responseType).block(TIMEOUT);
     }
 
+    public <T> T patchDeEntidad(String url, Object body, Class<T> responseType) {
+        exigirRolPortal(false);
+        return webClient.patch().uri(url).headers(this::autenticarServicio).bodyValue(body)
+                .retrieve().bodyToMono(responseType).block(TIMEOUT);
+    }
+
     private void exigirRolPortal(boolean admiteDonante) {
         var auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated() || auth.getAuthorities().stream().noneMatch(a ->

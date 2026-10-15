@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{fragments/layout :: base('Catálogos · DonaTrack Administración')}"/></head>
+<body>
+<a th:replace="~{fragments/layout :: skip-link}"></a><div class="overlay-scrim"></div>
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('catalogos')}"></nav>
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Catálogos')}"></header>
+    <main id="main-content" class="main stack">
+      <div class="main-header"><div class="title-card"><p class="eyebrow">Administración</p><h1>Catálogos</h1>
+        <p>Categorías y subcategorías de bienes donados, y rubros de las personas jurídicas donantes.</p></div></div>
+      <div th:replace="~{fragments/app-shell :: avisos}"></div>
+      <p class="alert alert-error" role="alert" th:if="${errorCategorias != null}" th:text="${errorCategorias}"></p>
+      <p class="alert alert-error" role="alert" th:if="${errorRubros != null}" th:text="${errorRubros}"></p>
+      <div class="grid-2">
+        <section class="card form-section"><div class="form-section-heading"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h7l3 3h8v13H3zM7 12h10M7 16h6"/></svg><h2>Agregar categoría</h2></div>
+          <form method="post" th:action="@{/admin/catalogos/categorias}" class="stack">
+            <div class="field"><label for="categoria-nombre">Nombre de la categoría</label><input id="categoria-nombre" name="nombre" placeholder="Por ejemplo: Alimentos" required></div>
+            <label class="checkbox-row"><input type="checkbox" name="requiereEstado" value="true"> Solicitar estado de conservación al registrar bienes</label>
+            <label class="checkbox-row"><input type="checkbox" name="requiereFechaVencimiento" value="true"> Solicitar fecha de vencimiento al registrar bienes</label>
+            <div class="form-footer"><button type="submit" class="btn btn-primary">Crear categoría</button></div>
+          </form>
+        </section>
+        <section class="card form-section"><div class="form-section-heading"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V5h9v16M14 10h5v11M8 8h3M8 12h3M8 16h3"/></svg><h2>Agregar rubro</h2></div>
+          <p class="hint">Describe la actividad de una organización donante; no es una categoría de bienes.</p>
+          <form method="post" th:action="@{/admin/catalogos/rubros}" class="stack">
+            <div class="field"><label for="rubro-nombre">Nombre del rubro</label><input id="rubro-nombre" name="nombre" placeholder="Por ejemplo: Industria textil" required></div>
+            <div class="form-footer"><button type="submit" class="btn btn-primary">Crear rubro</button></div>
+          </form>
+          <h3 class="u-mt-4">Rubros registrados</h3><ul class="catalog-tags"><li th:each="r : ${rubros}" th:text="${r.nombreRubro()}"></li></ul>
+          <p class="hint" th:if="${#lists.isEmpty(rubros)}">No hay rubros para mostrar.</p>
+        </section>
+      </div>
+      <h2>Categorías y subcategorías</h2>
+      <div class="grid-2">
+        <section class="card form-section" th:each="c : ${categorias}">
+          <div class="form-section-heading"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 8 0 10 10-8 8L3 11z"/><circle cx="7" cy="7" r="1"/></svg><h3 th:text="${c.nombre()}"></h3></div>
+          <p class="hint"><span th:text="${c.requiereEstado() ? 'Solicita estado de conservación' : 'Sin estado de conservación obligatorio'}"></span> ·
+            <span th:text="${c.requiereFechaVencimiento() ? 'Solicita vencimiento' : 'Sin vencimiento obligatorio'}"></span></p>
+          <ul class="catalog-tags"><li th:each="s : ${c.subCategorias()}" th:text="${s.nombre()}"></li></ul>
+          <p class="hint" th:if="${#lists.isEmpty(c.subCategorias())}">Todavía no tiene subcategorías.</p>
+          <form method="post" th:action="@{|/admin/catalogos/categorias/${c.id()}/subcategorias|}" class="stack u-mt-4">
+            <div class="field"><label th:for="${'subcategoria-' + c.id()}">Nueva subcategoría</label>
+              <input th:id="${'subcategoria-' + c.id()}" name="nombre" placeholder="Nombre de la subcategoría" required></div>
+            <button type="submit" class="btn btn-secondary">Agregar subcategoría</button>
+          </form>
+        </section>
+      </div>
+      <p class="empty-state" th:if="${#lists.isEmpty(categorias)}">No hay categorías para mostrar.</p>
+    </main>
+  </div>
+</div>
+</body></html>
