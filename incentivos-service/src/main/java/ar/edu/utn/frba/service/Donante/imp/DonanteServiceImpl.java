@@ -101,14 +101,7 @@ public class DonanteServiceImpl implements DonanteService {
         repository.save(donante);
 
         if (categoriaActualizada) {
-            try {
-                incentivoPublisher.publicarCambioCategoria(
-                    toEvent(donante, "DONANTE_CAMBIO_CATEGORIA")
-                );
-            } catch (Exception e) {
-                log.warn("No se pudo publicar cambio de categoria para donante {}: {}",
-                    donante.getDonanteId(), e.getMessage());
-            }
+            incentivoPublisher.publicarCambioCategoria(toEvent(donante, "DONANTE_CAMBIO_CATEGORIA"));
         }
 
         return categoriaActualizada;

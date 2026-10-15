@@ -62,7 +62,13 @@ public final class PortalVistas {
             String estado,
             String estadoFiltro,   // el estado sin la fecha ("Entregada · 02/08" -> "Entregada"), para el filtro de la tabla
             String chip,
-            String searchText) {
+            String searchText,
+            String fotoUrl,
+            Long idSegmentada) {
+        public DonacionAsignadaFila(String descripcion, String donante, String categoria, String cantidad, String estado,
+                String estadoFiltro, String chip, String searchText) {
+            this(descripcion, donante, categoria, cantidad, estado, estadoFiltro, chip, searchText, null, null);
+        }
     }
 
     public record IncentivosVista(

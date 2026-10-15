@@ -16,4 +16,5 @@ public interface EntregaService {
     EntregaResponse update(Long id, EntregaRequest request);
 
     void deleteById(Long id);
+    void actualizarFotos(Long id, List<String> fotos, boolean publicas);
 }

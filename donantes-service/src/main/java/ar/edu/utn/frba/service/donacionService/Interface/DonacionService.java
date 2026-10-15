@@ -22,6 +22,9 @@ public interface DonacionService {
 
     void marcarEntregada(Long id);
 
+    void marcarVencida(Long id);
+    void actualizarFoto(Long id, String fotoUrl);
+
     void marcarEntregaFallida(Long id);
 
     void marcarEnDeposito(Long id);

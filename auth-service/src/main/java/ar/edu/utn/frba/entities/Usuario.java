@@ -29,6 +29,9 @@ public class Usuario {
     public void setSolicitudAltaId(UUID id) { solicitudAltaId = id; }
 
     private String nombre;
+    private String fotoUrl;
+    public String getFotoUrl() { return fotoUrl; }
+    public void setFotoUrl(String fotoUrl) { this.fotoUrl = fotoUrl; }
     @jakarta.persistence.Column(nullable = false, unique = true)
     private String nombreDeUsuario;
     @JsonIgnore

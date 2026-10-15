@@ -70,7 +70,7 @@
           <h2>Insignias obtenidas</h2>
           <div class="badge-grid">
             <div class="badge-item" th:each="i : ${vista.insignias()}">
-              <div class="badge-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.6 6.6L22 9l-5.4 4.6L18 21l-6-3.8L6 21l1.4-7.4L2 9l7.4-.4L12 2Z"/></svg></div>
+              <div class="badge-icon"><img th:if="${i.imagenBaseUrl() != null}" class="foto-mini" th:src="${i.imagenBaseUrl()}" th:alt="${i.nombre()}"><svg th:unless="${i.imagenBaseUrl() != null}" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.6 6.6L22 9l-5.4 4.6L18 21l-6-3.8L6 21l1.4-7.4L2 9l7.4-.4L12 2Z"/></svg></div>
               <span class="label" th:text="${i.nombre()}">Racha</span>
             </div>
           </div>

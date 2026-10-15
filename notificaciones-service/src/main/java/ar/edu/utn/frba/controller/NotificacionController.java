@@ -37,11 +37,6 @@ public class NotificacionController {
     public NotificationDTO crear(@RequestBody NotificationCreateRequest request) {
         Notificacion notificacion = notificacionService.crearNotificacion(request);
 
-        try {
-            notificacionService.enviarNotificacion(notificacion);
-        } catch (Exception e) {
-            log.warn("Notificación {} creada pero no se pudo enviar: {}", notificacion.getId(), e.getMessage());
-        }
 
         return NotificationDTO.from(notificacion);
     }

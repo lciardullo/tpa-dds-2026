@@ -88,8 +88,7 @@
       </div>
       <div class="highlight-grid">
         <div class="highlight-card" th:each="d : ${destacadas}">
-          <!-- TODO: la entrega no trae foto en el back; se usa una imagen de relleno. -->
-          <img class="highlight-photo" src="https://placehold.co/400x300/e1ebfb/1f56c4?text=DonaTrack"
+          <img th:if="${d.fotoUrl() != null}" class="highlight-photo" th:src="${d.fotoUrl()}"
                th:alt="${'Foto de la entrega de ' + d.detalle() + ' a ' + d.nombre()}" alt="Foto de la entrega" loading="lazy">
           <div class="highlight-body">
             <span class="chip chip-neutral u-mb-2" th:text="${'Entregada · ' + d.fechaCorta()}">Entregada · 02/08</span>

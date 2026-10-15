@@ -15,7 +15,6 @@ import ar.edu.utn.frba.repositories.notificacion.Interface.NotificacionRepositor
 @Service
 public class NotificacionServiceImp implements NotificacionService {
 
-    private final NotiSender notiSender;
     private final ResourceBundle messages;
     private final NotificacionRepository notificacionRepository;
     private final DestinatarioRepository destinatarioRepository;
@@ -36,7 +35,6 @@ public class NotificacionServiceImp implements NotificacionService {
 
     public NotificacionServiceImp(NotificacionRepository notificacionRepository,
                                   DestinatarioRepository destinatarioRepository) {
-        this.notiSender = new NotiSender();
         this.messages = ResourceBundle.getBundle("messages", Locale.of("es"));
         this.notificacionRepository = notificacionRepository;
         this.destinatarioRepository = destinatarioRepository;
@@ -55,10 +53,6 @@ public class NotificacionServiceImp implements NotificacionService {
         return notificacionRepository.save(notificacion);
     }
 
-    @Override
-    public void enviarNotificacion(Notificacion notificacion) {
-        notiSender.enviarNotificacion(notificacion);
-    }
 
     private String obtenerMensajeSegunTipo(TipoNotificacion tipo, String nombre, String detalle) {
         String clave = clavesMensajes.get(tipo);
@@ -82,7 +76,7 @@ public class NotificacionServiceImp implements NotificacionService {
     @Override
     @Transactional
     public Notificacion marcarComoLeida(String id) {
-        Notificacion notificacion = notificacionRepository.findById(id)
+        Notificacion notificacion = notificacionRepository.findParaActualizar(id)
             .orElseThrow(() -> new NoSuchElementException("Notificación no encontrada: " + id));
 
         notificacion.marcarComoLeida();

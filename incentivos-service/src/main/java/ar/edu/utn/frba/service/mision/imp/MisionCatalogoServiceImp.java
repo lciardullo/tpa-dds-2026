@@ -128,6 +128,7 @@ public class MisionCatalogoServiceImp implements MisionCatalogoService {
             insigniaResponse.id = mision.getInsignia().getId();
             insigniaResponse.nombre = mision.getInsignia().getNombre();
             insigniaResponse.descripcion = mision.getInsignia().getDescripcion();
+            insigniaResponse.imagenBaseUrl = mision.getInsignia().getImagenBaseUrl();
         }
 
         return new MisionCatalogoResponse(

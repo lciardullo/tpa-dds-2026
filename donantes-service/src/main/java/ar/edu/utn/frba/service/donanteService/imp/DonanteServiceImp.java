@@ -49,8 +49,10 @@ public class DonanteServiceImp implements DonanteService {
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional
     public void notificarDonanteSinInteraccion(Donante donante) {
-        donanteInactivoPublisher.publicarDonanteInactivo(toDonanteInactivoEvent(donante));
+        Donante actual = donanteRepository.findById(donante.getId()).orElseThrow();
+        donanteInactivoPublisher.publicarDonanteInactivo(toDonanteInactivoEvent(actual));
     }
 
     private DonanteInactivoEvent toDonanteInactivoEvent(Donante donante) {

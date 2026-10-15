@@ -13,6 +13,13 @@ import java.util.UUID;
 
 @Service
 public class IncentivosApiService {
+    public List<InsigniaDTO> catalogoInsignias() {
+        var resultado = apiCaller.getList(incentivosServiceUrl + "/insignias", InsigniaDTO.class);
+        return resultado == null ? List.of() : resultado;
+    }
+    public void actualizarImagenInsignia(Long id, String url) {
+        apiCaller.patch(incentivosServiceUrl + "/insignias/" + id + "/imagen", java.util.Map.of("imagenBaseUrl", url), Void.class);
+    }
 
     private final WebApiCallerService apiCaller;
     private final String incentivosServiceUrl;

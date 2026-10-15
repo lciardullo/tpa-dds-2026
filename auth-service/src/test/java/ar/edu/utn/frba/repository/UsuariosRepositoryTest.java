@@ -18,6 +18,18 @@ class UsuariosRepositoryTest {
     @Autowired private PermisosRepository permisosRepository;
     @Autowired private EntityManager entityManager;
 
+    @Test void guardaFotoSoloEnLaCuentaActualSinCambiarLaContrasenia() {
+        Usuario actual = new Usuario(); actual.setNombreDeUsuario("Fotos@example.invalid"); actual.setContrasenia("hash-original");
+        Usuario otra = new Usuario(); otra.setNombreDeUsuario("otra@example.invalid"); otra.setContrasenia("otro-hash");
+        usuariosRepository.saveAndFlush(actual); usuariosRepository.saveAndFlush(otra);
+        String url = "/imagenes/" + java.util.UUID.randomUUID() + ".jpg";
+        new ar.edu.utn.frba.service.FotoPerfilService(usuariosRepository).actualizar("fotos@example.invalid", url);
+        entityManager.clear();
+        assertThat(usuariosRepository.findById(actual.getId()).orElseThrow().getFotoUrl()).isEqualTo(url);
+        assertThat(usuariosRepository.findById(actual.getId()).orElseThrow().getContrasenia()).isEqualTo("hash-original");
+        assertThat(usuariosRepository.findById(otra.getId()).orElseThrow().getFotoUrl()).isNull();
+    }
+
     @Test
     void creaUnUsuarioConSusRolesYPermisos() {
         Permiso permiso = new Permiso();

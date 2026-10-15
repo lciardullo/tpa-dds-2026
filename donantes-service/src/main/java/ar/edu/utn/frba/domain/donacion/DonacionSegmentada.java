@@ -60,6 +60,8 @@ public class DonacionSegmentada {
 
     @Column(name = "ranking_generado", nullable = false)
     private boolean rankingGenerado;
+    private Long ultimaVersionLogistica;
+    private String ultimoEventoLogisticaId;
     @Transient
     private EstadoDonacion estadoActual;
     @ManyToOne(fetch = FetchType.LAZY)
@@ -107,6 +109,17 @@ public class DonacionSegmentada {
                 && b.getFechaVencimiento().isBefore(java.time.LocalDate.now()))) {
             throw new ar.edu.utn.frba.exceptions.BusinessException("La donación está vencida y no puede asignarse.");
         }
+    }
+
+    public void marcarComoVencida() {
+        var actual = getEstadoActual();
+        if (actual instanceof ar.edu.utn.frba.domain.estadoDonaciones.Vencida) return;
+        if (!(actual instanceof EnDeposito) || entidadBeneficiaria != null)
+            throw new ar.edu.utn.frba.exceptions.BusinessException("Solo se puede marcar vencida una donación en depósito y sin entidad asignada.");
+        if (bienesDonados.stream().noneMatch(b -> b.getFechaVencimiento() != null
+                && b.getFechaVencimiento().isBefore(java.time.LocalDate.now())))
+            throw new ar.edu.utn.frba.exceptions.BusinessException("La donación todavía no venció o no tiene fecha de vencimiento.");
+        transicionarA(new ar.edu.utn.frba.domain.estadoDonaciones.Vencida(), "Vencimiento registrado por el administrador");
     }
 
     public BigDecimal getCantidadTotal() {

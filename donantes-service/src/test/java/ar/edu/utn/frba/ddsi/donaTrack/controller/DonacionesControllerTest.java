@@ -46,4 +46,11 @@ class DonacionesControllerTest {
 
     verify(donacionService).marcarEntregada(15L);
   }
+
+  @Test
+  void marcarVencidaRetornaNoContent() throws Exception {
+    mockMvc.perform(patch("/api/v1/donaciones/segmentadas/15/vencida"))
+        .andExpect(status().isNoContent());
+    verify(donacionService).marcarVencida(15L);
+  }
 }

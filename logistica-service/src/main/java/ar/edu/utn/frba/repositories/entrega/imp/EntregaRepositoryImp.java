@@ -37,15 +37,34 @@ public class EntregaRepositoryImp implements EntregaRepository {
 
     @Override
     public Entrega save(Entrega entrega) {
+        if (entrega.getId() == null && entrega.getIdDonacionSegmentada() != null) {
+            findByIdDonacionSegmentada(entrega.getIdDonacionSegmentada()).ifPresent(anterior -> {
+                if (anterior.getEstado() != ar.edu.utn.frba.domain.enumeracion.EstadoEntrega.PENDIENTE)
+                    throw new ar.edu.utn.frba.exceptions.BusinessException("El segmento ya tiene una entrega que no está pendiente");
+                entrega.setId(anterior.getId());
+                entrega.setRevision(anterior.getRevision());
+                var pendientes = new java.util.ArrayList<>(anterior.getEstadosPendientes());
+                pendientes.addAll(entrega.getEstadosPendientes());
+                entrega.setEstadosPendientes(pendientes);
+            });
+        }
         if (entrega.getId() == null) {
             entrega.setId(sequenceService.next("entregas"));
         }
+        entrega.getEstadosPendientes().stream().filter(e -> e.getVersion() == 0).forEach(e ->
+                e.setVersion(sequenceService.next("estado-segmento-" + e.getSegmentoId())));
         datastore.save(entrega);
         return entrega;
     }
 
     @Override
     public void delete(Entrega entrega) {
-        datastore.delete(entrega);
+        if (!entrega.getEstadosPendientes().isEmpty())
+            throw new ar.edu.utn.frba.exceptions.BusinessException("La entrega tiene estados pendientes de sincronizar");
+        long borradas = datastore.getDatabase().getCollection("entregas").deleteOne(
+                com.mongodb.client.model.Filters.and(com.mongodb.client.model.Filters.eq("_id", entrega.getId()),
+                        com.mongodb.client.model.Filters.eq("revision", entrega.getRevision()),
+                        com.mongodb.client.model.Filters.exists("estadosPendientes.0", false))).getDeletedCount();
+        if (borradas != 1) throw new ar.edu.utn.frba.exceptions.BusinessException("La entrega cambió; recargá antes de eliminarla");
     }
 }

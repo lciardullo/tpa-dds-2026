@@ -1,4 +1,23 @@
 services:
+  imagenes-service:
+    image: nginx:stable-alpine
+    container_name: donnatrack-imagenes-service
+    read_only: true
+    volumes:
+      - imagenes-data:/usr/share/nginx/html:ro
+      - ./infra/imagenes/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - donnatrack
+
   mysql-auth:
     image: mysql:8.4
     container_name: donnatrack-mysql-auth
@@ -264,6 +283,8 @@ services:
         SERVICE_NAME: frontend-service
     container_name: donnatrack-frontend-service
     depends_on:
+      imagenes-service:
+        condition: service_healthy
       auth-service:
         condition: service_started
       donantes-service:
@@ -286,6 +307,10 @@ services:
       INCENTIVOS_SERVICE_URL: http://incentivos-service:8081
       LOGISTICA_SERVICE_URL: http://logistica-service:8082
       NOTIFICACIONES_SERVICE_URL: http://notificaciones-service:8080
+      IMAGENES_SERVICE_URL: http://imagenes-service
+      IMAGENES_STORAGE_PATH: /data/imagenes
+    volumes:
+      - imagenes-data:/data/imagenes
     networks:
       - donnatrack
 
@@ -294,6 +319,7 @@ networks:
     driver: bridge
 
 volumes:
+  imagenes-data:
   rabbitmq-data:
   mysql-auth-data:
   mysql-donaciones-data:

@@ -38,16 +38,17 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Donación</th><th>Donante</th><th>Categoría</th><th>Cantidad</th><th>Estado</th></tr>
+            <tr><th>Donación</th><th>Donante</th><th>Categoría</th><th>Cantidad</th><th>Estado</th><th>Fotos de recepción</th></tr>
           </thead>
           <tbody>
             <tr th:each="f : ${filas}" data-filter-item
                 th:attr="data-search-text=${f.searchText()},data-estado=${f.estadoFiltro()}">
-              <td th:text="${f.descripcion()}">Prendas de abrigo</td>
+              <td><img th:if="${f.fotoUrl() != null}" class="foto-mini" th:src="${f.fotoUrl()}" alt="Foto del bien" loading="lazy"><span th:text="${f.descripcion()}">Prendas de abrigo</span></td>
               <td th:text="${f.donante()}">Ana Pérez</td>
               <td th:text="${f.categoria()}">Vestimenta</td>
               <td th:text="${f.cantidad()}">30 u.</td>
               <td><span class="chip" th:classappend="${f.chip()}" th:text="${f.estado()}">En traslado</span></td>
+              <td><div th:replace="~{fragments/app-shell :: fotosRecepcion(${f.idSegmentada() != null ? fotosEntregas[f.idSegmentada()] : null})}"></div></td>
             </tr>
           </tbody>
         </table>

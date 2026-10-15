@@ -38,6 +38,7 @@ public class BienDonado {
     @Column(precision = 19, scale = 4)
     private BigDecimal volumenM3;
     private String fotoUrl;
+    public void actualizarFoto(String fotoUrl) { this.fotoUrl = fotoUrl; }
     private LocalDate fechaVencimiento;
     @Enumerated(EnumType.STRING)
     private Estado estadoArticulo;

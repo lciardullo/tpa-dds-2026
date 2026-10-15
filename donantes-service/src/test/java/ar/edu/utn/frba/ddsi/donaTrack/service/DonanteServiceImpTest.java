@@ -53,6 +53,7 @@ class DonanteServiceImpTest {
         donante.setUltimaInteraccion(Date.from(Instant.now().minus(21, ChronoUnit.DAYS)));
 
         when(donanteRepository.findAll()).thenReturn(List.of(donante));
+        when(donanteRepository.findById(donante.getId())).thenReturn(java.util.Optional.of(donante));
 
         List<Donante> donantesSinInteraccion = donanteService.donantesSinInteraccionEnLosUltimos20Dias();
         donantesSinInteraccion.forEach(donanteService::notificarDonanteSinInteraccion);

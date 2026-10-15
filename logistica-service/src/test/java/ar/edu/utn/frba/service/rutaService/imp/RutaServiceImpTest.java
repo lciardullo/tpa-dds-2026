@@ -23,7 +23,6 @@ import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
 import ar.edu.utn.frba.repositories.chofer.Interface.ChoferRepository;
 import ar.edu.utn.frba.repositories.entrega.Interface.EntregaRepository;
 import ar.edu.utn.frba.repositories.ruta.Interface.RutaRepository;
-import ar.edu.utn.frba.event.NotificacionLogisticaPublisher;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -52,7 +51,6 @@ class RutaServiceImpTest {
     @Mock private CamionRepository camionRepository;
     @Mock private ChoferRepository choferRepository;
     @Mock private EntregaRepository entregaRepository;
-    @Mock private NotificacionLogisticaPublisher notificacionLogisticaPublisher;
     @Mock private DonacionesAdapter donacionesAdapter;
     @Mock private DonacionesAdapterMapper donacionesAdapterMapper;
 
@@ -121,7 +119,7 @@ class RutaServiceImpTest {
 
         service().volverEntregaAPendiente(10L, 20L);
 
-        verify(donacionesAdapter).replanificar(30L);
+        assertEquals("Asignada", entrega.getEstadosPendientes().getFirst().getEstado());
         verify(entregaRepository).save(entrega);
         verify(rutaRepository).deleteRuta(ruta);
         verify(rutaRepository, never()).saveRuta(ruta);
@@ -135,7 +133,7 @@ class RutaServiceImpTest {
         RutaPlanificada ruta = rutaEnCursoConEntrega(EstadoEntrega.REPLANIFICABLE);
         when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
         doThrow(new BusinessException("No se pudo replanificar la donacion"))
-                .when(donacionesAdapter).replanificar(30L);
+                .when(entregaRepository).save(any(Entrega.class));
 
         assertThrows(BusinessException.class, () -> service().volverEntregaAPendiente(10L, 20L));
 
@@ -160,7 +158,6 @@ class RutaServiceImpTest {
         entrega.setIdDonacionSegmentada("301");
         when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
         when(rutaRepository.saveRuta(ruta)).thenReturn(ruta);
-        when(camionRepository.findById(1L)).thenReturn(Optional.of(ruta.getCamion()));
         when(donacionesAdapter.obtenerEntidadBeneficiaria(1L)).thenReturn(null);
         when(donacionesAdapter.obtenerDonacion(30L)).thenReturn(null);
         when(donacionesAdapterMapper.toEntidadBeneficiariaResponse(null)).thenReturn(
@@ -175,7 +172,7 @@ class RutaServiceImpTest {
         assertEquals(EstadoEntrega.ENTREGADA, entrega.getEstado());
         assertEquals(301L, respuesta.entregas().getFirst().idDonacionSegmentada());
         assertEquals(30L, respuesta.entregas().getFirst().donacion().id());
-        verify(donacionesAdapter).marcarEntregada(301L);
+        assertEquals("Entregada", entrega.getEstadosPendientes().getFirst().getEstado());
         verify(rutaRepository).saveRuta(ruta);
     }
 
@@ -216,7 +213,6 @@ class RutaServiceImpTest {
                 camionRepository,
                 choferRepository,
                 entregaRepository,
-                notificacionLogisticaPublisher,
                 donacionesAdapter,
                 donacionesAdapterMapper,
                 "http://localhost:8082/api/v1/rutas"

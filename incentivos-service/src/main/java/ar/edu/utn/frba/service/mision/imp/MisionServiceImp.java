@@ -43,6 +43,7 @@ public class MisionServiceImp implements MisionService {
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional
     public MisionResponse completarMisionDeUnDonante(UUID donanteId, Long misionId){
         Donante donante = getDonanteOrThrow(donanteId);
         ProgresoMision progreso = donante.getProgresosMisiones().stream()
@@ -59,12 +60,7 @@ public class MisionServiceImp implements MisionService {
         progreso.completar();
         donanteService.verificarMisionesCompletadas(donante);
         donanteService.recalcularCategoria(donante);
-        try {
-            incentivoPublisher.publicarMisionCumplida(toEvent(donante, "DONANTE_MISION_CUMPLIDA"));
-        } catch (Exception e) {
-            log.warn("No se pudo publicar el evento de misión cumplida para donante {}: {}",
-                donanteId, e.getMessage());
-        }
+        incentivoPublisher.publicarMisionCumplida(toEvent(donante, "DONANTE_MISION_CUMPLIDA"));
 
         return toResponse(progreso);
     }

@@ -109,7 +109,8 @@ public class LandingApiService {
                 periodoDe(fecha, hoy),
                 null,
                 coordenada[0],
-                coordenada[1]);
+                coordenada[1],
+                entrega.fotosPublicas() && entrega.fotos() != null && !entrega.fotos().isEmpty() ? entrega.fotos().getFirst() : null);
     }
 
     private String periodoDe(LocalDateTime fecha, LocalDate hoy) {

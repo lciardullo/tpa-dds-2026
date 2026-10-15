@@ -74,9 +74,12 @@ public class BeneficiariaPortalController {
     }
 
     @PostMapping("/confirmar/{rutaId}/{entregaId}")
-    public String confirmarRecepcion(@PathVariable Long rutaId, @PathVariable Long entregaId, RedirectAttributes flash) {
+    public String confirmarRecepcion(@PathVariable Long rutaId, @PathVariable Long entregaId,
+            @RequestParam(required = false) List<org.springframework.web.multipart.MultipartFile> fotos,
+            @RequestParam(defaultValue = "false") boolean publicas, RedirectAttributes flash) {
         try {
-            portal.confirmarRecepcion(rutaId, entregaId);
+            if (fotos == null || fotos.isEmpty()) portal.confirmarRecepcion(rutaId, entregaId);
+            else portal.confirmarRecepcion(rutaId, entregaId, fotos, publicas);
             flash.addFlashAttribute("mensaje", "Recepción confirmada. Gracias por registrar la entrega.");
         } catch (RuntimeException e) {
             flash.addFlashAttribute("error", ErroresApi.mensaje(e, "el servicio de logística"));

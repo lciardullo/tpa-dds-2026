@@ -47,6 +47,11 @@ public class DonacionRepositoryImp implements DonacionRepository {
     }
 
     @Override
+    public Optional<DonacionSegmentada> findSegmentadaParaActualizar(Long id) {
+        return donacionSegmentadaJpaRepository.findParaActualizar(id);
+    }
+
+    @Override
     public List<DonacionSegmentada> saveSegmentadas(Donacion donacion, List<DonacionSegmentada> segmentadas) {
         List<DonacionSegmentada> guardadas = donacionSegmentadaJpaRepository.saveAll(segmentadas);
         bienDonadoJpaRepository.saveAllAndFlush(donacion.getBienesDonados());

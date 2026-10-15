@@ -22,7 +22,12 @@ public record DonacionDTO(
             LocalDate fechaVencimiento,
             String estadoArticulo,
             String unidad,
-            SubCategoriaDTO subCategoria) {
+            SubCategoriaDTO subCategoria,
+            String fotoUrl) {
+        public BienDonadoDTO(String descripcion, BigDecimal cantidad, LocalDate fechaVencimiento,
+                String estadoArticulo, String unidad, SubCategoriaDTO subCategoria) {
+            this(descripcion, cantidad, fechaVencimiento, estadoArticulo, unidad, subCategoria, null);
+        }
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

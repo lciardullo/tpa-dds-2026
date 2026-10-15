@@ -86,7 +86,7 @@ class MaterializacionRutasPlanificadasServiceTest {
         assertEquals(rutaCruda.getEntregas().getFirst().getPesoKg(), entregaPersistida.getPesoKg());
         assertEquals(0d, entregaPersistida.getVolumenM3());
         assertEquals(rutaCruda.getEntregas().getFirst().getDireccion(), entregaPersistida.getDireccion());
-        verify(donacionesAdapter).marcarListaParaEntregar(99L);
+        assertEquals("Lista Para Entregar", entregaPersistida.getEstadosPendientes().getFirst().getEstado());
     }
 
     @Test
@@ -96,7 +96,6 @@ class MaterializacionRutasPlanificadasServiceTest {
 
         assertTrue(service().materializar(List.of(ruta)).isEmpty());
 
-        verify(donacionesAdapter, never()).marcarListaParaEntregar(anyLong());
         verify(rutaRepository, never()).saveRuta(any());
         verifyNoInteractions(choferRepository);
     }
@@ -108,7 +107,6 @@ class MaterializacionRutasPlanificadasServiceTest {
 
         assertTrue(service().materializar(List.of(ruta(entrega(15L, 99L, estado)))).isEmpty());
 
-        verify(donacionesAdapter, never()).marcarListaParaEntregar(anyLong());
         verify(rutaRepository, never()).saveRuta(any());
     }
 
@@ -122,8 +120,8 @@ class MaterializacionRutasPlanificadasServiceTest {
         assertEquals(List.of(ruta), service().materializar(List.of(ruta)));
 
         assertEquals(List.of(pendiente), ruta.getEntregas());
-        verify(donacionesAdapter, never()).marcarListaParaEntregar(99L);
-        verify(donacionesAdapter).marcarListaParaEntregar(100L);
+
+        assertEquals("Lista Para Entregar", pendiente.getEstadosPendientes().getFirst().getEstado());
         verify(rutaRepository).saveRuta(ruta);
     }
 
@@ -138,7 +136,7 @@ class MaterializacionRutasPlanificadasServiceTest {
         assertTrue(service().materializar(List.of(ruta(entrega(15L, 99L, EstadoEntrega.PENDIENTE)))).isEmpty());
 
         verify(rutaRepository, never()).saveRuta(any());
-        verify(donacionesAdapter, never()).marcarListaParaEntregar(anyLong());
+
     }
 
     @Test
@@ -185,7 +183,6 @@ class MaterializacionRutasPlanificadasServiceTest {
         assertThrows(IllegalStateException.class,
                 () -> service().materializar(List.of(ruta(entrega(15L, 99L, EstadoEntrega.PENDIENTE)))));
 
-        verify(donacionesAdapter, never()).marcarListaParaEntregar(anyLong());
         verify(rutaRepository, never()).saveRuta(any());
     }
 

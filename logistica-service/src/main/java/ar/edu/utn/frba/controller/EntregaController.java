@@ -20,6 +20,14 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/entregas")
 public class EntregaController {
+    public record FotosRequest(List<String> fotos, boolean publicas) {}
+
+    @org.springframework.web.bind.annotation.PatchMapping("/{id}/fotos")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('ADMIN')")
+    public void actualizarFotos(@PathVariable Long id, @RequestBody FotosRequest request) {
+        entregaService.actualizarFotos(id, request.fotos(), request.publicas());
+    }
 
     private final EntregaService entregaService;
 

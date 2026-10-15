@@ -3,7 +3,6 @@ package ar.edu.utn.frba.domain.entrega;
 import ar.edu.utn.frba.domain.direccion.Direccion;
 import ar.edu.utn.frba.domain.enumeracion.EstadoEntrega;
 import ar.edu.utn.frba.exceptions.BusinessException;
-import lombok.AllArgsConstructor;
 import dev.morphia.annotations.Entity;
 import dev.morphia.annotations.Id;
 import lombok.Getter;
@@ -15,7 +14,6 @@ import java.time.LocalDateTime;
 @Entity("entregas")
 @Getter
 @Setter
-@AllArgsConstructor
 @NoArgsConstructor
 public class Entrega {
     @Id
@@ -32,6 +30,34 @@ public class Entrega {
     private LocalDateTime fechaEntrega;
     private String motivoFallida;
     private boolean replanificable;
+    @dev.morphia.annotations.Version
+    private Long revision;
+    private java.util.List<CambioEstadoDonacion> estadosPendientes = new java.util.ArrayList<>();
+    private java.util.List<String> fotos = new java.util.ArrayList<>();
+    private boolean fotosPublicas;
+    private String comprobanteUrl;
+
+    public Entrega(Long id, String idEntidadBeneficiaria, String idDonacion, String idDonacionSegmentada,
+                   Direccion direccion, double pesoKg, double volumenM3, EstadoEntrega estado,
+                   LocalDateTime fechaEntrega, String motivoFallida, boolean replanificable) {
+        this.id = id; this.idEntidadBeneficiaria = idEntidadBeneficiaria;
+        this.idDonacion = idDonacion; this.idDonacionSegmentada = idDonacionSegmentada;
+        this.direccion = direccion; this.pesoKg = pesoKg; this.volumenM3 = volumenM3;
+        this.estado = estado; this.fechaEntrega = fechaEntrega;
+        this.motivoFallida = motivoFallida; this.replanificable = replanificable;
+    }
+
+    public void registrarEstadoDonacion(String estadoDonacion) {
+        registrarEstadoDonacion(estadoDonacion, null);
+    }
+
+    public void registrarEstadoDonacion(String estadoDonacion, String detalle) {
+        if (idDonacionSegmentada == null || idDonacionSegmentada.isBlank())
+            throw new BusinessException("La entrega no tiene una donación segmentada asociada");
+        var cambio = new CambioEstadoDonacion(Long.valueOf(idDonacionSegmentada), estadoDonacion);
+        cambio.setDetalleNotificacion(detalle);
+        estadosPendientes.add(cambio);
+    }
 
     public Entrega(Long id,
                    String idEntidadBeneficiaria,
@@ -63,6 +89,7 @@ public class Entrega {
             throw new BusinessException("No se puede marcar como no recibida una entrega ya entregada");
         }
 
+        registrarEstadoDonacion("Entrega Fallida", "Entrega no recibida. Motivo: " + motivo);
         this.estado = EstadoEntrega.NO_RECIBIDA;
         this.fechaEntrega = null;
         this.motivoFallida = motivo;

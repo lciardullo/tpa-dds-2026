@@ -26,12 +26,14 @@ class EntregaTest {
                 false
         );
 
+        entrega.setIdDonacionSegmentada("99");
         entrega.marcarComoNoRecibida("La entidad no recibio la donacion");
 
         assertEquals(EstadoEntrega.NO_RECIBIDA, entrega.getEstado());
         assertEquals("La entidad no recibio la donacion", entrega.getMotivoFallida());
         assertNull(entrega.getFechaEntrega());
         assertFalse(entrega.isReplanificable());
+        assertEquals("Entrega Fallida", entrega.getEstadosPendientes().getFirst().getEstado());
     }
 
     @Test

@@ -26,6 +26,9 @@ public class SpringMailHelper {
 
         Properties properties = mailSender.getJavaMailProperties();
         properties.put("mail.smtp.auth", getOrDefault("MAIL_SMTP_AUTH", "true"));
+        properties.put("mail.smtp.connectiontimeout", "10000");
+        properties.put("mail.smtp.timeout", "10000");
+        properties.put("mail.smtp.writetimeout", "10000");
         properties.put("mail.smtp.starttls.enable", getOrDefault("MAIL_SMTP_STARTTLS_ENABLE", "true"));
         properties.put("mail.smtp.starttls.required", getOrDefault("MAIL_SMTP_STARTTLS_REQUIRED", "true"));
     }

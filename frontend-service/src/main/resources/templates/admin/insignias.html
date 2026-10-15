@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{fragments/layout :: base('Imágenes de insignias · DonaTrack')}"/></head>
+<body>
+<a th:replace="~{fragments/layout :: skip-link}"></a><div class="overlay-scrim"></div>
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('insignias')}"></nav>
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Imágenes de insignias')}"></header>
+    <main id="main-content" class="main">
+      <div class="main-header"><div class="title-card"><h1>Imágenes de insignias</h1><p>Cargá la imagen que se mostrará en las insignias de las personas donantes.</p></div></div>
+      <div th:replace="~{fragments/app-shell :: avisos}"></div>
+      <div class="card" th:each="i : ${insignias}">
+        <h2 th:text="${i.nombre()}">Insignia</h2><p th:text="${i.descripcion()}"></p>
+        <img th:if="${i.imagenBaseUrl() != null}" class="foto-mini" th:src="${i.imagenBaseUrl()}" th:alt="${i.nombre()}">
+        <form method="post" enctype="multipart/form-data" th:action="@{/admin/insignias/{id}/imagen(id=${i.id()})}">
+          <div class="field"><label th:for="${'insignia-foto-' + i.id()}">Imagen (JPEG o PNG, hasta 8 MB)</label><input type="file" name="foto" th:id="${'insignia-foto-' + i.id()}" accept="image/jpeg,image/png" required></div>
+          <button type="submit" class="btn btn-primary">Guardar imagen</button>
+        </form>
+      </div>
+      <p class="empty-state" th:if="${#lists.isEmpty(insignias)}">Todavía no hay insignias configuradas en las misiones.</p>
+    </main>
+  </div>
+</div>
+</body></html>

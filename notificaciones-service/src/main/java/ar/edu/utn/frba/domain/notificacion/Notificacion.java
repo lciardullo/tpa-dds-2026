@@ -11,7 +11,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "notificacion")
+@Table(name = "notificacion", indexes = @Index(name = "idx_notificacion_envio", columnList = "estado_envio,proximo_intento"))
 @NoArgsConstructor
 public class Notificacion {
 
@@ -38,6 +38,14 @@ public class Notificacion {
     @Column(nullable = false)
     private Boolean leida;
 
+    @Column(unique = true, length = 128)
+    private String eventoId;
+    private String estadoEnvio;
+    private int intentosEnvio;
+    private java.time.Instant proximoIntento;
+    private java.time.Instant enviadaEn;
+    private String ultimoErrorEnvio;
+
     public Notificacion(
         Destinatario destinatario,
         String mensaje,
@@ -50,6 +58,8 @@ public class Notificacion {
         this.fechaCreacion = new Date();
         this.fechaHoraLeida = null;
         this.leida = false;
+        this.estadoEnvio = "PENDIENTE";
+        this.proximoIntento = java.time.Instant.now();
     }
 
     public void marcarComoLeida() {

@@ -9,7 +9,6 @@ import java.util.List;
 public interface NotificacionService {
 
         Notificacion crearNotificacion(NotificationCreateRequest request);
-        void enviarNotificacion(Notificacion notificacion);
         List<Notificacion> listarTodas();
         List<Notificacion> listarPorDestinatario(String destinatarioId);
         public Notificacion marcarComoLeida(String id);

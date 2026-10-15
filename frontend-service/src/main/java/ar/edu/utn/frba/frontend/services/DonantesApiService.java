@@ -50,6 +50,14 @@ public class DonantesApiService {
                 + "/donaciones-segmentadas/" + id, Void.class);
     }
 
+    public void marcarDonacionVencida(Long id) {
+        apiCaller.patchSinBody(donantesServiceUrl + "/api/v1/donaciones/segmentadas/" + id + "/vencida", Void.class);
+    }
+
+    public void actualizarFotoDonacion(Long id, String fotoUrl) {
+        apiCaller.patch(donantesServiceUrl + "/api/v1/donaciones/segmentadas/" + id + "/foto", java.util.Map.of("fotoUrl", fotoUrl), Void.class);
+    }
+
     private final WebApiCallerService apiCaller;
     private final String donantesServiceUrl;
 

@@ -50,7 +50,7 @@ public class AdminDonacionesService {
             boolean vencida = bien.fechaVencimiento() != null && bien.fechaVencimiento().isBefore(LocalDate.now());
             boolean enDeposito = "En Depósito".equals(d.estado());
             String estado = switch (d.estado() == null ? "" : d.estado()) {
-                case "En Depósito" -> vencida ? "Vencida" : "En depósito";
+                case "En Depósito" -> "En depósito";
                 case "Asignada" -> "Asignación realizada";
                 case "Lista Para Entregar" -> "Lista para entregar";
                 case "En Traslado" -> "En traslado";
@@ -68,13 +68,24 @@ public class AdminDonacionesService {
                     entidad, estado, "Vencida".equals(estado) ? "chip-alert" : "chip-route",
                     (donante + " " + subcategoria + " " + bien.descripcion() + " " + entidad).toLowerCase(Locale.ROOT),
                     enDeposito && !vencida && d.idEntidadBeneficiaria() == null,
-                    bien.descripcion() + " · " + cantidad(bien), bien.descripcion(), d.id());
+                    bien.descripcion() + " · " + cantidad(bien), bien.descripcion(), d.id(),
+                    enDeposito && vencida && d.idEntidadBeneficiaria() == null, bien.fotoUrl());
         }).toList();
     }
 
     public RankingAsignacionDTO ranking(Long id) {
         if (id == null || id <= 0) throw new IllegalArgumentException("La donación elegida no es válida.");
         return donantes.rankingAsignacion(id);
+    }
+
+    public void marcarVencida(Long id) {
+        if (id == null || id <= 0) throw new IllegalArgumentException("La donación elegida no es válida.");
+        donantes.marcarDonacionVencida(id);
+    }
+
+    public void actualizarFoto(Long id, String fotoUrl) {
+        if (id == null || id <= 0) throw new IllegalArgumentException("La donación elegida no es válida.");
+        donantes.actualizarFotoDonacion(id, fotoUrl);
     }
 
     public void asignar(Long id, Long entidadId) {
@@ -130,6 +141,10 @@ public class AdminDonacionesService {
 
     // Lanza IllegalArgumentException (mensaje apto para mostrar) si el formulario está incompleto.
     public void registrar(DonacionNuevaForm f) {
+        registrar(f, List.of());
+    }
+
+    public void registrar(DonacionNuevaForm f, List<String> fotos) {
         if (f.idDonante() == null) {
             throw new IllegalArgumentException("Elegí la persona donante.");
         }
@@ -137,6 +152,7 @@ public class AdminDonacionesService {
             throw new IllegalArgumentException("Falta completar la descripción general.");
         }
         int cantidadDeBienes = tamanio(f.bienDescripcion());
+        if (!fotos.isEmpty() && fotos.size() != cantidadDeBienes) throw new IllegalArgumentException("Revisá las fotos de cada bien.");
         if (cantidadDeBienes == 0) {
             throw new IllegalArgumentException("Cargá al menos un bien.");
         }
@@ -170,7 +186,7 @@ public class AdminDonacionesService {
             bienes.add(new BienDonadoCreateDTO(
                     f.bienDescripcion().get(i).trim(),
                     f.cantidad().get(i),
-                    null,   // TODO: la maqueta no tiene carga de fotos del bien
+                    fotos.isEmpty() ? null : fotos.get(i),
                     fecha(vencimiento, i),
                     estado == null || estado.isBlank() ? null : estado,
                     f.unidad().get(i),

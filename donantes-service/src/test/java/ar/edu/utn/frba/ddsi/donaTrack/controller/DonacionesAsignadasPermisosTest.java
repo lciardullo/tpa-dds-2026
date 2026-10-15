@@ -43,6 +43,19 @@ class DonacionesAsignadasPermisosTest {
         }
     }
 
+    @Test void soloAdminPuedeMarcarUnaDonacionVencida() {
+        try (var context = new AnnotationConfigApplicationContext(Config.class)) {
+            var controller = context.getBean(DonacionController.class);
+            for (String rol : List.of("SERVICE", "DONANTE", "ENTIDAD_BENEFICIARIA")) {
+                autenticar(rol);
+                assertThrows(AccessDeniedException.class, () -> controller.marcarVencida(71L));
+            }
+            verify(context.getBean(DonacionService.class), never()).marcarVencida(71L);
+            autenticar("ADMIN"); controller.marcarVencida(71L);
+            verify(context.getBean(DonacionService.class)).marcarVencida(71L);
+        }
+    }
+
     @Test void servicioInternoConservaElAcceso() {
         autenticar("SERVICE");
         try (var context = new AnnotationConfigApplicationContext(Config.class)) {

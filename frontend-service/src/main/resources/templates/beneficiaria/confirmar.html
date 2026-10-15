@@ -59,11 +59,17 @@
         </div>
 
         <!-- Panel: sí la recibimos -->
-        <form class="card recepcion-panel recepcion-si" hidden method="post"
+        <form class="card recepcion-panel recepcion-si" hidden method="post" enctype="multipart/form-data"
               th:action="@{|/beneficiaria/confirmar/${p.rutaId()}/${p.entregaId()}|}">
           <h2>Confirmar recepción</h2>
-          <!-- TODO: la maqueta pedía subir fotos del comprobante, pero no hay un servicio donde guardarlas. -->
-          <p class="hint">Al confirmar, la donación queda registrada como entregada. Las fotos de respaldo se podrán adjuntar cuando exista un servicio de archivos.</p>
+          <div class="field">
+            <label th:for="${'fotos-' + p.entregaId()}">Fotos de la recepción (opcional)</label>
+            <input type="file" name="fotos" th:id="${'fotos-' + p.entregaId()}" accept="image/jpeg,image/png" multiple data-fotos-preview>
+            <p class="hint">Hasta 4 fotos JPEG o PNG, de hasta 8 MB cada una. Quedan guardadas como respaldo de esta entrega.</p>
+            <div class="fotos-recepcion" data-preview-fotos></div>
+          </div>
+          <label><input type="checkbox" name="publicas" value="true"> Mostrar estas fotos en las entregas públicas de la página de inicio</label>
+          <p class="hint">Sin esta opción, solo podrán verlas tu entidad, el donante y administración.</p>
           <button type="submit" class="btn btn-primary btn-block">Confirmar recepción</button>
         </form>
 

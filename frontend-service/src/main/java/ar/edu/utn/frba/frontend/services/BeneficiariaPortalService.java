@@ -38,16 +38,19 @@ public class BeneficiariaPortalService {
     private final AdminDonacionesService donaciones;
     private final PortalEntregasService entregas;
     private final NotificacionesVistaService notificaciones;
+    private final ar.edu.utn.frba.frontend.services.imagenes.ImagenesService imagenes;
 
     public BeneficiariaPortalService(UsuarioSesionService usuarios, DonantesApiService donantes,
                                      LogisticaApiService logistica, AdminDonacionesService donaciones,
-                                     PortalEntregasService entregas, NotificacionesVistaService notificaciones) {
+                                     PortalEntregasService entregas, NotificacionesVistaService notificaciones,
+                                     ar.edu.utn.frba.frontend.services.imagenes.ImagenesService imagenes) {
         this.usuarios = usuarios;
         this.donantes = donantes;
         this.logistica = logistica;
         this.donaciones = donaciones;
         this.entregas = entregas;
         this.notificaciones = notificaciones;
+        this.imagenes = imagenes;
     }
 
     public record Resumen(String asignadas, String enCamino, String entregadas, String porConfirmar) {
@@ -141,7 +144,7 @@ public class BeneficiariaPortalService {
             String estadoFiltro = estado.startsWith("Entregada") ? "Entregada" : estado;
             filas.add(new DonacionAsignadaFila(descripcion, donante, categoria,
                     bien != null ? donaciones.cantidad(bien) : "—", estado, estadoFiltro, chip,
-                    (descripcion + " " + donante).toLowerCase(Locale.ROOT)));
+                    (descripcion + " " + donante).toLowerCase(Locale.ROOT), bien == null ? null : bien.fotoUrl(), a.id()));
         }
         return filas;
     }
@@ -160,10 +163,19 @@ public class BeneficiariaPortalService {
                 .toList();
     }
 
-    // TODO: las fotos del comprobante no se envían: no hay un servicio para guardar archivos.
     public void confirmarRecepcion(Long rutaId, Long entregaId) {
+        confirmarRecepcion(rutaId, entregaId, List.of(), false);
+    }
+
+    public void confirmarRecepcion(Long rutaId, Long entregaId, List<org.springframework.web.multipart.MultipartFile> archivos, boolean publicas) {
         verificarQuePertenece(rutaId, entregaId);
-        logistica.actualizarEntregaDelPortal(rutaId, entregaId, new ActualizarEntregaDTO("CONFIRMAR", null, null, null));
+        var lectores = new java.util.HashSet<String>(); lectores.add("BENEFICIARIA:" + id());
+        var entrega = entregas.entregas(esDeLaEntidad(id())).stream().filter(e -> entregaId.equals(e.id())).findFirst().orElse(null);
+        if (entrega != null && entrega.donacion() != null && entrega.donacion().donante() != null)
+            lectores.add("DONANTE:" + entrega.donacion().donante().id());
+        var fotos = archivos == null || archivos.stream().allMatch(org.springframework.web.multipart.MultipartFile::isEmpty)
+                ? List.<String>of() : imagenes.guardarComprobantes(archivos, publicas, lectores);
+        logistica.actualizarEntregaDelPortal(rutaId, entregaId, new ActualizarEntregaDTO("CONFIRMAR", fotos.isEmpty() ? null : fotos.getFirst(), null, null, fotos, publicas));
     }
 
     public void reportarNoRecibida(Long rutaId, Long entregaId, String motivo) {

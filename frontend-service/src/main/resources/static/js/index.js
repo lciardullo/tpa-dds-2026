@@ -33,10 +33,10 @@
     var detalle = e.detalle + ' · donada por ' + e.donante;
     var box = el('div', 'map-popup u-min-w-sm');
     var img = el('img', 'public-map-photo');
-    img.src = 'https://placehold.co/300x225/e1ebfb/1f56c4?text=DonaTrack';
+    if (e.fotoUrl) img.src = e.fotoUrl;
     img.alt = 'Foto de la donación entregada a ' + e.nombre + ': ' + detalle;
     img.loading = 'lazy';
-    box.appendChild(img);
+    if (e.fotoUrl) box.appendChild(img);
     box.appendChild(el('h4', null, e.nombre));
     box.appendChild(el('p', null, detalle));
     box.appendChild(el('span', 'chip chip-route', 'Entregada · ' + e.fecha));

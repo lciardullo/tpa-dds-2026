@@ -69,6 +69,19 @@ public class DonacionController {
     donacionService.marcarListaParaEntregar(id);
   }
 
+  @PatchMapping("/segmentadas/{id}/vencida")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  @PreAuthorize("hasRole('ADMIN')")
+  public void marcarVencida(@PathVariable Long id) {
+    donacionService.marcarVencida(id);
+  }
+
+  public record FotoRequest(String fotoUrl) {}
+  @PatchMapping("/segmentadas/{id}/foto")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  @PreAuthorize("hasRole('ADMIN')")
+  public void actualizarFoto(@PathVariable Long id, @RequestBody FotoRequest request) { donacionService.actualizarFoto(id, request.fotoUrl()); }
+
   @PatchMapping("/segmentadas/{id}/en-traslado")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   @PreAuthorize("hasRole('SERVICE')")

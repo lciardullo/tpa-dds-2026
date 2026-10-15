@@ -36,7 +36,17 @@ class AdminDonacionesServiceTest {
         when(api.obtenerDonacionesSegmentadas()).thenReturn(List.of(
                 new ar.edu.utn.frba.frontend.dto.DonacionSegmentadaDTO(71L, 10L, UUID.randomUUID(), bien, "En Depósito", null)));
         assertFalse(service.filasAdmin().getFirst().asignable());
-        assertEquals("Vencida", service.filasAdmin().getFirst().estado());
+        assertEquals("En depósito", service.filasAdmin().getFirst().estado());
+        assertTrue(service.filasAdmin().getFirst().puedeMarcarVencida());
+    }
+
+    @Test void vencimientoPersistidoSeMuestraSinOfrecerMarcarNiAsignar() {
+        var bien = new ar.edu.utn.frba.frontend.dto.DonacionDTO.BienDonadoDTO("Conservas", BigDecimal.ONE,
+                java.time.LocalDate.now().minusDays(1), null, "UNIDAD", null);
+        when(api.obtenerDonacionesSegmentadas()).thenReturn(List.of(
+                new ar.edu.utn.frba.frontend.dto.DonacionSegmentadaDTO(71L, 10L, UUID.randomUUID(), bien, "Vencida", null)));
+        var fila = service.filasAdmin().getFirst();
+        assertEquals("Vencida", fila.estado()); assertFalse(fila.asignable()); assertFalse(fila.puedeMarcarVencida());
     }
 
     @Test void listadoDelDonanteMuestraEstadosRealesDeSusSegmentos() {

@@ -19,6 +19,7 @@ public class RutaRepositoryImp implements RutaRepository {
 
     private final Datastore datastore;
     private final MongoSequenceService sequenceService;
+    private final ar.edu.utn.frba.repositories.entrega.Interface.EntregaRepository entregaRepository;
 
     @Override
     public List<RutaPlanificada> findAllRutas() {
@@ -81,10 +82,7 @@ public class RutaRepositoryImp implements RutaRepository {
         }
 
         entregas.forEach(entrega -> {
-            if (entrega.getId() == null) {
-                entrega.setId(sequenceService.next("entregas"));
-            }
-            datastore.save(entrega);
+            entregaRepository.save(entrega);
         });
     }
 }

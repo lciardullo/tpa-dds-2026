@@ -15,6 +15,15 @@ public record EntregaResponse(
         boolean replanificable,
         EntidadBeneficiariaResponse entidadBeneficiaria,
         DonacionResponse donacion,
-        Long idDonacionSegmentada
+        Long idDonacionSegmentada,
+        java.util.List<String> fotos,
+        boolean fotosPublicas,
+        String comprobanteUrl
 ) {
+    public EntregaResponse(Long id, DireccionResponse direccion, double pesoKg, double volumenM3, EstadoEntrega estado,
+            LocalDateTime fechaEntrega, boolean replanificable, EntidadBeneficiariaResponse entidadBeneficiaria,
+            DonacionResponse donacion, Long idDonacionSegmentada) {
+        this(id, direccion, pesoKg, volumenM3, estado, fechaEntrega, replanificable, entidadBeneficiaria, donacion,
+                idDonacionSegmentada, java.util.List.of(), false, null);
+    }
 }

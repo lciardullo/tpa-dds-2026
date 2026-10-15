@@ -24,7 +24,21 @@ public final class AdminDonacionesVistas {
             boolean asignable,
             String bien,
             String descripcion,
-            Long idSegmentada) {
+            Long idSegmentada,
+            boolean puedeMarcarVencida,
+            String fotoUrl) {
+        public DonacionFila(String donante, String categoria, String subcategoria, String cantidad,
+                String vencimiento, String entidad, String estado, String chip, String searchText,
+                boolean asignable, String bien, String descripcion, Long idSegmentada, boolean puedeMarcarVencida) {
+            this(donante, categoria, subcategoria, cantidad, vencimiento, entidad, estado, chip,
+                    searchText, asignable, bien, descripcion, idSegmentada, puedeMarcarVencida, null);
+        }
+        public DonacionFila(String donante, String categoria, String subcategoria, String cantidad,
+                String vencimiento, String entidad, String estado, String chip, String searchText,
+                boolean asignable, String bien, String descripcion, Long idSegmentada) {
+            this(donante, categoria, subcategoria, cantidad, vencimiento, entidad, estado, chip,
+                    searchText, asignable, bien, descripcion, idSegmentada, false);
+        }
         public DonacionFila(String donante, String categoria, String subcategoria, String cantidad,
                 String vencimiento, String entidad, String estado, String chip, String searchText,
                 boolean asignable, String bien, String descripcion) {

@@ -24,7 +24,7 @@
 
       <div th:replace="~{fragments/app-shell :: avisos}"></div>
 
-      <form id="form-registrar-donacion" class="stack" method="post" th:action="@{/admin/donaciones/nueva}">
+      <form id="form-registrar-donacion" class="stack" method="post" enctype="multipart/form-data" th:action="@{/admin/donaciones/nueva}">
         <div class="card">
           <h2>Persona donante</h2>
           <div class="field">
@@ -78,6 +78,11 @@
                             th:selected="${form != null and form.subCategoriaId().size() > i and s.id() == form.subCategoriaId().get(i)}">Fideos secos</option>
                   </optgroup>
                 </select>
+              </div>
+              <div class="field">
+                <label th:for="${'bien-foto-' + i}">Foto del bien (opcional)</label>
+                <input type="file" th:id="${'bien-foto-' + i}" name="foto" accept="image/jpeg,image/png">
+                <p class="hint">JPEG o PNG, hasta 8 MB. La foto se guarda junto con la donación.</p>
               </div>
               <div class="grid-2">
                 <div class="field">

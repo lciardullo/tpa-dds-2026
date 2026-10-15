@@ -20,9 +20,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AdminDonacionesController {
 
     private final AdminDonacionesService donaciones;
+    private final ar.edu.utn.frba.frontend.services.imagenes.ImagenesService imagenes;
+    private final ar.edu.utn.frba.frontend.services.imagenes.FotosEntregasService fotosEntregas;
 
-    public AdminDonacionesController(AdminDonacionesService donaciones) {
+    public AdminDonacionesController(AdminDonacionesService donaciones, ar.edu.utn.frba.frontend.services.imagenes.ImagenesService imagenes,
+            ar.edu.utn.frba.frontend.services.imagenes.FotosEntregasService fotosEntregas) {
         this.donaciones = donaciones;
+        this.imagenes = imagenes;
+        this.fotosEntregas = fotosEntregas;
     }
 
     @GetMapping
@@ -64,13 +69,30 @@ public class AdminDonacionesController {
         return "admin/donaciones-nueva";
     }
 
+    @PostMapping("/segmentadas/{id}/vencida")
+    public String marcarVencida(@PathVariable Long id, RedirectAttributes flash) {
+        try {
+            donaciones.marcarVencida(id);
+            flash.addFlashAttribute("mensaje", "Donación marcada como vencida correctamente.");
+        } catch (RuntimeException e) {
+            flash.addFlashAttribute("error", ErroresApi.mensaje(e, "el servicio de donantes"));
+        }
+        return "redirect:/admin/donaciones";
+    }
+
     @PostMapping("/nueva")
     public String registrar(HttpServletRequest request, Model model, RedirectAttributes flash) {
         String error = null;
         DonacionNuevaForm form = null;
         try {
             form = donaciones.formDesde(request.getParameterMap());
-            donaciones.registrar(form);
+            var archivos = request instanceof org.springframework.web.multipart.MultipartHttpServletRequest multipart
+                    ? multipart.getFiles("foto") : java.util.List.<org.springframework.web.multipart.MultipartFile>of();
+            if (!archivos.isEmpty() && archivos.size() != form.bienDescripcion().size())
+                throw new IllegalArgumentException("Revisá las fotos: cada bien admite una foto.");
+            var fotos = archivos.stream().map(a -> a.isEmpty() ? null : imagenes.guardar(a, true, java.util.Set.of())).toList();
+            if (fotos.isEmpty()) donaciones.registrar(form);
+            else donaciones.registrar(form, fotos);
         } catch (RuntimeException e) {
             error = ErroresApi.mensaje(e, "el servicio de donantes");
         }
@@ -87,5 +109,22 @@ public class AdminDonacionesController {
     private void cargarOpciones(Model model) {
         model.addAttribute("donantes", donaciones.donantesParaElegir());
         model.addAttribute("categorias", donaciones.categorias());
+    }
+
+    @PostMapping("/entregas/{id}/fotos")
+    public String fotosRecepcion(@PathVariable Long id, @RequestParam java.util.List<org.springframework.web.multipart.MultipartFile> fotos,
+            @RequestParam(defaultValue = "false") boolean publicas, RedirectAttributes flash) {
+        try { fotosEntregas.actualizarAdmin(id, fotos, publicas); flash.addFlashAttribute("mensaje", "Fotos de recepción guardadas."); }
+        catch (RuntimeException e) { flash.addFlashAttribute("error", ErroresApi.mensaje(e, "el servicio de logística")); }
+        return "redirect:/admin/donaciones";
+    }
+
+    @PostMapping("/segmentadas/{id}/foto")
+    public String actualizarFoto(@PathVariable Long id, @RequestParam org.springframework.web.multipart.MultipartFile foto, RedirectAttributes flash) {
+        try {
+            donaciones.actualizarFoto(id, imagenes.guardar(foto, true, java.util.Set.of()));
+            flash.addFlashAttribute("mensaje", "Foto de la donación guardada.");
+        } catch (RuntimeException e) { flash.addFlashAttribute("error", ErroresApi.mensaje(e, "el servicio de donantes")); }
+        return "redirect:/admin/donaciones";
     }
 }

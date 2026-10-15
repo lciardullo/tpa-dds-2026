@@ -13,9 +13,18 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 public class UsuarioActualAdvice {
 
     private final UsuarioSesionService usuarios;
+    private final ar.edu.utn.frba.frontend.services.imagenes.FotoPerfilService fotos;
 
-    public UsuarioActualAdvice(UsuarioSesionService usuarios) {
+    public UsuarioActualAdvice(UsuarioSesionService usuarios, ar.edu.utn.frba.frontend.services.imagenes.FotoPerfilService fotos) {
         this.usuarios = usuarios;
+        this.fotos = fotos;
+    }
+
+    @ModelAttribute("fotoPerfilUrl")
+    public String fotoPerfil(HttpServletRequest request) {
+        String path = request.getRequestURI();
+        return esRuta(path, "/admin") || esRuta(path, "/donante") || esRuta(path, "/beneficiaria")
+                ? fotos.actual(request.getSession()) : null;
     }
 
     @ModelAttribute("usuario")

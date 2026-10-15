@@ -216,6 +216,23 @@ public class DonacionServiceImp implements DonacionService {
     }
 
     @Override
+    public void marcarVencida(Long id) {
+        DonacionSegmentada segmento = donacionRepository.findSegmentadaParaActualizar(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación segmentada con ID: " + id));
+        segmento.marcarComoVencida();
+        donacionRepository.saveSegmentadaIndividual(segmento);
+    }
+
+    @Override
+    public void actualizarFoto(Long id, String fotoUrl) {
+        if (fotoUrl == null || !fotoUrl.matches("/imagenes/[0-9a-f-]{36}\\.(jpg|png)"))
+            throw new IllegalArgumentException("Cargá una foto JPEG o PNG desde el formulario.");
+        var segmento = donacionRepository.findSegmentadaParaActualizar(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación segmentada con ID: " + id));
+        segmento.getBienRepresentativo().actualizarFoto(fotoUrl);
+    }
+
+    @Override
     public void marcarEnTraslado(Long id){
         DonacionSegmentada donacion = donacionRepository.findSegmentadaById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación segmentada con ID: " + id));

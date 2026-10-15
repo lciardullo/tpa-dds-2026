@@ -57,6 +57,7 @@ public class RabbitMQConfig {
     @Bean
     public RabbitTemplate rabbitTemplate(ConnectionFactory connectionFactory, MessageConverter messageConverter) {
         RabbitTemplate template = new RabbitTemplate(connectionFactory);
+        template.setMandatory(true);
         template.setMessageConverter(messageConverter);
         return template;
     }

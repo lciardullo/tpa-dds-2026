@@ -15,7 +15,7 @@ class BeneficiariaDonacionesTest {
     private final LogisticaApiService logistica = mock(LogisticaApiService.class);
     private final BeneficiariaPortalService portal = new BeneficiariaPortalService(usuarios, donantes,
             logistica, mock(AdminDonacionesService.class), new PortalEntregasService(logistica),
-            mock(NotificacionesVistaService.class));
+            mock(NotificacionesVistaService.class), mock(ar.edu.utn.frba.frontend.services.imagenes.ImagenesService.class));
 
     private void preparar(List<DonacionAsignadaDTO> asignadas, List<EntregaDTO> entregas) {
         when(usuarios.actual()).thenReturn(new UsuarioActualDTO("Entidad", "EN", "BENEFICIARIA",

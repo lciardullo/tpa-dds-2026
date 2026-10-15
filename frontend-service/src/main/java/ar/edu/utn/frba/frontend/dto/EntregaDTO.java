@@ -11,7 +11,13 @@ public record EntregaDTO(
         LocalDateTime fechaEntrega,
         EntidadEntregaDTO entidadBeneficiaria,
         DonacionEntregaDTO donacion,
-        Long idDonacionSegmentada) {
+        Long idDonacionSegmentada,
+        java.util.List<String> fotos,
+        boolean fotosPublicas) {
+    public EntregaDTO(Long id, String estado, LocalDateTime fechaEntrega, EntidadEntregaDTO entidadBeneficiaria,
+            DonacionEntregaDTO donacion, Long idDonacionSegmentada) {
+        this(id, estado, fechaEntrega, entidadBeneficiaria, donacion, idDonacionSegmentada, java.util.List.of(), false);
+    }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record EntidadEntregaDTO(Long id, String razonSocial, DireccionDTO direccion) {

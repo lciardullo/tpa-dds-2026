@@ -146,31 +146,30 @@
     });
   });
 
-  /* ---------- Uploader de fotos (confirmación de recepción) ---------- */
-  const uploader = document.querySelector('.uploader');
-  const fileInput = document.querySelector('#foto-input');
-  const uploadGrid = document.querySelector('.upload-grid');
-  function addThumb(src) {
-    if (!uploadGrid) return;
-    const div = document.createElement('div');
-    div.className = 'upload-thumb';
-    div.innerHTML = '<img src="' + src + '" alt="Foto de la donación recibida"><button type="button" aria-label="Quitar foto"><svg class="icon u-icon-sm" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
-    div.querySelector('button').addEventListener('click', () => div.remove());
-    uploadGrid.appendChild(div);
-  }
-  if (uploader && fileInput) {
-    uploader.addEventListener('click', () => fileInput.click());
-    uploader.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
-    ['dragenter', 'dragover'].forEach((evt) => uploader.addEventListener(evt, (e) => { e.preventDefault(); uploader.classList.add('is-drag'); }));
-    ['dragleave', 'drop'].forEach((evt) => uploader.addEventListener(evt, (e) => { e.preventDefault(); uploader.classList.remove('is-drag'); }));
-    uploader.addEventListener('drop', (e) => {
-      const files = Array.from(e.dataTransfer.files || []);
-      files.forEach((f) => { if (f.type.startsWith('image/')) addThumb(URL.createObjectURL(f)); });
+  /* ---------- Vista previa: las fotos siguen siendo archivos del formulario ---------- */
+  document.addEventListener('change', (event) => {
+    const input = event.target;
+    if (!input.matches('input[data-fotos-preview]')) return;
+    const grid = input.closest('.field').querySelector('[data-preview-fotos]');
+    if (!grid) return;
+    grid.querySelectorAll('img').forEach((img) => URL.revokeObjectURL(img.src));
+    grid.replaceChildren();
+    const files = Array.from(input.files || []);
+    if (files.length > (input.multiple ? 4 : 1) || files.some((f) => f.size > 8 * 1024 * 1024 || !['image/jpeg', 'image/png'].includes(f.type))) {
+      window.showToast('Usá hasta ' + (input.multiple ? '4 fotos' : '1 foto') + ' JPEG o PNG, de hasta 8 MB cada una.', 'caution');
+      input.value = ''; return;
+    }
+    files.forEach((file, index) => {
+      const box = document.createElement('div');
+      const img = document.createElement('img'); img.src = URL.createObjectURL(file); img.alt = 'Vista previa de la foto ' + (index + 1);
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'btn btn-secondary btn-sm'; remove.textContent = 'Quitar foto';
+      remove.addEventListener('click', () => {
+        const transfer = new DataTransfer(); files.forEach((f, i) => { if (i !== index) transfer.items.add(f); });
+        input.files = transfer.files; input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      box.append(img, remove); grid.appendChild(box);
     });
-    fileInput.addEventListener('change', () => {
-      Array.from(fileInput.files || []).forEach((f) => addThumb(URL.createObjectURL(f)));
-    });
-  }
+  });
 
   /* ---------- Generar rutas del día (simulación de proceso asincrónico) ---------- */
 
@@ -334,6 +333,7 @@
       });
       const heading = clone.querySelector('.line-item-title');
       if (heading) heading.textContent = 'Bien #' + bienCounter;
+      clone.querySelectorAll('[data-preview-fotos]').forEach((grid) => grid.replaceChildren());
       bienesContainer.appendChild(clone);
       actualizarRequisitosBien(clone);
     });
@@ -369,17 +369,6 @@
     btn.addEventListener('click', (e) => {
       const tab = document.getElementById(btn.dataset.gotoTab);
       if (tab) { e.preventDefault(); tab.click(); }
-    });
-  });
-
-  /* ---------- Marcar donación como vencida ---------- */
-  document.querySelectorAll('[data-marcar-vencida]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const row = btn.closest('tr');
-      const chip = row.querySelector('.chip');
-      if (chip) { chip.textContent = 'Vencida'; chip.className = 'chip chip-alert'; }
-      if (row.dataset.estado !== undefined) row.dataset.estado = 'Vencida';
-      window.showToast('La donación se marcó como vencida.', 'caution');
     });
   });
 
@@ -467,17 +456,8 @@
     photoInput.addEventListener('change', () => {
       const file = photoInput.files && photoInput.files[0];
       if (!file) return;
-      const url = URL.createObjectURL(file);
-      document.querySelectorAll('.user-menu-photo, .avatar-trigger').forEach((el) => {
-        el.innerHTML = '';
-        const img = document.createElement('img');
-        img.src = url;
-        img.alt = el.classList.contains('avatar-trigger')
-          ? 'Foto de perfil'
-          : 'Foto de perfil ampliada';
-        el.appendChild(img);
-      });
-      window.showToast('Foto de perfil actualizada.');
+      if (file.size > 8 * 1024 * 1024) { window.showToast('La foto puede ocupar hasta 8 MB.', 'caution'); photoInput.value = ''; return; }
+      photoInput.form.requestSubmit();
     });
   }
   /* Cerrar sesión: es un <form method="post" action="/logout">; el submit lo resuelve el navegador. */

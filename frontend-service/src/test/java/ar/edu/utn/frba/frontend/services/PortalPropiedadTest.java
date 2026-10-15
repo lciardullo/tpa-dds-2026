@@ -16,7 +16,7 @@ class PortalPropiedadTest {
     private final LogisticaApiService logistica = mock(LogisticaApiService.class);
     private final PortalEntregasService entregas = mock(PortalEntregasService.class);
     private final BeneficiariaPortalService portal = new BeneficiariaPortalService(usuarios, donantes,
-            logistica, mock(AdminDonacionesService.class), entregas, mock(NotificacionesVistaService.class));
+            logistica, mock(AdminDonacionesService.class), entregas, mock(NotificacionesVistaService.class), mock(ar.edu.utn.frba.frontend.services.imagenes.ImagenesService.class));
 
     private void sesionEntidad() {
         when(usuarios.actual()).thenReturn(new UsuarioActualDTO("Entidad", "EN", "BENEFICIARIA",

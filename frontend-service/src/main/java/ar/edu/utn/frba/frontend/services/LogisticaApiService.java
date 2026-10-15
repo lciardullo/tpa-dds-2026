@@ -31,6 +31,10 @@ public class LogisticaApiService {
         return orVacia(apiCaller.getList(logisticaServiceUrl + "/api/v1/entregas", EntregaDTO.class));
     }
 
+    public void actualizarFotosEntrega(Long id, List<String> fotos, boolean publicas) {
+        apiCaller.patch(logisticaServiceUrl + "/api/v1/entregas/" + id + "/fotos", java.util.Map.of("fotos", fotos, "publicas", publicas), Void.class);
+    }
+
     public List<CamionDTO> obtenerCamiones() {
         return orVacia(apiCaller.getList(logisticaServiceUrl + "/api/v1/camiones", CamionDTO.class));
     }

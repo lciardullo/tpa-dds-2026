@@ -27,34 +27,4 @@ public class DonacionesServiceAdapter implements DonacionesAdapter {
     public Donacion obtenerDonacion(Long donacionId) {
         return donacionesClient.obtenerDonacion(donacionId);
     }
-
-    @Override
-    public void marcarListaParaEntregar(Long donacionId) {
-        donacionesClient.marcarListaParaEntregar(donacionId);
-    }
-
-    @Override
-    public void marcarEnTraslado(Long donacionId) {
-        donacionesClient.marcarEnTraslado(donacionId);
-    }
-
-    @Override
-    public void marcarEntregada(Long donacionId) {
-        donacionesClient.marcarEntregada(donacionId);
-    }
-
-    @Override
-    public void marcarEntregaFallida(Long donacionId) {
-        donacionesClient.marcarEntregaFallida(donacionId);
-    }
-
-    @Override
-    public void marcarEnDeposito(Long donacionId) {
-        donacionesClient.marcarEnDeposito(donacionId);
-    }
-
-    @Override
-    public void replanificar(Long donacionId) {
-        donacionesClient.replanificar(donacionId);
-    }
 }

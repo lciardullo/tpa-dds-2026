@@ -6,9 +6,11 @@ spring:
   servlet:
     multipart:
       max-file-size: 20MB
-      max-request-size: 21MB
+      max-request-size: 40MB
 
 server:
+  tomcat:
+    max-part-count: 300
   port: 8085
   servlet:
     session:
@@ -27,6 +29,10 @@ server:
 # TODO: confirmar con el equipo; hasta entonces se puede cambiar con ROL_ENTIDAD sin tocar código.
 seguridad:
   rol-entidad: ${ROL_ENTIDAD:ENTIDAD}
+
+imagenes:
+  directorio: ${IMAGENES_STORAGE_PATH:${java.io.tmpdir}/donatrack-imagenes}
+  service-url: ${IMAGENES_SERVICE_URL:http://imagenes-service}
 
 services:
   auth:
