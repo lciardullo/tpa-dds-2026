@@ -157,6 +157,7 @@ class RutaServiceImpTest {
     void deberiaMarcarLaDonacionSegmentadaComoEntregadaAlConfirmarLaEntrega() {
         RutaPlanificada ruta = rutaEnCursoConEntrega(EstadoEntrega.EN_RUTA);
         Entrega entrega = ruta.getEntregas().getFirst();
+        entrega.setIdDonacionSegmentada("301");
         when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
         when(rutaRepository.saveRuta(ruta)).thenReturn(ruta);
         when(camionRepository.findById(1L)).thenReturn(Optional.of(ruta.getCamion()));
@@ -169,10 +170,12 @@ class RutaServiceImpTest {
                         UUID.randomUUID(), "Donante", new ar.edu.utn.frba.client.notificacion.medioContacto.MedioContacto(
                                 ar.edu.utn.frba.client.notificacion.medioContacto.TipoMedio.EMAIL, "donante@example.com"))));
 
-        service().confirmarEntregaExitosa(10L, 20L, new EntregaExitosaRequest("https://comprobantes/20"));
+        var respuesta = service().confirmarEntregaExitosa(10L, 20L, new EntregaExitosaRequest("https://comprobantes/20"));
 
         assertEquals(EstadoEntrega.ENTREGADA, entrega.getEstado());
-        verify(donacionesAdapter).marcarEntregada(30L);
+        assertEquals(301L, respuesta.entregas().getFirst().idDonacionSegmentada());
+        assertEquals(30L, respuesta.entregas().getFirst().donacion().id());
+        verify(donacionesAdapter).marcarEntregada(301L);
         verify(rutaRepository).saveRuta(ruta);
     }
 

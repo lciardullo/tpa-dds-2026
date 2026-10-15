@@ -14,6 +14,7 @@ public record EntregaResponse(
         LocalDateTime fechaEntrega,
         boolean replanificable,
         EntidadBeneficiariaResponse entidadBeneficiaria,
-        DonacionResponse donacion
+        DonacionResponse donacion,
+        Long idDonacionSegmentada
 ) {
 }

@@ -118,7 +118,9 @@ public class EntregaServiceImp implements EntregaService {
                 entrega.getFechaEntrega(),
                 entrega.isReplanificable(),
                 entidadBeneficiaria,
-                donacion
+                donacion,
+                entrega.getIdDonacionSegmentada() == null ? null
+                        : parseId(entrega.getIdDonacionSegmentada(), "donacion segmentada")
         );
     }
 

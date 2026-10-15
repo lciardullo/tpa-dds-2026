@@ -124,7 +124,7 @@ public class BeneficiariaPortalService {
         for (DonacionAsignadaDTO a : asignadas) {
             DonacionDTO.BienDonadoDTO bien = a.bienDonado();
             EntregaDTO entrega = misEntregas.stream()
-                    .filter(e -> e.donacion() != null && a.idDonacion() != null && a.idDonacion().equals(e.donacion().id()))
+                    .filter(e -> a.id() != null && a.id().equals(e.idDonacionSegmentada()))
                     .findFirst().orElse(null);
             String estado = entrega == null ? "Asignación realizada" : switch (entrega.estado() == null ? "" : entrega.estado()) {
                 case "ENTREGADA" -> "Entregada" + (entrega.fechaEntrega() != null ? " · " + entrega.fechaEntrega().format(DIA_MES) : "");

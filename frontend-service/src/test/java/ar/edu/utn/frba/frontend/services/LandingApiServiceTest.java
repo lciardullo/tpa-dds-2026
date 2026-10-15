@@ -12,9 +12,9 @@ class LandingApiServiceTest {
     @Test void soloSeDestacanEntregasDelUltimoMes() {
         WebApiCallerService api = mock(WebApiCallerService.class);
         when(api.getListInterno("http://logistica/api/v1/entregas", EntregaDTO.class)).thenReturn(List.of(
-                new EntregaDTO(1L, "ENTREGADA", LocalDateTime.now().minusDays(3), null, null),
-                new EntregaDTO(2L, "ENTREGADA", LocalDateTime.now().minusMonths(2), null, null),
-                new EntregaDTO(3L, "EN_RUTA", null, null, null)));
+                new EntregaDTO(1L, "ENTREGADA", LocalDateTime.now().minusDays(3), null, null, null),
+                new EntregaDTO(2L, "ENTREGADA", LocalDateTime.now().minusMonths(2), null, null, null),
+                new EntregaDTO(3L, "EN_RUTA", null, null, null, null)));
         LandingApiService landing = new LandingApiService(api, "http://donantes", "http://logistica");
         var entregadas = landing.obtenerEntregasPublicas();
         assertEquals(2, entregadas.size());

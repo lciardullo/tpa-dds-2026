@@ -520,7 +520,9 @@ public class RutaServiceImp implements RutaService {
                 entrega.getFechaEntrega(),
                 entrega.isReplanificable(),
                 entidadBeneficiaria,
-                donacion
+                donacion,
+                entrega.getIdDonacionSegmentada() == null ? null
+                        : parseId(entrega.getIdDonacionSegmentada(), "donacion segmentada")
         );
     }
 
