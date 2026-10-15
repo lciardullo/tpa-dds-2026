@@ -24,9 +24,10 @@
 
       <div th:replace="~{fragments/app-shell :: avisos}"></div>
 
-      <div class="tabs u-max-w-md u-mb-6" role="tablist" aria-label="Secciones de ranking">
+      <div class="tabs u-mb-6" role="tablist" aria-label="Secciones de ranking">
         <button role="tab" id="tab-actual" aria-selected="true" aria-controls="panel-actual" class="tab">Ranking del mes</button>
-        <button role="tab" id="tab-historial" aria-selected="false" aria-controls="panel-historial" class="tab" tabindex="-1">Historial</button>
+        <button role="tab" id="tab-historico" aria-selected="false" aria-controls="panel-historico" class="tab" tabindex="-1">Ranking histórico</button>
+        <button role="tab" id="tab-historial" aria-selected="false" aria-controls="panel-historial" class="tab" tabindex="-1">Meses anteriores</button>
       </div>
 
       <!-- ================= RANKING DEL MES (incentivos-service) ================= -->
@@ -61,14 +62,40 @@
             </table>
           </div>
 
-          <!-- El ranking mensual hay que generarlo antes de poder consultarlo. -->
           <div th:if="${posiciones == null}">
             <p class="text-mist">El ranking de este mes todavía no se generó (o el servicio de incentivos no responde).</p>
-            <form method="post" th:action="@{/admin/ranking/generar}">
-              <input type="hidden" name="mes" th:value="${mesSeleccionado}">
-              <button type="submit" class="btn btn-primary">Generar ranking de <span th:text="${tituloMes}">este mes</span></button>
-            </form>
           </div>
+          <form method="post" th:action="@{/admin/ranking/generar}">
+            <input type="hidden" name="mes" th:value="${mesSeleccionado}">
+            <button type="submit" class="btn btn-primary">Generar ranking mensual de <span th:text="${tituloMes}">este mes</span></button>
+          </form>
+        </div>
+      </section>
+
+      <section id="panel-historico" role="tabpanel" aria-labelledby="tab-historico" hidden>
+        <div class="card">
+          <h2>Ranking histórico acumulado</h2>
+          <p class="hint">Clasificación de donantes por sus misiones cumplidas acumuladas.</p>
+          <div class="table-wrap u-border-0" th:if="${posicionesHistoricas != null}">
+            <table>
+              <thead><tr><th>Puesto</th><th>Donante</th><th>Misiones cumplidas</th></tr></thead>
+              <tbody>
+                <tr th:each="p : ${posicionesHistoricas}">
+                  <td th:text="${'#' + p.posicion()}">#1</td>
+                  <td th:text="${p.nombre()}">Donante</td>
+                  <td th:text="${p.misionesCumplidasEnPeriodo()}">8</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(posicionesHistoricas)}">
+                  <td colspan="3" class="text-mist">No hay donantes en este ranking.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-mist" th:if="${posicionesHistoricas == null}">El ranking histórico todavía no se generó (o el servicio de incentivos no responde).</p>
+          <form method="post" th:action="@{/admin/ranking/generar-historico}">
+            <input type="hidden" name="mes" th:value="${mesSeleccionado}">
+            <button type="submit" class="btn btn-primary">Generar ranking histórico</button>
+          </form>
         </div>
       </section>
 

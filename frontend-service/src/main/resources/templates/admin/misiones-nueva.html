@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{fragments/layout :: base('Nueva misión · DonaTrack')}"/></head>
+<body>
+<a th:replace="~{fragments/layout :: skip-link}"></a><div class="overlay-scrim"></div>
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('misiones')}"></nav>
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Nueva misión')}"></header>
+    <main id="main-content" class="main">
+      <div class="main-header"><div class="title-card"><p class="eyebrow">Incentivos</p><h1>Agregar nueva misión</h1><p>Elegí el tipo de desafío, su objetivo y la imagen de la insignia.</p></div><a class="btn btn-secondary" th:href="@{/admin/misiones}">Volver a misiones</a></div>
+      <div th:replace="~{fragments/app-shell :: avisos}"></div>
+      <form class="card stack u-max-w-2xl" method="post" enctype="multipart/form-data" th:action="@{/admin/misiones}" th:object="${form}">
+        <div class="field"><label for="mision-nombre">Nombre de la misión</label><input id="mision-nombre" type="text" th:field="*{nombre}" maxlength="255" placeholder="Ej.: Tres aportes que llegan" required></div>
+        <div class="field">
+          <label for="mision-tipo">Tipo de misión</label>
+          <select id="mision-tipo" name="tipo" required data-mision-tipo>
+            <option th:each="t : ${tipos}" th:value="${t.name()}" th:text="${t.etiqueta()}" th:selected="${t.name() == form.tipo()}" th:attr="data-objetivo-etiqueta=${t.objetivoEtiqueta()},data-ayuda=${t.ayuda()}">Donaciones Exitosas</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mision-objetivo" data-mision-objetivo-label>Cantidad del objetivo</label>
+          <input id="mision-objetivo" name="objetivo" type="number" min="1" max="2147483647" step="1" th:value="${form.objetivo()}" required aria-describedby="mision-objetivo-ayuda">
+          <p class="hint" id="mision-objetivo-ayuda" data-mision-objetivo-ayuda>Ingresá una cantidad entera mayor que cero.</p>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label for="mision-categoria">Categoría</label><select id="mision-categoria" name="categoria" required><option th:each="c : ${categorias}" th:value="${c.name()}" th:text="${c.etiqueta()}" th:selected="${c.name() == form.categoria()}">Colaborador</option></select></div>
+          <div class="field"><label for="mision-orden">Orden dentro de la categoría (opcional)</label><input id="mision-orden" name="orden" type="number" min="1" max="2147483647" step="1" th:value="${form.orden()}" placeholder="Siguiente disponible"><p class="hint">Si lo dejás vacío, se agrega al final de la categoría.</p></div>
+        </div>
+        <div class="field"><label for="mision-descripcion">Descripción (opcional)</label><textarea id="mision-descripcion" th:field="*{descripcion}" placeholder="Si la dejás vacía, se arma a partir del tipo y el objetivo."></textarea></div>
+        <div class="field"><label for="mision-insignia">Nombre de la insignia (opcional)</label><input id="mision-insignia" type="text" th:field="*{nombreInsignia}" maxlength="255" placeholder="Por defecto, se usa el nombre de la misión."></div>
+        <div class="field">
+          <label for="mision-foto">Imagen de la misión y su insignia (opcional)</label><input id="mision-foto" type="file" name="foto" accept="image/jpeg,image/png" data-fotos-preview>
+          <p class="hint">JPEG o PNG, hasta 8 MB. Podés agregarla o cambiarla después.</p><div class="fotos-recepcion" data-preview-fotos></div>
+        </div>
+        <div class="u-flex u-gap-3"><button type="submit" class="btn btn-primary">Crear misión</button><a class="btn btn-secondary" th:href="@{/admin/misiones}">Cancelar</a></div>
+      </form>
+    </main>
+  </div>
+</div>
+</body>
+</html>

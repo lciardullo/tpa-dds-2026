@@ -108,14 +108,9 @@ public class Donante {
 
         if (this.progresosMisiones != null) {
 
-            this.progresosMisiones.forEach(
-                    progreso -> progreso
-                            .getMision()
-                            .actualizarProgreso(
-                                    progreso,
-                                    donacion
-                            )
-            );
+            actualizarEstadosDeMisiones();
+            ProgresoMision actual = obtenerMisionActual();
+            if (actual != null) actual.getMision().actualizarProgreso(actual, donacion);
         }
 
         this.verificarMisionesCompletadas();
@@ -196,59 +191,51 @@ public class Donante {
     }
 
     public boolean recalcularCategoria() {
-
-        if (this.progresosMisiones == null) {
-            return false;
+        if (progresosMisiones == null) return false;
+        totalMisionesCumplidas = (int) progresosMisiones.stream()
+                .filter(p -> p.getEstado() == EstadoProgresoMision.COMPLETADA).count();
+        CategoriaDonante anterior = categoriaActual;
+        if (categoriaActual == null) categoriaActual = CategoriaDonante.COLABORADOR;
+        while (categoriaActual != CategoriaDonante.TRANSFORMADOR) {
+            var categoria = categoriaActual;
+            var serie = progresosOrdenados().stream().filter(this::misionDisponible)
+                    .filter(p -> p.getMision().getCategoria() == categoria).toList();
+            if (serie.isEmpty() || serie.stream().anyMatch(p -> p.getEstado() != EstadoProgresoMision.COMPLETADA)) break;
+            categoriaActual = CategoriaDonante.values()[categoriaActual.ordinal() + 1];
         }
+        actualizarEstadosDeMisiones();
+        return anterior != categoriaActual;
+    }
 
-        long misionesCompletadas =
-                this.progresosMisiones.stream()
-                        .filter(
-                                progreso ->
-                                        progreso.getEstado()
-                                                == EstadoProgresoMision.COMPLETADA
-                        )
-                        .count();
+    public List<ProgresoMision> progresosOrdenados() {
+        if (progresosMisiones == null) return List.of();
+        return progresosMisiones.stream().filter(p -> !p.getMision().isEliminada())
+                .sorted(java.util.Comparator.comparing((ProgresoMision p) -> p.getMision().getCategoria(),
+                                java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder()))
+                        .thenComparingInt(p -> p.getMision().getOrden())
+                        .thenComparing(p -> p.getMision().getId(), java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder())))
+                .toList();
+    }
 
-        this.totalMisionesCumplidas =
-                (int) misionesCompletadas;
-
-        CategoriaDonante categoriaAnterior =
-                this.categoriaActual;
-
-        if (misionesCompletadas >= 3) {
-
-            this.categoriaActual =
-                    CategoriaDonante.TRANSFORMADOR;
-
-        } else if (misionesCompletadas >= 2) {
-
-            this.categoriaActual =
-                    CategoriaDonante.SOSTENEDOR;
-
-        } else {
-
-            this.categoriaActual =
-                    CategoriaDonante.COLABORADOR;
-        }
-
-        return categoriaAnterior
-                != this.categoriaActual;
+    private boolean misionDisponible(ProgresoMision progreso) {
+        var mision = progreso.getMision();
+        return !mision.isEliminada() && Boolean.TRUE.equals(mision.getActiva()) && mision.getCategoria() != null;
     }
 
     public ProgresoMision obtenerMisionActual() {
+        var categoria = categoriaActual == null ? CategoriaDonante.COLABORADOR : categoriaActual;
+        return progresosOrdenados().stream().filter(this::misionDisponible)
+                .filter(p -> p.getMision().getCategoria().ordinal() <= categoria.ordinal())
+                .filter(p -> p.getEstado() != EstadoProgresoMision.COMPLETADA).findFirst().orElse(null);
+    }
 
-        if (this.progresosMisiones == null) {
-            return null;
+    private void actualizarEstadosDeMisiones() {
+        if (progresosMisiones == null) return;
+        var actual = obtenerMisionActual();
+        for (var progreso : progresosMisiones) {
+            if (progreso.getEstado() == EstadoProgresoMision.COMPLETADA) continue;
+            if (progreso == actual) progreso.desbloquear();
+            else progreso.bloquear();
         }
-
-        return this.progresosMisiones.stream()
-                .filter(
-                        progreso ->
-                                progreso.getEstado()
-                                        != EstadoProgresoMision.COMPLETADA
-                )
-                .findFirst()
-                .orElse(null);
     }
 }

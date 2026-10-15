@@ -108,7 +108,7 @@ public class AdminDonacionesService {
     public List<DonanteOpcion> donantesParaElegir() {
         List<DonanteOpcion> opciones = new ArrayList<>();
         for (DonantePersonaDTO p : Intento.de("personas", donantes::obtenerPersonas, List.<DonantePersonaDTO>of())) {
-            opciones.add(new DonanteOpcion(p.id(), p.nombre() + " " + p.apellido() + " · DNI " + p.dni()));
+            opciones.add(new DonanteOpcion(p.id(), p.nombre() + " " + p.apellido() + " · DNI " + p.dni(), p.dni()));
         }
         for (DonantePersonaJuridicaDTO j : Intento.de("personas jurídicas", donantes::obtenerPersonasJuridicas,
                 List.<DonantePersonaJuridicaDTO>of())) {

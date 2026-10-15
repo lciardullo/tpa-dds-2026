@@ -8,4 +8,5 @@ import java.util.UUID;
 
 interface DonantePersonaJpaRepository extends JpaRepository<DonantePersona, Long> {
     Optional<DonantePersona> findByDonanteId(UUID donanteId);
+    java.util.List<DonantePersona> findByNumeroDocumento(String dni);
 }

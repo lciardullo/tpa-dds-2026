@@ -1,0 +1,85 @@
+package ar.edu.utn.frba.frontend.security;
+
+import ar.edu.utn.frba.frontend.dto.AdminLogisticaVistas.Kpis;
+import ar.edu.utn.frba.frontend.dto.TokenResponseDTO;
+import ar.edu.utn.frba.frontend.dto.UsuarioActualDTO;
+import ar.edu.utn.frba.frontend.services.AuthApiClient;
+import ar.edu.utn.frba.frontend.services.UsuarioSesionService;
+import ar.edu.utn.frba.frontend.services.admin.AdminLogisticaService;
+import ar.edu.utn.frba.frontend.services.admin.AdminRankingService;
+import ar.edu.utn.frba.frontend.services.imagenes.FotoPerfilService;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import java.net.CookieManager;
+import java.net.CookiePolicy;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+class LoginHttpIntegrationTest {
+    @LocalServerPort int port;
+    @MockitoBean AuthApiClient authApi;
+    @MockitoBean UsuarioSesionService usuarios;
+    @MockitoBean FotoPerfilService fotos;
+    @MockitoBean AdminLogisticaService logistica;
+    @MockitoBean AdminRankingService ranking;
+    final HttpClient browser = HttpClient.newBuilder()
+            .cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ALL))
+            .followRedirects(HttpClient.Redirect.NEVER).build();
+
+    HttpResponse<String> get(String path) throws Exception {
+        return browser.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).GET().build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    HttpResponse<String> post(String path, Map<String, String> values) throws Exception {
+        String body = values.entrySet().stream().map(e -> URLEncoder.encode(e.getKey(), StandardCharsets.UTF_8) + "="
+                + URLEncoder.encode(e.getValue(), StandardCharsets.UTF_8)).collect(Collectors.joining("&"));
+        return browser.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    String token(HttpResponse<String> response) {
+        assertEquals(200, response.statusCode());
+        var match = Pattern.compile("name=\"_csrf\"\\s+value=\"([^\"]+)\"").matcher(response.body());
+        assertTrue(match.find()); return match.group(1);
+    }
+
+    void redirected(HttpResponse<String> response, String destination) {
+        assertEquals(302, response.statusCode());
+        assertTrue(response.headers().firstValue("Location").orElseThrow().endsWith(destination));
+    }
+
+    @Test void dosCiclosDeLoginReenvioYLogoutConCookiesRealesSinModificarCuentas() throws Exception {
+        var encoder = Base64.getUrlEncoder().withoutPadding();
+        String access = encoder.encodeToString("{\"alg\":\"HS256\"}".getBytes(StandardCharsets.UTF_8)) + "."
+                + encoder.encodeToString("{\"sub\":\"qa-admin\",\"roles\":[\"ADMIN\"],\"exp\":4102444800}".getBytes(StandardCharsets.UTF_8)) + ".firma";
+        when(authApi.login("qa-admin", "clave-prueba")).thenReturn(new TokenResponseDTO(access, "refresh-prueba"));
+        when(usuarios.actual()).thenReturn(new UsuarioActualDTO("QA", "QA", "ADMIN", "Administración", "/admin", Map.of(), null, 0, null));
+        when(logistica.kpis()).thenReturn(new Kpis("0", "0", "", "0", "", "0"));
+        for (int vuelta = 0; vuelta < 2; vuelta++) {
+            String csrf = token(get("/login"));
+            var form = Map.of("username", "qa-admin", "password", "clave-prueba", "_csrf", csrf);
+            redirected(post("/login", form), "/admin");
+            redirected(post("/login", form), "/admin");
+            String actual = token(get("/admin"));
+            redirected(post("/admin/ranking/generar-historico", Map.of()), "/403?csrf");
+            redirected(post("/logout", Map.of("_csrf", actual)), "/login?salio");
+        }
+        verify(authApi, times(2)).login("qa-admin", "clave-prueba");
+        verify(authApi, times(2)).logout("refresh-prueba");
+        verify(ranking, never()).generarHistorico();
+    }
+}

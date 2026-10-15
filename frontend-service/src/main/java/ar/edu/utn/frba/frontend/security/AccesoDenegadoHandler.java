@@ -23,8 +23,10 @@ import java.io.IOException;
 public class AccesoDenegadoHandler implements AccessDeniedHandler {
 
     private final AccessDeniedHandlerImpl porRol = new AccessDeniedHandlerImpl();
+    private final PanelPorRol panelPorRol;
 
-    public AccesoDenegadoHandler() {
+    public AccesoDenegadoHandler(PanelPorRol panelPorRol) {
+        this.panelPorRol = panelPorRol;
         porRol.setErrorPage("/403");
     }
 
@@ -34,6 +36,13 @@ public class AccesoDenegadoHandler implements AccessDeniedHandler {
         if (exception instanceof CsrfException) {
             Authentication auth = SecurityContextHolder.getContext().getAuthentication();
             boolean logueado = auth != null && auth.isAuthenticated() && !(auth instanceof AnonymousAuthenticationToken);
+            // Un login viejo puede reenviarse tras autenticar otra pestaña o hacer doble clic.
+            // Ya hay sesión: no se procesan las credenciales reenviadas ni se cambia de cuenta.
+            if (logueado && "POST".equals(request.getMethod())
+                    && (request.getContextPath() + "/login").equals(request.getRequestURI())) {
+                response.sendRedirect(request.getContextPath() + panelPorRol.destino(auth));
+                return;
+            }
             response.sendRedirect(request.getContextPath() + (logueado ? "/403?csrf" : "/login?expirada"));
             return;
         }

@@ -84,6 +84,16 @@ public class AdminRankingService {
         incentivos.generarRankingMensual(ym.getYear(), ym.getMonthValue());
     }
 
+    public List<PosicionRankingDTO> posicionesHistoricas() {
+        RankingDTO ranking = Intento.de("ranking histórico", incentivos::obtenerRankingHistorico, null);
+        if (ranking == null || ranking.posiciones() == null) return null;
+        return ranking.posiciones().stream().sorted(Comparator.comparingInt(PosicionRankingDTO::posicion)).toList();
+    }
+
+    public void generarHistorico() {
+        incentivos.generarRankingHistorico();
+    }
+
     private String nombre(List<PosicionRankingDTO> top, int indice) {
         return top.size() > indice ? top.get(indice).nombre() : "—";
     }

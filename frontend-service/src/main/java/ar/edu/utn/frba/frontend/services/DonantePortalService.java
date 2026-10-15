@@ -113,6 +113,7 @@ public class DonantePortalService {
 
     public IncentivosVista incentivos() {
         UUID id = id();
+        List<MisionVista> misionesActuales = misiones(id);
         MetricasDTO metricas = metricas(id);
         int actual = metricas != null && metricas.categoriaActual() != null ? CATEGORIAS.indexOf(metricas.categoriaActual()) : -1;
         List<PasoCategoria> pasos = new ArrayList<>();
@@ -130,7 +131,7 @@ public class DonantePortalService {
                         id != null && id.equals(p.donanteId())))
                 .toList();
 
-        return new IncentivosVista(UsuarioSesionService.etiquetaCategoria(metricas), pasos, misiones(id), insignias,
+        return new IncentivosVista(UsuarioSesionService.etiquetaCategoria(metricas), pasos, misionesActuales, insignias,
                 ranking.etiqueta(ahora), puestos);
     }
 
@@ -200,7 +201,8 @@ public class DonantePortalService {
                         default -> "bloqueada";
                     };
                     int porcentaje = m.objetivo() > 0 ? Math.min(100, m.progresoActual() * 100 / m.objetivo()) : 0;
-                    return new MisionVista(m.nombre(), m.descripcion(), estado, m.progresoActual() + " / " + m.objetivo(), porcentaje);
+                    return new MisionVista(m.nombre(), m.descripcion(), estado, m.progresoActual() + " / " + m.objetivo(), porcentaje,
+                            Math.max(0, m.objetivo() - m.progresoActual()));
                 })
                 .toList();
     }

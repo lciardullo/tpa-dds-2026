@@ -31,13 +31,17 @@ public final class AdminLogisticaVistas {
     }
 
     public record RutaTarjeta(
+            Long id,
             String patente,
             String chofer,
             String inicio,
             int paradas,
             String estado,
             String chip,
-            List<Parada> items) {
+            List<Parada> items,
+            boolean puedeIniciar,
+            boolean enCurso,
+            boolean puedeFinalizar) {
     }
 
     public record Planificacion(int entregasPendientes, int camionesDisponibles) {

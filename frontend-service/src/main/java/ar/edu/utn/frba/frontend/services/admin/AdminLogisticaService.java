@@ -157,7 +157,10 @@ public class AdminLogisticaService {
         String patente = ruta.camion() != null ? ruta.camion().patente() : "Sin camión";
         String chofer = ruta.chofer() != null ? nombre(ruta) : "Sin asignar";
         String inicio = ruta.fechaInicio() != null ? ruta.fechaInicio().format(HORA) : "—";
-        return new RutaTarjeta(patente, chofer, inicio, entregas.size(), estado, chip, paradas);
+        boolean enCurso = "EN_CURSO".equals(ruta.estado());
+        boolean entregasActivas = entregas.stream().anyMatch(e -> "PENDIENTE".equals(e.estado()) || "EN_RUTA".equals(e.estado()));
+        return new RutaTarjeta(ruta.id(), patente, chofer, inicio, entregas.size(), estado, chip, paradas,
+                "PENDIENTE".equals(ruta.estado()), enCurso, enCurso && !entregasActivas);
     }
 
     private boolean terminoHoy(RutaDTO r, LocalDate hoy) {

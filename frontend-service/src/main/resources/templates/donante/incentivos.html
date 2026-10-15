@@ -55,9 +55,11 @@
                 <h4 th:text="${m.nombre()}">Hábil Donadora</h4>
                 <p class="text-mist" th:classappend="${m.estado() == 'progreso' ? 'u-mb-2' : 'u-m-0'}" th:text="${m.descripcion()}">Realizá una donación que supere las 50 unidades.</p>
                 <p class="hint u-m-0" th:if="${m.estado() == 'perdida'}">Esta misión se perdió.</p>
+                <p class="hint u-m-0" th:if="${m.estado() == 'bloqueada'}">Completá primero las misiones anteriores de tu categoría.</p>
                 <th:block th:if="${m.estado() == 'progreso'}">
                   <div class="progress-row"><span>Progreso</span><span class="value" th:text="${m.progreso()}">32 / 50</span></div>
                   <div class="progress-track"><div class="progress-fill cargo" th:attr="data-progress-value=${m.porcentaje()}"></div></div>
+                  <p class="hint" th:text="${'Te faltan ' + m.restante() + ' para alcanzar el objetivo.'}"></p>
                 </th:block>
               </div>
             </div>

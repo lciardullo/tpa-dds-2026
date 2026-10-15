@@ -47,7 +47,8 @@ public final class AdminDonacionesVistas {
         }
     }
 
-    public record DonanteOpcion(UUID id, String etiqueta) {
+    public record DonanteOpcion(UUID id, String etiqueta, String dni) {
+        public DonanteOpcion(UUID id, String etiqueta) { this(id, etiqueta, ""); }
     }
 
     // Campos de donaciones-nueva.html. Los bienes llegan como listas paralelas (un elemento por bien):

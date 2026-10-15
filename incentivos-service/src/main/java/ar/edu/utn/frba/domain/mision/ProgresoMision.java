@@ -76,6 +76,16 @@ public class ProgresoMision {
         this.valorActual = 0;
     }
 
+    public void bloquear() {
+        if (estado == EstadoProgresoMision.COMPLETADA) return;
+        estado = EstadoProgresoMision.BLOQUEADA;
+    }
+
+    public void desbloquear() {
+        if (estado != EstadoProgresoMision.EN_PROGRESO) iniciadaEn = LocalDateTime.now();
+        estado = EstadoProgresoMision.EN_PROGRESO;
+    }
+
     public int calcularRestante() {
         return objetivo - valorActual;
     }

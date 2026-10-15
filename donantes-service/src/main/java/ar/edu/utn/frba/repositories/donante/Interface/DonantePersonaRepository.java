@@ -12,6 +12,8 @@ public interface DonantePersonaRepository {
 
     Optional<DonantePersona> findByDonanteId(UUID id);
 
+    java.util.List<DonantePersona> findByNumeroDocumento(String dni);
+
     DonantePersona save(DonantePersona donante);
 
     void delete(DonantePersona donante);

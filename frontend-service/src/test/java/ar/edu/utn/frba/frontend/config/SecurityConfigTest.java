@@ -35,6 +35,8 @@ class SecurityConfigTest {
 
     @Autowired
     private MockMvc mvc;
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private ar.edu.utn.frba.frontend.services.AuthApiClient authApi;
 
     private static MockHttpSession sesionConRol(String rol) {
         SecurityContext ctx = new SecurityContextImpl(UsernamePasswordAuthenticationToken.authenticated(
@@ -126,6 +128,34 @@ class SecurityConfigTest {
         mvc.perform(post("/admin/camiones").session(session)).andExpect(redirectedUrl("/403?csrf"));
         mvc.perform(post("/admin/camiones").session(session).param("_csrf", "otro-token")).andExpect(redirectedUrl("/403?csrf"));
         assertFalse(session.isInvalid());   // no se pierde la sesión por un token malo
+    }
+
+    @Test
+    void reenviarLoginViejoConSesionActivaVuelveAlPanelSinCambiarDeCuenta() throws Exception {
+        MockHttpSession session = sesionConRolYCsrf("ADMIN");
+        mvc.perform(post("/login").session(session).param("_csrf", "token-del-formulario-anterior")
+                        .param("username", "otra-cuenta").param("password", "otra-clave"))
+                .andExpect(redirectedUrl("/admin"));
+        assertFalse(session.isInvalid());
+        org.mockito.Mockito.verifyNoInteractions(authApi);
+    }
+
+    @Test
+    void loginAdminConTokenValidoYReenvioDelMismoFormularioNoTerminaEn403() throws Exception {
+        var encoder = java.util.Base64.getUrlEncoder().withoutPadding();
+        String access = encoder.encodeToString("{\"alg\":\"HS256\"}".getBytes(java.nio.charset.StandardCharsets.UTF_8)) + "."
+                + encoder.encodeToString("{\"sub\":\"qa-admin\",\"roles\":[\"ADMIN\"],\"exp\":4102444800}".getBytes(java.nio.charset.StandardCharsets.UTF_8)) + ".firma";
+        org.mockito.Mockito.when(authApi.login("qa-admin", "clave-prueba"))
+                .thenReturn(new ar.edu.utn.frba.frontend.dto.TokenResponseDTO(access, "refresh-prueba"));
+        MockHttpSession session = new MockHttpSession();
+        String token = tokenRenderizado(session);
+        mvc.perform(post("/login").session(session).param("username", "qa-admin").param("password", "clave-prueba").param("_csrf", token))
+                .andExpect(redirectedUrl("/admin"));
+        mvc.perform(post("/login").session(session).param("username", "qa-admin").param("password", "clave-prueba").param("_csrf", token))
+                .andExpect(redirectedUrl("/admin"));
+        org.mockito.Mockito.verify(authApi).login("qa-admin", "clave-prueba");
+        SecurityContext contexto = (SecurityContext) session.getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
+        org.junit.jupiter.api.Assertions.assertEquals("qa-admin", contexto.getAuthentication().getName());
     }
 
     @Test

@@ -847,3 +847,8 @@ td.mono { font-family: var(--font-mono); font-size: 0.85rem; }
 .fotos-recepcion { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .fotos-recepcion img { width: 120px; height: 90px; object-fit: cover; border-radius: 8px; }
 .user-menu-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.misiones-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--sp-5); }
+.mision-card { min-width: 0; overflow-wrap: anywhere; }
+.mision-imagen { height: 160px; display: flex; align-items: center; justify-content: center; background: var(--route-tint); border-radius: var(--radius-sm); margin-bottom: var(--sp-4); overflow: hidden; }
+.mision-imagen img { width: 100%; height: 100%; object-fit: contain; }
+.mision-imagen .icon { width: 64px; height: 64px; color: var(--route); }

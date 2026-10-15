@@ -2,6 +2,56 @@
 (function () {
   'use strict';
 
+  const buscarDni = document.querySelector('#dni-donante');
+  const elegirDonante = document.querySelector('#buscar-donante');
+  if (buscarDni && elegirDonante) {
+    const estado = document.querySelector('#resultado-busqueda-donante');
+    const opciones = Array.from(elegirDonante.options).filter(opcion => opcion.value);
+    const soloDigitos = valor => (valor || '').replace(/[.\s]/g, '').replace(/^0+(?=\d)/, '');
+    buscarDni.addEventListener('input', () => {
+      const consulta = soloDigitos(buscarDni.value);
+      let coincidencias = 0;
+      opciones.forEach(opcion => {
+        const coincide = !consulta || soloDigitos(opcion.dataset.dni).includes(consulta);
+        opcion.hidden = !coincide;
+        opcion.disabled = !coincide;
+        if (coincide) coincidencias++;
+      });
+      if (elegirDonante.selectedOptions[0]?.disabled) elegirDonante.value = '';
+      elegirDonante.size = consulta ? Math.min(6, Math.max(2, coincidencias + 1)) : 1;
+      estado.textContent = consulta
+        ? (coincidencias ? `${coincidencias} coincidencia(s). Seleccioná el donante para continuar.` : 'No hay donantes que coincidan con ese DNI.')
+        : 'Ingresá un DNI y seleccioná el donante entre las coincidencias.';
+    });
+  }
+
+  const misionTipo = document.querySelector('[data-mision-tipo]');
+  if (misionTipo) {
+    const actualizarObjetivo = () => {
+      const opcion = misionTipo.selectedOptions[0];
+      if (!opcion) return;
+      document.querySelector('[data-mision-objetivo-label]').textContent = opcion.dataset.objetivoEtiqueta;
+      document.querySelector('[data-mision-objetivo-ayuda]').textContent = opcion.dataset.ayuda;
+    };
+    misionTipo.addEventListener('change', actualizarObjetivo);
+    actualizarObjetivo();
+  }
+
+  /* ---------- Login: un solo envío y formulario vigente al volver del historial ---------- */
+  const loginForm = document.querySelector('#form-login');
+  if (loginForm) {
+    let enviandoLogin = false;
+    loginForm.addEventListener('submit', (event) => {
+      if (enviandoLogin) { event.preventDefault(); return; }
+      enviandoLogin = true;
+      const boton = loginForm.querySelector('button[type="submit"]');
+      if (boton) { boton.disabled = true; boton.textContent = 'Ingresando…'; }
+    });
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) window.location.reload();
+    });
+  }
+
   /* ---------- Navegación lateral (mobile) ---------- */
   const sidebar = document.querySelector('.sidebar');
   const scrim = document.querySelector('.overlay-scrim');

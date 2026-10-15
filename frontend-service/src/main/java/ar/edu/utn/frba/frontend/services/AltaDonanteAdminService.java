@@ -29,7 +29,11 @@ public class AltaDonanteAdminService {
         }
         if (perfilPendiente == null) {
             if (!auth.disponible(email)) throw new IllegalArgumentException("Ese email ya tiene una cuenta. Usá otro email para un donante nuevo.");
-            boolean existePersona = donantes.obtenerPersonas().stream()
+            var personas = donantes.obtenerPersonas();
+            if (!form.esJuridica() && personas.stream().anyMatch(p -> normalizarDni(p.dni()).equals(normalizarDni(form.dni())))) {
+                throw new IllegalArgumentException("Ya existe un donante con ese DNI.");
+            }
+            boolean existePersona = personas.stream()
                     .anyMatch(p -> p.email() != null && email.equalsIgnoreCase(p.email().valor()));
             boolean existeJuridica = donantes.obtenerPersonasJuridicas().stream()
                     .anyMatch(p -> p.email() != null && email.equalsIgnoreCase(p.email().valor()));
@@ -74,5 +78,9 @@ public class AltaDonanteAdminService {
             throw new IllegalArgumentException("La contraseña debe tener al menos 12 caracteres y como máximo 72 bytes UTF-8.");
         if (!f.password().equals(f.passwordConfirmacion()))
             throw new IllegalArgumentException("Las contraseñas no coinciden.");
+    }
+
+    private String normalizarDni(String valor) {
+        return valor == null ? "" : valor.replaceAll("[.\\s]", "").replaceFirst("^0+(?!$)", "");
     }
 }

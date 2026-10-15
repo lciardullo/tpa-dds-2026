@@ -30,6 +30,7 @@ public class AdminRankingController {
         model.addAttribute("mesSeleccionado", seleccionado.toString());
         model.addAttribute("tituloMes", ranking.etiqueta(seleccionado));
         model.addAttribute("posiciones", ranking.posiciones(seleccionado));
+        model.addAttribute("posicionesHistoricas", ranking.posicionesHistoricas());
         model.addAttribute("historial", ranking.historial());
         return "admin/ranking";
     }
@@ -45,6 +46,17 @@ public class AdminRankingController {
             flash.addFlashAttribute("error", ErroresApi.mensaje(e, "el servicio de incentivos"));
         }
         return "redirect:/admin/ranking?mes=" + ym;
+    }
+
+    @PostMapping("/generar-historico")
+    public String generarHistorico(@RequestParam(required = false) String mes, RedirectAttributes flash) {
+        try {
+            ranking.generarHistorico();
+            flash.addFlashAttribute("mensaje", "Ranking histórico generado.");
+        } catch (RuntimeException e) {
+            flash.addFlashAttribute("error", ErroresApi.mensaje(e, "el servicio de incentivos"));
+        }
+        return "redirect:/admin/ranking?mes=" + parsear(mes) + "#panel-historico";
     }
 
     private YearMonth parsear(String mes) {

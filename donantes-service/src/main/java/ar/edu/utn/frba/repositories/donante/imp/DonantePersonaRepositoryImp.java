@@ -27,6 +27,11 @@ public class DonantePersonaRepositoryImp implements DonantePersonaRepository {
     }
 
     @Override
+    public java.util.List<DonantePersona> findByNumeroDocumento(String dni) {
+        return donantePersonaJpaRepository.findByNumeroDocumento(dni);
+    }
+
+    @Override
     public DonantePersona save(DonantePersona donantePersona) {
         return donantePersonaJpaRepository.save(donantePersona);
     }

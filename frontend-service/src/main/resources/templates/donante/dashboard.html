@@ -62,6 +62,7 @@
               <p class="text-mist u-mb-2" th:text="${mision.descripcion()}">Realizá una donación que supere las 50 unidades.</p>
               <div class="progress-row"><span>Progreso</span><span class="value" th:text="${mision.progreso()}">32 / 50</span></div>
               <div class="progress-track"><div class="progress-fill cargo" th:attr="data-progress-value=${mision.porcentaje()}"></div></div>
+              <p class="hint" th:text="${'Te faltan ' + mision.restante() + ' para alcanzar el objetivo.'}"></p>
             </div>
           </div>
           <p class="text-mist" th:if="${mision == null}">No tenés misiones en progreso en este momento.</p>

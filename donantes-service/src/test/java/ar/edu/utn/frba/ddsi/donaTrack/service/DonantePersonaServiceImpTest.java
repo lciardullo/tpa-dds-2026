@@ -26,6 +26,36 @@ import static org.mockito.Mockito.*;
 
 class DonantePersonaServiceImpTest {
 
+    @Test void rechazaDniDuplicadoAlCrearAntesDeGuardarOSincronizar() {
+        var personas = mock(DonantePersonaRepository.class);
+        var donantes = mock(DonanteRepository.class);
+        var incentivos = mock(IncentivosAdapter.class);
+        var existente = new DonantePersona("Ana", "Pérez", null, "12345678", null);
+        existente.setDonante(Donante.referencia(UUID.randomUUID()));
+        when(personas.findByNumeroDocumento("12345678")).thenReturn(java.util.List.of(existente));
+        var service = new DonantePersonaServiceImp(personas, donantes, incentivos);
+        var request = new ar.edu.utn.frba.dtos.donante.DonantePersonaCreateRequest("Otra", "Persona", null, "12.345.678", null, null, null);
+        org.junit.jupiter.api.Assertions.assertThrows(ar.edu.utn.frba.exceptions.BusinessException.class, () -> service.crearDonante(request));
+        verify(personas, never()).save(any());
+        verifyNoInteractions(donantes, incentivos);
+    }
+
+    @Test void rechazaCambiarDniPorElDeOtroDonante() {
+        var personas = mock(DonantePersonaRepository.class);
+        var service = new DonantePersonaServiceImp(personas, mock(DonanteRepository.class), mock(IncentivosAdapter.class));
+        UUID id = UUID.randomUUID();
+        var actual = new DonantePersona("Ana", "Pérez", null, "111", null);
+        actual.setDonante(Donante.referencia(id));
+        var otra = new DonantePersona("Otra", "Persona", null, "222", null);
+        otra.setDonante(Donante.referencia(UUID.randomUUID()));
+        when(personas.findByDonanteId(id)).thenReturn(Optional.of(actual));
+        when(personas.findByNumeroDocumento("222")).thenReturn(java.util.List.of(otra));
+        var request = new DonantePersonaUpdateRequest(id, null, null, null, "222", null, null, null);
+        org.junit.jupiter.api.Assertions.assertThrows(ar.edu.utn.frba.exceptions.BusinessException.class, () -> service.update(request));
+        assertEquals("111", actual.getNumeroDocumento());
+        verify(personas, never()).save(any());
+    }
+
     @Test
     void deberiaActualizarCamposDelDonantePersonaYSincronizarConIncentivos() {
         DonantePersonaRepository donantePersonaRepository = mock(DonantePersonaRepository.class);

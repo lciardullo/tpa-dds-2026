@@ -54,6 +54,15 @@ class AltaDonanteAdminServiceTest {
         assertThrows(IllegalArgumentException.class, () -> altas.registrar(form));
         verifyNoInteractions(registro);
     }
+    @Test void dniYaRegistradoConOtroEmailNoCreaPerfilNiCuenta() {
+        when(form.dni()).thenReturn("12.345.678");
+        var persona = new ar.edu.utn.frba.frontend.dto.DonantePersonaDTO(UUID.randomUUID(), "PERSONA", "Ana", "Pérez", null, "12345678", null, null);
+        when(donantes.obtenerPersonas()).thenReturn(List.of(persona));
+        var error = assertThrows(IllegalArgumentException.class, () -> altas.registrar(form));
+        assertEquals("Ya existe un donante con ese DNI.", error.getMessage());
+        verifyNoInteractions(registro);
+        verify(auth, never()).crear(any(), anyString(), anyString(), anyString());
+    }
     @Test void reintentoDeAuthNoDuplicaPerfilYConservaId() {
         doThrow(new IllegalStateException("timeout")).doNothing().when(auth)
                 .crear(any(), anyString(), anyString(), anyString());

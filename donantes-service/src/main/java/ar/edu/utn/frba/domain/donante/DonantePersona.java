@@ -31,6 +31,7 @@ public class DonantePersona {
     private String nombre;
     private String apellido;
     private Date edad;
+    @jakarta.persistence.Column(nullable = false, unique = true)
     private String numeroDocumento;
     @Enumerated(EnumType.STRING)
     private Genero genero;
@@ -48,7 +49,17 @@ public class DonantePersona {
         this.nombre = nombre;
         this.apellido = apellido;
         this.edad = edad;
-        this.numeroDocumento = numeroDocumento;
+        setNumeroDocumento(numeroDocumento);
         this.genero = genero;
+    }
+
+    public static String normalizarDni(String valor) {
+        String dni = valor == null ? "" : valor.replace(".", "").replaceAll("\\s", "");
+        if (!dni.matches("[0-9]+")) throw new IllegalArgumentException("El DNI debe contener solamente números.");
+        return dni.replaceFirst("^0+(?!$)", "");
+    }
+
+    public void setNumeroDocumento(String valor) {
+        this.numeroDocumento = normalizarDni(valor);
     }
 }

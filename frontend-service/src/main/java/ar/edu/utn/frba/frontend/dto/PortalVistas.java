@@ -39,7 +39,8 @@ public final class PortalVistas {
             String descripcion,
             String estado,        // "completa" | "progreso" | "bloqueada" | "perdida"
             String progreso,      // "32 / 50"
-            int porcentaje) {
+            int porcentaje,
+            int restante) {
     }
 
     public record PasoCategoria(String nombre, String estado) {   // estado: "done" | "current" | "pending"

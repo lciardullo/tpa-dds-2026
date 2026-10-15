@@ -49,4 +49,23 @@ class ImportacionDonantesIntegrationTest {
         assertThrows(IllegalArgumentException.class, () -> servicio.importar(new Fila("HUMANA", "DNI", "123", "Ana", "incorrecto", "")));
         assertTrue(donantes.findAll().isEmpty());
     }
+
+    @Test void rechazaDniEquivalenteConOtroEmailSinCrearPerfil() {
+        servicio.importar(new Fila("HUMANA", "DNI", "12.345.678", "Ana Pérez", "ana@example.com", ""));
+        em.flush();
+        var error = assertThrows(IllegalArgumentException.class, () -> servicio.importar(
+                new Fila("HUMANA", "DNI", "012345678", "Otra Persona", "otra@example.com", "")));
+        assertEquals("Ya existe un donante con ese DNI.", error.getMessage());
+        assertTrue(donantes.findByEmail("otra@example.com").isEmpty());
+        assertEquals("12345678", personas.findAll().getFirst().getNumeroDocumento());
+    }
+
+    @Test void baseImpideDuplicadosAunqueSeOmitaLaValidacionDelServicio() {
+        servicio.importar(new Fila("HUMANA", "DNI", "12345678", "Ana Pérez", "ana@example.com", ""));
+        em.flush();
+        var duplicado = new ar.edu.utn.frba.domain.donante.DonantePersona("Otra", "Persona", null, "12.345.678", null);
+        duplicado.setDonante(new ar.edu.utn.frba.domain.donante.Donante("Otra", new ar.edu.utn.frba.domain.medioContacto.MedioContacto(
+                ar.edu.utn.frba.domain.enumeracion.TipoMedio.EMAIL, "otra@example.com")));
+        assertThrows(org.springframework.dao.DataIntegrityViolationException.class, () -> { personas.save(duplicado); em.flush(); });
+    }
 }

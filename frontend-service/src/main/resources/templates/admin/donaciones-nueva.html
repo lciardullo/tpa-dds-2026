@@ -28,10 +28,16 @@
         <div class="card">
           <h2>Persona donante</h2>
           <div class="field">
+            <label for="dni-donante">Buscar donante por DNI</label>
+            <input type="search" id="dni-donante" inputmode="numeric" autocomplete="off" placeholder="Ingresá el DNI completo o una parte" aria-controls="buscar-donante" aria-describedby="resultado-busqueda-donante">
+            <p class="hint" id="resultado-busqueda-donante" role="status" aria-live="polite">Ingresá un DNI y seleccioná el donante entre las coincidencias.</p>
+          </div>
+          <div class="field">
             <label for="buscar-donante">Persona donante</label>
             <select id="buscar-donante" name="idDonante" required>
               <option value="" disabled th:selected="${form == null or form.idDonante() == null}">Elegí una persona donante</option>
               <option th:each="d : ${donantes}" th:value="${d.id()}" th:text="${d.etiqueta()}"
+                      th:attr="data-dni=${d.dni()}"
                       th:selected="${form != null and d.id() == form.idDonante()}">Ana Pérez · DNI 12345678</option>
             </select>
             <p class="hint">Si todavía no tiene cuenta en DonaTrack, <a th:href="@{/admin/donantes/registrar}">registrala primero</a>.</p>

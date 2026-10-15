@@ -37,17 +37,20 @@ public class MisionServiceImp implements MisionService {
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional
     public List<MisionResponse> findMisionesByDonanteId(UUID donanteId) {
-        Donante donante = getDonanteOrThrow(donanteId);
-        return donante.getProgresosMisiones().stream().map(this::toResponse).toList();
+        Donante donante = getDonanteParaActualizar(donanteId);
+        donante.recalcularCategoria();
+        return donante.progresosOrdenados().stream().map(this::toResponse).toList();
     }
 
     @Override
     @org.springframework.transaction.annotation.Transactional
     public MisionResponse completarMisionDeUnDonante(UUID donanteId, Long misionId){
-        Donante donante = getDonanteOrThrow(donanteId);
+        Donante donante = getDonanteParaActualizar(donanteId);
+        donante.recalcularCategoria();
         ProgresoMision progreso = donante.getProgresosMisiones().stream()
-            .filter(p -> p.getMision().getId().equals(misionId))
+            .filter(p -> !p.getMision().isEliminada() && p.getMision().getId().equals(misionId))
             .findFirst()
             .orElseThrow(() -> new ResourceNotFoundException(
                 "No se encontro la mision con id " + misionId + " para el donante " + donanteId
@@ -56,7 +59,10 @@ public class MisionServiceImp implements MisionService {
         if (progreso.getEstado() == EstadoProgresoMision.COMPLETADA) {
             throw new BusinessException("La mision ya estaba completada");
         }
+        if (progreso != donante.obtenerMisionActual())
+            throw new BusinessException("La misión está bloqueada. Primero completá la misión actual.");
 
+        progreso.setValorActual(progreso.getObjetivo());
         progreso.completar();
         donanteService.verificarMisionesCompletadas(donante);
         donanteService.recalcularCategoria(donante);
@@ -86,9 +92,9 @@ public class MisionServiceImp implements MisionService {
         throw new BusinessException("El donante no tiene un medio de contacto para notificaciones");
     }
 
-    private Donante getDonanteOrThrow(UUID donanteId) {
-        return this.donanteRepository.findByDonanteId(donanteId).orElseThrow(()
-            -> new ResourceNotFoundException("No se encontro donante con id " + donanteId));
+    private Donante getDonanteParaActualizar(UUID donanteId) {
+        return donanteRepository.buscarParaActualizar(donanteId)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontro donante con id " + donanteId));
     }
 
     private UUID obtenerIdExterno(Donante donante) {

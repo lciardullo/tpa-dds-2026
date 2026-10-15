@@ -57,7 +57,7 @@ public class DonanteServiceImpl implements DonanteService {
     public void procesarDonacion(DonacionProcesada donacion) {
 
         Donante perfil =
-                repository.findByDonanteId(
+                repository.buscarParaActualizar(
                         donacion.getDonanteId()
                 ).orElse(new Donante());
 
@@ -65,13 +65,20 @@ public class DonanteServiceImpl implements DonanteService {
             perfil.setDonanteId(donacion.getDonanteId());
         }
 
+        var categoriaAnterior = perfil.getCategoriaActual();
+        asignarMisionesActivasFaltantes(perfil);
+        perfil.recalcularCategoria();
+        var misionActual = perfil.obtenerMisionActual();
         perfil.actualizarAnalitica(donacion);
 
-        boolean categoriaActualizada =
-                perfil.recalcularCategoria();
+        perfil.recalcularCategoria();
+        boolean categoriaActualizada = categoriaAnterior != perfil.getCategoriaActual();
 
         repository.save(perfil);
         registrarMetricaPeriodo(perfil, donacion);
+
+        if (misionActual != null && misionActual.getEstado() == EstadoProgresoMision.COMPLETADA)
+            incentivoPublisher.publicarMisionCumplida(toEvent(perfil, "DONANTE_MISION_CUMPLIDA"));
 
         if (categoriaActualizada) {
             incentivoPublisher.publicarCambioCategoria(
@@ -79,17 +86,6 @@ public class DonanteServiceImpl implements DonanteService {
             );
         }
 
-        System.out.println(
-                "Analitica actualizada correctamente"
-        );
-
-        System.out.println(
-                "Notificando mision cumplida..."
-        );
-
-        System.out.println(
-                "Publicando insignia en red social..."
-        );
     }
 
     @Transactional
@@ -132,6 +128,7 @@ public class DonanteServiceImpl implements DonanteService {
             perfil.setImpactoAcumulado(BigDecimal.ZERO);
         }
         asignarMisionesActivasFaltantes(perfil);
+        perfil.recalcularCategoria();
 
         repository.save(perfil);
     }
@@ -155,8 +152,7 @@ public class DonanteServiceImpl implements DonanteService {
         progreso.setMision(mision);
         progreso.setValorActual(0);
         progreso.setObjetivo(mision.getObjetivo());
-        progreso.setEstado(EstadoProgresoMision.EN_PROGRESO);
-        progreso.setIniciadaEn(LocalDateTime.now());
+        progreso.setEstado(EstadoProgresoMision.BLOQUEADA);
         return progreso;
     }
 

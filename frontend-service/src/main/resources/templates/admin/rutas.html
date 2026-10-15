@@ -62,6 +62,15 @@
             </div>
           </div>
           <p class="text-mist u-m-0" th:if="${#lists.isEmpty(r.items())}">Esta ruta todavía no tiene paradas.</p>
+          <div class="mt-6" th:if="${r.puedeIniciar() or r.enCurso()}">
+            <form method="post" th:if="${r.puedeIniciar()}" th:action="@{/admin/rutas/{id}/iniciar(id=${r.id()})}">
+              <button type="submit" class="btn btn-primary">Iniciar ruta</button>
+            </form>
+            <form method="post" th:if="${r.enCurso()}" th:action="@{/admin/rutas/{id}/finalizar(id=${r.id()})}">
+              <button type="submit" class="btn btn-primary" th:disabled="${!r.puedeFinalizar()}" th:attr="aria-describedby=${!r.puedeFinalizar() ? 'ruta-pendiente-' + r.id() : null}">Finalizar ruta</button>
+              <p class="hint" th:unless="${r.puedeFinalizar()}" th:id="${'ruta-pendiente-' + r.id()}">Para finalizar la ruta, primero deben resolverse todas sus entregas pendientes o en camino.</p>
+            </form>
+          </div>
         </div>
 
         <div class="card" th:if="${#lists.isEmpty(rutas)}">

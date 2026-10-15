@@ -50,6 +50,9 @@ public class ImportacionDonanteService {
         email.setValor(f.email());
         donante.elegirMedioPreferido(email);
         if (tipo == TipoDonante.PERSONA) {
+            personas.findByNumeroDocumento(DonantePersona.normalizarDni(f.documento())).stream()
+                    .filter(p -> !p.getDonante().getId().equals(donante.getId()))
+                    .findAny().ifPresent(p -> { throw new IllegalArgumentException("Ya existe un donante con ese DNI."); });
             String[] nombre = f.nombre().split("\\s+", 2);
             DonantePersona persona = nuevo ? new DonantePersona(nombre[0], nombre.length > 1 ? nombre[1] : "", null, f.documento(), null)
                     : personas.findByDonanteId(donante.getId()).orElseThrow(() -> new IllegalArgumentException("El perfil humano está incompleto."));

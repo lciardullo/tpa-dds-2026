@@ -42,6 +42,7 @@ public class MisionServiceImpTest {
         UUID donanteId = UUID.randomUUID();
         donante.setDonanteId(donanteId);
         donante.setNombre("Lucas");
+        donante.setCategoriaActual(ar.edu.utn.frba.domain.enumeracion.CategoriaDonante.COLABORADOR);
         donante.setMedioPreferido(
                 new MedioContacto(TipoMedio.EMAIL, "lucas@mail.com")
         );
@@ -51,10 +52,13 @@ public class MisionServiceImpTest {
         progreso.setMision(
                 new TestMision(10L, "Mision 1", "Descripcion")
         );
+        progreso.getMision().setActiva(true);
+        progreso.getMision().setCategoria(ar.edu.utn.frba.domain.enumeracion.CategoriaDonante.COLABORADOR);
+        progreso.setObjetivo(1);
 
         donante.getProgresosMisiones().add(progreso);
 
-        when(repository.findByDonanteId(donanteId))
+        when(repository.buscarParaActualizar(donanteId))
                 .thenReturn(Optional.of(donante));
 
         service.completarMisionDeUnDonante(donanteId, 10L);

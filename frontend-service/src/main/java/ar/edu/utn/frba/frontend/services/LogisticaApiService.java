@@ -55,6 +55,19 @@ public class LogisticaApiService {
         return orVacia(apiCaller.getList(logisticaServiceUrl + "/api/v1/rutas", RutaDTO.class));
     }
 
+    public void iniciarRuta(Long id) {
+        actualizarEstadoRuta(id, "INICIAR");
+    }
+
+    public void finalizarRuta(Long id) {
+        actualizarEstadoRuta(id, "FINALIZAR");
+    }
+
+    private void actualizarEstadoRuta(Long id, String accion) {
+        if (id == null || id <= 0) throw new IllegalArgumentException("La ruta elegida no es válida.");
+        apiCaller.patch(logisticaServiceUrl + "/api/v1/rutas/" + id, java.util.Map.of("accion", accion), RutaDTO.class);
+    }
+
     public List<UbicacionCamionDTO> obtenerUltimasUbicaciones() {
         return orVacia(apiCaller.getList(
                 logisticaServiceUrl + "/api/v1/logistica/monitoreo/ubicaciones/ultimas", UbicacionCamionDTO.class));

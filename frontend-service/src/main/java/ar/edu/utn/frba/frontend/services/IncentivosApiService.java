@@ -4,6 +4,8 @@ import ar.edu.utn.frba.frontend.dto.InsigniaDTO;
 import ar.edu.utn.frba.frontend.dto.MetricasDTO;
 import ar.edu.utn.frba.frontend.dto.MisionDTO;
 import ar.edu.utn.frba.frontend.dto.RankingDTO;
+import ar.edu.utn.frba.frontend.dto.MisionCatalogoDTO;
+import ar.edu.utn.frba.frontend.dto.MisionCreateDTO;
 import ar.edu.utn.frba.frontend.services.internal.WebApiCallerService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -38,6 +40,31 @@ public class IncentivosApiService {
 
     public RankingDTO generarRankingMensual(int anio, int mes) {
         return apiCaller.postSinBody(incentivosServiceUrl + "/rankings/mensual/" + anio + "/" + mes, RankingDTO.class);
+    }
+
+    public RankingDTO obtenerRankingHistorico() {
+        return apiCaller.get(incentivosServiceUrl + "/rankings/historico", RankingDTO.class);
+    }
+
+    public RankingDTO generarRankingHistorico() {
+        return apiCaller.postSinBody(incentivosServiceUrl + "/rankings/historico", RankingDTO.class);
+    }
+
+    public List<MisionCatalogoDTO> catalogoMisiones() {
+        var resultado = apiCaller.getList(incentivosServiceUrl + "/misiones", MisionCatalogoDTO.class);
+        return resultado == null ? List.of() : resultado;
+    }
+
+    public MisionCatalogoDTO crearMision(MisionCreateDTO request) {
+        return apiCaller.post(incentivosServiceUrl + "/misiones", request, MisionCatalogoDTO.class);
+    }
+
+    public void eliminarMision(Long id) {
+        apiCaller.delete(incentivosServiceUrl + "/misiones/" + id);
+    }
+
+    public void actualizarImagenMision(Long id, String url) {
+        apiCaller.patch(incentivosServiceUrl + "/misiones/" + id + "/imagen", java.util.Map.of("imagenBaseUrl", url), Void.class);
     }
 
     public List<MisionDTO> obtenerMisiones(UUID donanteId) {
