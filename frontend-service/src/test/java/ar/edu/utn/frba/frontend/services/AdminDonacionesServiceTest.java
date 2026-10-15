@@ -39,6 +39,35 @@ class AdminDonacionesServiceTest {
         assertEquals("Vencida", service.filasAdmin().getFirst().estado());
     }
 
+    @Test void listadoDelDonanteMuestraEstadosRealesDeSusSegmentos() {
+        UUID propio = UUID.randomUUID();
+        UUID ajeno = UUID.randomUUID();
+        var bien = new ar.edu.utn.frba.frontend.dto.DonacionDTO.BienDonadoDTO("Conservas", BigDecimal.ONE,
+                java.time.LocalDate.now().minusDays(1), null, "UNIDAD", null);
+        when(api.obtenerDonacionesSegmentadas()).thenReturn(List.of(
+                new ar.edu.utn.frba.frontend.dto.DonacionSegmentadaDTO(71L, 10L, propio, bien, "En Traslado", 9L),
+                new ar.edu.utn.frba.frontend.dto.DonacionSegmentadaDTO(72L, 10L, propio, bien, "Entregada", 9L),
+                new ar.edu.utn.frba.frontend.dto.DonacionSegmentadaDTO(73L, 11L, ajeno, bien, "Entregada", 8L),
+                new ar.edu.utn.frba.frontend.dto.DonacionSegmentadaDTO(74L, 12L, propio, bien, "Entrega Fallida", 9L),
+                new ar.edu.utn.frba.frontend.dto.DonacionSegmentadaDTO(75L, 12L, propio, bien, "Lista Para Entregar", 9L)));
+
+        var filas = service.filas(propio);
+
+        assertEquals(List.of("En traslado", "Entregada", "Entrega fallida", "Lista para entregar"),
+                filas.stream().map(f -> f.estado()).toList());
+        assertEquals(List.of(71L, 72L, 74L, 75L), filas.stream().map(f -> f.idSegmentada()).toList());
+        assertTrue(filas.stream().allMatch(f -> "Entidad #9".equals(f.entidad())));
+        verify(api, never()).obtenerDonaciones();
+        verify(api, never()).obtenerDonacionesAsignadas();
+    }
+
+    @Test void donanteSinSegmentosNoVeDonacionesAjenas() {
+        var bien = new ar.edu.utn.frba.frontend.dto.DonacionDTO.BienDonadoDTO("Abrigos", BigDecimal.ONE, null, null, "UNIDAD", null);
+        when(api.obtenerDonacionesSegmentadas()).thenReturn(List.of(
+                new ar.edu.utn.frba.frontend.dto.DonacionSegmentadaDTO(71L, 10L, UUID.randomUUID(), bien, "En Traslado", 9L)));
+        assertTrue(service.filas(UUID.randomUUID()).isEmpty());
+    }
+
     private void categoria(boolean estado, boolean vencimiento) {
         when(api.obtenerCategorias()).thenReturn(List.of(new CategoriaDTO(1L, "Alimentos", estado,
                 vencimiento, List.of(new CategoriaDTO.SubCategoriaResumenDTO(2L, "Conservas")))));

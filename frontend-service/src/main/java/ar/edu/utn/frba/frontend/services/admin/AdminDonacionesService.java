@@ -4,14 +4,11 @@ import ar.edu.utn.frba.frontend.dto.AdminDonacionesVistas.DonacionFila;
 import ar.edu.utn.frba.frontend.dto.AdminDonacionesVistas.DonacionNuevaForm;
 import ar.edu.utn.frba.frontend.dto.AdminDonacionesVistas.DonanteOpcion;
 import ar.edu.utn.frba.frontend.dto.CategoriaDTO;
-import ar.edu.utn.frba.frontend.dto.DonacionAsignadaDTO;
 import ar.edu.utn.frba.frontend.dto.DonacionCreateDTO;
 import ar.edu.utn.frba.frontend.dto.DonacionCreateDTO.BienDonadoCreateDTO;
-import ar.edu.utn.frba.frontend.dto.DonacionDTO;
 import ar.edu.utn.frba.frontend.dto.DonacionDTO.BienDonadoDTO;
 import ar.edu.utn.frba.frontend.dto.DonantePersonaDTO;
 import ar.edu.utn.frba.frontend.dto.DonantePersonaJuridicaDTO;
-import ar.edu.utn.frba.frontend.dto.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.frontend.dto.RankingAsignacionDTO;
 import ar.edu.utn.frba.frontend.services.DonantesApiService;
 import ar.edu.utn.frba.frontend.services.internal.Intento;
@@ -40,11 +37,15 @@ public class AdminDonacionesService {
     // ------------------------------------------------------------ listado
 
     public List<DonacionFila> filasAdmin() {
+        return filasSegmentadas(null);
+    }
+
+    private List<DonacionFila> filasSegmentadas(UUID idDonante) {
         var segmentos = donantes.obtenerDonacionesSegmentadas();
         Map<UUID, String> nombres = nombresDeDonantes();
         Map<Long, String> entidades = new HashMap<>();
         for (var entidad : donantes.obtenerEntidadesBeneficiarias()) entidades.put(entidad.id(), entidad.razonSocial());
-        return segmentos.stream().map(d -> {
+        return segmentos.stream().filter(d -> idDonante == null || idDonante.equals(d.idDonante())).map(d -> {
             var bien = d.bienDonado();
             boolean vencida = bien.fechaVencimiento() != null && bien.fechaVencimiento().isBefore(LocalDate.now());
             boolean enDeposito = "En Depósito".equals(d.estado());
@@ -83,54 +84,12 @@ public class AdminDonacionesService {
         donantes.asignarDonacion(id, entidadId);
     }
 
-    // TODO: donantes-service no devuelve el id de cada bien ni su estado de entrega. Por eso el estado se
-    //  deduce de lo que sí hay: "Vencida" por fecha, "Asignación realizada" si el bien aparece en
-    //  /segmentadas/asignadas y "En depósito" en cualquier otro caso. Los estados de traslado/entrega no
-    //  se pueden mostrar todavía.
     public List<DonacionFila> filas() {
-        return filas(null);
+        return filasSegmentadas(null);
     }
 
-    // Solo los bienes de un donante (idDonante != null) o de todos.
     public List<DonacionFila> filas(UUID idDonante) {
-        List<DonacionDTO> donaciones = Intento.de("donaciones", donantes::obtenerDonaciones, List.<DonacionDTO>of());
-        Map<UUID, String> nombres = nombresDeDonantes();
-        Map<Long, String> entidades = Intento.de("entidades", () -> {
-            Map<Long, String> m = new HashMap<>();
-            for (EntidadBeneficiariaDTO e : donantes.obtenerEntidadesBeneficiarias()) m.put(e.id(), e.razonSocial());
-            return m;
-        }, Map.<Long, String>of());
-        List<DonacionAsignadaDTO> asignadas = new ArrayList<>(
-                Intento.de("donaciones asignadas", donantes::obtenerDonacionesAsignadas, List.<DonacionAsignadaDTO>of()));
-
-        LocalDate hoy = LocalDate.now();
-        List<DonacionFila> filas = new ArrayList<>();
-        for (DonacionDTO d : donaciones) {
-            if (idDonante != null && !idDonante.equals(d.idDonante())) continue;
-            String donante = nombres.getOrDefault(d.idDonante(), "Donante sin identificar");
-            List<BienDonadoDTO> bienes = d.bienesDonados() != null ? d.bienesDonados() : List.of();
-            for (BienDonadoDTO bien : bienes) {
-                DonacionAsignadaDTO asignada = tomarAsignada(asignadas, d.id(), bien);
-                boolean vencida = bien.fechaVencimiento() != null && bien.fechaVencimiento().isBefore(hoy);
-                String estado = vencida ? "Vencida" : asignada != null ? "Asignación realizada" : "En depósito";
-                String chip = vencida ? "chip-alert" : "chip-route";
-                String entidad = asignada != null
-                        ? entidades.getOrDefault(asignada.idEntidadBeneficiaria(), "Entidad #" + asignada.idEntidadBeneficiaria())
-                        : "—";
-                String categoria = bien.subCategoria() != null && bien.subCategoria().categoria() != null
-                        ? bien.subCategoria().categoria().nombre() : "—";
-                String subcategoria = bien.subCategoria() != null ? bien.subCategoria().nombre() : "—";
-                filas.add(new DonacionFila(
-                        donante, categoria, subcategoria, cantidad(bien),
-                        bien.fechaVencimiento() != null ? bien.fechaVencimiento().format(FECHA) : "No aplica",
-                        entidad, estado, chip,
-                        (donante + " " + subcategoria + " " + bien.descripcion() + " " + entidad).toLowerCase(Locale.ROOT),
-                        asignada == null && !vencida,
-                        bien.descripcion() + " · " + cantidad(bien),
-                        bien.descripcion()));
-            }
-        }
-        return filas;
+        return Intento.de("donaciones segmentadas", () -> filasSegmentadas(idDonante), List.<DonacionFila>of());
     }
 
     // ------------------------------------------------------------ alta de donación
@@ -234,25 +193,6 @@ public class AdminDonacionesService {
             nombres.put(j.id(), j.razonSocial());
         }
         return nombres;
-    }
-
-    // Busca (y consume) la asignación que corresponde a este bien: misma donación, subcategoría, descripción y cantidad.
-    private DonacionAsignadaDTO tomarAsignada(List<DonacionAsignadaDTO> asignadas, Long idDonacion, BienDonadoDTO bien) {
-        for (int i = 0; i < asignadas.size(); i++) {
-            DonacionAsignadaDTO a = asignadas.get(i);
-            BienDonadoDTO b = a.bienDonado();
-            if (b != null && idDonacion != null && idDonacion.equals(a.idDonacion())
-                    && java.util.Objects.equals(b.descripcion(), bien.descripcion())
-                    && java.util.Objects.equals(idSub(b), idSub(bien))
-                    && b.cantidad() != null && bien.cantidad() != null && b.cantidad().compareTo(bien.cantidad()) == 0) {
-                return asignadas.remove(i);
-            }
-        }
-        return null;
-    }
-
-    private Long idSub(BienDonadoDTO bien) {
-        return bien.subCategoria() != null ? bien.subCategoria().id() : null;
     }
 
     public String cantidad(BienDonadoDTO bien) {

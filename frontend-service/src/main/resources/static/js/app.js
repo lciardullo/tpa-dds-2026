@@ -500,12 +500,18 @@
 
   function applyFilters(container, ctrls) {
     const items = container.querySelectorAll('[data-filter-item]');
-    const active = ctrls.map((c) => ({
+    const active = ctrls.filter(c => c.type !== 'checkbox').map((c) => ({
       key: c.dataset.filter,
       value: c.value.trim().toLowerCase(),
       isSearch: c.dataset.filter === 'search',
-      isAll: c.tagName === 'SELECT' && /^todo/i.test(c.options[c.selectedIndex].text)
+      isAll: c.tagName === 'SELECT' && /^tod[oa]s?\b/i.test(c.options[c.selectedIndex].text)
     }));
+    const multiple = new Map();
+    ctrls.filter(c => c.type === 'checkbox' && c.checked).forEach(c => {
+      const key = c.dataset.filter;
+      if (!multiple.has(key)) multiple.set(key, []);
+      multiple.get(key).push(c.value.trim().toLowerCase());
+    });
 
     let visibleCount = 0;
     items.forEach((item) => {
@@ -519,6 +525,9 @@
           const itemValue = (item.dataset[toCamel(f.key)] || '').toLowerCase();
           if (itemValue !== f.value) visible = false;
         }
+      });
+      multiple.forEach((values, key) => {
+        if (!values.includes((item.dataset[toCamel(key)] || '').toLowerCase())) visible = false;
       });
       item.hidden = !visible;
       if (visible) visibleCount += 1;
@@ -534,7 +543,7 @@
 
   groups.forEach((ctrls, container) => {
     ctrls.forEach((ctrl) => {
-      const evt = ctrl.tagName === 'SELECT' ? 'change' : 'input';
+      const evt = ctrl.tagName === 'SELECT' || ctrl.type === 'checkbox' ? 'change' : 'input';
       ctrl.addEventListener(evt, () => applyFilters(container, ctrls));
     });
     applyFilters(container, ctrls);

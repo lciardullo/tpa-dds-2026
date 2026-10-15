@@ -32,11 +32,17 @@
             <option>Todas las categorías</option>
             <option th:each="c : ${categorias}" th:text="${c}">Alimentos</option>
           </select>
-          <select class="u-max-w-2xs" aria-label="Filtrar por subcategoría" data-filter="subcategoria">
-            <option>Todas las subcategorías</option>
-            <option th:each="s : ${subcategorias}" th:text="${s}">Fideos secos</option>
-          </select>
         </div>
+        <fieldset class="u-mt-4" th:if="${!#lists.isEmpty(filas)}">
+          <legend>Subcategorías</legend>
+          <p class="hint">Podés elegir varias. Sin ninguna seleccionada se muestran todas.</p>
+          <div class="u-flex u-gap-3 u-flex-wrap">
+            <label class="checkbox-row" th:each="s : ${subcategorias}">
+              <input type="checkbox" data-filter="subcategoria" th:value="${s}">
+              <span th:text="${s}">Fideos secos</span>
+            </label>
+          </div>
+        </fieldset>
       </div>
 
       <div class="table-wrap">
@@ -58,8 +64,6 @@
       </div>
       <p class="empty-state u-text-center" th:if="${#lists.isEmpty(filas)}">Todavía no registraste donaciones.</p>
       <p class="empty-state u-text-center" data-filter-empty hidden>No encontramos donaciones que coincidan con los filtros elegidos.</p>
-      <!-- TODO: donantes-service no expone el estado de traslado/entrega de cada bien: solo se distingue
-           "En depósito", "Asignación realizada" y "Vencida". -->
     </main>
   </div>
 </div>
