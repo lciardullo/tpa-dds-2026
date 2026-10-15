@@ -18,8 +18,14 @@ public class EnvioNotificacionesDispatcher {
     private final NotificacionRepository repository;
     private final NotiSender sender;
     private final TransactionTemplate tx;
+    private final String secreto;
     public EnvioNotificacionesDispatcher(NotificacionRepository repository, NotiSender sender, PlatformTransactionManager manager) {
-        this.repository = repository; this.sender = sender; this.tx = new TransactionTemplate(manager);
+        this(repository, sender, manager, "");
+    }
+    @org.springframework.beans.factory.annotation.Autowired
+    public EnvioNotificacionesDispatcher(NotificacionRepository repository, NotiSender sender, PlatformTransactionManager manager,
+            @org.springframework.beans.factory.annotation.Value("${API_TOKEN:}") String secreto) {
+        this.repository = repository; this.sender = sender; this.tx = new TransactionTemplate(manager); this.secreto = secreto;
     }
     @Scheduled(fixedDelayString = "${donnatrack.envios.interval-ms:3000}")
     public void despachar() {
@@ -30,7 +36,13 @@ public class EnvioNotificacionesDispatcher {
                 var n = pendientes.getFirst();
                 n.setIntentosEnvio(n.getIntentosEnvio() + 1);
                 try {
-                    sender.enviarNotificacion(n);
+                    var envio = n;
+                    if (n.getCredencialesCifradas() != null) {
+                        String credenciales = ar.edu.utn.frba.security.CifradoCredenciales.descifrar(n.getCredencialesCifradas(), secreto);
+                        envio = new ar.edu.utn.frba.domain.notificacion.Notificacion(n.getDestinatario(), n.getMensaje() + "\n\n" + credenciales, n.getMedio());
+                    }
+                    sender.enviarNotificacion(envio);
+                    n.setCredencialesCifradas(null);
                     n.setEstadoEnvio("ENVIADA"); n.setEnviadaEn(Instant.now()); n.setUltimoErrorEnvio(null);
                 } catch (Exception e) {
                     n.setProximoIntento(Instant.now().plusSeconds(Math.min(3600, 5L << Math.min(n.getIntentosEnvio(), 10))));

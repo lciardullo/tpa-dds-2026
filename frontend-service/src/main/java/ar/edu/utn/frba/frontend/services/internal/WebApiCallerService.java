@@ -92,6 +92,11 @@ public class WebApiCallerService {
                 .block(TIMEOUT);
     }
 
+    public <T> List<T> getList(java.net.URI uri, Class<T> responseType) {
+        return webClient.get().uri(uri).headers(this::autenticarLectura)
+                .retrieve().bodyToFlux(responseType).collectList().block(TIMEOUT);
+    }
+
     public <T> T post(String url, Object body, Class<T> responseType) {
         return webClient.post()
                 .uri(url)

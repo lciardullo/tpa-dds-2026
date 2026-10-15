@@ -69,6 +69,36 @@ class NotificacionesConfiablesIntegrationTest {
         dispatcher.despachar(); verifyNoInteractions(sender);
     }
 
+    @Test void bienvenidaReintentaConCredencialesProtegidasYSoloLasExponeAlProveedor() {
+        String datos = "Usuario: prueba@example.invalid\nContraseña: ClavePrueba2026!";
+        String cifradas = ar.edu.utn.frba.security.CifradoCredenciales.cifrar(datos, "secreto-prueba");
+        String id = UUID.randomUUID().toString();
+        var request = new NotificationCreateRequest(UUID.randomUUID().toString(), "Ana",
+                new MedioContacto(TipoMedio.EMAIL, "prueba@example.invalid"), TipoNotificacion.DONANTE_BIENVENIDA, "", cifradas);
+        recepcion.recibir(id, request); recepcion.recibir(id, request);
+        assertEquals(1, repository.count());
+        var pendiente = repository.findByEventoId(id).orElseThrow();
+        assertFalse(pendiente.getMensaje().contains("ClavePrueba2026!"));
+        var publica = new ar.edu.utn.frba.domain.notificacion.Notificacion(new ar.edu.utn.frba.domain.notificacion.Destinatario(
+                request.idExterno(), request.nombre()), pendiente.getMensaje(), request.medioContacto());
+        publica.setCredencialesCifradas(cifradas);
+        assertFalse(tools.jackson.databind.json.JsonMapper.builder().build().writeValueAsString(publica).contains("credencialesCifradas"));
+        doThrow(new IllegalStateException("Proveedor caído")).doNothing().when(sender).enviarNotificacion(any());
+        var envio = new EnvioNotificacionesDispatcher(repository, sender, manager, "secreto-prueba");
+        envio.despachar();
+        pendiente = repository.findByEventoId(id).orElseThrow();
+        assertEquals("PENDIENTE", pendiente.getEstadoEnvio()); assertEquals(cifradas, pendiente.getCredencialesCifradas());
+        pendiente.setProximoIntento(Instant.now().minusSeconds(1)); repository.saveAndFlush(pendiente);
+        envio.despachar();
+        var enviada = repository.findByEventoId(id).orElseThrow();
+        assertEquals("ENVIADA", enviada.getEstadoEnvio()); assertNull(enviada.getCredencialesCifradas());
+        assertFalse(enviada.getMensaje().contains("ClavePrueba2026!"));
+        var mensajes = org.mockito.ArgumentCaptor.forClass(ar.edu.utn.frba.domain.notificacion.Notificacion.class);
+        verify(sender, times(2)).enviarNotificacion(mensajes.capture());
+        assertTrue(mensajes.getAllValues().stream().allMatch(n -> n.getMensaje().contains(datos)));
+        envio.despachar(); verifyNoMoreInteractions(sender);
+    }
+
     @Test void marcarComoLeidaDuranteElEnvioNoResucitaElPendiente() throws Exception {
         var id = UUID.randomUUID().toString(); recepcion.recibir(id, request());
         var notificacionId = repository.findByEventoId(id).orElseThrow().getId();

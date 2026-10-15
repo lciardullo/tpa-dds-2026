@@ -10,6 +10,7 @@ public interface DonanteRepository {
     List<Donante> findAll();
 
     Optional<Donante> findById(UUID id);
+    Optional<Donante> bloquearPorId(UUID id);
 
     List<Donante> findByEmail(String email);
 

@@ -2,26 +2,75 @@
 (function () {
   'use strict';
 
-  const buscarDni = document.querySelector('#dni-donante');
-  const elegirDonante = document.querySelector('#buscar-donante');
-  if (buscarDni && elegirDonante) {
+  const buscadorDonantes = document.querySelector('#buscador-donantes');
+  if (buscadorDonantes) {
+    const entrada = document.querySelector('#dni-donante');
+    const boton = document.querySelector('#btn-buscar-donante');
     const estado = document.querySelector('#resultado-busqueda-donante');
-    const opciones = Array.from(elegirDonante.options).filter(opcion => opcion.value);
-    const soloDigitos = valor => (valor || '').replace(/[.\s]/g, '').replace(/^0+(?=\d)/, '');
-    buscarDni.addEventListener('input', () => {
-      const consulta = soloDigitos(buscarDni.value);
-      let coincidencias = 0;
-      opciones.forEach(opcion => {
-        const coincide = !consulta || soloDigitos(opcion.dataset.dni).includes(consulta);
-        opcion.hidden = !coincide;
-        opcion.disabled = !coincide;
-        if (coincide) coincidencias++;
-      });
-      if (elegirDonante.selectedOptions[0]?.disabled) elegirDonante.value = '';
-      elegirDonante.size = consulta ? Math.min(6, Math.max(2, coincidencias + 1)) : 1;
-      estado.textContent = consulta
-        ? (coincidencias ? `${coincidencias} coincidencia(s). Seleccioná el donante para continuar.` : 'No hay donantes que coincidan con ese DNI.')
-        : 'Ingresá un DNI y seleccioná el donante entre las coincidencias.';
+    const resultados = document.querySelector('#coincidencias-donantes');
+    const id = document.querySelector('#donante-elegido-id');
+    const elegido = document.querySelector('#donante-elegido');
+    const nombre = document.querySelector('#donante-elegido-nombre');
+    let solicitud;
+    let demora;
+    const cancelar = () => { clearTimeout(demora); solicitud?.abort(); solicitud = null; boton.disabled = false; resultados.removeAttribute('aria-busy'); };
+    const buscar = async () => {
+      cancelar();
+      resultados.replaceChildren();
+      const consulta = entrada.value.trim();
+      if (consulta.replace(/[.\s]/g, '').length < 3) {
+        estado.textContent = 'Escribí al menos 3 caracteres para buscar.';
+        return;
+      }
+      const control = new AbortController();
+      solicitud = control;
+      boton.disabled = true;
+      resultados.setAttribute('aria-busy', 'true');
+      estado.textContent = 'Buscando donantes…';
+      try {
+        const respuesta = await fetch(`${buscadorDonantes.dataset.url}?consulta=${encodeURIComponent(consulta)}`, {
+          signal: control.signal, headers: { Accept: 'application/json' }
+        });
+        if (!respuesta.ok || !respuesta.headers.get('content-type')?.includes('application/json')) throw new Error('busqueda');
+        const opciones = await respuesta.json();
+        if (solicitud !== control) return;
+        if (!Array.isArray(opciones)) throw new Error('busqueda');
+        opciones.slice(0, 10).forEach(opcion => {
+          const tarjeta = document.createElement('button');
+          tarjeta.type = 'button'; tarjeta.className = 'donante-result';
+          const titulo = document.createElement('strong'); titulo.textContent = opcion.etiqueta;
+          const accion = document.createElement('span'); accion.textContent = 'Seleccionar →';
+          tarjeta.append(titulo, accion);
+          tarjeta.addEventListener('click', () => {
+            cancelar(); id.value = opcion.id; nombre.textContent = opcion.etiqueta;
+            elegido.hidden = false; resultados.replaceChildren();
+            estado.textContent = 'Donante seleccionado. Ya podés completar la donación.';
+            document.querySelector('#cambiar-donante').focus();
+          });
+          resultados.append(tarjeta);
+        });
+        estado.textContent = opciones.length === 0 ? 'No encontramos coincidencias. Revisá el DNI o la razón social.'
+          : opciones.length >= 10 ? 'Se muestran hasta 10 coincidencias. Agregá más caracteres para precisar la búsqueda.'
+          : `${opciones.length} coincidencia(s). Elegí al donante para continuar.`;
+      } catch (error) {
+        if (error.name !== 'AbortError' && solicitud === control) estado.textContent = 'No pudimos realizar la búsqueda. Reintentá; si tu sesión venció, volvé a ingresar.';
+      } finally {
+        if (solicitud === control) { boton.disabled = false; resultados.removeAttribute('aria-busy'); solicitud = null; }
+      }
+    };
+    entrada.addEventListener('input', () => {
+      cancelar(); resultados.replaceChildren(); id.value = ''; elegido.hidden = true;
+      estado.textContent = 'Escribí al menos 3 caracteres para buscar.';
+      if (entrada.value.trim().replace(/[.\s]/g, '').length >= 3) demora = setTimeout(buscar, 350);
+    });
+    entrada.addEventListener('keydown', event => { if (event.key === 'Enter') { event.preventDefault(); buscar(); } });
+    boton.addEventListener('click', buscar);
+    document.querySelector('#cambiar-donante').addEventListener('click', () => {
+      cancelar(); id.value = ''; elegido.hidden = true; entrada.value = ''; resultados.replaceChildren();
+      estado.textContent = 'Escribí al menos 3 caracteres para buscar.'; entrada.focus();
+    });
+    document.querySelector('#form-registrar-donacion').addEventListener('submit', event => {
+      if (!id.value) { event.preventDefault(); estado.textContent = 'Buscá y seleccioná un donante antes de registrar la donación.'; entrada.focus(); }
     });
   }
 

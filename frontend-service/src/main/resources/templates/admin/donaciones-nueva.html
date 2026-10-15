@@ -27,20 +27,23 @@
       <form id="form-registrar-donacion" class="stack" method="post" enctype="multipart/form-data" th:action="@{/admin/donaciones/nueva}">
         <div class="card">
           <h2>Persona donante</h2>
-          <div class="field">
-            <label for="dni-donante">Buscar donante por DNI</label>
-            <input type="search" id="dni-donante" inputmode="numeric" autocomplete="off" placeholder="Ingresá el DNI completo o una parte" aria-controls="buscar-donante" aria-describedby="resultado-busqueda-donante">
-            <p class="hint" id="resultado-busqueda-donante" role="status" aria-live="polite">Ingresá un DNI y seleccioná el donante entre las coincidencias.</p>
-          </div>
-          <div class="field">
-            <label for="buscar-donante">Persona donante</label>
-            <select id="buscar-donante" name="idDonante" required>
-              <option value="" disabled th:selected="${form == null or form.idDonante() == null}">Elegí una persona donante</option>
-              <option th:each="d : ${donantes}" th:value="${d.id()}" th:text="${d.etiqueta()}"
-                      th:attr="data-dni=${d.dni()}"
-                      th:selected="${form != null and d.id() == form.idDonante()}">Ana Pérez · DNI 12345678</option>
-            </select>
-            <p class="hint">Si todavía no tiene cuenta en DonaTrack, <a th:href="@{/admin/donantes/registrar}">registrala primero</a>.</p>
+          <div class="field" id="buscador-donantes" th:attr="data-url=@{/admin/donaciones/buscar-donantes}">
+            <label for="dni-donante">DNI o razón social</label>
+            <div class="donante-search-bar">
+              <div class="donante-search-input">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+                <input type="search" id="dni-donante" autocomplete="off" maxlength="100" placeholder="Ej.: 30123456" aria-controls="coincidencias-donantes" aria-describedby="resultado-busqueda-donante">
+              </div>
+              <button type="button" class="btn btn-primary" id="btn-buscar-donante">Buscar donante</button>
+            </div>
+            <p class="hint" id="resultado-busqueda-donante" role="status" aria-live="polite">Escribí al menos 3 caracteres. Buscamos por el inicio del DNI o de la razón social.</p>
+            <div id="coincidencias-donantes" class="donante-results" aria-label="Donantes encontrados"></div>
+            <input type="hidden" id="donante-elegido-id" name="idDonante" th:value="${donanteSeleccionado?.id()}">
+            <div class="donante-selected" id="donante-elegido" th:hidden="${donanteSeleccionado == null}">
+              <div><span class="eyebrow">Donante seleccionado</span><strong id="donante-elegido-nombre" th:text="${donanteSeleccionado?.etiqueta()}"></strong></div>
+              <button type="button" class="btn btn-secondary btn-sm" id="cambiar-donante">Cambiar</button>
+            </div>
+            <p class="hint">Si todavía no está registrado, <a th:href="@{/admin/donantes/registrar}">registrá al donante primero</a>.</p>
           </div>
         </div>
 

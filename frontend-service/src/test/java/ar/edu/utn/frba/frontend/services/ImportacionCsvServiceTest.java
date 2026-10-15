@@ -24,6 +24,8 @@ class ImportacionCsvServiceTest {
         assertEquals(27, estado.creados()); assertEquals(27, estado.cuentasCreadas()); assertTrue(estado.finalizada());
         assertEquals(28, servicio.credenciales(estado.id()).lines().count());
         verify(donantes, times(27)).importarDonante(any());
+        verify(donantes, times(5)).enviarBienvenida(anyString(), anyString());
+        for (int i = 0; i < 5; i++) verify(donantes).enviarBienvenida(eq("p" + i + "@ejemplo.com"), anyString());
         assertEquals(27, servicio.procesar(estado.id()).procesadas());
     }
     @Test void recuperaCuentaPendienteSinDuplicarPerfilNiCambiarSecreto() {
@@ -59,5 +61,21 @@ class ImportacionCsvServiceTest {
         assertThrows(IllegalArgumentException.class, () -> otraSesion.procesar(estado.id()));
         assertThrows(IllegalArgumentException.class, () -> servicio.iniciar(archivo(HEADER)));
         verifyNoInteractions(donantes, auth);
+    }
+
+    @Test void bienvenidaPendienteConservaCredencialesYReanudaSinDuplicarlas() {
+        when(donantes.importarDonante(any())).thenReturn(new DonantesApiService.ImportacionResultado(UUID.randomUUID(), true));
+        when(auth.importar(any(), anyString(), anyString(), anyString())).thenReturn(true);
+        doThrow(new IllegalStateException("Sin conexión")).doNothing().when(donantes).enviarBienvenida(anyString(), anyString());
+        var estado = servicio.iniciar(archivo(HEADER + "HUMANA,DNI,123,Ana,ana@example.com,\n"));
+        estado = servicio.procesar(estado.id());
+        assertNotNull(estado.pausa()); assertEquals(0, estado.procesadas());
+        estado = servicio.procesar(estado.id());
+        assertTrue(estado.finalizada()); assertEquals(1, estado.cuentasCreadas());
+        verify(donantes, times(1)).importarDonante(any());
+        var claves = ArgumentCaptor.forClass(String.class);
+        verify(donantes, times(2)).enviarBienvenida(eq("ana@example.com"), claves.capture());
+        assertEquals(claves.getAllValues().get(0), claves.getAllValues().get(1));
+        assertEquals(2, servicio.credenciales(estado.id()).lines().count());
     }
 }

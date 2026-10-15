@@ -22,6 +22,11 @@ public class DonantePersonaJuridicaRepositoryImp implements DonantePersonaJuridi
     }
 
     @Override
+    public List<DonantePersonaJuridica> buscarPorRazonSocial(String prefijo) {
+        return donantePersonaJuridicaJpaRepository.findTop10ByRazonSocialStartingWithIgnoreCaseOrderByRazonSocialAsc(prefijo);
+    }
+
+    @Override
     public Optional<DonantePersonaJuridica> findByDonanteId(UUID id) {
         return donantePersonaJuridicaJpaRepository.findByDonanteId(id);
     }

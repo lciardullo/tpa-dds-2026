@@ -8,6 +8,7 @@ import java.util.UUID;
 
 public interface DonantePersonaJuridicaRepository {
     List<DonantePersonaJuridica> findAll();
+    List<DonantePersonaJuridica> buscarPorRazonSocial(String prefijo);
 
     Optional<DonantePersonaJuridica> findByDonanteId(UUID id);
 

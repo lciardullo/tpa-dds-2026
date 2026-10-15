@@ -9,6 +9,7 @@ import java.util.UUID;
 
 public interface DonantePersonaRepository {
     List<DonantePersona> findAll();
+    List<DonantePersona> buscarPorDni(String prefijo);
 
     Optional<DonantePersona> findByDonanteId(UUID id);
 

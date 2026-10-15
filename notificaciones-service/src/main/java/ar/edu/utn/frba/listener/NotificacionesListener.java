@@ -26,7 +26,7 @@ public class NotificacionesListener {
         this.recepcion = recepcion; this.mapper = mapper; this.rabbit = rabbit; this.exchange = exchange;
     }
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Aviso(String idExterno, String nombre, MedioContacto medioContacto, String tipo, String detalle, Integer diasInactividad) {}
+    public record Aviso(String idExterno, String nombre, MedioContacto medioContacto, String tipo, String detalle, Integer diasInactividad, String credencialesCifradas) {}
 
     @RabbitListener(queues = {"${donnatrack.events.queues.inactividad-prolongada}", "${donnatrack.events.queues.donacion-asignada}",
             "${donnatrack.events.queues.aviso-donante}", "${donnatrack.events.queues.mision-cumplida}",
@@ -38,7 +38,7 @@ public class NotificacionesListener {
             var aviso = mapper.readValue(mensaje.getBody(), Aviso.class);
             var tipo = aviso.diasInactividad() != null ? TipoNotificacion.DONANTE_SIN_INTERACCION : TipoNotificacion.valueOf(aviso.tipo());
             var detalle = aviso.diasInactividad() != null ? "Pasaron " + aviso.diasInactividad() + " dias desde tu ultima interaccion." : aviso.detalle();
-            request = new NotificationCreateRequest(aviso.idExterno(), aviso.nombre(), aviso.medioContacto(), tipo, detalle);
+            request = new NotificationCreateRequest(aviso.idExterno(), aviso.nombre(), aviso.medioContacto(), tipo, detalle, aviso.credencialesCifradas());
             if (request.idExterno() == null || request.idExterno().isBlank() || request.medioContacto() == null
                     || request.medioContacto().getTipo() == null || request.medioContacto().getValor() == null
                     || request.medioContacto().getValor().isBlank()) throw new IllegalArgumentException("Aviso sin destinatario o medio de contacto");

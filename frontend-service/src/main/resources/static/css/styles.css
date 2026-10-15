@@ -852,3 +852,34 @@ td.mono { font-family: var(--font-mono); font-size: 0.85rem; }
 .mision-imagen { height: 160px; display: flex; align-items: center; justify-content: center; background: var(--route-tint); border-radius: var(--radius-sm); margin-bottom: var(--sp-4); overflow: hidden; }
 .mision-imagen img { width: 100%; height: 100%; object-fit: contain; }
 .mision-imagen .icon { width: 64px; height: 64px; color: var(--route); }
+
+input[type="file"] {
+  max-width: 100%; padding: var(--sp-3); border: 1px dashed var(--line);
+  border-radius: var(--radius-sm); background: var(--surface-2); color: var(--mist);
+  font: inherit; font-size: 0.875rem;
+}
+input[type="file"]::file-selector-button {
+  margin-right: var(--sp-3); padding: 10px 16px; border: 1px solid var(--route);
+  border-radius: 8px; background: var(--route-tint); color: var(--route-dark);
+  font: inherit; font-weight: 600; cursor: pointer; transition: background 150ms, color 150ms;
+}
+input[type="file"]::file-selector-button:hover { background: var(--route); color: white; }
+input[type="file"]:focus-visible { outline: 3px solid var(--route); outline-offset: 3px; }
+.donante-search-bar { display: flex; align-items: stretch; gap: var(--sp-3); }
+.donante-search-input { display: flex; flex: 1; min-width: 0; align-items: center; gap: var(--sp-3); padding-left: var(--sp-4); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.donante-search-input:focus-within { border-color: var(--route); box-shadow: 0 0 0 3px var(--route-tint); }
+.donante-search-input > .icon { color: var(--route); flex-shrink: 0; }
+.donante-search-input input { min-width: 0; width: 100%; margin: 0; border: none; box-shadow: none; background: transparent; }
+.donante-search-input input:focus { box-shadow: none; }
+.donante-results { display: grid; gap: var(--sp-2); }
+.donante-result { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: var(--sp-4); padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.donante-result:hover, .donante-result:focus-visible { border-color: var(--route); background: var(--surface-2); outline: 2px solid var(--route-tint); }
+.donante-result span { color: var(--route); font-size: 0.875rem; font-weight: 600; white-space: nowrap; }
+.donante-selected { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-4); padding: var(--sp-4); border: 1px solid var(--route); border-radius: var(--radius-sm); background: var(--route-tint); }
+.donante-selected strong { display: block; overflow-wrap: anywhere; }
+.donante-selected[hidden] { display: none; }
+@media (max-width: 600px) {
+  .donante-search-bar { flex-direction: column; }
+  .donante-result { align-items: flex-start; flex-direction: column; gap: var(--sp-2); }
+  .donante-selected { align-items: flex-start; }
+}

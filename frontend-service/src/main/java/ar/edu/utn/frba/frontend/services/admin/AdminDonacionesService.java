@@ -105,17 +105,15 @@ public class AdminDonacionesService {
 
     // ------------------------------------------------------------ alta de donación
 
-    public List<DonanteOpcion> donantesParaElegir() {
-        List<DonanteOpcion> opciones = new ArrayList<>();
-        for (DonantePersonaDTO p : Intento.de("personas", donantes::obtenerPersonas, List.<DonantePersonaDTO>of())) {
-            opciones.add(new DonanteOpcion(p.id(), p.nombre() + " " + p.apellido() + " · DNI " + p.dni(), p.dni()));
-        }
-        for (DonantePersonaJuridicaDTO j : Intento.de("personas jurídicas", donantes::obtenerPersonasJuridicas,
-                List.<DonantePersonaJuridicaDTO>of())) {
-            opciones.add(new DonanteOpcion(j.id(), j.razonSocial()));
-        }
-        opciones.sort((a, b) -> a.etiqueta().compareToIgnoreCase(b.etiqueta()));
-        return opciones;
+    public List<DonanteOpcion> buscarDonantes(String consulta) {
+        String filtro = consulta == null ? "" : consulta.trim();
+        if (filtro.length() < 3) return List.of();
+        if (filtro.length() > 100) throw new IllegalArgumentException("La búsqueda admite hasta 100 caracteres.");
+        return donantes.buscarDonantes(filtro);
+    }
+
+    public DonanteOpcion donanteSeleccionado(UUID id) {
+        return id == null ? null : Intento.de("donante seleccionado", () -> donantes.obtenerOpcionDonante(id), null);
     }
 
     public List<CategoriaDTO> categorias() {

@@ -45,6 +45,9 @@ public class Notificacion {
     private java.time.Instant proximoIntento;
     private java.time.Instant enviadaEn;
     private String ultimoErrorEnvio;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(columnDefinition = "TEXT")
+    private String credencialesCifradas;
 
     public Notificacion(
         Destinatario destinatario,

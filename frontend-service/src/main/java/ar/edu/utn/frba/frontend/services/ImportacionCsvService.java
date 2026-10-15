@@ -64,6 +64,13 @@ public class ImportacionCsvService {
                 }
                 if (perfil == null) perfil = donantes.importarDonante(datos);
                 boolean nuevaCuenta = auth.importar(solicitud, datos.nombre(), datos.email(), password);
+                if (nuevaCuenta && procesadas < 5) {
+                    try { donantes.enviarBienvenida(datos.email(), password); }
+                    catch (RuntimeException e) {
+                        pausa = "La cuenta está creada y su bienvenida está pendiente. Reintentá para completar el envío con las mismas credenciales.";
+                        break;
+                    }
+                }
                 if (nuevaCuenta) { credenciales.add(new Credencial(datos.email(), password)); descargadas = false; }
                 if (perfil.creado()) creados++; else actualizados++;
                 avanzar();

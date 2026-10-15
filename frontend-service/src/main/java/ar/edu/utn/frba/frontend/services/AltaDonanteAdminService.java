@@ -63,6 +63,11 @@ public class AltaDonanteAdminService {
         } catch (RuntimeException e) {
             throw new IllegalArgumentException("El donante ya se guardó, pero no pudimos confirmar su cuenta. Mantené esta sesión e ingresá nuevamente la misma contraseña en ambos campos para reintentar. Si persiste, revisá Auth.");
         }
+        try {
+            donantes.enviarBienvenida(email, form.password());
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("La cuenta está creada, pero no pudimos confirmar su bienvenida. Reintentá con los mismos datos y contraseña para completar el envío sin duplicarla.");
+        }
         perfilPendiente = null;
         solicitudId = null;
     }

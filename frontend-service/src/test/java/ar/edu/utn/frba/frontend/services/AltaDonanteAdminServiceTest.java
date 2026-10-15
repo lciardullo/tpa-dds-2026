@@ -36,6 +36,9 @@ class AltaDonanteAdminServiceTest {
         altas.registrar(form);
         verify(registro).registrarDonante(form);
         verify(auth).crear(any(UUID.class), eq("Persona Prueba"), eq("persona@example.com"), eq("ClavePrueba2026!"));
+        var orden = inOrder(auth, donantes);
+        orden.verify(auth).crear(any(), anyString(), anyString(), anyString());
+        orden.verify(donantes).enviarBienvenida("persona@example.com", "ClavePrueba2026!");
     }
     @Test void personaJuridicaUsaSuEmailYNombre() {
         when(form.esJuridica()).thenReturn(true);
@@ -84,5 +87,17 @@ class AltaDonanteAdminServiceTest {
         when(form.contactoPreferido()).thenReturn("TELEFONO");
         assertThrows(IllegalArgumentException.class, () -> altas.registrar(form));
         verifyNoInteractions(registro, auth, donantes);
+    }
+
+    @Test void errorEnBienvenidaPermiteReintentarConLaMismaCuentaYPassword() {
+        doThrow(new IllegalStateException("Sin conexión")).doNothing().when(donantes).enviarBienvenida(anyString(), anyString());
+        var error = assertThrows(IllegalArgumentException.class, () -> altas.registrar(form));
+        assertTrue(error.getMessage().contains("cuenta está creada"));
+        altas.registrar(form);
+        verify(registro, times(1)).registrarDonante(form);
+        var ids = org.mockito.ArgumentCaptor.forClass(UUID.class);
+        verify(auth, times(2)).crear(ids.capture(), anyString(), anyString(), eq("ClavePrueba2026!"));
+        assertEquals(ids.getAllValues().get(0), ids.getAllValues().get(1));
+        verify(donantes, times(2)).enviarBienvenida("persona@example.com", "ClavePrueba2026!");
     }
 }

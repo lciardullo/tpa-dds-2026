@@ -69,6 +69,16 @@ public class AdminDonacionesController {
         return "admin/donaciones-nueva";
     }
 
+    @GetMapping("/buscar-donantes")
+    @ResponseBody
+    public ResponseEntity<?> buscarDonantes(@RequestParam(defaultValue = "") String consulta) {
+        try { return ResponseEntity.ok(donaciones.buscarDonantes(consulta)); }
+        catch (RuntimeException e) {
+            return ResponseEntity.status(e instanceof IllegalArgumentException ? 400 : 502)
+                    .body(java.util.Map.of("mensaje", ErroresApi.mensaje(e, "el servicio de donantes")));
+        }
+    }
+
     @PostMapping("/segmentadas/{id}/vencida")
     public String marcarVencida(@PathVariable Long id, RedirectAttributes flash) {
         try {
@@ -102,12 +112,12 @@ public class AdminDonacionesController {
         }
         model.addAttribute("error", error);
         model.addAttribute("form", form);
+        model.addAttribute("donanteSeleccionado", donaciones.donanteSeleccionado(form == null ? null : form.idDonante()));
         cargarOpciones(model);
         return "admin/donaciones-nueva";
     }
 
     private void cargarOpciones(Model model) {
-        model.addAttribute("donantes", donaciones.donantesParaElegir());
         model.addAttribute("categorias", donaciones.categorias());
     }
 

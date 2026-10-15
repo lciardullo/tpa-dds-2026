@@ -22,6 +22,11 @@ public class DonantePersonaRepositoryImp implements DonantePersonaRepository {
     }
 
     @Override
+    public List<DonantePersona> buscarPorDni(String prefijo) {
+        return donantePersonaJpaRepository.findTop10ByNumeroDocumentoStartingWithOrderByNumeroDocumentoAsc(prefijo);
+    }
+
+    @Override
     public Optional<DonantePersona> findByDonanteId(UUID id) {
         return donantePersonaJpaRepository.findByDonanteId(id);
     }

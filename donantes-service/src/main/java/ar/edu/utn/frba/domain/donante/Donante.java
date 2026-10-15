@@ -53,6 +53,9 @@ public class Donante {
     @JoinColumn(name = "direccion_id")
     private Direccion direccion;
     private Date UltimaInteraccion;
+    private Date interaccionConAvisoInactividad;
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean bienvenidaNotificada;
 
     public Donante(String nombre, MedioContacto email, TipoDonante tipoDonante) {
         if (email == null || email.getTipo() != TipoMedio.EMAIL) {

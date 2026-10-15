@@ -34,6 +34,13 @@ public class DonantesApiService {
     public record ImportacionFila(String tipoPersona, String tipoDoc, String documento, String nombre, String email, String telefono) {}
     public record ImportacionResultado(java.util.UUID donanteId, boolean creado) {}
 
+    public void enviarBienvenida(String email, String password) {
+        apiCaller.post(donantesServiceUrl + "/api/v1/donantes/bienvenida", new Bienvenida(email, password), Void.class);
+    }
+    private record Bienvenida(String email, String password) {
+        @Override public String toString() { return "Bienvenida[protegida]"; }
+    }
+
     public List<DonacionSegmentadaDTO> obtenerDonacionesSegmentadas() {
         var response = apiCaller.getList(donantesServiceUrl + "/api/v1/donaciones/segmentadas",
                 DonacionSegmentadaDTO.class);
@@ -66,6 +73,18 @@ public class DonantesApiService {
             @Value("${services.donantes.base-url}") String donantesServiceUrl) {
         this.apiCaller = apiCaller;
         this.donantesServiceUrl = donantesServiceUrl;
+    }
+
+    public List<ar.edu.utn.frba.frontend.dto.AdminDonacionesVistas.DonanteOpcion> buscarDonantes(String consulta) {
+        String filtro = java.net.URLEncoder.encode(consulta, java.nio.charset.StandardCharsets.UTF_8);
+        var respuesta = apiCaller.getList(java.net.URI.create(donantesServiceUrl + "/api/v1/donantes/busqueda?consulta=" + filtro),
+                ar.edu.utn.frba.frontend.dto.AdminDonacionesVistas.DonanteOpcion.class);
+        return respuesta == null ? List.of() : respuesta;
+    }
+
+    public ar.edu.utn.frba.frontend.dto.AdminDonacionesVistas.DonanteOpcion obtenerOpcionDonante(java.util.UUID id) {
+        return apiCaller.get(donantesServiceUrl + "/api/v1/donantes/busqueda/" + id,
+                ar.edu.utn.frba.frontend.dto.AdminDonacionesVistas.DonanteOpcion.class);
     }
 
     public List<DonantePersonaDTO> obtenerPersonas() {
