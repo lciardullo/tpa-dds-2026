@@ -254,6 +254,7 @@ public class DonacionServiceImp implements DonacionService {
         DonacionSegmentada donacion = donacionRepository.findSegmentadaById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontrÃ³ la donaciÃ³n segmentada con ID: " + id));
         donacion.transicionarA(new EnDeposito(), "Retorna al deposito");
+        donacion.liberarAsignacionEnDeposito();
         donacionRepository.saveSegmentadaIndividual(donacion);
     }
 

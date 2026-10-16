@@ -74,6 +74,10 @@ class DonacionServiceImpTest {
                 entidadBeneficiariaRepository, mock(CategoriaService.class), mock(DonanteRepository.class));
 
         DonacionSegmentada donacion = crearDonacionSegmentada(20L);
+        var entidad = mock(ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria.class);
+        donacion.asociarAEntidadBeneficiaria(entidad);
+        donacion.setFechaAsignacion(new java.util.Date());
+        donacion.setListaCandidatos(List.of(new ar.edu.utn.frba.domain.asignacion.ResultadoAsignacion(entidad, java.math.BigDecimal.TEN)));
         donacion.transicionarA(new Asignada(), null);
         donacion.transicionarA(new ListaParaEntregar(), null);
         donacion.transicionarA(new EnTraslado(), null);
@@ -84,6 +88,10 @@ class DonacionServiceImpTest {
         service.marcarEnDeposito(20L);
 
         assertInstanceOf(EnDeposito.class, donacion.getEstadoActual());
+        org.junit.jupiter.api.Assertions.assertNull(donacion.getEntidadBeneficiaria());
+        org.junit.jupiter.api.Assertions.assertNull(donacion.getFechaAsignacion());
+        org.junit.jupiter.api.Assertions.assertTrue(donacion.getListaCandidatos().isEmpty());
+        org.junit.jupiter.api.Assertions.assertFalse(donacion.isRankingGenerado());
         verify(donacionRepository).saveSegmentadaIndividual(donacion);
     }
 

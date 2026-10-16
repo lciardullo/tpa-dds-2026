@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.frontend.services;
 
 import ar.edu.utn.frba.frontend.dto.LoginRequestDTO;
+import ar.edu.utn.frba.frontend.dto.CambioPasswordForm;
 import ar.edu.utn.frba.frontend.dto.RefreshRequestDTO;
 import ar.edu.utn.frba.frontend.dto.TokenResponseDTO;
 import org.springframework.beans.factory.annotation.Value;
@@ -46,6 +47,15 @@ public class AuthApiClient {
         webClient.post()
                 .uri("/api/auth/logout")
                 .bodyValue(new RefreshRequestDTO(refreshToken))
+                .retrieve()
+                .toBodilessEntity()
+                .block(TIMEOUT);
+    }
+
+    public void cambiarPassword(CambioPasswordForm form) {
+        webClient.post()
+                .uri("/api/auth/password")
+                .bodyValue(form)
                 .retrieve()
                 .toBodilessEntity()
                 .block(TIMEOUT);

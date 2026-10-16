@@ -62,6 +62,47 @@ class LoginHttpIntegrationTest {
         assertTrue(response.headers().firstValue("Location").orElseThrow().endsWith(destination));
     }
 
+    @Test void cambioPasswordPublicoConCsrfYMensajeDeExito() throws Exception {
+        assertTrue(get("/login").body().contains("href=\"/cambiar-password\""));
+        var pagina = get("/cambiar-password");
+        String csrf = token(pagina);
+        for (String field : new String[]{"email", "passwordActual", "passwordNueva", "confirmacion"}) {
+            assertTrue(pagina.body().contains("name=\"" + field + "\""));
+        }
+        var form = new ar.edu.utn.frba.frontend.dto.CambioPasswordForm("persona@correo.com", "ActualSegura123", "NuevaSegura123", "NuevaSegura123");
+        redirected(post("/cambiar-password", Map.of("email", form.email())), "/login?expirada");
+        verify(authApi, never()).cambiarPassword(any());
+        redirected(post("/cambiar-password", Map.of("email", form.email(), "passwordActual", form.passwordActual(),
+                "passwordNueva", form.passwordNueva(), "confirmacion", form.confirmacion(), "_csrf", csrf)), "/login?passwordActualizada");
+        verify(authApi).cambiarPassword(form);
+        assertTrue(get("/login?passwordActualizada").body().contains("Contraseña actualizada correctamente"));
+    }
+
+    @Test void errorDeCambioConservaSoloElMail() throws Exception {
+        doThrow(org.springframework.web.reactive.function.client.WebClientResponseException.create(401, "Unauthorized", null, null, null))
+                .when(authApi).cambiarPassword(any());
+        String csrf = token(get("/cambiar-password"));
+        var result = post("/cambiar-password", Map.of("email", "persona@correo.com", "passwordActual", "SecretoActual123",
+                "passwordNueva", "SecretoNuevo456", "confirmacion", "SecretoNuevo456", "_csrf", csrf));
+        assertEquals(200, result.statusCode());
+        assertTrue(result.body().contains("Correo o contraseña actual incorrectos."));
+        assertTrue(result.body().contains("value=\"persona@correo.com\""));
+        assertFalse(result.body().contains("SecretoActual123"));
+        assertFalse(result.body().contains("SecretoNuevo456"));
+    }
+
+    @Test void muestraElMotivoDeValidacionDelServicio() throws Exception {
+        String mensaje = "La nueva contraseña y su confirmación no coinciden.";
+        doThrow(org.springframework.web.reactive.function.client.WebClientResponseException.create(400, "Bad Request", null,
+                ("{\"mensaje\":\"" + mensaje + "\"}").getBytes(StandardCharsets.UTF_8), StandardCharsets.UTF_8))
+                .when(authApi).cambiarPassword(any());
+        String csrf = token(get("/cambiar-password"));
+        var result = post("/cambiar-password", Map.of("email", "persona@correo.com", "passwordActual", "SecretoActual123",
+                "passwordNueva", "SecretoNuevo456", "confirmacion", "OtraClave456", "_csrf", csrf));
+        assertEquals(200, result.statusCode());
+        assertTrue(result.body().contains(mensaje));
+    }
+
     @Test void dosCiclosDeLoginReenvioYLogoutConCookiesRealesSinModificarCuentas() throws Exception {
         var encoder = Base64.getUrlEncoder().withoutPadding();
         String access = encoder.encodeToString("{\"alg\":\"HS256\"}".getBytes(StandardCharsets.UTF_8)) + "."

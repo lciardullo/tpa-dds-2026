@@ -5,11 +5,13 @@ import ar.edu.utn.frba.entities.Permiso;
 import ar.edu.utn.frba.entities.Rol;
 import ar.edu.utn.frba.service.LoginService;
 import ar.edu.utn.frba.service.LoginRateLimiter;
+import ar.edu.utn.frba.service.CambioPasswordService;
 import ar.edu.utn.frba.service.RefreshTokenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -26,6 +28,27 @@ public class AuthController {
     private final LoginService loginService;
     private final RefreshTokenService refreshTokenService;
     private final LoginRateLimiter loginRateLimiter;
+    private final CambioPasswordService cambioPasswordService;
+
+    @PostMapping("/password")
+    public ResponseEntity<?> cambiarPassword(@RequestBody CambioPasswordRequest datos, HttpServletRequest request) {
+        String ip = request.getRemoteAddr();
+        if (!loginRateLimiter.permite(ip)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
+        }
+        try {
+            cambioPasswordService.cambiar(datos.email(), datos.passwordActual(), datos.passwordNueva(), datos.confirmacion());
+            loginRateLimiter.registrarExito(ip);
+            return ResponseEntity.noContent().build();
+        } catch (BadCredentialsException exception) {
+            loginRateLimiter.registrarFallo(ip);
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("mensaje", exception.getMessage()));
+        } catch (IllegalArgumentException exception) {
+            return ResponseEntity.badRequest().body(Map.of("mensaje", exception.getMessage()));
+        }
+    }
+
+    public record CambioPasswordRequest(String email, String passwordActual, String passwordNueva, String confirmacion) { }
 
     @PostMapping
     public ResponseEntity<AuthResponse> login(@RequestBody Map<String, String> credentials, HttpServletRequest request) {

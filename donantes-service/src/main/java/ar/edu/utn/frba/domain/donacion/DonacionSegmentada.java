@@ -182,6 +182,16 @@ public class DonacionSegmentada {
         this.entidadBeneficiaria = entidadBeneficiaria;
     }
 
+    public void liberarAsignacionEnDeposito() {
+        if (!(getEstadoActual() instanceof EnDeposito)) {
+            throw new ar.edu.utn.frba.exceptions.BusinessException("Solo se puede liberar la asignación de una donación en depósito.");
+        }
+        this.entidadBeneficiaria = null;
+        this.fechaAsignacion = null;
+        this.listaCandidatos.clear();
+        this.rankingGenerado = false;
+    }
+
     public void setListaCandidatos(List<ResultadoAsignacion> candidatos) {
         this.listaCandidatos.clear();
         if (candidatos != null) {

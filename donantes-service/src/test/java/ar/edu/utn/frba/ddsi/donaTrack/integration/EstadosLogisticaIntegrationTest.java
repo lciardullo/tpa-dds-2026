@@ -25,7 +25,8 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop", showSql = false)
-@Import({EstadoLogisticaProcessor.class, DonacionRepositoryImp.class, DonanteRepositoryImp.class, CategoriaRepositoryImp.class})
+@Import({EstadoLogisticaProcessor.class, DonacionRepositoryImp.class, DonanteRepositoryImp.class, CategoriaRepositoryImp.class,
+        ar.edu.utn.frba.repositories.entidadBeneficiaria.imp.EntidadBeneficiariaRepositoryImp.class})
 class EstadosLogisticaIntegrationTest {
     @org.springframework.test.context.bean.override.mockito.MockitoBean ar.edu.utn.frba.service.eventos.NotificadorEstadosLogistica notificador;
     @Autowired DonacionRepository repository;
@@ -33,6 +34,7 @@ class EstadosLogisticaIntegrationTest {
     @Autowired CategoriaRepositoryImp categorias;
     @Autowired EstadoLogisticaProcessor processor;
     @Autowired jakarta.persistence.EntityManager em;
+    @Autowired ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.EntidadBeneficiariaRepository entidades;
 
     Long segmento() {
         var donante = donantes.save(new Donante("Prueba", new MedioContacto(TipoMedio.EMAIL, "prueba@example.invalid")));
@@ -91,6 +93,9 @@ class EstadosLogisticaIntegrationTest {
             em.persist(entidad);
             var segmento = repository.findSegmentadaById(id).orElseThrow();
             segmento.asociarAEntidadBeneficiaria(entidad);
+            var fechaAsignacion = new java.util.Date();
+            segmento.setFechaAsignacion(fechaAsignacion);
+            segmento.setListaCandidatos(java.util.List.of(new ar.edu.utn.frba.domain.asignacion.ResultadoAsignacion(entidad, BigDecimal.TEN)));
             repository.saveSegmentadaIndividual(segmento);
             em.flush(); em.clear();
             String[] estados = {"Lista Para Entregar", "En Traslado", "Entregada", "En Revisión", resolucion};
@@ -100,8 +105,32 @@ class EstadosLogisticaIntegrationTest {
             }
             var guardada = repository.findSegmentadaById(id).orElseThrow();
             assertEquals(resolucion, guardada.getEstadoActual().getNombre());
-            if ("En Depósito".equals(resolucion)) assertNull(guardada.getEntidadBeneficiaria());
-            else assertEquals(entidad.getId(), guardada.getEntidadBeneficiaria().getId());
+            if ("En Depósito".equals(resolucion)) {
+                assertNull(guardada.getEntidadBeneficiaria());
+                assertNull(guardada.getFechaAsignacion());
+                assertTrue(guardada.getListaCandidatos().isEmpty());
+                assertFalse(guardada.isRankingGenerado());
+                assertTrue(guardada.getHistorialDeEstados().stream().anyMatch(h -> "En Revisión".equals(h.getEstadoDonacion().getNombre())));
+                var destino = entidades.findById(entidad.getId()).orElseThrow();
+                guardada.setListaCandidatos(java.util.List.of(new ar.edu.utn.frba.domain.asignacion.ResultadoAsignacion(destino, BigDecimal.TEN)));
+                repository.saveSegmentadaIndividual(guardada);
+                em.flush(); em.clear();
+                var asignaciones = new ar.edu.utn.frba.service.entidadService.imp.EntidadBeneficiariaServiceImp(
+                        entidades, repository, donantes,
+                        org.mockito.Mockito.mock(ar.edu.utn.frba.event.DonacionAsignadaPublisher.class),
+                        org.mockito.Mockito.mock(ar.edu.utn.frba.domain.adapter.adapterIncentivos.IncentivosAdapter.class));
+                asignaciones.asignarDonacion(entidad.getId(), id);
+                em.flush(); em.clear();
+                var reasignada = repository.findSegmentadaById(id).orElseThrow();
+                assertEquals("Asignada", reasignada.getEstadoActual().getNombre());
+                assertEquals(entidad.getId(), reasignada.getEntidadBeneficiaria().getId());
+                assertNotNull(reasignada.getFechaAsignacion());
+            } else {
+                assertEquals(entidad.getId(), guardada.getEntidadBeneficiaria().getId());
+                assertEquals(fechaAsignacion.getTime(), guardada.getFechaAsignacion().getTime());
+                assertTrue(guardada.isRankingGenerado());
+                assertEquals(1, guardada.getListaCandidatos().size());
+            }
             if ("Asignada".equals(resolucion)) {
                 processor.procesar(evento(id, 6, "Lista Para Entregar"));
                 em.flush(); em.clear();

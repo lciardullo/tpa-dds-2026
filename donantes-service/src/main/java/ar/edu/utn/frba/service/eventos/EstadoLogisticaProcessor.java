@@ -37,10 +37,9 @@ public class EstadoLogisticaProcessor {
         if (actual == null || !actual.getNombre().equals(e.estado())) {
             segmento.transicionarA(EstadoDonacion.desdeNombre(e.estado()), e.detalleNotificacion());
             notificador.registrar(segmento, e);
-            if ("En Depósito".equals(e.estado())) {
-                segmento.asociarAEntidadBeneficiaria(null);
-                segmento.setListaCandidatos(java.util.List.of());
-            }
+        }
+        if ("En Depósito".equals(e.estado())) {
+            segmento.liberarAsignacionEnDeposito();
         }
         segmento.setUltimaVersionLogistica(e.version());
         segmento.setUltimoEventoLogisticaId(e.eventoId());

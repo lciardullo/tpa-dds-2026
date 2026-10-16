@@ -39,7 +39,7 @@ public class SecurityConfig {
                         // "/403" y "/error" tienen que ser públicas porque Spring hace un forward a ellas.
                         .requestMatchers("/registro", "/registro/**").denyAll()
                         .requestMatchers("/admin/donaciones/entregas/*/fotos").denyAll()
-                        .requestMatchers("/", "/legal", "/login", "/error", "/403",
+                        .requestMatchers("/", "/legal", "/login", "/cambiar-password", "/error", "/403",
                                   "/css/**", "/js/**", "/imagenes/**", "/favicon.ico").permitAll()
                         .requestMatchers("/admin/**", "/donantes/**").hasRole(RolesProperties.ADMIN)
                         .requestMatchers("/donante/**").hasRole(RolesProperties.DONANTE)
