@@ -48,11 +48,14 @@ public class AdminDonantesController {
             }
         }
         if (error == null) {
+            flash.addFlashAttribute("mensajeTitulo", "Donante registrado y acceso habilitado");
             flash.addFlashAttribute("mensaje", "Donante registrado y acceso habilitado. El usuario es su email; si ya tenía cuenta de entidad, conserva su contraseña y puede cambiar de perfil desde el menú.");
             return "redirect:/admin/donaciones/nueva";
         }
         model.addAttribute("form", form.sinCredenciales());
         model.addAttribute("error", error);
+        model.addAttribute("errorTitulo", "No se pudo completar el registro");
+        model.addAttribute("errorAyuda", "Conservamos los datos del formulario. Seguí la indicación del mensaje; si corresponde reintentar, volvé a ingresar la contraseña y su confirmación.");
         model.addAttribute("rubros", rubros());
         return "admin/donantes-registrar";
     }

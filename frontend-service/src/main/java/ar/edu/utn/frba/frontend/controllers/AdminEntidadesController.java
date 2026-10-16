@@ -27,11 +27,14 @@ public class AdminEntidadesController {
             catch (RuntimeException e) { error = ErroresApi.mensaje(e, "los servicios de registro"); }
         }
         if (error == null) {
+            flash.addFlashAttribute("mensajeTitulo", "Entidad registrada y acceso habilitado");
             flash.addFlashAttribute("mensaje", "Entidad registrada y acceso habilitado. Podrá iniciar sesión con su email; si ya tenía cuenta donante, conserva su contraseña y puede cambiar de perfil desde el menú.");
             return "redirect:/admin/entidades/registrar";
         }
         model.addAttribute("form", form.sinCredenciales());
         model.addAttribute("error", error);
+        model.addAttribute("errorTitulo", "No se pudo completar el registro");
+        model.addAttribute("errorAyuda", "Conservamos los datos del formulario. Seguí la indicación del mensaje; si corresponde reintentar, volvé a ingresar la contraseña y su confirmación.");
         return "admin/entidades-registrar";
     }
 }

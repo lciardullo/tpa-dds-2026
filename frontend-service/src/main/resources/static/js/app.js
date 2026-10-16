@@ -125,6 +125,11 @@
   }
   if (scrim) scrim.addEventListener('click', closeSidebar);
 
+  /* El resultado del servidor se anuncia y queda visible hasta navegar. */
+  const avisoResultado = document.querySelector('[data-aviso][role="alert"]')
+    || document.querySelector('[data-aviso]');
+  if (avisoResultado) avisoResultado.focus();
+
   /* ---------- Toasts ---------- */
   let toastRegion = document.querySelector('.toast-region');
   if (!toastRegion) {
