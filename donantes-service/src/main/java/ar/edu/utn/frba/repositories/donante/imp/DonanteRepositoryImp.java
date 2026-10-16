@@ -40,6 +40,7 @@ public class DonanteRepositoryImp implements DonanteRepository {
     public List<Donante> findByEmail(String email) {
         return donanteJpaRepository.findByEmail(email);
     }
+    @Override public List<Donante> findByEmails(java.util.Collection<String> emails) { return donanteJpaRepository.findByEmails(emails); }
 
     @Override
     public void delete(Donante donante) {

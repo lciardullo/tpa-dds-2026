@@ -26,6 +26,41 @@ Con una sesión de administrador en el frontend (`http://localhost:8085`):
 Las escrituras requieren sesión de administrador y token CSRF. Los permisos del
 backend también se comprueban; las credenciales internas no llegan al navegador.
 
+## Importación masiva por CSV
+
+El frontend procesa hasta 500 filas por lote. Hace una validación de cuentas, un
+guardado de perfiles y un guardado de cuentas por lote, en lugar de esas llamadas
+por cada fila. Donantes precarga los emails, documentos y perfiles existentes antes
+de escribir y confirma el lote junto con sus eventos de incentivos. Si una fila
+es inválida, revierte ese intento y aísla los rechazos por fila.
+
+Auth calcula los hashes fuera de la transacción con hasta 8 trabajadores por
+defecto (`importacion.hash-workers`, máximo 16), manteniendo BCrypt con costo 10.
+Las cuentas existentes conservan sus contraseñas y sus roles. Los reintentos
+conservan el identificador y la contraseña generada de cada fila; la pantalla
+solo confirma los contadores cuando recibió la respuesta completa.
+
+Los logs de frontend incluyen `validacionMs`, `perfilesMs`, `cuentasMs` y
+`totalMs` por lote, sin emails ni contraseñas. El trabajo y la descarga de
+credenciales siguen perteneciendo a la sesión administradora: mantener esa sesión
+y descargar las credenciales antes de reiniciar el frontend.
+
+`scripts/benchmark-importacion.py` mide el flujo HTTP completo, verifica la
+descarga de credenciales y prueba iniciar sesión con una cuenta nueva. Debe
+ejecutarse contra frontend/Auth y bases **de prueba**, nunca contra datos de uso.
+La prueba incluye perfiles, cuentas, hashes y eventos guardados en outbox; no
+espera el procesamiento posterior de todos los eventos por los consumidores.
+El script falla si hay filas rechazadas o si el total supera 240 segundos.
+
+La medición local de 10.000 perfiles humanos y 10.000 cuentas nuevas tardó
+**162,723 segundos (2 min 43 s)**, con cero rechazos, hashes BCrypt costo 10 y
+eventos durables verificados en MySQL. El informe está en
+`benchmarks/importacion-10000.json`. Se usaron bases de prueba separadas, 16 CPUs
+disponibles para Docker y 8 trabajadores de hashes; el resto de los servicios de
+negocio estaba detenido. El tiempo cuenta desde la carga del CSV hasta confirmar
+la última fila y excluye el arranque de los contenedores. Es una medición en ese
+entorno, no una garantía para cualquier hardware o carga concurrente.
+
 ## Una cuenta con perfiles de donante y entidad
 
 Auth conserva un único usuario por email. Administración puede registrar un

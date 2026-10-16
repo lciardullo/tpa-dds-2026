@@ -30,6 +30,7 @@ public class DonantePersonaJuridicaRepositoryImp implements DonantePersonaJuridi
     public Optional<DonantePersonaJuridica> findByDonanteId(UUID id) {
         return donantePersonaJuridicaJpaRepository.findByDonanteId(id);
     }
+    @Override public List<DonantePersonaJuridica> findByDonanteIds(java.util.Collection<UUID> ids) { return donantePersonaJuridicaJpaRepository.findByDonanteIdIn(ids); }
 
     @Override
     public DonantePersonaJuridica save(DonantePersonaJuridica donantePersonaJuridica) {

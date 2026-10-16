@@ -22,6 +22,34 @@ class ImportacionDonantesIntegrationTest {
     @Autowired DonantePersonaJuridicaRepository juridicas;
     @Autowired jakarta.persistence.EntityManager em;
     @MockitoBean IncentivosAdapter incentivos;
+    @Autowired org.springframework.transaction.PlatformTransactionManager tx;
+
+    @Test @org.springframework.transaction.annotation.Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
+    void filaInvalidaNoPierdeLasValidasDelLoteNiDuplicaTrasRollback() {
+        var filas = java.util.List.of(new Fila("HUMANA", "DNI", "987654321", "Lote Valido", "lote-error-valido@example.com", ""),
+                new Fila("HUMANA", "DNI", "987654321", "Lote Duplicado", "lote-error-duplicado@example.com", ""));
+        try {
+            var resultado = servicio.importarLote(filas);
+            assertNull(resultado.getFirst().error()); assertNotNull(resultado.getLast().error());
+            assertEquals(1, donantes.findByEmail("lote-error-valido@example.com").size());
+            assertTrue(donantes.findByEmail("lote-error-duplicado@example.com").isEmpty());
+        } finally {
+            new org.springframework.transaction.support.TransactionTemplate(tx).executeWithoutResult(status -> {
+                for (var d : donantes.findByEmail("lote-error-valido@example.com")) personas.delete(personas.findByDonanteId(d.getId()).orElseThrow());
+            });
+        }
+    }
+
+    @Test void loteGuardaHumanasYJuridicasYReimportaSinDuplicar() {
+        var filas = java.util.List.of(new Fila("HUMANA", "DNI", "54321", "Lote Humano", "loteh@example.com", "11"),
+                new Fila("JURIDICA", "CUIT", "3054321", "Lote Empresa", "lotej@example.com", ""));
+        var primera = servicio.importarLote(filas); em.flush(); em.clear();
+        assertEquals(2, primera.size()); assertTrue(primera.stream().allMatch(r -> r.creado() && r.error()==null));
+        var segunda = servicio.importarLote(filas); em.flush();
+        assertTrue(segunda.stream().noneMatch(ImportacionDonanteService.ResultadoFila::creado));
+        assertEquals(primera.getFirst().donanteId(), segunda.getFirst().donanteId());
+        org.mockito.Mockito.verify(incentivos, org.mockito.Mockito.times(4)).sincronizarDonante(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.any());
+    }
 
     @Test void persistePerfilHumanoYActualizaSinDuplicarPorEmail() {
         var primero = servicio.importar(new Fila("HUMANA", "DNI", "123", "Ana Pérez", "ANA@example.com", "111"));

@@ -21,7 +21,8 @@ public class IncentivosOutboxStore implements IncentivosEventStore {
     public void guardarDonacion(DonantePerfilSyncRequest perfil, DonacionProcesadaRequest donacion) { guardar(perfil, donacion); }
 
     private void guardar(DonantePerfilSyncRequest perfil, DonacionProcesadaRequest donacion) {
-        var entry = repository.saveAndFlush(new IncentivosOutboxEntry(donacion == null ? "PERFIL" : "DONACION"));
+        // IDENTITY asigna el id al insertar; no hace falta forzar el flush de todo el lote.
+        var entry = repository.save(new IncentivosOutboxEntry(donacion == null ? "PERFIL" : "DONACION"));
         var evento = new IncentivosEvent(entry.getEventoId(), entry.getId(), entry.getTipo(),
                 perfil.donanteId(), perfil.nombre(), perfil.tipoDonante(), perfil.medioPreferido(),
                 donacion == null ? null : donacion.donacionId(), donacion == null ? null : donacion.organizacionId(),

@@ -50,8 +50,10 @@ class ImportacionCsvControllerTest {
     @Test void cargaProcesaYDescargaDesdeLaSesionAdministradora() throws Exception {
         var sesion = sesion("ADMIN"); String token = token(sesion);
         mvc.perform(get("/admin/importar-csv/estado").session(sesion)).andExpect(status().isNoContent());
-        when(donantes.importarDonante(any())).thenReturn(new DonantesApiService.ImportacionResultado(UUID.randomUUID(), true));
-        when(auth.importar(any(), anyString(), anyString(), anyString())).thenReturn(true);
+        when(auth.validarImportacionLote(anyList())).thenReturn(java.util.Map.of());
+        when(donantes.importarLote(anyList())).thenReturn(java.util.List.of(new DonantesApiService.ImportacionLoteResultado("ana@example.com", UUID.randomUUID(), true, null)));
+        when(auth.importarLote(anyList())).thenAnswer(i -> ((java.util.List<AuthDonantesApiService.Solicitud>) i.getArgument(0)).stream()
+                .map(s -> new AuthDonantesApiService.ImportacionFilaResultado(s.solicitudId(), true, null)).toList());
         String json = mvc.perform(multipart("/admin/importar-csv").file(archivo()).session(sesion).header("X-CSRF-TOKEN", token))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
                 .andReturn().getResponse().getContentAsString();

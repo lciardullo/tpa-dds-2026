@@ -10,6 +10,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.*;
 
 /** Una transacción por fila: el perfil y su evento de incentivos se confirman juntos. */
 @Service
@@ -29,6 +30,53 @@ public class ImportacionDonanteService {
 
     public record Fila(String tipoPersona, String tipoDoc, String documento, String nombre, String email, String telefono) {}
     public record Resultado(UUID donanteId, boolean creado) {}
+    public record ResultadoFila(String email, UUID donanteId, boolean creado, String error) {}
+
+    private static class DatosLote {
+        final Map<String, List<Donante>> emails = new HashMap<>();
+        final Map<String, List<DonantePersona>> documentos = new HashMap<>();
+        final Map<UUID, DonantePersona> humanas = new HashMap<>();
+        final Map<UUID, DonantePersonaJuridica> juridicas = new HashMap<>();
+    }
+
+    private DatosLote cargar(List<Fila> filas) {
+        var datos = new DatosLote();
+        Set<String> emails = new HashSet<>(); Set<String> documentos = new HashSet<>();
+        for (var f : filas) { emails.add(f.email()); if ("HUMANA".equals(f.tipoPersona())) documentos.add(DonantePersona.normalizarDni(f.documento())); }
+        var existentes = donantes.findByEmails(emails);
+        for (var d : existentes) for (var m : d.getMediosContacto()) {
+            if (m.getTipo() == TipoMedio.EMAIL && emails.contains(m.getValor().toLowerCase(Locale.ROOT)))
+                datos.emails.computeIfAbsent(m.getValor().toLowerCase(Locale.ROOT), k -> new ArrayList<>()).add(d);
+        }
+        if (!documentos.isEmpty()) for (var p : personas.findByDocumentos(documentos)) datos.documentos.computeIfAbsent(p.getNumeroDocumento(), k -> new ArrayList<>()).add(p);
+        var ids = existentes.stream().map(Donante::getId).toList();
+        if (!ids.isEmpty()) {
+            for (var p : personas.findByDonanteIds(ids)) datos.humanas.put(p.getDonante().getId(), p);
+            for (var p : juridicas.findByDonanteIds(ids)) datos.juridicas.put(p.getDonante().getId(), p);
+        }
+        return datos;
+    }
+
+    /** Camino normal: un commit por lote. Si hay datos inválidos, aísla el rechazo por fila. */
+    public synchronized List<ResultadoFila> importarLote(List<Fila> filas) {
+        if (filas == null || filas.isEmpty() || filas.size() > 500) throw new IllegalArgumentException("El lote debe contener entre 1 y 500 filas.");
+        try {
+            var limpias = filas.stream().map(this::validar).toList();
+            return transacciones.execute(status -> {
+                var datos = cargar(limpias);
+                return limpias.stream().map(f -> { var r = guardar(f, datos); return new ResultadoFila(f.email(), r.donanteId(), r.creado(), null); }).toList();
+            });
+        } catch (IllegalArgumentException | org.springframework.dao.DataIntegrityViolationException e) {
+            List<ResultadoFila> resultado = new ArrayList<>();
+            for (var fila : filas) {
+                try { var r = importar(fila); resultado.add(new ResultadoFila(fila.email(), r.donanteId(), r.creado(), null)); }
+                catch (IllegalArgumentException | org.springframework.dao.DataIntegrityViolationException invalida) {
+                    resultado.add(new ResultadoFila(fila == null ? null : fila.email(), null, false, "Datos inválidos, duplicados o incompatibles con el perfil existente."));
+                }
+            }
+            return resultado;
+        }
+    }
 
     // Serializa las importaciones concurrentes dentro de esta instancia, incluyendo el commit.
     public synchronized Resultado importar(Fila fila) {
@@ -37,8 +85,12 @@ public class ImportacionDonanteService {
     }
 
     private Resultado guardar(Fila f) {
+        return guardar(f, null);
+    }
+
+    private Resultado guardar(Fila f, DatosLote datos) {
         TipoDonante tipo = "HUMANA".equals(f.tipoPersona()) ? TipoDonante.PERSONA : TipoDonante.JURIDICA;
-        var encontrados = donantes.findByEmail(f.email());
+        var encontrados = datos == null ? donantes.findByEmail(f.email()) : datos.emails.getOrDefault(f.email(), List.of());
         if (encontrados.size() > 1) throw new IllegalArgumentException("Hay varios perfiles con ese email; corregilos antes de importar.");
         boolean nuevo = encontrados.isEmpty();
         Donante donante = nuevo ? new Donante(f.nombre(), new MedioContacto(TipoMedio.EMAIL, f.email()), tipo) : encontrados.getFirst();
@@ -50,23 +102,30 @@ public class ImportacionDonanteService {
         email.setValor(f.email());
         donante.elegirMedioPreferido(email);
         if (tipo == TipoDonante.PERSONA) {
-            personas.findByNumeroDocumento(DonantePersona.normalizarDni(f.documento())).stream()
+            String dni = DonantePersona.normalizarDni(f.documento());
+            var coincidencias = datos == null ? personas.findByNumeroDocumento(dni) : datos.documentos.getOrDefault(dni, List.of());
+            coincidencias.stream().filter(p -> dni.equals(p.getNumeroDocumento()))
                     .filter(p -> !p.getDonante().getId().equals(donante.getId()))
                     .findAny().ifPresent(p -> { throw new IllegalArgumentException("Ya existe un donante con ese DNI."); });
             String[] nombre = f.nombre().split("\\s+", 2);
             DonantePersona persona = nuevo ? new DonantePersona(nombre[0], nombre.length > 1 ? nombre[1] : "", null, f.documento(), null)
-                    : personas.findByDonanteId(donante.getId()).orElseThrow(() -> new IllegalArgumentException("El perfil humano está incompleto."));
+                    : (datos == null ? personas.findByDonanteId(donante.getId()) : Optional.ofNullable(datos.humanas.get(donante.getId())))
+                        .orElseThrow(() -> new IllegalArgumentException("El perfil humano está incompleto."));
             persona.setNombre(nombre[0]); persona.setApellido(nombre.length > 1 ? nombre[1] : "");
             persona.setNumeroDocumento(f.documento()); persona.setDonante(donante);
             actualizarTelefono(donante, f.telefono());
             personas.save(persona);
+            if (datos != null) { datos.humanas.put(donante.getId(), persona); datos.documentos.computeIfAbsent(dni, k -> new ArrayList<>()).add(persona); }
         } else {
             DonantePersonaJuridica persona = nuevo ? new DonantePersonaJuridica(null, f.nombre())
-                    : juridicas.findByDonanteId(donante.getId()).orElseThrow(() -> new IllegalArgumentException("El perfil jurídico está incompleto."));
+                    : (datos == null ? juridicas.findByDonanteId(donante.getId()) : Optional.ofNullable(datos.juridicas.get(donante.getId())))
+                        .orElseThrow(() -> new IllegalArgumentException("El perfil jurídico está incompleto."));
             persona.setRazonSocial(f.nombre()); persona.setNumeroDocumento(f.documento()); persona.setDonante(donante);
             actualizarTelefono(donante, f.telefono());
             juridicas.save(persona);
+            if (datos != null) datos.juridicas.put(donante.getId(), persona);
         }
+        if (datos != null && nuevo) datos.emails.put(f.email(), new ArrayList<>(List.of(donante)));
         incentivos.sincronizarDonante(donante.getId(), donante.getNombre(),
                 tipo == TipoDonante.PERSONA ? "PERSONA_HUMANA" : "PERSONA_JURIDICA", donante.getMedioPreferido());
         return new Resultado(donante.getId(), nuevo);

@@ -104,12 +104,16 @@ public class WebApiCallerService {
     }
 
     public <T> T post(String url, Object body, Class<T> responseType) {
+        return post(url, body, responseType, TIMEOUT);
+    }
+
+    public <T> T post(String url, Object body, Class<T> responseType, Duration timeout) {
         return webClient.post()
                 .uri(url)
                 .bodyValue(body)
                 .retrieve()
                 .bodyToMono(responseType)
-                .block(TIMEOUT);
+                .block(timeout);
     }
 
     public <T> T postSinBody(String url, Class<T> responseType) {

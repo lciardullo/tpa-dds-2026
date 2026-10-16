@@ -1,0 +1,51 @@
+{
+  "filas": 10000,
+  "prefijo_prueba": "segundaprueba",
+  "documento_inicial": 91000000,
+  "segundos": 162.723,
+  "filas_por_segundo": 61.45,
+  "creados": 10000,
+  "actualizados": 0,
+  "cuentas_nuevas": 10000,
+  "errores": 0,
+  "lotes_segundos": [
+    12.228,
+    10.917,
+    9.458,
+    11.158,
+    9.82,
+    10.263,
+    6.826,
+    6.466,
+    7.524,
+    7.026,
+    4.948,
+    7.442,
+    6.118,
+    6.229,
+    7.504,
+    9.125,
+    7.571,
+    6.268,
+    6.388,
+    9.334
+  ],
+  "login_verificado": true,
+  "entorno": {
+    "docker_cpus": 16,
+    "hash_workers": 8,
+    "bcrypt_cost": 10,
+    "mysql_real": true,
+    "datos_sinteticos": true,
+    "otros_servicios_negocio_detenidos": true,
+    "espera_consumidores_eventos": false,
+    "incluye_arranque_contenedores": false
+  },
+  "verificacion_mysql": {
+    "donantes": 10000,
+    "perfiles_humanos": 10000,
+    "cuentas_donante": 10000,
+    "hashes_costo_10": 10000,
+    "eventos_durables": 10000
+  }
+}

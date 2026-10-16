@@ -12,6 +12,11 @@ import org.springframework.http.HttpStatus;
 public class ImportacionDonanteController {
     private final ImportacionDonanteService servicio;
     public ImportacionDonanteController(ImportacionDonanteService servicio) { this.servicio = servicio; }
+    @PostMapping("/lote")
+    public java.util.List<ImportacionDonanteService.ResultadoFila> importarLote(@RequestBody java.util.List<ImportacionDonanteService.Fila> filas) {
+        try { return servicio.importarLote(filas); }
+        catch (IllegalArgumentException e) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage()); }
+    }
     @PostMapping
     public ImportacionDonanteService.Resultado importar(@RequestBody ImportacionDonanteService.Fila fila) {
         try { return servicio.importar(fila); }

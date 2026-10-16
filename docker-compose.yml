@@ -104,7 +104,7 @@ services:
     ports:
       - "8084:8084"
     environment:
-      AUTH_DB_URL: jdbc:mysql://mysql-auth:3306/donatrack_auth?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      AUTH_DB_URL: jdbc:mysql://mysql-auth:3306/donatrack_auth?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&rewriteBatchedStatements=true
       AUTH_DB_USERNAME: root
       AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:-donatrack}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET debe estar definido con al menos 32 caracteres}
@@ -321,7 +321,7 @@ services:
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
-      DONACIONES_DB_URL: jdbc:mysql://mysql-donaciones:3306/donatrack_donaciones?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DONACIONES_DB_URL: jdbc:mysql://mysql-donaciones:3306/donatrack_donaciones?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&rewriteBatchedStatements=true
       DONACIONES_DB_USERNAME: root
       DONACIONES_DB_PASSWORD: ${DONACIONES_DB_PASSWORD:-donatrack}
       JWT_SECRET: ${JWT_SECRET}

@@ -33,6 +33,14 @@ public class DonantesApiService {
 
     public record ImportacionFila(String tipoPersona, String tipoDoc, String documento, String nombre, String email, String telefono) {}
     public record ImportacionResultado(java.util.UUID donanteId, boolean creado) {}
+    public record ImportacionLoteResultado(String email, java.util.UUID donanteId, boolean creado, String error) {}
+
+    public List<ImportacionLoteResultado> importarLote(List<ImportacionFila> filas) {
+        var resultado = apiCaller.post(donantesServiceUrl + "/api/v1/donantes/importacion/lote", filas,
+                ImportacionLoteResultado[].class, java.time.Duration.ofSeconds(60));
+        if (resultado == null) throw new IllegalStateException("Donantes no confirmó el lote.");
+        return List.of(resultado);
+    }
 
     public void enviarBienvenida(String email, String password) {
         apiCaller.post(donantesServiceUrl + "/api/v1/donantes/bienvenida", new Bienvenida(email, password), Void.class);

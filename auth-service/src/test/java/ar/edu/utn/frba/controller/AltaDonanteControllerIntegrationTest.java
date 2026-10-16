@@ -35,6 +35,29 @@ class AltaDonanteControllerIntegrationTest {
 
     private String adminToken;
 
+    @Test void importacionPorLotesExigeAdminYNoPermiteSolicitarOtrosRoles() throws Exception {
+        String solicitud = """
+                {"solicitudId":"11212722-57ac-4ef6-ac31-073bbff28e70","nombre":"Prueba lote",
+                 "username":"lote@example.com","password":"ClavePrueba2026!","roles":["ADMIN"]}
+                """;
+        String lote = "[" + solicitud + "]";
+        mockMvc.perform(post("/api/auth/donantes/importacion/lote").contentType(MediaType.APPLICATION_JSON).content(lote)).andExpect(status().is4xxClientError());
+        Usuario soloDonante = new Usuario(); soloDonante.setNombreDeUsuario("solo-donante@example.com");
+        Rol rol = new Rol(); rol.setNombre("DONANTE"); soloDonante.agregarRol(rol);
+        String token = jwtUtil.generarAccessToken(soloDonante);
+        for (String endpoint : java.util.List.of("lote", "validar-lote")) {
+            mockMvc.perform(post("/api/auth/donantes/importacion/"+endpoint).header(HttpHeaders.AUTHORIZATION,"Bearer "+token)
+                    .contentType(MediaType.APPLICATION_JSON).content(endpoint.equals("lote") ? lote : "[\"lote@example.com\"]")).andExpect(status().isForbidden());
+        }
+        mockMvc.perform(post("/api/auth/donantes/importacion/lote").header(HttpHeaders.AUTHORIZATION,"Bearer "+adminToken)
+                .contentType(MediaType.APPLICATION_JSON).content(lote)).andExpect(status().isOk()).andExpect(jsonPath("$[0].credencialesGeneradas").value(true));
+        assertThat(usuariosRepository.findByNombreDeUsuario("lote@example.com").orElseThrow().getRoles()).extracting(Rol::getNombre).containsExactly("DONANTE");
+        String excedido = "[" + String.join(",", java.util.Collections.nCopies(501,solicitud)) + "]";
+        mockMvc.perform(post("/api/auth/donantes/importacion/lote").header(HttpHeaders.AUTHORIZATION,"Bearer "+adminToken)
+                .contentType(MediaType.APPLICATION_JSON).content(excedido)).andExpect(status().isBadRequest());
+        assertThat(usuariosRepository.count()).isEqualTo(2);
+    }
+
     @Test void mismoEmailVinculaDosPerfilesSoloConAdminYPasswordActual() throws Exception {
         String donante = """
                 {"solicitudId":"91212722-57ac-4ef6-ac31-073bbff28e70", "nombre":"Donante",

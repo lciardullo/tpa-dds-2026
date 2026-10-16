@@ -6,6 +6,10 @@ spring:
     username: ${AUTH_DB_USERNAME:root}
     password: ${AUTH_DB_PASSWORD:donatrack}
   jpa:
+    properties:
+      hibernate.jdbc.batch_size: 50
+      hibernate.order_inserts: true
+      hibernate.default_batch_fetch_size: 100
     hibernate:
       ddl-auto: update
     open-in-view: false

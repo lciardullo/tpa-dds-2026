@@ -55,6 +55,19 @@ public class AuthDonantesApiService {
     }
 
     public record ImportacionRespuesta(boolean credencialesGeneradas) {}
+    public java.util.Map<String, String> validarImportacionLote(java.util.List<String> emails) {
+        var resultado = api.post().uri(base + "/api/auth/donantes/importacion/validar-lote").bodyValue(emails).retrieve()
+                .bodyToMono(new org.springframework.core.ParameterizedTypeReference<java.util.Map<String, String>>() {}).block(Duration.ofSeconds(30));
+        if (resultado == null) throw new IllegalStateException("Auth no confirmó el lote.");
+        return resultado;
+    }
+    public java.util.List<ImportacionFilaResultado> importarLote(java.util.List<Solicitud> filas) {
+        var resultado = api.post().uri(base + "/api/auth/donantes/importacion/lote").bodyValue(filas).retrieve()
+                .bodyToMono(ImportacionFilaResultado[].class).block(Duration.ofSeconds(60));
+        if (resultado == null) throw new IllegalStateException("Auth no confirmó el lote.");
+        return java.util.List.of(resultado);
+    }
+    public record ImportacionFilaResultado(UUID solicitudId, boolean credencialesGeneradas, String error) {}
     public record Solicitud(UUID solicitudId, String nombre, String username, String password) {
         @Override public String toString() { return "Solicitud[solicitudId=" + solicitudId + "]"; }
     }

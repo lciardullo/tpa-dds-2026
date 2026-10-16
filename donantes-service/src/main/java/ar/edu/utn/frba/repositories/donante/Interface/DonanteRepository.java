@@ -13,6 +13,7 @@ public interface DonanteRepository {
     Optional<Donante> bloquearPorId(UUID id);
 
     List<Donante> findByEmail(String email);
+    List<Donante> findByEmails(java.util.Collection<String> emails);
 
     Donante save(Donante donante);
 

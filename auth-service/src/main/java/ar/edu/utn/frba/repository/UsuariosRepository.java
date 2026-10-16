@@ -7,6 +7,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface UsuariosRepository extends JpaRepository<Usuario, UUID> {
+    @org.springframework.data.jpa.repository.Query("select distinct u from Usuario u left join fetch u.roles where lower(u.nombreDeUsuario) in :emails")
+    java.util.List<Usuario> buscarParaImportacion(java.util.Collection<String> emails);
     @org.springframework.data.jpa.repository.Modifying
     @org.springframework.data.jpa.repository.Query("update Usuario u set u.fotoUrl = :fotoUrl where lower(u.nombreDeUsuario) = lower(:username)")
     int actualizarFoto(String username, String fotoUrl);
