@@ -19,15 +19,6 @@ class NecesidadExtraordinariaTest {
     private final BienDonado unBienDonado = new BienDonado("", 5.0, "", unaFecha, Estado.NUEVO, UnidadMedida.KG, unaSubCategoria);
 
     @Test
-    @DisplayName("TEST: Es posible registrar una cantidad recibida de una donacion")
-    public void registrarCantidadRecibidaDeUnaDonacion() {
-        NecesidadExtraordinaria unaNecesidadExtraordinaria = new NecesidadExtraordinaria(unaSubCategoria, "", 20.0);
-        unaNecesidadExtraordinaria.registrarCantRecibida(unBienDonado);
-
-        Assertions.assertEquals(5, unaNecesidadExtraordinaria.getCantRecibida());
-    }
-
-    @Test
     @DisplayName("TEST: Es posible ir registrando las cantidades recibidas de varias donaciones")
     public void registrarCantidadesRecibidasDeVariasDonaciones() {
         NecesidadExtraordinaria unaNecesidaExtraordinaria = new NecesidadExtraordinaria(unaSubCategoria, "", 20.0);

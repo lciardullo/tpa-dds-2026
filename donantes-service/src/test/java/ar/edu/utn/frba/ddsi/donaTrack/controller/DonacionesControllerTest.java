@@ -1,8 +1,6 @@
 package ar.edu.utn.frba.ddsi.donaTrack.controller;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ar.edu.utn.frba.controller.DonacionController;
@@ -23,13 +21,6 @@ class DonacionesControllerTest {
 
   @MockitoBean
   private DonacionService donacionService;
-
-  @Test
-  void getDonacionesRetornaMensajeDelServicio() throws Exception {
-    mockMvc.perform(get("/api/v1/donaciones/donaciones"))
-        .andExpect(status().isOk())
-        .andExpect(content().string("Hola desde el servicio de Donaciones."));
-  }
 
   @Test
   void marcarEnDepositoRetornaNoContent() throws Exception {

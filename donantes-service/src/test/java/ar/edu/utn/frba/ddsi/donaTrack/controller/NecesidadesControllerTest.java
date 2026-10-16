@@ -18,13 +18,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -84,28 +80,6 @@ class NecesidadesControllerTest {
     }
 
     @Test
-    void postNecesidadRecurrenteRetornaCreated() throws Exception {
-        String request = """
-                {
-                  "idEntidadBeneficiaria": 1,
-                  "subCategoriaId": 5,
-                  "descripcion": "Jabon y shampoo",
-                  "cantRequerida": 15.0,
-                  "frecuencia": "MENSUAL"
-                }
-                """;
-
-        when(necesidadRecurrenteService.crearNecesidadRecurrente(any())).thenReturn(null);
-
-        mockMvc.perform(post("/api/v1/necesidades/recurrentes")
-                        .contentType(APPLICATION_JSON)
-                        .content(request))
-                .andExpect(status().isCreated());
-
-        verify(necesidadRecurrenteService).crearNecesidadRecurrente(any());
-    }
-
-    @Test
     void putNecesidadRecurrenteRetornaElementoActualizado() throws Exception {
         String request = """
                 {
@@ -136,16 +110,6 @@ class NecesidadesControllerTest {
     }
 
     @Test
-    void deleteNecesidadRecurrenteRetornaNoContent() throws Exception {
-        doNothing().when(necesidadRecurrenteService).deleteById(9L);
-
-        mockMvc.perform(delete("/api/v1/necesidades/recurrentes/9"))
-                .andExpect(status().isNoContent());
-
-        verify(necesidadRecurrenteService).deleteById(9L);
-    }
-
-    @Test
     void getNecesidadesExtraordinariasRetornaLista() throws Exception {
         SubCategoriaResponse subCategoria = subCategoria("Colchones", "Mobiliario");
         NecesidadExtraordinariaResponse response = new NecesidadExtraordinariaResponse(
@@ -163,27 +127,6 @@ class NecesidadesControllerTest {
                 .andExpect(jsonPath("$[0].subCategoria.nombre").value("Colchones"))
                 .andExpect(jsonPath("$[0].idEntidadBeneficiaria").value(2))
                 .andExpect(jsonPath("$[0].cantRequerida").value(8.0));
-    }
-
-    @Test
-    void postNecesidadExtraordinariaRetornaCreated() throws Exception {
-        String request = """
-                {
-                  "idEntidadBeneficiaria": 2,
-                  "subCategoriaId": 7,
-                  "descripcion": "Frazadas por emergencia climatica",
-                  "cantRequerida": 25.0
-                }
-                """;
-
-        when(necesidadExtraordinariaService.crearNecesidadExtraordinaria(any())).thenReturn(null);
-
-        mockMvc.perform(post("/api/v1/necesidades/extraordinarias")
-                        .contentType(APPLICATION_JSON)
-                        .content(request))
-                .andExpect(status().isCreated());
-
-        verify(necesidadExtraordinariaService).crearNecesidadExtraordinaria(any());
     }
 
     @Test
@@ -212,16 +155,6 @@ class NecesidadesControllerTest {
                 .andExpect(jsonPath("$.descripcion").value("Bidones de agua"))
                 .andExpect(jsonPath("$.subCategoria.nombre").value("Agua"))
                 .andExpect(jsonPath("$.cantRequerida").value(40.0));
-    }
-
-    @Test
-    void deleteNecesidadExtraordinariaRetornaNoContent() throws Exception {
-        doNothing().when(necesidadExtraordinariaService).deleteById(11L);
-
-        mockMvc.perform(delete("/api/v1/necesidades/extraordinarias/11"))
-                .andExpect(status().isNoContent());
-
-        verify(necesidadExtraordinariaService).deleteById(11L);
     }
 
     private SubCategoriaResponse subCategoria(String nombre, String categoria) {

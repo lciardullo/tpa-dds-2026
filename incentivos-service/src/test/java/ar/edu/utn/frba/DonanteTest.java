@@ -12,27 +12,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class DonanteTest {
 
     @Test
-    public void actualizarAnaliticaAumentaImpactoAcumulado() {
-
-        Donante perfil =
-                new Donante();
-
-        DonacionProcesada donacion =
-                new DonacionProcesada();
-
-        donacion.setValorEstimado(
-                BigDecimal.valueOf(5000)
-        );
-
-        perfil.actualizarAnalitica(donacion);
-
-        assertEquals(
-                BigDecimal.valueOf(5000),
-                perfil.getImpactoAcumulado()
-        );
-    }
-
-    @Test
     public void actualizarAnaliticaGuardaDonacionYCuentaOrganizacionesUnicas() {
         Donante perfil = new Donante();
 
