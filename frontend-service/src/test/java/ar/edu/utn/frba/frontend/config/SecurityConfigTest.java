@@ -54,6 +54,35 @@ class SecurityConfigTest {
     }
 
     @Test
+    void enlaceDelMailAbreElMapaDelRolSinExponerElEndpointInterno() throws Exception {
+        mvc.perform(get("/rutas/10/seguimiento")).andExpect(redirectedUrl("/login"));
+        mvc.perform(get("/rutas/10/seguimiento").session(sesionConRol("DONANTE")))
+                .andExpect(redirectedUrl("/donante/mapa"));
+        mvc.perform(get("/rutas/10/seguimiento").session(sesionConRol("ENTIDAD")))
+                .andExpect(redirectedUrl("/beneficiaria/mapa"));
+        mvc.perform(get("/rutas/10/seguimiento").session(sesionConRol("ADMIN")))
+                .andExpect(redirectedUrl("/admin/mapa"));
+        mvc.perform(get("/rutas/10/seguimiento").session(sesionConRol("OTRO")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void despuesDelLoginRetomaElSeguimientoSolicitadoDesdeElMail() throws Exception {
+        var encoder = java.util.Base64.getUrlEncoder().withoutPadding();
+        String access = encoder.encodeToString("{\"alg\":\"HS256\"}".getBytes(java.nio.charset.StandardCharsets.UTF_8)) + "."
+                + encoder.encodeToString("{\"sub\":\"qa-donante\",\"roles\":[\"DONANTE\"],\"exp\":4102444800}".getBytes(java.nio.charset.StandardCharsets.UTF_8)) + ".firma";
+        org.mockito.Mockito.when(authApi.login("qa-donante", "clave-prueba"))
+                .thenReturn(new ar.edu.utn.frba.frontend.dto.TokenResponseDTO(access, "refresh-prueba"));
+        MockHttpSession session = new MockHttpSession();
+        mvc.perform(get("/rutas/10/seguimiento").session(session)).andExpect(redirectedUrl("/login"));
+        String token = tokenRenderizado(session);
+        mvc.perform(post("/login").session(session).param("username", "qa-donante")
+                        .param("password", "clave-prueba").param("_csrf", token))
+                .andExpect(redirectedUrl("/rutas/10/seguimiento"));
+        mvc.perform(get("/rutas/10/seguimiento").session(session)).andExpect(redirectedUrl("/donante/mapa"));
+    }
+
+    @Test
     void rutasPublicasNoPidenLogin() throws Exception {
         mvc.perform(get("/login")).andExpect(status().isOk());
         mvc.perform(get("/legal")).andExpect(status().isOk());

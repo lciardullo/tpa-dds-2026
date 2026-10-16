@@ -32,7 +32,7 @@ services:
     api-key: ${ROUTE_GENERATOR_API_KEY:}
     client-secret: ${ROUTE_GENERATOR_CLIENT_SECRET:a138212ee45374d104cb9b44f5a1d450b027fdbee1f25b37de3c3732b55f76f1}
   logistica:
-    tracking-base-url: ${LOGISTICA_TRACKING_BASE_URL:http://localhost:8082/api/v1/rutas}
+    tracking-base-url: ${LOGISTICA_TRACKING_BASE_URL:http://localhost:8085/rutas}
     public-base-url: ${LOGISTICA_PUBLIC_BASE_URL:http://localhost:8082}
     planificador-callback-path: ${LOGISTICA_PLANIFICADOR_CALLBACK_PATH:/api/v1/logistica/planificador/callback}
 
