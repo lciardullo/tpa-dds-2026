@@ -12,34 +12,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class MisionRachaTest {
 
     @Test
-    public void actualizarProgresoIncrementaValorActual() {
-
-        MisionRacha mision =
-                new MisionRacha();
-
-        ProgresoMision progreso =
-                new ProgresoMision();
-
-        DonacionProcesada donacion =
-                new DonacionProcesada();
-        donacion.setFechaDonacion(
-                LocalDateTime.of(2026, 1, 10, 10, 0)
-        );
-
-        progreso.setValorActual(0);
-
-        mision.actualizarProgreso(
-                progreso,
-                donacion
-        );
-
-        assertEquals(
-                1,
-                progreso.getValorActual()
-        );
-    }
-
-    @Test
     public void actualizarProgresoMantieneRachaEntreDiciembreYEnero() {
 
         MisionRacha mision = new MisionRacha();

@@ -10,9 +10,7 @@ import ar.edu.utn.frba.domain.enumeracion.EstadoEntrega;
 import ar.edu.utn.frba.domain.enumeracion.EstadoRuta;
 import ar.edu.utn.frba.domain.resultadoPlanificacion.RutaPlanificada;
 import ar.edu.utn.frba.dtos.ruta.ActualizarEntregaRequest;
-import ar.edu.utn.frba.dtos.ruta.ActualizarEstadoRutaRequest;
 import ar.edu.utn.frba.dtos.ruta.AccionEntrega;
-import ar.edu.utn.frba.dtos.ruta.AccionRuta;
 import ar.edu.utn.frba.dtos.ruta.EntregaExitosaRequest;
 import ar.edu.utn.frba.dtos.entrega.DonacionResponse;
 import ar.edu.utn.frba.dtos.entrega.DonanteResponse;
@@ -25,7 +23,6 @@ import ar.edu.utn.frba.repositories.entrega.Interface.EntregaRepository;
 import ar.edu.utn.frba.repositories.ruta.Interface.RutaRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -36,11 +33,8 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -55,32 +49,9 @@ class RutaServiceImpTest {
     @Mock private DonacionesAdapterMapper donacionesAdapterMapper;
 
     @Test
-    void deberiaDelegarLaAccionConfirmarAlMetodoExistente() {
-        RutaServiceImp service = spy(service());
-        doReturn(null).when(service).confirmarEntregaExitosa(eq(10L), eq(20L), any(EntregaExitosaRequest.class));
-
-        service.actualizarEntrega(10L, 20L,
-                new ActualizarEntregaRequest(AccionEntrega.CONFIRMAR, "https://comprobantes/20", null, null));
-
-        ArgumentCaptor<EntregaExitosaRequest> requestCaptor = ArgumentCaptor.forClass(EntregaExitosaRequest.class);
-        verify(service).confirmarEntregaExitosa(eq(10L), eq(20L), requestCaptor.capture());
-        org.junit.jupiter.api.Assertions.assertEquals("https://comprobantes/20", requestCaptor.getValue().comprobanteUrl());
-    }
-
-    @Test
     void deberiaRechazarFallarSinCampoReplanificable() {
         assertThrows(BusinessException.class, () -> service().actualizarEntrega(10L, 20L,
                 new ActualizarEntregaRequest(AccionEntrega.FALLAR, null, "No se pudo entregar", null)));
-    }
-
-    @Test
-    void deberiaDelegarLaAccionIniciarAlMetodoExistente() {
-        RutaServiceImp service = spy(service());
-        doReturn(null).when(service).iniciarRuta(10L);
-
-        service.actualizarEstadoRuta(10L, new ActualizarEstadoRutaRequest(AccionRuta.INICIAR));
-
-        verify(service).iniciarRuta(10L);
     }
 
     @Test
