@@ -7,6 +7,6 @@ public class Entregada extends EstadoDonacion {
 
     public Entregada() {
         this.nombre = "Entregada";
-        this.estadosFuturos = List.of();
+        this.estadosFuturos = List.of(EnRevision.class);
     }
 }

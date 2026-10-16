@@ -136,7 +136,8 @@ public class EntregaServiceImp implements EntregaService {
                 donacion,
                 entrega.getIdDonacionSegmentada() == null ? null
                         : parseId(entrega.getIdDonacionSegmentada(), "donacion segmentada"),
-                entrega.getFotos() == null ? List.of() : entrega.getFotos(), entrega.isFotosPublicas(), entrega.getComprobanteUrl()
+                entrega.getFotos() == null ? List.of() : entrega.getFotos(), entrega.isFotosPublicas(), entrega.getComprobanteUrl(),
+                entrega.isRecepcionConfirmada(), entrega.getMotivoFallida()
         );
     }
 

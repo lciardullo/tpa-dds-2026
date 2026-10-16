@@ -11,7 +11,7 @@ import java.util.UUID;
 
 @Service
 public class EstadoLogisticaProcessor {
-    private static final Set<String> ESTADOS = Set.of("Lista Para Entregar", "En Traslado", "Entregada", "Entrega Fallida", "Asignada");
+    private static final Set<String> ESTADOS = Set.of("Lista Para Entregar", "En Traslado", "Entregada", "Entrega Fallida", "Asignada", "En Revisión", "En Depósito");
     private final DonacionRepository repository;
     private final NotificadorEstadosLogistica notificador;
     public EstadoLogisticaProcessor(DonacionRepository repository, NotificadorEstadosLogistica notificador) {
@@ -35,8 +35,12 @@ public class EstadoLogisticaProcessor {
         }
         var actual = segmento.getEstadoActual();
         if (actual == null || !actual.getNombre().equals(e.estado())) {
-            segmento.transicionarA(EstadoDonacion.desdeNombre(e.estado()), "Sincronización desde Logística");
+            segmento.transicionarA(EstadoDonacion.desdeNombre(e.estado()), e.detalleNotificacion());
             notificador.registrar(segmento, e);
+            if ("En Depósito".equals(e.estado())) {
+                segmento.asociarAEntidadBeneficiaria(null);
+                segmento.setListaCandidatos(java.util.List.of());
+            }
         }
         segmento.setUltimaVersionLogistica(e.version());
         segmento.setUltimoEventoLogisticaId(e.eventoId());

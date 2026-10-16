@@ -34,6 +34,21 @@ class MongoEstadosOutboxIntegrationTest {
                 1d, 1d, EstadoEntrega.EN_RUTA, null, null, false);
     }
 
+    @Test void conservaRevisionYResolucionAlRecargarMongo() {
+        var e = entrega(); e.setEstado(EstadoEntrega.ENTREGADA); e.setFechaEntrega(java.time.LocalDateTime.now());
+        e.setComprobanteUrl("/imagenes/comprobante-previo.jpg");
+        e.marcarComoNoRecibida("No llegó"); repository.save(e);
+        var recuperada = repository.findById(e.getId()).orElseThrow();
+        assertEquals(EstadoEntrega.EN_REVISION, recuperada.getEstado());
+        assertEquals("No llegó", recuperada.getRevisiones().getFirst().getMotivo());
+        assertEquals("/imagenes/comprobante-previo.jpg", recuperada.getRevisiones().getFirst().getComprobanteUrl());
+        recuperada.resolverRevision(EstadoEntrega.REPLANIFICABLE, "Nuevo envío"); repository.save(recuperada);
+        var resuelta = repository.findById(e.getId()).orElseThrow();
+        assertEquals("Asignada", resuelta.getRevisiones().getFirst().getResolucion());
+        assertEquals("Nuevo envío", resuelta.getRevisiones().getFirst().getMotivoResolucion());
+        assertEquals(2, resuelta.getEstadosPendientes().size());
+    }
+
     @Test void guardaEstadoYEventoJuntosYConservaPendienteTrasFalloDePublicacion() {
         var e = entrega(); e.registrarEstadoDonacion("En Traslado"); repository.save(e);
         var recargada = repository.findById(e.getId()).orElseThrow();

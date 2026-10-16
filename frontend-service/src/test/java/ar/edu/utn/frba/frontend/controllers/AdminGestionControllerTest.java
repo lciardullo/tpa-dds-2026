@@ -92,6 +92,22 @@ class AdminGestionControllerTest {
                 List.of(new EntregaDTO(10L, estadoEntrega, null, null, null, 20L)), estadoRuta, LocalDateTime.now(), null);
     }
 
+    @Test void adminResuelveRevisionDeUnaRutaFinalizadaConLasTresOpciones() throws Exception {
+        var ruta = ruta("FINALIZADA", "EN_REVISION");
+        when(logistica.obtenerRutas()).thenReturn(List.of(ruta)); when(logistica.obtenerRuta(7L)).thenReturn(ruta);
+        var s = sesion("ADMIN"); var html = pantalla("/admin/rutas", s);
+        assertTrue(html.contains("Resolver revisión"));
+        for (String accion : List.of("RESOLVER_EN_DEPOSITO", "RESOLVER_ASIGNADA", "RESOLVER_ENTREGADA")) {
+            assertTrue(html.contains("value=\"" + accion + "\""));
+            mvc.perform(post("/admin/rutas/7/entregas/10").session(s).param("_csrf", csrf(html))
+                    .param("accion", accion).param("motivo", " Verificado ").param("regresoDeposito", "true"))
+                    .andExpect(flash().attributeExists("mensaje"));
+            verify(logistica).actualizarEntrega(7L, 10L, new ActualizarEntregaDTO(accion, null, "Verificado", null));
+        }
+        mvc.perform(post("/admin/rutas/7/entregas/10").session(s).param("_csrf", csrf(html))
+                .param("accion", "RESOLVER_ASIGNADA")).andExpect(flash().attributeExists("error"));
+    }
+
     @Test void desplegableOfreceSoloAccionesCompatiblesYEnviaElMotivo() throws Exception {
         var ruta = ruta("EN_CURSO", "EN_RUTA");
         when(logistica.obtenerRutas()).thenReturn(List.of(ruta)); when(logistica.obtenerRuta(7L)).thenReturn(ruta);

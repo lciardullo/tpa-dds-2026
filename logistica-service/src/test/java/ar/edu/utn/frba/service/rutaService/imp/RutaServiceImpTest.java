@@ -201,10 +201,58 @@ class RutaServiceImpTest {
         return ruta;
     }
 
+    @Test
+    void entidadConfirmaDespuesDelChoferYDeFinalizarLaRutaSinDuplicarElEvento() {
+        var ruta = rutaEnCursoConEntrega(EstadoEntrega.ENTREGADA);
+        ruta.setEstado(EstadoRuta.FINALIZADA);
+        var entrega = ruta.getEntregas().getFirst();
+        var fecha = java.time.LocalDateTime.of(2026, 10, 16, 10, 0);
+        entrega.setFechaEntrega(fecha);
+        when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
+        var request = new ActualizarEntregaRequest(AccionEntrega.CONFIRMAR_RECEPCION, null, null, null);
+        var respuesta = service().actualizarEntrega(10L, 20L, request);
+        org.junit.jupiter.api.Assertions.assertTrue(respuesta.entregas().getFirst().recepcionConfirmada());
+        assertEquals(fecha, entrega.getFechaEntrega());
+        org.junit.jupiter.api.Assertions.assertTrue(entrega.getEstadosPendientes().isEmpty());
+        service().actualizarEntrega(10L, 20L, request);
+        verify(rutaRepository).saveRuta(ruta);
+    }
+
+    @Test
+    void entidadPuedeConfirmarAntesDelChoferPeroNoUnaEntregaPendienteOFallida() {
+        var ruta = rutaEnCursoConEntrega(EstadoEntrega.EN_RUTA);
+        when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
+        service().actualizarEntrega(10L, 20L, new ActualizarEntregaRequest(AccionEntrega.CONFIRMAR_RECEPCION, null, null, null));
+        var entrega = ruta.getEntregas().getFirst();
+        org.junit.jupiter.api.Assertions.assertTrue(entrega.isRecepcionConfirmada());
+        assertEquals(EstadoEntrega.ENTREGADA, entrega.getEstado());
+        assertEquals(1, entrega.getEstadosPendientes().size());
+        for (var estado : List.of(EstadoEntrega.PENDIENTE, EstadoEntrega.FALLIDA, EstadoEntrega.NO_RECIBIDA)) {
+            var otra = rutaEnCursoConEntrega(estado);
+            when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(otra));
+            assertThrows(BusinessException.class, () -> service().actualizarEntrega(10L, 20L,
+                    new ActualizarEntregaRequest(AccionEntrega.CONFIRMAR_RECEPCION, null, null, null)));
+        }
+    }
+
     private RutaPlanificada rutaPendienteConEntrega() {
         RutaPlanificada ruta = rutaEnCursoConEntrega(EstadoEntrega.PENDIENTE);
         ruta.setEstado(EstadoRuta.PENDIENTE);
         return ruta;
+    }
+
+    @Test void reclamoTrasFinalizarRutaQuedaEnRevisionYNoSeSobrescribe() {
+        var ruta = rutaEnCursoConEntrega(EstadoEntrega.ENTREGADA);
+        ruta.setEstado(EstadoRuta.FINALIZADA);
+        when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
+        when(rutaRepository.saveRuta(ruta)).thenReturn(ruta);
+        service().actualizarEntrega(10L, 20L, new ActualizarEntregaRequest(AccionEntrega.NO_RECIBIDA, null, "No llegó", null));
+        assertEquals(EstadoEntrega.EN_REVISION, ruta.getEntregas().getFirst().getEstado());
+        ruta.setEstado(EstadoRuta.EN_CURSO);
+        assertThrows(BusinessException.class, () -> service().confirmarEntregaExitosa(10L, 20L, null));
+        service().actualizarEntrega(10L, 20L, new ActualizarEntregaRequest(AccionEntrega.RESOLVER_ASIGNADA, null, "Volver a enviar", null));
+        assertEquals(EstadoEntrega.REPLANIFICABLE, ruta.getEntregas().getFirst().getEstado());
+        assertEquals("Asignada", ruta.getEntregas().getFirst().getEstadosPendientes().getLast().getEstado());
     }
 
     private RutaServiceImp service() {

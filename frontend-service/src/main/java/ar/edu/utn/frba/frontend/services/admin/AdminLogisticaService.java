@@ -75,7 +75,7 @@ public class AdminLogisticaService {
         return Intento.de("rutas", logistica::obtenerRutas, List.<RutaDTO>of()).stream()
                 .filter(r -> !"FINALIZADA".equals(r.estado()) || terminoHoy(r, hoy)
                         || (r.entregas() != null && r.entregas().stream().anyMatch(e ->
-                            "NO_RECIBIDA".equals(e.estado()) || "REPLANIFICABLE".equals(e.estado()))))
+                            "NO_RECIBIDA".equals(e.estado()) || "REPLANIFICABLE".equals(e.estado()) || "EN_REVISION".equals(e.estado()))))
                 .sorted(Comparator.comparing(RutaDTO::fechaInicio, Comparator.nullsLast(Comparator.naturalOrder())))
                 .map(this::aTarjeta)
                 .toList();
@@ -145,7 +145,7 @@ public class AdminLogisticaService {
             boolean actual = ("PENDIENTE".equals(e.estado()) || "EN_RUTA".equals(e.estado())) && !hayActual;
             if (actual) hayActual = true;
             paradas.add(new Parada(numero++, entidadDe(e), detalleDe(e), etiquetaEntrega(e), chipEntrega(e.estado()),
-                    hecha, actual, e.id(), e.estado()));
+                    hecha, actual, e.id(), e.estado(), e.motivoRevision()));
         }
         String estado = switch (ruta.estado() == null ? "" : ruta.estado()) {
             case "EN_CURSO" -> "En traslado";
@@ -197,6 +197,8 @@ public class AdminLogisticaService {
             case "EN_RUTA" -> "En traslado";
             case "FALLIDA" -> "Fallida";
             case "NO_RECIBIDA" -> "No recibida";
+            case "EN_REVISION" -> "En revisión";
+            case "EN_DEPOSITO" -> "En depósito";
             case "REPLANIFICABLE" -> "Replanificable";
             default -> "Pendiente";
         };
@@ -206,7 +208,7 @@ public class AdminLogisticaService {
         return switch (estado == null ? "" : estado) {
             case "ENTREGADA" -> "chip-neutral";
             case "EN_RUTA" -> "chip-cargo";
-            case "FALLIDA", "NO_RECIBIDA" -> "chip-alert";
+            case "FALLIDA", "NO_RECIBIDA", "EN_REVISION" -> "chip-alert";
             case "REPLANIFICABLE" -> "chip-caution";
             default -> "chip-route";
         };

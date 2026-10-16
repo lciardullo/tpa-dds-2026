@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.frontend.services;
 
 import ar.edu.utn.frba.frontend.dto.*;
-import ar.edu.utn.frba.frontend.dto.PortalVistas.EnCamino;
+import ar.edu.utn.frba.frontend.dto.PortalVistas.RecepcionPendiente;
 import ar.edu.utn.frba.frontend.services.admin.AdminDonacionesService;
 import org.junit.jupiter.api.Test;
 import java.util.List;
@@ -25,18 +25,18 @@ class PortalPropiedadTest {
 
     @Test void recepcionAjenaNoSeEnviaAlBackend() {
         sesionEntidad();
-        when(entregas.enCamino(any())).thenReturn(List.of());
+        when(entregas.pendientesRecepcion(any())).thenReturn(List.of());
         assertThrows(IllegalArgumentException.class, () -> portal.confirmarRecepcion(1L, 99L));
         verifyNoInteractions(logistica);
     }
 
     @Test void recepcionPropiaSeConfirma() {
         sesionEntidad();
-        when(entregas.enCamino(any())).thenReturn(List.of(new EnCamino(1L, 2L,
-                "ABC123", "Chofer", "Donación", "Entidad", "Donante", "ahora", null, null)));
+        when(entregas.pendientesRecepcion(any())).thenReturn(List.of(new RecepcionPendiente(1L, 2L,
+                "Donación", "Donante", "ABC123", "Chofer", true)));
         portal.confirmarRecepcion(1L, 2L);
         verify(logistica).actualizarEntregaDelPortal(eq(1L), eq(2L),
-                eq(new ActualizarEntregaDTO("CONFIRMAR", null, null, null)));
+                eq(new ActualizarEntregaDTO("CONFIRMAR_RECEPCION", null, null, null)));
     }
 
     @Test void necesidadUsaLaEntidadDeLaSesion() {

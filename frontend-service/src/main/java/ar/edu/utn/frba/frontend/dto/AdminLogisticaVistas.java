@@ -30,8 +30,14 @@ public final class AdminLogisticaVistas {
             boolean hecha,
             boolean actual,
             Long entregaId,
-            String estadoCodigo) {
+            String estadoCodigo,
+            String motivoRevision) {
+        public Parada(int numero, String entidad, String detalle, String estado, String chip, boolean hecha,
+                      boolean actual, Long entregaId, String estadoCodigo) {
+            this(numero, entidad, detalle, estado, chip, hecha, actual, entregaId, estadoCodigo, null);
+        }
         public boolean enTraslado() { return "EN_RUTA".equals(estadoCodigo); }
+        public boolean enRevision() { return "EN_REVISION".equals(estadoCodigo); }
         public boolean puedeVolverAPendiente() {
             return "NO_RECIBIDA".equals(estadoCodigo) || "REPLANIFICABLE".equals(estadoCodigo);
         }

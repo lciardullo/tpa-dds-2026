@@ -72,7 +72,7 @@ public class BeneficiariaPortalController {
 
     @GetMapping("/confirmar")
     public String confirmar(Model model) {
-        model.addAttribute("pendientes", portal.enCamino());
+        model.addAttribute("pendientes", portal.pendientesRecepcion());
         return "beneficiaria/confirmar";
     }
 

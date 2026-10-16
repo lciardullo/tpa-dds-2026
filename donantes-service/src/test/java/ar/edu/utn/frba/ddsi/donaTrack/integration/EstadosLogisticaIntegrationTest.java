@@ -80,4 +80,36 @@ class EstadosLogisticaIntegrationTest {
         assertEquals("Entregada", repository.findSegmentadaById(id).orElseThrow().getEstadoActual().getNombre());
         assertEquals(7L, repository.findSegmentadaById(id).orElseThrow().getUltimaVersionLogistica());
     }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"En Depósito", "Asignada", "Entregada"})
+    void revisionPersistidaAdmiteLasTresResolucionesYSuNuevoCiclo(String resolucion) {
+            Long id = segmento();
+            var entidad = new ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria("Entidad",
+                    new ar.edu.utn.frba.domain.direccion.Direccion("Calle", "1", "Ciudad", "Provincia"),
+                    new MedioContacto(TipoMedio.TELEFONO, "11111111"));
+            em.persist(entidad);
+            var segmento = repository.findSegmentadaById(id).orElseThrow();
+            segmento.asociarAEntidadBeneficiaria(entidad);
+            repository.saveSegmentadaIndividual(segmento);
+            em.flush(); em.clear();
+            String[] estados = {"Lista Para Entregar", "En Traslado", "Entregada", "En Revisión", resolucion};
+            for (int i = 0; i < estados.length; i++) {
+                processor.procesar(evento(id, i + 1, estados[i]));
+                em.flush(); em.clear();
+            }
+            var guardada = repository.findSegmentadaById(id).orElseThrow();
+            assertEquals(resolucion, guardada.getEstadoActual().getNombre());
+            if ("En Depósito".equals(resolucion)) assertNull(guardada.getEntidadBeneficiaria());
+            else assertEquals(entidad.getId(), guardada.getEntidadBeneficiaria().getId());
+            if ("Asignada".equals(resolucion)) {
+                processor.procesar(evento(id, 6, "Lista Para Entregar"));
+                em.flush(); em.clear();
+                processor.procesar(evento(id, 7, "En Traslado"));
+                em.flush(); em.clear();
+                processor.procesar(evento(id, 8, "Entregada"));
+                em.flush(); em.clear();
+                assertEquals("Entregada", repository.findSegmentadaById(id).orElseThrow().getEstadoActual().getNombre());
+            }
+    }
 }

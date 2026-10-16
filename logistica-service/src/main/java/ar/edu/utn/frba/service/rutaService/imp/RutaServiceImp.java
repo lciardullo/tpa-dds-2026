@@ -187,6 +187,11 @@ public class RutaServiceImp implements RutaService {
         }
 
         return switch (request.accion()) {
+            case RESOLVER_EN_DEPOSITO -> resolverRevision(rutaId, entregaId, EstadoEntrega.EN_DEPOSITO, request.motivo());
+            case RESOLVER_ASIGNADA -> resolverRevision(rutaId, entregaId, EstadoEntrega.REPLANIFICABLE, request.motivo());
+            case RESOLVER_ENTREGADA -> resolverRevision(rutaId, entregaId, EstadoEntrega.ENTREGADA, request.motivo());
+            case CONFIRMAR_RECEPCION -> confirmarRecepcion(rutaId, entregaId,
+                    new EntregaExitosaRequest(request.comprobanteUrl(), request.fotos(), request.fotosPublicas()));
             case CONFIRMAR -> confirmarEntregaExitosa(
                     rutaId,
                     entregaId,
@@ -219,6 +224,8 @@ public class RutaServiceImp implements RutaService {
     public RutaResponse confirmarEntregaExitosa(Long rutaId, Long entregaId, EntregaExitosaRequest request) {
         RutaPlanificada rutaPlanificada = getRutaEnCursoOrThrow(rutaId);
         Entrega entrega = getEntregaOrThrow(rutaPlanificada, entregaId);
+        if (entrega.getEstado() == EstadoEntrega.EN_REVISION || entrega.getEstado() == EstadoEntrega.NO_RECIBIDA)
+            throw new BusinessException("La entrega requiere resolución de administración");
 
         if (entrega.getEstado() == EstadoEntrega.ENTREGADA) {
             throw new BusinessException("La entrega ya fue marcada como exitosa");
@@ -227,13 +234,7 @@ public class RutaServiceImp implements RutaService {
             throw new BusinessException("No se puede marcar como exitosa una entrega fallida");
         }
 
-        var fotos = request == null || request.fotos() == null ? List.<String>of() : request.fotos();
-        if (fotos.size() > 4 || fotos.stream().anyMatch(f -> f == null || !f.matches("/imagenes/[0-9a-f-]{36}\\.(jpg|png)")))
-            throw new BusinessException("Adjuntá hasta 4 fotos cargadas mediante el formulario de recepción.");
-        entrega.setFotos(new java.util.ArrayList<>(fotos));
-        entrega.setFotosPublicas(!fotos.isEmpty() && request != null && Boolean.TRUE.equals(request.fotosPublicas()));
-        entrega.setComprobanteUrl(request != null && request.comprobanteUrl() != null && !request.comprobanteUrl().isBlank()
-                ? request.comprobanteUrl() : fotos.isEmpty() ? null : fotos.getFirst());
+        aplicarComprobante(entrega, request);
         entrega.setEstado(EstadoEntrega.ENTREGADA);
         entrega.setFechaEntrega(LocalDateTime.now());
         entrega.setMotivoFallida(null);
@@ -241,6 +242,36 @@ public class RutaServiceImp implements RutaService {
         entrega.registrarEstadoDonacion("Entregada", buildComprobanteDetalle(entrega, rutaPlanificada.getCamion(), request));
         rutaRepository.saveRuta(rutaPlanificada);
         return toRutaResponse(rutaPlanificada);
+    }
+
+    private RutaResponse confirmarRecepcion(Long rutaId, Long entregaId, EntregaExitosaRequest request) {
+        RutaPlanificada ruta = getRutaOrThrow(rutaId);
+        Entrega entrega = getEntregaOrThrow(ruta, entregaId);
+        if (entrega.isRecepcionConfirmada()) return toRutaResponse(ruta);
+        if (entrega.getEstado() == EstadoEntrega.EN_RUTA && ruta.getEstado() == EstadoRuta.EN_CURSO) {
+            // La entidad también puede confirmar al recibir, antes de que lo registre el chofer.
+            aplicarComprobante(entrega, request);
+            entrega.setEstado(EstadoEntrega.ENTREGADA);
+            entrega.setFechaEntrega(LocalDateTime.now());
+            entrega.setMotivoFallida(null);
+            entrega.setReplanificable(false);
+            entrega.registrarEstadoDonacion("Entregada", buildComprobanteDetalle(entrega, ruta.getCamion(), request));
+        } else if (entrega.getEstado() == EstadoEntrega.ENTREGADA) {
+            if (request.fotos() != null && !request.fotos().isEmpty()) aplicarComprobante(entrega, request);
+        }
+        entrega.confirmarRecepcion();
+        rutaRepository.saveRuta(ruta);
+        return toRutaResponse(ruta);
+    }
+
+    private void aplicarComprobante(Entrega entrega, EntregaExitosaRequest request) {
+        var fotos = request == null || request.fotos() == null ? List.<String>of() : request.fotos();
+        if (fotos.size() > 4 || fotos.stream().anyMatch(f -> f == null || !f.matches("/imagenes/[0-9a-f-]{36}\\.(jpg|png)")))
+            throw new BusinessException("Adjuntá hasta 4 fotos cargadas mediante el formulario de recepción.");
+        entrega.setFotos(new java.util.ArrayList<>(fotos));
+        entrega.setFotosPublicas(!fotos.isEmpty() && request != null && Boolean.TRUE.equals(request.fotosPublicas()));
+        entrega.setComprobanteUrl(request != null && request.comprobanteUrl() != null && !request.comprobanteUrl().isBlank()
+                ? request.comprobanteUrl() : fotos.isEmpty() ? null : fotos.getFirst());
     }
 
     private BusinessException solicitudInvalida(String mensaje) {
@@ -252,6 +283,8 @@ public class RutaServiceImp implements RutaService {
     public RutaResponse registrarEntregaFallida(Long rutaId, Long entregaId, EntregaFallidaRequest request) {
         RutaPlanificada rutaPlanificada = getRutaEnCursoOrThrow(rutaId);
         Entrega entrega = getEntregaOrThrow(rutaPlanificada, entregaId);
+        if (entrega.getEstado() == EstadoEntrega.EN_REVISION)
+            throw new BusinessException("La entrega requiere resolución de administración");
 
         if (request == null || request.motivo() == null || request.motivo().isBlank()) {
             throw new BusinessException("El motivo de la entrega fallida es obligatorio");
@@ -271,7 +304,7 @@ public class RutaServiceImp implements RutaService {
 
     @Override
     public RutaResponse marcarEntregaNoRecibida(Long rutaId, Long entregaId, EntregaNoRecibidaRequest request) {
-        RutaPlanificada rutaPlanificada = getRutaEnCursoOrThrow(rutaId);
+        RutaPlanificada rutaPlanificada = getRutaOrThrow(rutaId);
 
         if (request == null) {
             throw new BusinessException("El body de la entrega no recibida es obligatorio");
@@ -279,6 +312,14 @@ public class RutaServiceImp implements RutaService {
 
         rutaPlanificada.marcarEntregaComoNoRecibida(entregaId, request.motivo());
         return toRutaResponse(rutaRepository.saveRuta(rutaPlanificada));
+    }
+
+    private RutaResponse resolverRevision(Long rutaId, Long entregaId, EstadoEntrega destino, String motivo) {
+        var ruta = getRutaOrThrow(rutaId);
+        var entrega = getEntregaOrThrow(ruta, entregaId);
+        entrega.resolverRevision(destino, motivo);
+        rutaRepository.saveRuta(ruta);
+        return toRutaResponse(ruta);
     }
 
     @Override
@@ -458,7 +499,8 @@ public class RutaServiceImp implements RutaService {
                 donacion,
                 entrega.getIdDonacionSegmentada() == null ? null
                         : parseId(entrega.getIdDonacionSegmentada(), "donacion segmentada"),
-                entrega.getFotos() == null ? List.of() : entrega.getFotos(), entrega.isFotosPublicas(), entrega.getComprobanteUrl()
+                entrega.getFotos() == null ? List.of() : entrega.getFotos(), entrega.isFotosPublicas(), entrega.getComprobanteUrl(),
+                entrega.isRecepcionConfirmada(), entrega.getMotivoFallida()
         );
     }
 

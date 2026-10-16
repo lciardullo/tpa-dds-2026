@@ -68,12 +68,18 @@
                 </h4>
                 <p class="stop-meta" th:text="${p.detalle()}">30 prendas de abrigo</p>
                 <span class="chip" th:classappend="${p.chip()}" th:text="${p.estado()}">En traslado</span>
+                <p th:if="${p.enRevision()}" class="hint" th:text="${'Reclamo de la entidad: ' + p.motivoRevision()}"></p>
                 <form method="post" enctype="multipart/form-data" class="stack u-mt-4" data-entrega-form
-                      th:if="${p.entregaId() != null and ((r.enCurso() and p.enTraslado()) or p.puedeVolverAPendiente())}"
+                      th:if="${p.entregaId() != null and ((r.enCurso() and p.enTraslado()) or p.puedeVolverAPendiente() or p.enRevision())}"
                       th:action="@{|/admin/rutas/${r.id()}/entregas/${p.entregaId()}|}">
                   <div class="field"><label th:for="${'accion-' + r.id() + '-' + p.entregaId()}">Registrar novedad de esta entrega</label>
                     <select name="accion" th:id="${'accion-' + r.id() + '-' + p.entregaId()}" required>
                       <option value="">Seleccionar acción</option>
+                      <th:block th:if="${p.enRevision()}">
+                        <option value="RESOLVER_EN_DEPOSITO">Resolver: en depósito</option>
+                        <option value="RESOLVER_ASIGNADA">Resolver: asignada (replanificar)</option>
+                        <option value="RESOLVER_ENTREGADA">Resolver: entregada</option>
+                      </th:block>
                       <th:block th:if="${r.enCurso() and p.enTraslado()}">
                         <option value="CONFIRMAR">Confirmar entrega realizada</option>
                         <option value="FALLAR">Registrar entrega fallida</option>
@@ -83,7 +89,7 @@
                     </select>
                   </div>
                   <p class="hint" data-accion-campos="CONFIRMAR" hidden>Las fotos de recepción las carga la entidad beneficiaria desde su portal.</p>
-                  <div class="field" data-accion-campos="FALLAR NO_RECIBIDA" hidden>
+                  <div class="field" data-accion-campos="FALLAR NO_RECIBIDA RESOLVER_EN_DEPOSITO RESOLVER_ASIGNADA RESOLVER_ENTREGADA" hidden>
                     <label th:for="${'motivo-' + r.id() + '-' + p.entregaId()}">Motivo</label>
                     <textarea name="motivo" th:id="${'motivo-' + r.id() + '-' + p.entregaId()}" data-required disabled></textarea>
                   </div>
@@ -93,10 +99,10 @@
                       <option value="">Seleccionar</option><option value="true">Sí, puede volver a repartirse</option><option value="false">No, no puede replanificarse</option>
                     </select>
                   </div>
-                  <label class="checkbox-row" data-accion-campos="VOLVER_A_PENDIENTE" hidden>
+                  <label class="checkbox-row" data-accion-campos="VOLVER_A_PENDIENTE RESOLVER_EN_DEPOSITO" hidden>
                     <input type="checkbox" name="regresoDeposito" value="true" data-required disabled> Confirmo que la donación regresó al depósito
                   </label>
-                  <div><button class="btn btn-secondary btn-sm" type="submit">Registrar novedad</button></div>
+                  <div><button class="btn btn-secondary btn-sm" type="submit" th:text="${p.enRevision() ? 'Resolver revisión' : 'Registrar novedad'}">Registrar novedad</button></div>
                 </form>
               </div>
             </div>

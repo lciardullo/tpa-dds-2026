@@ -55,6 +55,7 @@ public class AdminDonacionesService {
                 case "Lista Para Entregar" -> "Lista para entregar";
                 case "En Traslado" -> "En traslado";
                 case "Entrega Fallida" -> "Entrega fallida";
+                case "En Revisión" -> "En revisión";
                 default -> d.estado() == null ? "Sin estado" : d.estado();
             };
             String donante = nombres.getOrDefault(d.idDonante(), "Donante sin identificar");
@@ -65,7 +66,7 @@ public class AdminDonacionesService {
             String subcategoria = bien.subCategoria() == null ? "—" : bien.subCategoria().nombre();
             return new DonacionFila(donante, categoria, subcategoria, cantidad(bien),
                     bien.fechaVencimiento() == null ? "No aplica" : bien.fechaVencimiento().format(FECHA),
-                    entidad, estado, "Vencida".equals(estado) ? "chip-alert" : "chip-route",
+                    entidad, estado, "Vencida".equals(estado) || "En revisión".equals(estado) ? "chip-alert" : "chip-route",
                     (donante + " " + subcategoria + " " + bien.descripcion() + " " + entidad).toLowerCase(Locale.ROOT),
                     enDeposito && !vencida && d.idEntidadBeneficiaria() == null,
                     bien.descripcion() + " · " + cantidad(bien), bien.descripcion(), d.id(),

@@ -12,6 +12,7 @@ import ar.edu.utn.frba.frontend.dto.PortalVistas.CamionPin;
 import ar.edu.utn.frba.frontend.dto.PortalVistas.DonacionAsignadaFila;
 import ar.edu.utn.frba.frontend.dto.PortalVistas.EnCamino;
 import ar.edu.utn.frba.frontend.dto.PortalVistas.NecesidadVista;
+import ar.edu.utn.frba.frontend.dto.PortalVistas.RecepcionPendiente;
 import ar.edu.utn.frba.frontend.services.NotificacionesVistaService.NotifFila;
 import ar.edu.utn.frba.frontend.services.admin.AdminDonacionesService;
 import ar.edu.utn.frba.frontend.services.internal.Intento;
@@ -64,7 +65,8 @@ public class BeneficiariaPortalService {
         int asignadas = asignadas(id).size();
         int enCamino = entregas.enCamino(esDeLaEntidad(id)).size();
         long entregadas = entregas.entregas(esDeLaEntidad(id)).stream().filter(e -> "ENTREGADA".equals(e.estado())).count();
-        return new Resumen(String.valueOf(asignadas), String.valueOf(enCamino), String.valueOf(entregadas), String.valueOf(enCamino));
+        int porConfirmar = entregas.pendientesRecepcion(esDeLaEntidad(id)).size();
+        return new Resumen(String.valueOf(asignadas), String.valueOf(enCamino), String.valueOf(entregadas), String.valueOf(porConfirmar));
     }
 
     public List<NotifFila> actividadReciente() {
@@ -132,11 +134,14 @@ public class BeneficiariaPortalService {
             String estado = entrega == null ? "Asignación realizada" : switch (entrega.estado() == null ? "" : entrega.estado()) {
                 case "ENTREGADA" -> "Entregada" + (entrega.fechaEntrega() != null ? " · " + entrega.fechaEntrega().format(DIA_MES) : "");
                 case "EN_RUTA" -> "En traslado";
-                case "FALLIDA", "NO_RECIBIDA", "REPLANIFICABLE" -> "Entrega fallida";
+                case "EN_REVISION" -> "En revisión";
+                case "EN_DEPOSITO" -> "En depósito";
+                case "REPLANIFICABLE" -> "Asignación realizada";
+                case "FALLIDA", "NO_RECIBIDA" -> "Entrega fallida";
                 default -> "Lista para entregar";
             };
             String chip = estado.startsWith("Entregada") ? "chip-neutral" : estado.equals("En traslado") ? "chip-cargo"
-                    : estado.equals("Entrega fallida") ? "chip-alert" : "chip-route";
+                    : estado.equals("Entrega fallida") || estado.equals("En revisión") ? "chip-alert" : "chip-route";
             String donante = nombres.getOrDefault(donanteDeDonacion.get(a.idDonacion()), "Donante anónimo");
             String categoria = bien != null && bien.subCategoria() != null && bien.subCategoria().categoria() != null
                     ? bien.subCategoria().categoria().nombre() : "—";
@@ -173,19 +178,27 @@ public class BeneficiariaPortalService {
     }
 
     public void confirmarRecepcion(Long rutaId, Long entregaId, List<org.springframework.web.multipart.MultipartFile> archivos, boolean publicas) {
-        verificarQuePertenece(rutaId, entregaId);
+        boolean pendiente = pendientesRecepcion().stream()
+                .anyMatch(p -> p.rutaId().equals(rutaId) && p.entregaId().equals(entregaId));
+        if (!pendiente) throw new IllegalArgumentException("No encontramos esa entrega entre las pendientes de recepción de tu entidad.");
         var lectores = new java.util.HashSet<String>(); lectores.add("BENEFICIARIA:" + id());
         var entrega = entregas.entregas(esDeLaEntidad(id())).stream().filter(e -> entregaId.equals(e.id())).findFirst().orElse(null);
         if (entrega != null && entrega.donacion() != null && entrega.donacion().donante() != null)
             lectores.add("DONANTE:" + entrega.donacion().donante().id());
         var fotos = archivos == null || archivos.stream().allMatch(org.springframework.web.multipart.MultipartFile::isEmpty)
                 ? List.<String>of() : imagenes.guardarComprobantes(archivos, publicas, lectores);
-        logistica.actualizarEntregaDelPortal(rutaId, entregaId, new ActualizarEntregaDTO("CONFIRMAR", fotos.isEmpty() ? null : fotos.getFirst(), null, null, fotos, publicas));
+        logistica.actualizarEntregaDelPortal(rutaId, entregaId, new ActualizarEntregaDTO("CONFIRMAR_RECEPCION", fotos.isEmpty() ? null : fotos.getFirst(), null, null, fotos, publicas));
+    }
+
+    public List<RecepcionPendiente> pendientesRecepcion() {
+        Long id = id();
+        return id == null ? List.of() : entregas.pendientesRecepcion(esDeLaEntidad(id));
     }
 
     public void reportarNoRecibida(Long rutaId, Long entregaId, String motivo) {
         if (motivo == null || motivo.isBlank()) throw new IllegalArgumentException("Contanos el motivo para poder reportarlo.");
-        verificarQuePertenece(rutaId, entregaId);
+        boolean propia = pendientesRecepcion().stream().anyMatch(p -> p.rutaId().equals(rutaId) && p.entregaId().equals(entregaId));
+        if (!propia) throw new IllegalArgumentException("No encontramos esa entrega entre las pendientes de tu entidad.");
         logistica.actualizarEntregaDelPortal(rutaId, entregaId, new ActualizarEntregaDTO("NO_RECIBIDA", null, motivo.trim(), null));
     }
 
@@ -220,17 +233,10 @@ public class BeneficiariaPortalService {
     }
 
     private List<DonacionAsignadaDTO> asignadas(Long id) {
-        return Intento.de("donaciones asignadas", donantes::obtenerDonacionesAsignadas, List.<DonacionAsignadaDTO>of()).stream()
+        return donantes.obtenerDonacionesSegmentadas().stream()
                 .filter(a -> id.equals(a.idEntidadBeneficiaria()))
+                .map(a -> new DonacionAsignadaDTO(a.id(), a.idEntidadBeneficiaria(), a.idDonacion(), a.bienDonado()))
                 .toList();
-    }
-
-    // Una entidad solo puede confirmar entregas que van hacia ella.
-    private void verificarQuePertenece(Long rutaId, Long entregaId) {
-        boolean esMia = enCamino().stream().anyMatch(a -> a.rutaId().equals(rutaId) && a.entregaId().equals(entregaId));
-        if (!esMia) {
-            throw new IllegalArgumentException("No encontramos esa entrega entre las que van hacia tu entidad.");
-        }
     }
 
     private NecesidadVista aVista(NecesidadDTO n, boolean recurrente) {

@@ -41,6 +41,7 @@
             <option>Todos los estados</option>
             <option>En depósito</option>
             <option>Asignación realizada</option>
+            <option>En revisión</option>
             <option>Vencida</option><option>Lista para entregar</option><option>En traslado</option><option>Entregada</option><option>Entrega fallida</option>
           </select>
           <button class="btn btn-secondary">Buscar</button>
@@ -76,6 +77,7 @@
               <td><span class="chip" th:classappend="${f.chip()}" th:text="${f.estado()}">En depósito</span></td>
               <td class="row-actions" th:with="recepcion=${f.idSegmentada() != null ? fotosEntregas[f.idSegmentada()] : null}">
                 <div class="table-actions">
+                <a th:if="${f.estado() == 'En revisión'}" th:href="@{/admin/rutas}" class="btn btn-primary btn-sm">Resolver revisión</a>
                 <details class="table-action-menu" th:if="${recepcion != null and !#lists.isEmpty(recepcion.fotos())}">
                   <summary>Ver recepción</summary>
                   <div th:replace="~{fragments/app-shell :: fotosRecepcion(${recepcion})}"></div>

@@ -24,12 +24,12 @@
 
       <div th:replace="~{fragments/app-shell :: avisos}"></div>
 
-      <!-- Una tarjeta por entrega que va en camino hacia esta entidad (rutas en curso de logística). -->
+      <!-- Incluye entregas realizadas por el chofer que aún esperan confirmación de la entidad. -->
       <div th:each="p : ${pendientes}" data-recepcion-scope class="u-mb-6">
         <div class="card u-mb-5">
           <div class="card-header">
-            <h2 class="u-m-0">Donación en camino</h2>
-            <span class="chip chip-cargo">En traslado</span>
+            <h2 class="u-m-0" th:text="${p.entregada() ? 'Donación entregada por el chofer' : 'Donación en camino'}">Donación en camino</h2>
+            <span class="chip chip-cargo" th:text="${p.entregada() ? 'Recepción pendiente de confirmar' : 'En traslado'}">En traslado</span>
           </div>
           <div class="route-stepper" aria-hidden="true">
             <div class="stop is-done">
@@ -37,10 +37,10 @@
             </div>
             <div class="stop is-current">
               <div class="stop-track"><div class="stop-node">2</div></div>
-              <div class="stop-body"><h4>Camión en camino</h4><p class="stop-meta"><span class="mono" th:text="${p.patente()}">AB 123 CD</span> · chofer <span th:text="${p.chofer()}">Rubén Ibáñez</span></p></div>
+              <div class="stop-body"><h4 th:text="${p.entregada() ? 'El chofer registró la entrega' : 'Camión en camino'}">Camión en camino</h4><p class="stop-meta"><span class="mono" th:text="${p.patente()}">AB 123 CD</span> · chofer <span th:text="${p.chofer()}">Rubén Ibáñez</span></p></div>
             </div>
           </div>
-          <a th:href="@{/beneficiaria/mapa}" class="btn btn-ghost btn-sm">Seguir el camión en el mapa →</a>
+          <a th:if="${!p.entregada()}" th:href="@{/beneficiaria/mapa}" class="btn btn-ghost btn-sm">Seguir el camión en el mapa →</a>
         </div>
 
         <div class="card u-mb-5">
@@ -81,7 +81,7 @@
             <label th:for="${'motivo-' + p.entregaId()}">Motivo</label>
             <textarea th:id="${'motivo-' + p.entregaId()}" name="motivo" required
                       placeholder='Por ejemplo: "El camión nunca llegó" o "Llegó pero faltaban productos"'></textarea>
-            <p class="hint">Tu reporte queda en revisión por administración. Si la donación vuelve al depósito, se reprogramará una nueva entrega.</p>
+            <p class="hint">Tu reporte deja la entrega en revisión. Administración evaluará el caso y decidirá si vuelve al depósito, se prepara otro envío o se da por entregada.</p>
           </div>
           <button type="submit" class="btn btn-danger btn-block">Reportar que no se recibió</button>
         </form>

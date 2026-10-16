@@ -13,7 +13,18 @@ public record EntregaDTO(
         DonacionEntregaDTO donacion,
         Long idDonacionSegmentada,
         java.util.List<String> fotos,
-        boolean fotosPublicas) {
+        boolean fotosPublicas,
+        boolean recepcionConfirmada,
+        String motivoRevision) {
+    public EntregaDTO(Long id, String estado, LocalDateTime fechaEntrega, EntidadEntregaDTO entidadBeneficiaria,
+            DonacionEntregaDTO donacion, Long idDonacionSegmentada, java.util.List<String> fotos, boolean fotosPublicas,
+            boolean recepcionConfirmada) {
+        this(id, estado, fechaEntrega, entidadBeneficiaria, donacion, idDonacionSegmentada, fotos, fotosPublicas, recepcionConfirmada, null);
+    }
+    public EntregaDTO(Long id, String estado, LocalDateTime fechaEntrega, EntidadEntregaDTO entidadBeneficiaria,
+            DonacionEntregaDTO donacion, Long idDonacionSegmentada, java.util.List<String> fotos, boolean fotosPublicas) {
+        this(id, estado, fechaEntrega, entidadBeneficiaria, donacion, idDonacionSegmentada, fotos, fotosPublicas, false);
+    }
     public EntregaDTO(Long id, String estado, LocalDateTime fechaEntrega, EntidadEntregaDTO entidadBeneficiaria,
             DonacionEntregaDTO donacion, Long idDonacionSegmentada) {
         this(id, estado, fechaEntrega, entidadBeneficiaria, donacion, idDonacionSegmentada, java.util.List.of(), false);

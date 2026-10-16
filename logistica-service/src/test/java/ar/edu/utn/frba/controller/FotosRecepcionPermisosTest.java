@@ -17,6 +17,41 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class FotosRecepcionPermisosTest {
+    @Test void soloAdminPuedeResolverRevisionInclusoSiSeUsaElTokenDeServicio() {
+        try (var context = new AnnotationConfigApplicationContext(Config.class)) {
+            var controller = context.getBean(RutaController.class);
+            for (var accion : List.of(AccionEntrega.RESOLVER_EN_DEPOSITO, AccionEntrega.RESOLVER_ASIGNADA, AccionEntrega.RESOLVER_ENTREGADA)) {
+                var request = new ActualizarEntregaRequest(accion, null, "Verificado", null);
+                for (String autoridad : List.of("ROLE_SERVICE", "INICIAR_RUTA", "CONFIRMAR_RECEPCION")) {
+                    SecurityContextHolder.getContext().setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                            "usuario", null, AuthorityUtils.createAuthorityList(autoridad)));
+                    assertEquals(403, assertThrows(ResponseStatusException.class,
+                            () -> controller.actualizarEntrega(1L, 10L, request)).getStatusCode().value());
+                }
+                SecurityContextHolder.getContext().setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                        "admin", null, AuthorityUtils.createAuthorityList("ROLE_ADMIN")));
+                controller.actualizarEntrega(1L, 10L, request);
+                verify(context.getBean(RutaService.class)).actualizarEntrega(1L, 10L, request);
+            }
+        } finally { SecurityContextHolder.clearContext(); }
+    }
+    @Test void soloElPortalInternoPuedeConfirmarLaRecepcionDeLaEntidad() {
+        try (var context = new AnnotationConfigApplicationContext(Config.class)) {
+            var controller = context.getBean(RutaController.class);
+            var request = new ActualizarEntregaRequest(AccionEntrega.CONFIRMAR_RECEPCION, null, null, null);
+            for (String autoridad : List.of("ROLE_ADMIN", "INICIAR_RUTA", "CONFIRMAR_RECEPCION")) {
+                SecurityContextHolder.getContext().setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                        "usuario", null, AuthorityUtils.createAuthorityList(autoridad)));
+                assertEquals(403, assertThrows(ResponseStatusException.class,
+                        () -> controller.actualizarEntrega(1L, 10L, request)).getStatusCode().value());
+            }
+            verifyNoInteractions(context.getBean(RutaService.class));
+            SecurityContextHolder.getContext().setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                    "portal", null, AuthorityUtils.createAuthorityList("ROLE_SERVICE")));
+            controller.actualizarEntrega(1L, 10L, request);
+            verify(context.getBean(RutaService.class)).actualizarEntrega(1L, 10L, request);
+        } finally { SecurityContextHolder.clearContext(); }
+    }
     @Configuration @EnableMethodSecurity
     static class Config {
         @Bean RutaService rutas() { return mock(RutaService.class); }

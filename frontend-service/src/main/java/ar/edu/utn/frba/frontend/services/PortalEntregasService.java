@@ -2,6 +2,7 @@ package ar.edu.utn.frba.frontend.services;
 
 import ar.edu.utn.frba.frontend.dto.EntregaDTO;
 import ar.edu.utn.frba.frontend.dto.PortalVistas.EnCamino;
+import ar.edu.utn.frba.frontend.dto.PortalVistas.RecepcionPendiente;
 import ar.edu.utn.frba.frontend.dto.RutaDTO;
 import ar.edu.utn.frba.frontend.dto.UbicacionCamionDTO;
 import ar.edu.utn.frba.frontend.services.internal.Intento;
@@ -24,6 +25,29 @@ public class PortalEntregasService {
 
     public PortalEntregasService(LogisticaApiService logistica) {
         this.logistica = logistica;
+    }
+
+    public List<RecepcionPendiente> pendientesRecepcion(Predicate<EntregaDTO> mias) {
+        var resultado = new ArrayList<RecepcionPendiente>();
+        var vistas = new java.util.HashSet<Long>();
+        for (RutaDTO ruta : logistica.obtenerRutas().stream()
+                .sorted(java.util.Comparator.comparing(RutaDTO::id).reversed()).toList()) {
+            if (ruta.entregas() == null) continue;
+            for (EntregaDTO entrega : ruta.entregas()) {
+                boolean entregada = "ENTREGADA".equals(entrega.estado());
+                boolean enRuta = "EN_CURSO".equals(ruta.estado()) && "EN_RUTA".equals(entrega.estado());
+                if ((!entregada && !enRuta) || entrega.recepcionConfirmada() || !mias.test(entrega)) continue;
+                if (!vistas.add(entrega.id())) continue;
+                resultado.add(new RecepcionPendiente(
+                        ruta.id(), entrega.id(), entrega.donacion() != null ? entrega.donacion().descripcion() : "Donación",
+                        entrega.donacion() != null && entrega.donacion().donante() != null
+                                ? entrega.donacion().donante().razonSocial() : "Donante anónimo",
+                        ruta.camion() != null ? ruta.camion().patente() : "Camión sin identificar",
+                        ruta.chofer() != null ? (ruta.chofer().nombre() + " " + ruta.chofer().apellido()).trim() : "Sin asignar",
+                        entregada));
+            }
+        }
+        return resultado;
     }
 
     // Entregas EN_RUTA de rutas en curso que cumplan el filtro (las del donante o las de la entidad).

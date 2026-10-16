@@ -102,6 +102,14 @@ public class RutaController {
                 || Boolean.TRUE.equals(request.fotosPublicas())
                 || request.comprobanteUrl() != null && !request.comprobanteUrl().isBlank());
         var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (request != null && request.accion() != null && request.accion().name().startsWith("RESOLVER_")
+                && (auth == null || auth.getAuthorities().stream().noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN")))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solo administración puede resolver una entrega en revisión");
+        }
+        if (request != null && request.accion() == ar.edu.utn.frba.dtos.ruta.AccionEntrega.CONFIRMAR_RECEPCION
+                && (auth == null || auth.getAuthorities().stream().noneMatch(a -> a.getAuthority().equals("ROLE_SERVICE")))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "La recepción se confirma desde el portal de la entidad beneficiaria");
+        }
         // El portal de la entidad valida pertenencia antes de enviar sus fotos con el token interno.
         if (contieneFotos && (auth == null || auth.getAuthorities().stream().noneMatch(a ->
                 a.getAuthority().equals("ROLE_SERVICE")))) {

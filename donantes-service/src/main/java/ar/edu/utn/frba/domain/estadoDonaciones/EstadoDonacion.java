@@ -23,6 +23,7 @@ public abstract class EstadoDonacion {
             case "Lista Para Entregar" -> new ListaParaEntregar();
             case "En Traslado" -> new EnTraslado();
             case "Entregada" -> new Entregada();
+            case "En Revisión" -> new EnRevision();
             case "Entrega Fallida" -> new EntregaFallida();
             case "Vencida" -> new Vencida();
             case "En Depósito" -> new EnDeposito();

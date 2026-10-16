@@ -20,7 +20,9 @@ class BeneficiariaDonacionesTest {
     private void preparar(List<DonacionAsignadaDTO> asignadas, List<EntregaDTO> entregas) {
         when(usuarios.actual()).thenReturn(new UsuarioActualDTO("Entidad", "EN", "BENEFICIARIA",
                 "Entidad", "/beneficiaria", Map.of(), null, 0, "7"));
-        when(donantes.obtenerDonacionesAsignadas()).thenReturn(asignadas);
+        when(donantes.obtenerDonacionesSegmentadas()).thenReturn(asignadas.stream()
+                .map(a -> new DonacionSegmentadaDTO(a.id(), a.idDonacion(), null, a.bienDonado(), "Entregada", a.idEntidadBeneficiaria()))
+                .toList());
         when(logistica.obtenerEntregas()).thenReturn(entregas);
     }
 
@@ -58,5 +60,32 @@ class BeneficiariaDonacionesTest {
 
         assertEquals(1, filas.size());
         assertEquals("Asignación realizada", filas.getFirst().estado());
+    }
+
+    @Test void conservaHistorialAunqueLaDonacionYaNoEsteAsignada() {
+        preparar(List.of(new DonacionAsignadaDTO(101L, 7L, 50L, null)), List.of(entrega(101L, 7L, "ENTREGADA")));
+        assertEquals("Entregada · 14/10", portal.donacionesAsignadas().getFirst().estado());
+        verify(donantes, never()).obtenerDonacionesAsignadas();
+    }
+
+    @Test void permiteConfirmarUnaEntregaDeUnaRutaFinalizadaYSoloDeSuEntidad() {
+        preparar(List.of(), List.of());
+        when(logistica.obtenerRutas()).thenReturn(List.of(new RutaDTO(10L, "Ruta", null, null,
+                List.of(entrega(101L, 7L, "ENTREGADA"), entrega(102L, 8L, "ENTREGADA")), "FINALIZADA", null, null)));
+        assertEquals(1, portal.pendientesRecepcion().size());
+        portal.confirmarRecepcion(10L, 1000L);
+        verify(logistica).actualizarEntregaDelPortal(eq(10L), eq(1000L), argThat(r -> "CONFIRMAR_RECEPCION".equals(r.accion())));
+        assertThrows(IllegalArgumentException.class, () -> portal.confirmarRecepcion(11L, 1000L));
+    }
+
+    @Test void lasRecepcionesConfirmadasNoVuelvenAEstarPendientes() {
+        preparar(List.of(), List.of());
+        var original = entrega(101L, 7L, "ENTREGADA");
+        var confirmada = new EntregaDTO(original.id(), original.estado(), original.fechaEntrega(), original.entidadBeneficiaria(),
+                original.donacion(), original.idDonacionSegmentada(), List.of(), false, true);
+        when(logistica.obtenerRutas()).thenReturn(List.of(new RutaDTO(10L, "Ruta", null, null,
+                List.of(confirmada), "FINALIZADA", null, null)));
+        assertTrue(portal.pendientesRecepcion().isEmpty());
+        assertThrows(IllegalArgumentException.class, () -> portal.confirmarRecepcion(10L, 1000L));
     }
 }

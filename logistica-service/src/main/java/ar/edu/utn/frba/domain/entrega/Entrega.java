@@ -36,6 +36,14 @@ public class Entrega {
     private java.util.List<String> fotos = new java.util.ArrayList<>();
     private boolean fotosPublicas;
     private String comprobanteUrl;
+    private boolean recepcionConfirmada;
+    private java.util.List<RevisionRecepcion> revisiones = new java.util.ArrayList<>();
+
+    public void confirmarRecepcion() {
+        if (estado != EstadoEntrega.ENTREGADA)
+            throw new BusinessException("Solo se puede confirmar la recepción de una entrega realizada");
+        recepcionConfirmada = true;
+    }
 
     public Entrega(Long id, String idEntidadBeneficiaria, String idDonacion, String idDonacionSegmentada,
                    Direccion direccion, double pesoKg, double volumenM3, EstadoEntrega estado,
@@ -85,15 +93,31 @@ public class Entrega {
         if (motivo == null || motivo.isBlank()) {
             throw new BusinessException("El motivo de la entrega no recibida es obligatorio");
         }
-        if (this.estado == EstadoEntrega.ENTREGADA) {
-            throw new BusinessException("No se puede marcar como no recibida una entrega ya entregada");
-        }
-
-        registrarEstadoDonacion("Entrega Fallida", "Entrega no recibida. Motivo: " + motivo);
-        this.estado = EstadoEntrega.NO_RECIBIDA;
-        this.fechaEntrega = null;
+        if (recepcionConfirmada || (estado != EstadoEntrega.EN_RUTA && estado != EstadoEntrega.ENTREGADA))
+            throw new BusinessException("Solo se puede reclamar una entrega en ruta o entregada sin recepción confirmada");
+        revisiones.add(new RevisionRecepcion(motivo.trim(), this));
+        registrarEstadoDonacion("En Revisión", "La entidad reportó que no recibió la donación. Motivo: " + motivo.trim());
+        this.estado = EstadoEntrega.EN_REVISION;
         this.motivoFallida = motivo;
         this.replanificable = false;
+    }
+
+    public void resolverRevision(EstadoEntrega destino, String motivo) {
+        if (estado != EstadoEntrega.EN_REVISION) throw new BusinessException("La entrega debe estar en revisión");
+        if (motivo == null || motivo.isBlank()) throw new BusinessException("Indicá el motivo de la resolución");
+        String estadoDonacion = switch (destino) {
+            case EN_DEPOSITO -> "En Depósito";
+            case REPLANIFICABLE -> "Asignada";
+            case ENTREGADA -> "Entregada";
+            default -> throw new BusinessException("Resolución de revisión inválida");
+        };
+        registrarEstadoDonacion(estadoDonacion, "Resolución administrativa: " + motivo.trim());
+        if (!revisiones.isEmpty()) revisiones.getLast().resolver(estadoDonacion, motivo.trim());
+        estado = destino;
+        recepcionConfirmada = destino == EstadoEntrega.ENTREGADA;
+        replanificable = destino == EstadoEntrega.REPLANIFICABLE;
+        if (destino != EstadoEntrega.ENTREGADA) fechaEntrega = null;
+        else if (fechaEntrega == null) fechaEntrega = LocalDateTime.now();
     }
 
     public void volverAPendiente() {

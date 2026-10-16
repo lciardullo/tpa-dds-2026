@@ -8,6 +8,9 @@ public final class PortalVistas {
     private PortalVistas() {
     }
 
+    public record RecepcionPendiente(Long rutaId, Long entregaId, String detalle, String donante,
+                                     String patente, String chofer, boolean entregada) { }
+
     // Camión que está llevando una donación (ruta en curso, entrega en estado EN_RUTA).
     public record EnCamino(
             Long rutaId,
