@@ -35,6 +35,7 @@ class LoginHttpIntegrationTest {
     @MockitoBean FotoPerfilService fotos;
     @MockitoBean AdminLogisticaService logistica;
     @MockitoBean AdminRankingService ranking;
+    @MockitoBean ar.edu.utn.frba.frontend.services.LogisticaApiService logisticaApi;
     final HttpClient browser = HttpClient.newBuilder()
             .cookieHandler(new CookieManager(null, CookiePolicy.ACCEPT_ALL))
             .followRedirects(HttpClient.Redirect.NEVER).build();
@@ -55,6 +56,15 @@ class LoginHttpIntegrationTest {
         assertEquals(200, response.statusCode());
         var match = Pattern.compile("name=\"_csrf\"\\s+value=\"([^\"]+)\"").matcher(response.body());
         assertTrue(match.find()); return match.group(1);
+    }
+
+    @Test void recursosDeAvisosEstanDisponiblesSinIniciarSesion() throws Exception {
+        var js = get("/js/toasts.js");
+        assertEquals(200, js.statusCode());
+        assertTrue(js.body().contains("window.showToast"));
+        var css = get("/css/toasts.css");
+        assertEquals(200, css.statusCode());
+        assertTrue(css.body().contains(".toast-region"));
     }
 
     void redirected(HttpResponse<String> response, String destination) {
@@ -116,6 +126,11 @@ class LoginHttpIntegrationTest {
             redirected(post("/login", form), "/admin");
             redirected(post("/login", form), "/admin");
             String actual = token(get("/admin"));
+            var choferes = get("/admin/choferes");
+            assertEquals(200, choferes.statusCode());
+            assertTrue(choferes.body().contains("data-open-modal=\"modal-chofer\""));
+            assertTrue(choferes.body().contains("id=\"form-chofer\""));
+            assertTrue(choferes.body().contains("aria-labelledby=\"modal-chofer-title\""));
             redirected(post("/admin/ranking/generar-historico", Map.of()), "/403?csrf");
             redirected(post("/logout", Map.of("_csrf", actual)), "/login?salio");
         }
