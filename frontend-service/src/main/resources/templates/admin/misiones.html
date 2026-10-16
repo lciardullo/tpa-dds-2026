@@ -2,6 +2,7 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head><th:block th:replace="~{fragments/layout :: base('Misiones e insignias · DonaTrack')}"/></head>
 <body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
 <a th:replace="~{fragments/layout :: skip-link}"></a><div class="overlay-scrim"></div>
 <div class="app-shell">
   <nav th:replace="~{fragments/app-shell :: sidebar('misiones')}"></nav>
@@ -12,7 +13,6 @@
         <div class="title-card"><p class="eyebrow">Incentivos</p><h1>Misiones e insignias</h1><p>Configurá los desafíos y las imágenes de las insignias que reciben las personas donantes.</p></div>
         <a class="btn btn-primary" th:href="@{/admin/misiones/nueva}">Agregar nueva misión</a>
       </div>
-      <div th:replace="~{fragments/app-shell :: avisos}"></div>
       <div class="misiones-grid">
         <article class="card mision-card" th:each="m : ${misiones}">
           <div class="mision-imagen">

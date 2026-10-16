@@ -22,6 +22,7 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
                                         Authentication authentication) throws IOException {
+        request.getSession().setAttribute("avisoIngreso", "Iniciaste sesión correctamente.");
         var cache = new HttpSessionRequestCache();
         var guardada = cache.getRequest(request, response);
         cache.removeRequest(request, response);

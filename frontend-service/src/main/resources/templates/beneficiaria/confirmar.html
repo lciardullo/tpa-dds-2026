@@ -4,6 +4,7 @@
 <th:block th:replace="~{fragments/layout :: base('Confirmar recepción · DonaTrack Entidad Beneficiaria')}"/>
 </head>
 <body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
 <a th:replace="~{fragments/layout :: skip-link}"></a>
 <div class="overlay-scrim"></div>
 
@@ -21,8 +22,6 @@
           <p>Cuando el camión llegue con tu donación, contanos qué pasó.</p>
         </div>
       </div>
-
-      <div th:replace="~{fragments/app-shell :: avisos}"></div>
 
       <!-- Incluye entregas realizadas por el chofer que aún esperan confirmación de la entidad. -->
       <div th:each="p : ${pendientes}" data-recepcion-scope class="u-mb-6">

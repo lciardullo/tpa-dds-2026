@@ -91,6 +91,7 @@
   var temporizador;
   var solicitud;
 
+  var avisoConexion = false;
   async function actualizar() {
     if (detenido) return;
     if (document.hidden) { temporizador = setTimeout(actualizar, 5000); return; }
@@ -106,6 +107,7 @@
         dibujarPines([]);
         contenedor.replaceChildren();
         estado.textContent = 'Tu sesión terminó o ya no tenés acceso. Volvé a iniciar sesión.';
+        window.showToast?.(estado.textContent, 'error', { title: 'Sesión finalizada' });
         return;
       }
       if (!respuesta.ok) throw new Error('No se pudo consultar la ubicación');
@@ -114,8 +116,10 @@
       dibujarEntregas(activas);
       dibujarPines(activas);
       estado.textContent = 'Consulta actualizada. La hora de cada ubicación indica el último reporte GPS.';
+      if (avisoConexion) { window.showToast?.('El seguimiento volvió a actualizarse.', 'success', { title: 'Conexión restablecida' }); avisoConexion = false; }
     } catch (error) {
       if (!detenido) estado.textContent = 'No se pudo actualizar. Se muestra la última información recibida; reintentando…';
+      if (!detenido && !avisoConexion) { avisoConexion = true; window.showToast?.(estado.textContent, 'warning', { title: 'Seguimiento sin conexión' }); }
     } finally {
       clearTimeout(limite);
       if (!detenido) temporizador = setTimeout(actualizar, 5000);

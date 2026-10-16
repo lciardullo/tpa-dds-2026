@@ -78,6 +78,7 @@
     } catch (error) {
       if (error.name === 'AbortError' || controller !== request) return;
       status.textContent = error.message || 'No se pudo consultar el ranking. Intentá nuevamente.';
+      window.showToast(status.textContent, 'error');
       retry.hidden = false;
     }
   }

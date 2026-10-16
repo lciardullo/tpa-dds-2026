@@ -5,6 +5,7 @@
 <meta name="description" content="Acceso a DonaTrack para personas donantes, entidades beneficiarias y administración.">
 </head>
 <body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
 <a th:replace="~{fragments/layout :: skip-link}"></a>
 
 <div class="auth-shell">
@@ -53,9 +54,12 @@
     <div class="auth-form-card">
       <p class="eyebrow">Acceso a la plataforma</p>
       <h1 class="u-mb-5">Iniciá sesión</h1>
-      <p class="role-hint u-block" th:if="${param.salio != null}" role="status">Cerraste sesión correctamente.</p>
-      <p class="role-hint u-block" th:if="${param.expirada != null}" role="status">Tu sesión venció. Iniciá sesión de nuevo para continuar.</p>
-      <p class="error-msg u-block" th:if="${param.error != null}" role="alert" th:switch="${param.error[0]}">
+      <div class="aviso aviso-exito u-mb-5" role="status" data-toast="success" th:if="${param.passwordActualizada != null}">
+        <p class="aviso-detalle">Contraseña actualizada correctamente. Iniciá sesión con tu nueva contraseña.</p>
+      </div>
+      <p class="role-hint u-block" data-toast="info" th:if="${param.salio != null}" role="status">Cerraste sesión correctamente.</p>
+      <p class="role-hint u-block" data-toast="warning" th:if="${param.expirada != null}" role="status">Tu sesión venció. Iniciá sesión de nuevo para continuar.</p>
+      <p class="error-msg u-block" data-toast="error" th:if="${param.error != null}" role="alert" th:switch="${param.error[0]}">
         <span th:case="'credenciales'">Usuario o contraseña incorrectos.</span>
         <span th:case="'bloqueado'">Hiciste demasiados intentos. Esperá unos minutos y probá de nuevo.</span>
         <span th:case="'sinrol'">Tu cuenta todavía no tiene un rol habilitado en DonaTrack. Contactá a administración.</span>

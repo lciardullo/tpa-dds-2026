@@ -23,24 +23,33 @@ public class UsuarioActualAdvice {
         this.roles = roles;
     }
 
+    @ModelAttribute
+    public void avisoIngreso(HttpServletRequest request, org.springframework.ui.Model model) {
+        var sesion = request.getSession(false);
+        if (sesion != null && sesion.getAttribute("avisoIngreso") instanceof String mensaje) {
+            if (!model.containsAttribute("mensaje")) model.addAttribute("mensaje", mensaje);
+            sesion.removeAttribute("avisoIngreso");
+        }
+    }
+
     @ModelAttribute("rolesDisponibles")
     public java.util.List<ar.edu.utn.frba.frontend.security.SeleccionRolService.Opcion> rolesDisponibles(HttpServletRequest request) {
         String path = request.getRequestURI();
-        return esRuta(path, "/admin") || esRuta(path, "/donante") || esRuta(path, "/beneficiaria")
+        return esRuta(path, "/admin") || esRuta(path, "/donante") || esRuta(path, "/beneficiaria") || esRuta(path, "/perfil")
                 ? roles.opciones() : java.util.List.of();
     }
 
     @ModelAttribute("fotoPerfilUrl")
     public String fotoPerfil(HttpServletRequest request) {
         String path = request.getRequestURI();
-        return esRuta(path, "/admin") || esRuta(path, "/donante") || esRuta(path, "/beneficiaria")
+        return esRuta(path, "/admin") || esRuta(path, "/donante") || esRuta(path, "/beneficiaria") || esRuta(path, "/perfil")
                 ? fotos.actual(request.getSession()) : null;
     }
 
     @ModelAttribute("usuario")
     public UsuarioActualDTO usuario(HttpServletRequest request) {
         String path = request.getRequestURI();
-        boolean pantallaInterna = esRuta(path, "/admin") || esRuta(path, "/donante") || esRuta(path, "/beneficiaria");
+        boolean pantallaInterna = esRuta(path, "/admin") || esRuta(path, "/donante") || esRuta(path, "/beneficiaria") || esRuta(path, "/perfil");
         return pantallaInterna ? usuarios.actual() : null;
     }
 

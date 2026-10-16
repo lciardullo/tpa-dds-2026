@@ -103,6 +103,7 @@
   var detenido = false;
   var timer;
   var solicitud;
+  var avisoConexion = false;
   async function consultar() {
     if (detenido) return;
     if (document.hidden) { timer = setTimeout(consultar, 5000); return; }
@@ -116,6 +117,7 @@
       if (respuesta.redirected || respuesta.status === 401 || respuesta.status === 403) {
         detenido = true; actualizarCamiones([]);
         estado.textContent = 'Tu sesión terminó o ya no tenés acceso. Volvé a iniciar sesión.';
+        window.showToast?.(estado.textContent, 'error', { title: 'Sesión finalizada' });
         return;
       }
       if (!respuesta.ok) throw new Error('Error al consultar');
@@ -124,8 +126,10 @@
       if (detenido || solicitud !== actual) return;
       actualizarCamiones(lista);
       estado.textContent = 'Consulta actualizada. Cada camión indica la antigüedad de su último reporte GPS.';
+      if (avisoConexion) { window.showToast?.('El seguimiento volvió a actualizarse.', 'success', { title: 'Conexión restablecida' }); avisoConexion = false; }
     } catch (error) {
       if (!detenido && solicitud === actual) estado.textContent = 'No se pudo actualizar. Se conserva la última información; reintentando…';
+      if (!detenido && solicitud === actual && !avisoConexion) { avisoConexion = true; window.showToast?.(estado.textContent, 'warning', { title: 'Seguimiento sin conexión' }); }
     } finally {
       clearTimeout(limite);
       if (!detenido && solicitud === actual) timer = setTimeout(consultar, 5000);

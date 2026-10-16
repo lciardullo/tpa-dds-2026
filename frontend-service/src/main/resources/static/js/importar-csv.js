@@ -11,6 +11,7 @@
   function mostrarError(mensaje) {
     error.textContent = mensaje || '';
     error.hidden = !mensaje;
+    if (mensaje) window.showToast(mensaje, 'error', { title: 'Importación interrumpida' });
   }
 
   function mostrar(actual) {
@@ -74,6 +75,7 @@
         mostrar(await pedir(`${base}/${estado.id}/continuar`, new FormData()));
         if (estado.pausa) break;
       }
+      if (estado?.finalizada) window.showToast(`Se procesaron ${estado.procesadas} filas. Cuentas creadas: ${estado.cuentasCreadas}. Filas con errores: ${estado.fallidas}.`, estado.fallidas ? 'warning' : 'success', { title: estado.fallidas ? 'Importación finalizada con observaciones' : 'Importación completada' });
     } catch (e) { mostrarError(e.message || 'Se interrumpió la conexión. Reintentá para continuar.'); }
     finally { procesando = false; boton.disabled = false; }
   });

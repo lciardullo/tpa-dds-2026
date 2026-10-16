@@ -179,6 +179,7 @@
                     </div>
                 </div>
                 <ul class="user-menu-list" role="none">
+                    <li role="none"><a class="user-menu-item" th:href="@{/perfil}" role="menuitem">Mi perfil y contraseña</a></li>
                     <li role="none">
                         <button type="button" class="user-menu-item" id="user-menu-edit-photo" role="menuitem">
                             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
@@ -205,7 +206,7 @@
 
 <!-- Mensajes de éxito / error que dejan los controllers (flash attributes o atributos del Model). -->
 <div th:fragment="avisos">
-    <div class="aviso aviso-exito u-mb-5" role="status" tabindex="-1" data-aviso
+    <div class="aviso aviso-exito u-mb-5" role="status" data-toast="success"
          th:if="${mensaje != null}">
         <span class="aviso-icono" aria-hidden="true">✓</span>
         <div>
@@ -213,7 +214,7 @@
             <p class="aviso-detalle" th:text="${mensaje}">Operación realizada.</p>
         </div>
     </div>
-    <div class="aviso aviso-error u-mb-5" role="alert" tabindex="-1" data-aviso
+    <div class="aviso aviso-error u-mb-5" role="alert" data-toast="error"
          th:if="${error != null}">
         <span class="aviso-icono" aria-hidden="true">!</span>
         <div>

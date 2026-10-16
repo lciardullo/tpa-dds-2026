@@ -13,7 +13,9 @@ public class SeleccionRolController {
     public SeleccionRolController(SeleccionRolService seleccion) { this.seleccion = seleccion; }
 
     @PostMapping("/perfil/rol")
-    public String seleccionar(@RequestParam String rol, HttpServletRequest request, HttpServletResponse response) {
-        return "redirect:" + seleccion.seleccionar(rol, request, response);
+    public String seleccionar(@RequestParam String rol, HttpServletRequest request, HttpServletResponse response, org.springframework.web.servlet.mvc.support.RedirectAttributes flash) {
+        String destino = seleccion.seleccionar(rol, request, response);
+        flash.addFlashAttribute("mensaje", "Cambiaste de perfil correctamente.");
+        return "redirect:" + destino;
     }
 }

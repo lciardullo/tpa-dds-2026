@@ -2,6 +2,7 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head><th:block th:replace="~{fragments/layout :: base('Registrar entidad · DonaTrack Administración')}"/></head>
 <body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
 <a th:replace="~{fragments/layout :: skip-link}"></a>
 <div class="overlay-scrim"></div>
 <div class="app-shell">
@@ -15,7 +16,6 @@
           <h1>Registrar entidad beneficiaria</h1>
           <p>Creá la entidad y su cuenta para registrar necesidades y consultar las donaciones que recibe.</p>
         </div></div>
-        <div th:replace="~{fragments/app-shell :: avisos}"></div>
         <form class="card" method="post" th:action="@{/admin/entidades/registrar}">
           <h2>Datos de la entidad</h2>
           <div class="field"><label for="ent-razon">Razón social</label><input id="ent-razon" name="razonSocial" type="text" maxlength="255" th:value="${form?.razonSocial()}" required></div>

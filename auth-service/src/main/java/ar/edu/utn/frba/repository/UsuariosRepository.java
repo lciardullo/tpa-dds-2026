@@ -12,6 +12,9 @@ public interface UsuariosRepository extends JpaRepository<Usuario, UUID> {
     @org.springframework.data.jpa.repository.Modifying
     @org.springframework.data.jpa.repository.Query("update Usuario u set u.fotoUrl = :fotoUrl where lower(u.nombreDeUsuario) = lower(:username)")
     int actualizarFoto(String username, String fotoUrl);
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("select u from Usuario u where u.nombreDeUsuario = :username")
+    Optional<Usuario> buscarParaCambiarPassword(String username);
     Optional<Usuario> findByNombreDeUsuario(String nombreDeUsuario);
     Optional<Usuario> findByNombreDeUsuarioIgnoreCase(String nombreDeUsuario);
     boolean existsByNombreDeUsuario(String nombreDeUsuario);

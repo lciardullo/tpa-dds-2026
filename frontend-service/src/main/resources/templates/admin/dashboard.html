@@ -4,6 +4,7 @@
 <th:block th:replace="~{fragments/layout :: base('Panel general · DonaTrack Administración')}"/>
 </head>
 <body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
 <a th:replace="~{fragments/layout :: skip-link}"></a>
 <div class="overlay-scrim"></div>
 
@@ -28,8 +29,6 @@
           </a>
         </div>
       </div>
-
-      <div th:replace="~{fragments/app-shell :: avisos}"></div>
 
       <!-- KPIs (logistica-service y donantes-service; "-" si algún servicio no responde) -->
       <div class="kpi-grid" id="kpi-content">

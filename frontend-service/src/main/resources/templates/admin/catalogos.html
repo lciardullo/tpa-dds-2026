@@ -2,6 +2,7 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head><th:block th:replace="~{fragments/layout :: base('Catálogos · DonaTrack Administración')}"/></head>
 <body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
 <a th:replace="~{fragments/layout :: skip-link}"></a><div class="overlay-scrim"></div>
 <div class="app-shell">
   <nav th:replace="~{fragments/app-shell :: sidebar('catalogos')}"></nav>
@@ -10,9 +11,8 @@
     <main id="main-content" class="main stack">
       <div class="main-header"><div class="title-card"><p class="eyebrow">Administración</p><h1>Catálogos</h1>
         <p>Categorías y subcategorías de bienes donados, y rubros de las personas jurídicas donantes.</p></div></div>
-      <div th:replace="~{fragments/app-shell :: avisos}"></div>
-      <p class="alert alert-error" role="alert" th:if="${errorCategorias != null}" th:text="${errorCategorias}"></p>
-      <p class="alert alert-error" role="alert" th:if="${errorRubros != null}" th:text="${errorRubros}"></p>
+      <p class="alert alert-error" role="alert" data-toast="error" th:if="${errorCategorias != null}" th:text="${errorCategorias}"></p>
+      <p class="alert alert-error" role="alert" data-toast="error" th:if="${errorRubros != null}" th:text="${errorRubros}"></p>
       <div class="grid-2">
         <section class="card form-section"><div class="form-section-heading"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h7l3 3h8v13H3zM7 12h10M7 16h6"/></svg><h2>Agregar categoría</h2></div>
           <form method="post" th:action="@{/admin/catalogos/categorias}" class="stack">

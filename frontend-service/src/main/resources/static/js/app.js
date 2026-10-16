@@ -53,7 +53,7 @@
           : opciones.length >= 10 ? 'Se muestran hasta 10 coincidencias. Agregá más caracteres para precisar la búsqueda.'
           : `${opciones.length} coincidencia(s). Elegí al donante para continuar.`;
       } catch (error) {
-        if (error.name !== 'AbortError' && solicitud === control) estado.textContent = 'No pudimos realizar la búsqueda. Reintentá; si tu sesión venció, volvé a ingresar.';
+        if (error.name !== 'AbortError' && solicitud === control) { estado.textContent = 'No pudimos realizar la búsqueda. Reintentá; si tu sesión venció, volvé a ingresar.'; window.showToast(estado.textContent, 'error'); }
       } finally {
         if (solicitud === control) { boton.disabled = false; resultados.removeAttribute('aria-busy'); solicitud = null; }
       }
@@ -124,38 +124,6 @@
     });
   }
   if (scrim) scrim.addEventListener('click', closeSidebar);
-
-  /* El resultado del servidor se anuncia y queda visible hasta navegar. */
-  const avisoResultado = document.querySelector('[data-aviso][role="alert"]')
-    || document.querySelector('[data-aviso]');
-  if (avisoResultado) avisoResultado.focus();
-
-  /* ---------- Toasts ---------- */
-  let toastRegion = document.querySelector('.toast-region');
-  if (!toastRegion) {
-    toastRegion = document.createElement('div');
-    toastRegion.className = 'toast-region';
-    toastRegion.setAttribute('aria-live', 'polite');
-    toastRegion.setAttribute('role', 'status');
-    document.body.appendChild(toastRegion);
-  }
-  const ICONS = {
-    success: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
-    alert: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>',
-    caution: '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9 1.8 18a1.8 1.8 0 0 0 1.5 2.7h17.4a1.8 1.8 0 0 0 1.5-2.7L13.7 3.9a1.8 1.8 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>'
-  };
-  window.showToast = function (message, type) {
-    type = type || 'success';
-    const el = document.createElement('div');
-    el.className = 'toast' + (type !== 'success' ? ' toast-' + type : '');
-    el.innerHTML = (ICONS[type] || ICONS.success) + '<span>' + message + '</span>';
-    toastRegion.appendChild(el);
-    setTimeout(() => {
-      el.style.transition = 'opacity .2s ease';
-      el.style.opacity = '0';
-      setTimeout(() => el.remove(), 220);
-    }, 4200);
-  };
 
   /* ---------- Modales genéricos (data-open-modal / data-close-modal) ---------- */
   document.querySelectorAll('[data-open-modal]').forEach((btn) => {
@@ -235,18 +203,8 @@
         }
         return;
       }
-      const row = btn.closest('tr, .necesidad-card');
-      const label = btn.getAttribute('data-confirm-delete');
-      if (row && confirm('¿Eliminar "' + label + '"? Esta acción no se puede deshacer.')) {
-        row.style.transition = 'opacity .2s ease';
-        row.style.opacity = '0';
-        setTimeout(() => {
-          row.remove();
-          window.showToast(row.classList.contains('necesidad-card')
-            ? 'Necesidad eliminada correctamente.'
-            : label + ' eliminado correctamente.');
-        }, 200);
-      }
+      e.preventDefault();
+      window.showToast('No se pudo enviar la eliminación. Recargá la página e intentá nuevamente.', 'error');
     });
   });
 

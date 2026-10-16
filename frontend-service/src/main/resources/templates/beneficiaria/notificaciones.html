@@ -4,6 +4,7 @@
 <th:block th:replace="~{fragments/layout :: base('Notificaciones · DonaTrack Entidad Beneficiaria')}"/>
 </head>
 <body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
 <a th:replace="~{fragments/layout :: skip-link}"></a>
 <div class="overlay-scrim"></div>
 
@@ -24,8 +25,6 @@
           <button type="submit" class="btn btn-secondary" id="btn-marcar-leidas">Marcar todas como leídas</button>
         </form>
       </div>
-
-      <div th:replace="~{fragments/app-shell :: avisos}"></div>
       <div th:replace="~{fragments/notificaciones :: lista(${notificaciones})}"></div>
     </main>
   </div>

@@ -4,6 +4,7 @@
 <th:block th:replace="~{fragments/layout :: base('Ranking de donantes · DonaTrack Administración')}"/>
 </head>
 <body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
 <a th:replace="~{fragments/layout :: skip-link}"></a>
 <div class="overlay-scrim"></div>
 
@@ -21,8 +22,6 @@
           <p>Los donantes más activos, calculados por cantidad de misiones cumplidas en el período.</p>
         </div>
       </div>
-
-      <div th:replace="~{fragments/app-shell :: avisos}"></div>
 
       <div class="tabs u-mb-6" role="tablist" aria-label="Secciones de ranking">
         <button role="tab" id="tab-actual" aria-selected="true" aria-controls="panel-actual" class="tab">Ranking del mes</button>

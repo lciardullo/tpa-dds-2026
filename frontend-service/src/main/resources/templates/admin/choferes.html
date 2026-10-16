@@ -2,6 +2,7 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head><th:block th:replace="~{fragments/layout :: base('Choferes · DonaTrack Administración')}"/></head>
 <body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
 <a th:replace="~{fragments/layout :: skip-link}"></a><div class="overlay-scrim"></div>
 <div class="app-shell">
   <nav th:replace="~{fragments/app-shell :: sidebar('choferes')}"></nav>
@@ -10,7 +11,6 @@
     <main id="main-content" class="main stack" data-filter-scope>
       <div class="main-header"><div class="title-card"><p class="eyebrow">Logística</p><h1>Choferes</h1>
         <p>Administrá los conductores disponibles para los repartos. Se asignan a cada ruta antes de iniciarla.</p></div></div>
-      <div th:replace="~{fragments/app-shell :: avisos}"></div>
       <details class="card form-section"><summary><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M19 8v6M16 11h6"/></svg> Registrar nuevo chofer</summary>
         <form method="post" th:action="@{/admin/choferes}" class="stack u-mt-4">
           <div class="grid-2">

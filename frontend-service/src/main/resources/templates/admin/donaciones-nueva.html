@@ -4,6 +4,7 @@
 <th:block th:replace="~{fragments/layout :: base('Registrar donación · DonaTrack Administración')}"/>
 </head>
 <body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
 <a th:replace="~{fragments/layout :: skip-link}"></a>
 <div class="overlay-scrim"></div>
 
@@ -21,8 +22,6 @@
           <p>Cargá todos los bienes que trajo la persona donante en esta única visita al depósito.</p>
         </div>
       </div>
-
-      <div th:replace="~{fragments/app-shell :: avisos}"></div>
 
       <form id="form-registrar-donacion" class="stack" method="post" enctype="multipart/form-data" th:action="@{/admin/donaciones/nueva}">
         <div class="card">

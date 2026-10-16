@@ -4,6 +4,7 @@
 <th:block th:replace="~{fragments/layout :: base('Registrar donante · DonaTrack Administración')}"/>
 </head>
 <body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
 <a th:replace="~{fragments/layout :: skip-link}"></a>
 <div class="overlay-scrim"></div>
 
@@ -22,8 +23,6 @@
             <p>Registrá el donante y su cuenta de acceso. Podrá iniciar sesión con su email y la contraseña que definas.</p>
           </div>
         </div>
-
-        <div th:replace="~{fragments/app-shell :: avisos}"></div>
 
         <!-- Los radios están fuera del <form> en el layout, por eso se asocian con form="form-registrar-donante". -->
         <div class="toggle-stack u-mb-6" role="radiogroup" aria-label="Tipo de persona donante">

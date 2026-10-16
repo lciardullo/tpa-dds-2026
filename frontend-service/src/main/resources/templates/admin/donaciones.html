@@ -4,6 +4,7 @@
 <th:block th:replace="~{fragments/layout :: base('Gestión de donaciones · DonaTrack Administración')}"/>
 </head>
 <body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
 <a th:replace="~{fragments/layout :: skip-link}"></a>
 <div class="overlay-scrim"></div>
 
@@ -28,8 +29,6 @@
           </a>
         </div>
       </div>
-
-      <div th:replace="~{fragments/app-shell :: avisos}"></div>
 
       <div class="card u-mb-5 u-p-4">
         <div class="u-flex u-gap-3 u-flex-wrap u-items-center">
