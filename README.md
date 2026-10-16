@@ -2,6 +2,10 @@
 
 ## Gestión administrativa
 
+Al iniciar `auth-service`, se crea el usuario `admin` con contraseña `admin` y rol
+`ADMIN` únicamente si no existe. Si ya existe, no se modifican su contraseña,
+roles ni datos. La cuenta se conserva entre reinicios mediante el volumen de MySQL.
+
 Con una sesión de administrador en el frontend (`http://localhost:8085`):
 
 - **Choferes** (`/admin/choferes`): alta, edición, baja y eliminación. La baja no
