@@ -17,6 +17,7 @@
   var entregas = [];
   try {
     entregas = JSON.parse(document.getElementById('entregas-data').textContent);
+    if (!Array.isArray(entregas)) entregas = [];
   } catch (e) {
     entregas = [];
   }
@@ -43,7 +44,13 @@
     return box;
   }
 
-  var marcadores = entregas.map(function (e) {
+  function tieneUbicacion(e) {
+    return Number.isFinite(e.lat) && Number.isFinite(e.lng)
+      && Math.abs(e.lat) <= 90 && Math.abs(e.lng) <= 180;
+  }
+
+  var avisoUbicacion = document.getElementById('mapa-sin-ubicacion');
+  var marcadores = entregas.filter(tieneUbicacion).map(function (e) {
     var marker = L.marker([e.lat, e.lng], { icon: entregaIcon }).bindPopup(popup(e));
     marker.entrega = e;
     return marker;
@@ -59,15 +66,22 @@
   function actualizarMarcadores() {
     var periodoSel = document.querySelector('#filtro-periodo').value;
     var categoriaSel = document.querySelector('#filtro-categoria').value;
+    function coincide(e) {
+      return (categoriaSel === 'todas' || e.categoria === categoriaSel)
+        && periodoIncluye(periodoSel, e.periodo);
+    }
+    var visibles = [];
     marcadores.forEach(function (marker) {
-      // TODO: la entrega del back no trae categoría; mientras tanto el filtro de categoría no aplica.
-      var coincideCategoria = categoriaSel === 'todas' || marker.entrega.categoria === categoriaSel;
-      var coincidePeriodo = periodoIncluye(periodoSel, marker.entrega.periodo);
-      if (coincideCategoria && coincidePeriodo) {
+      if (coincide(marker.entrega)) {
         if (!map.hasLayer(marker)) marker.addTo(map);
+        visibles.push(marker);
       } else if (map.hasLayer(marker)) {
         map.removeLayer(marker);
       }
+    });
+    if (visibles.length) map.fitBounds(L.featureGroup(visibles).getBounds().pad(0.15), { maxZoom: 15 });
+    if (avisoUbicacion) avisoUbicacion.hidden = !entregas.some(function (e) {
+      return coincide(e) && !tieneUbicacion(e);
     });
   }
 

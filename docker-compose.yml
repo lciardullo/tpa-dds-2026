@@ -13,7 +13,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 20
-      start_period: 180s
+      # La inicializacion de volumenes vacios puede tardar varios minutos.
+      start_period: 600s
     volumes:
       - mysql-traccar-data:/var/lib/mysql
     networks:
@@ -85,7 +86,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 30s
+      start_period: 600s
     volumes:
       - mysql-auth-data:/var/lib/mysql
     networks:
@@ -125,7 +126,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 30s
+      start_period: 600s
     volumes:
       - mysql-donaciones-data:/var/lib/mysql
     networks:
@@ -144,7 +145,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 30s
+      start_period: 600s
     volumes:
       - mysql-notificaciones-data:/var/lib/mysql
     networks:
@@ -163,7 +164,7 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 30s
+      start_period: 600s
     volumes:
       - mysql-incentivos-data:/var/lib/mysql
     networks:
@@ -327,6 +328,12 @@ services:
       DONACIONES_DB_PASSWORD: ${DONACIONES_DB_PASSWORD:-donatrack}
       JWT_SECRET: ${JWT_SECRET}
       API_TOKEN: ${API_TOKEN}
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent --show-error --max-time 3 --output /dev/null --header \"X-API-Token: $$API_TOKEN\" http://127.0.0.1:8083/api/v1/categorias"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 180s
     networks:
       - donnatrack
 
@@ -343,7 +350,7 @@ services:
       auth-service:
         condition: service_started
       donantes-service:
-        condition: service_started
+        condition: service_healthy
       incentivos-service:
         condition: service_started
       logistica-service:
@@ -354,6 +361,7 @@ services:
       - "8085:8085"
     environment:
       AUTH_SERVICE_URL: http://auth-service:8084
+      GEOCODIFICACION_URL: ${GEOCODIFICACION_URL:-https://nominatim.openstreetmap.org}
       API_TOKEN: ${API_TOKEN:?API_TOKEN debe estar definido para las lecturas internas del portal}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       ROL_ENTIDAD: ${ROL_ENTIDAD:-ENTIDAD}

@@ -53,8 +53,9 @@ public class AdminMapaService {
                         patentes.getOrDefault(u.camionId(), "Camión #" + u.camionId()), haceCuanto(u.fechaHoraReporte()), u.camionId()))
                 .toList();
 
-        // TODO: las coordenadas de las entregas son de ejemplo (ver LandingApiService).
+        // El mapa solo recibe entregas cuya dirección pudo ubicarse.
         List<EntregaPublicaDTO> entregas = landing.obtenerEntregasPublicas().stream()
+                .filter(e -> e.lat() != null && e.lng() != null)
                 .filter(e -> "ultimo-mes".equals(e.periodo()))
                 .toList();
 

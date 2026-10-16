@@ -111,7 +111,7 @@
     <div class="section-heading">
       <p class="eyebrow">Sin necesidad de iniciar sesión</p>
       <h2>Donaciones ya entregadas, en el mapa</h2>
-      <p>Cada marcador es una donación confirmada por la entidad beneficiaria. Hacé clic para ver el detalle.</p>
+      <p>Los marcadores ubican las donaciones entregadas en el domicilio registrado de la entidad beneficiaria. Hacé clic para ver el detalle.</p>
     </div>
 
     <div class="map-layout">
@@ -145,6 +145,7 @@
       </div>
       <div>
         <div id="map" role="application" aria-label="Mapa interactivo de donaciones entregadas a entidades beneficiarias"></div>
+        <p id="mapa-sin-ubicacion" class="hint" role="status" hidden>Hay entregas sin una dirección que podamos ubicar en el mapa. Siguen incluidas en las estadísticas y en las tarjetas.</p>
       </div>
     </div>
     <!-- Datos del mapa para static/js/index.js. El JSON ya viene con "<" escapado desde LandingApiService. -->

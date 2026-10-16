@@ -6,6 +6,29 @@ Al iniciar `auth-service`, se crea el usuario `admin` con contraseña `admin` y 
 `ADMIN` únicamente si no existe. Si ya existe, no se modifican su contraseña,
 roles ni datos. La cuenta se conserva entre reinicios mediante el volumen de MySQL.
 
+Para probar un arranque desde cero en Windows, ejecutar desde PowerShell:
+
+```powershell
+.\scripts\reiniciar-datos.ps1 -WhatIf
+.\scripts\reiniciar-datos.ps1 -Levantar
+```
+
+El primer comando muestra la operación sin borrar nada. El segundo pide
+confirmación, elimina los contenedores y todos los volúmenes de este proyecto y
+reconstruye y levanta los servicios. Se pierden las bases de datos (incluido el
+admin), imágenes cargadas, mensajes de RabbitMQ y datos/logs de Traccar. Conserva
+el código, `.env` y las imágenes Docker. Sin `-Levantar`, solamente realiza el
+borrado. También funciona al invocarlo desde otra carpeta.
+
+La primera inicialización de MySQL con volúmenes vacíos puede tardar varios
+minutos. Los healthchecks permiten 10 minutos de inicialización y el script
+espera hasta 20 minutos por el arranque. Si un intento anterior terminó antes,
+ejecutar `docker compose up -d --wait --wait-timeout 1200` para retomarlo.
+
+Después del arranque de Auth, comprobar el acceso en `http://localhost:8085/login`
+con usuario `admin` y contraseña `admin`; el script no inserta ese usuario, por lo
+que el acceso comprueba la inicialización de la aplicación.
+
 Con una sesión de administrador en el frontend (`http://localhost:8085`):
 
 - **Choferes** (`/admin/choferes`): alta, edición, baja y eliminación. La baja no

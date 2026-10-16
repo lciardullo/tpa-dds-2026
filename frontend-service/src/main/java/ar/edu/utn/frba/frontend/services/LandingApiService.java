@@ -3,6 +3,7 @@ package ar.edu.utn.frba.frontend.services;
 import ar.edu.utn.frba.frontend.services.internal.Intento;
 import ar.edu.utn.frba.frontend.services.internal.WebApiCallerService;
 import ar.edu.utn.frba.frontend.dto.*;
+import ar.edu.utn.frba.frontend.services.geo.GeocodificadorDireccion;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.json.JsonMapper;
@@ -14,8 +15,9 @@ import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.function.Supplier;
-import java.util.stream.IntStream;
 
 // Arma los datos públicos de la landing consumiendo los microservicios.
 // Si un servicio no responde, la landing igual se muestra (con "-" o listas vacías).
@@ -27,25 +29,20 @@ public class LandingApiService {
     private static final DateTimeFormatter FECHA_CORTA = DateTimeFormatter.ofPattern("dd/MM");
     private static final DateTimeFormatter FECHA_COMPLETA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-    // TODO: la EntregaResponse de logística no devuelve latitud/longitud (solo el request las tiene).
-    //  Mientras tanto los pines del mapa se reparten sobre estas coordenadas de ejemplo.
-    //  Cuando el back las exponga, usar las reales y borrar esta lista.
-    private static final double[][] COORDENADAS_MOCK = {
-            {-34.678, -58.575}, {-34.760, -58.650}, {-34.520, -58.680},
-            {-34.660, -58.560}, {-34.618, -58.404}, {-34.590, -58.450}
-    };
-
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
     private final WebApiCallerService api;
     private final String donantesUrl;
     private final String logisticaUrl;
+    private final GeocodificadorDireccion geocodificador;
 
     public LandingApiService(WebApiCallerService api,
                              @Value("${services.donantes.base-url}") String donantesUrl,
-                             @Value("${services.logistica.base-url}") String logisticaUrl) {
+                             @Value("${services.logistica.base-url}") String logisticaUrl,
+                             GeocodificadorDireccion geocodificador) {
         this.api = api;
         this.donantesUrl = donantesUrl;
         this.logisticaUrl = logisticaUrl;
+        this.geocodificador = geocodificador;
     }
 
     // Entregas con estado ENTREGADA, de la más reciente a la más antigua.
@@ -59,8 +56,15 @@ public class LandingApiService {
                 .sorted(Comparator.comparing(EntregaDTO::fechaEntrega, Comparator.nullsLast(Comparator.reverseOrder())))
                 .toList();
 
-        return IntStream.range(0, entregadas.size())
-                .mapToObj(i -> aEntregaPublica(entregadas.get(i), i, hoy))
+        if (entregadas.isEmpty()) return List.of();
+        Map<Long, DireccionDTO> direcciones = new HashMap<>();
+        for (var entidad : Intento.de("direcciones de entidades",
+                () -> api.getListInterno(donantesUrl + "/api/v1/entidades-beneficiarias", EntidadBeneficiariaDTO.class),
+                List.<EntidadBeneficiariaDTO>of())) {
+            if (entidad.id() != null && entidad.direccion() != null) direcciones.put(entidad.id(), entidad.direccion());
+        }
+        return entregadas.stream()
+                .map(e -> aEntregaPublica(e, direcciones, hoy))
                 .toList();
     }
 
@@ -87,7 +91,7 @@ public class LandingApiService {
         return jsonMapper.writeValueAsString(datos).replace("<", "\\u003c");
     }
 
-    private EntregaPublicaDTO aEntregaPublica(EntregaDTO entrega, int indice, LocalDate hoy) {
+    private EntregaPublicaDTO aEntregaPublica(EntregaDTO entrega, Map<Long, DireccionDTO> direcciones, LocalDate hoy) {
         String entidad = entrega.entidadBeneficiaria() != null && entrega.entidadBeneficiaria().razonSocial() != null
                 ? entrega.entidadBeneficiaria().razonSocial() : "Entidad beneficiaria";
         String descripcion = entrega.donacion() != null && entrega.donacion().descripcion() != null
@@ -97,7 +101,10 @@ public class LandingApiService {
                 ? entrega.donacion().donante().razonSocial() : "Donante anónimo";
 
         LocalDateTime fecha = entrega.fechaEntrega();
-        double[] coordenada = COORDENADAS_MOCK[indice % COORDENADAS_MOCK.length];
+        var beneficiaria = entrega.entidadBeneficiaria();
+        DireccionDTO direccion = beneficiaria == null ? null
+                : direcciones.getOrDefault(beneficiaria.id(), beneficiaria.direccion());
+        var coordenada = geocodificador.ubicar(direccion);
 
         // TODO: el back no expone categoría por entrega, por eso va null (el filtro de categoría no aplica).
         return new EntregaPublicaDTO(
@@ -108,8 +115,8 @@ public class LandingApiService {
                 fecha != null ? fecha.format(FECHA_CORTA) : SIN_DATO,
                 periodoDe(fecha, hoy),
                 null,
-                coordenada[0],
-                coordenada[1],
+                coordenada.map(GeocodificadorDireccion.Coordenadas::latitud).orElse(null),
+                coordenada.map(GeocodificadorDireccion.Coordenadas::longitud).orElse(null),
                 entrega.fotosPublicas() && entrega.fotos() != null && !entrega.fotos().isEmpty() ? entrega.fotos().getFirst() : null);
     }
 

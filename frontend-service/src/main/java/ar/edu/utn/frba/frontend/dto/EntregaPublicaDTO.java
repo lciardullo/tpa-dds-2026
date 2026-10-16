@@ -10,11 +10,11 @@ public record EntregaPublicaDTO(
         String fechaCorta,
         String periodo,
         String categoria,
-        double lat,
-        double lng,
+        Double lat,
+        Double lng,
         String fotoUrl) {
     public EntregaPublicaDTO(String nombre, String detalle, String donante, String fecha, String fechaCorta,
-            String periodo, String categoria, double lat, double lng) {
+            String periodo, String categoria, Double lat, Double lng) {
         this(nombre, detalle, donante, fecha, fechaCorta, periodo, categoria, lat, lng, null);
     }
 }
