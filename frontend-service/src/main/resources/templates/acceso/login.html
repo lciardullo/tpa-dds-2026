@@ -54,6 +54,7 @@
     <div class="auth-form-card">
       <p class="eyebrow">Acceso a la plataforma</p>
       <h1 class="u-mb-5">Iniciá sesión</h1>
+      <p class="role-hint u-block" th:if="${param.registrado != null}" role="status">Tu cuenta de donante está creada. Iniciá sesión con tu email y contraseña.</p>
       <div class="aviso aviso-exito u-mb-5" role="status" data-toast="success" th:if="${param.passwordActualizada != null}">
         <p class="aviso-detalle">Contraseña actualizada correctamente. Iniciá sesión con tu nueva contraseña.</p>
       </div>
@@ -94,7 +95,7 @@
       </form>
 
       <p class="u-text-center u-text-base">
-        ¿No tenés cuenta todavía? Contactá a administración para solicitar el alta.
+        ¿No tenés cuenta todavía? <a th:href="@{/registro}">Registrate como donante</a>, como persona humana o jurídica.
       </p>
       <p class="u-text-center u-text-sm u-mt-2">
         <a th:href="@{/}">Ver donaciones entregadas sin iniciar sesión →</a>

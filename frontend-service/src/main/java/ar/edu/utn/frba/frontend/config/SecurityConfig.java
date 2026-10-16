@@ -37,7 +37,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         // Públicas: landing (con el mapa de donaciones entregadas), legal, acceso y estáticos.
                         // "/403" y "/error" tienen que ser públicas porque Spring hace un forward a ellas.
-                        .requestMatchers("/registro", "/registro/**").denyAll()
+                        .requestMatchers("/registro").permitAll()
                         .requestMatchers("/admin/donaciones/entregas/*/fotos").denyAll()
                         .requestMatchers("/", "/legal", "/login", "/cambiar-password", "/error", "/403",
                                   "/css/**", "/js/**", "/imagenes/**", "/favicon.ico").permitAll()

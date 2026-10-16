@@ -79,6 +79,12 @@ public class WebApiCallerService {
                 .retrieve().bodyToFlux(responseType).collectList().block(TIMEOUT);
     }
 
+    // El registro público valida el formulario antes de crear el perfil con credenciales del BFF.
+    public <T> T postInterno(String url, Object body, Class<T> responseType) {
+        return webClient.post().uri(url).headers(this::autenticarServicio).bodyValue(body)
+                .retrieve().bodyToMono(responseType).block(TIMEOUT);
+    }
+
     public <T> T get(String url, Class<T> responseType) {
         return webClient.get()
                 .uri(url)

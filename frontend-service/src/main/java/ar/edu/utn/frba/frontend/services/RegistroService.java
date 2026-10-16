@@ -12,9 +12,8 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 // Traduce el formulario de registro al alta que espera donantes-service.
-// TODO: cuando esté el auth-service, además de crear el donante/entidad hay que crear el usuario con su
-//  contraseña (hoy la contraseña solo se valida, no se guarda en ningún lado).
-// TODO: el back no guarda tipo de documento, documento ni nombre del representante de la jurídica,
+// La cuenta de acceso se crea en los coordinadores de alta pública y administrativa.
+// TODO: el back no guarda tipo de documento ni documento del representante de la jurídica,
 //  ni el representante de la entidad beneficiaria; esos datos del formulario se descartan por ahora.
 @Service
 public class RegistroService {
@@ -48,6 +47,10 @@ public class RegistroService {
     }
 
     private void registrarPersona(RegistroForm f) {
+        donantesApi.crearPersona(persona(f));
+    }
+
+    DonantePersonaCreateDTO persona(RegistroForm f) {
         exigir(f.nombre(), "nombre");
         exigir(f.apellido(), "apellido");
         exigir(f.dni(), "número de documento");
@@ -62,13 +65,17 @@ public class RegistroService {
                 ? new MedioContactoDTO(f.contactoPreferido(), f.telefono().trim())
                 : new MedioContactoDTO("EMAIL", f.email().trim());
 
-        donantesApi.crearPersona(new DonantePersonaCreateDTO(
+        return new DonantePersonaCreateDTO(
                 f.nombre().trim(), f.apellido().trim(),
                 direccion(f.calle(), f.numero(), f.ciudad(), f.provincia()),
-                f.dni().trim(), f.nacimiento(), f.genero(), medio));
+                f.dni().trim(), f.nacimiento(), f.genero(), medio);
     }
 
     private void registrarJuridica(RegistroForm f) {
+        donantesApi.crearPersonaJuridica(juridica(f));
+    }
+
+    DonantePersonaJuridicaCreateDTO juridica(RegistroForm f) {
         exigir(f.razonSocial(), "razón social");
         exigir(f.tipoAsociacion(), "tipo");
         exigir(f.rubroId(), "rubro");
@@ -76,11 +83,11 @@ public class RegistroService {
         exigir(f.repNombre(), "nombre de la persona representante");
 
         String representante = (f.repNombre().trim() + " " + (f.repApellido() == null ? "" : f.repApellido().trim())).trim();
-        donantesApi.crearPersonaJuridica(new DonantePersonaJuridicaCreateDTO(
+        return new DonantePersonaJuridicaCreateDTO(
                 f.razonSocial().trim(), f.tipoAsociacion(), f.rubroId(),
                 List.of(new RepresentanteDTO(representante)),
                 direccion(f.jCalle(), f.jNumero(), f.jCiudad(), f.jProvincia()),
-                new MedioContactoDTO("EMAIL", f.jEmail().trim())));
+                new MedioContactoDTO("EMAIL", f.jEmail().trim()));
     }
 
     private void registrarEntidad(RegistroForm f) {

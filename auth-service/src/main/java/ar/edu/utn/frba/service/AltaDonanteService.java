@@ -62,6 +62,25 @@ public class AltaDonanteService {
     public Usuario crear(Solicitud s) {
         return crearConRol(s, "DONANTE");
     }
+
+    // El registro público solo crea cuentas nuevas o recupera su propio intento.
+    // La vinculación de una cuenta existente sigue siendo una operación administrativa.
+    public void validarRegistroPublico(Solicitud s) {
+        validarSolicitud(s);
+        Usuario existente = usuarios.findByNombreDeUsuarioIgnoreCase(normalizar(s.username())).orElse(null);
+        if (existente != null && (!s.solicitudId().equals(existente.getSolicitudAltaId())
+                || !encoder.matches(s.password(), existente.getContrasenia())
+                || existente.getRoles().size() != 1
+                || !"DONANTE".equals(existente.getRoles().getFirst().getNombre()))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El email ya tiene una cuenta. Iniciá sesión o contactá a administración.");
+        }
+    }
+
+    @Transactional
+    public Usuario registrarPublico(Solicitud s) {
+        validarRegistroPublico(s);
+        return crearConRol(s, "DONANTE");
+    }
     @Transactional
     public Usuario crearEntidad(Solicitud s) {
         return crearConRol(s, "ENTIDAD");

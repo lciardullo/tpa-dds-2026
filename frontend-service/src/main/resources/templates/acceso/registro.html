@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: base('Registrarme como donante · DonaTrack')}"/>
+</head>
+<body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<header th:replace="~{fragments/public :: public-nav}"></header>
+<main id="main-content" class="main u-max-w-xxl u-mx-auto">
+  <div class="main-header">
+    <div class="title-card">
+      <p class="eyebrow">Sumate a DonaTrack</p>
+      <h1>Registrate como donante</h1>
+      <p>Creá tu cuenta como persona humana o persona jurídica para seguir tus donaciones.</p>
+      <p>¿Ya tenés una cuenta? <a th:href="@{/login}">Iniciá sesión</a>.</p>
+    </div>
+  </div>
+  <div th:replace="~{fragments/registro-donante :: formulario(true)}"></div>
+  <p class="hint">Al crear tu cuenta, aceptás las <a th:href="@{/legal}">condiciones de uso y privacidad</a>.</p>
+</main>
+<footer th:replace="~{fragments/public :: public-footer}"></footer>
+</body>
+</html>

@@ -89,17 +89,13 @@ class SecurityConfigTest {
     }
 
     @Test
-    void registroPublicoNoEstaDisponible() throws Exception {
-        mvc.perform(get("/registro")).andExpect(redirectedUrl("/login"));
-        for (String rol : java.util.List.of("ADMIN", "DONANTE", "ENTIDAD")) {
-            MockHttpSession session = new MockHttpSession();
-            String token = tokenRenderizado(session);
-            session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
-                    sesionConRol(rol).getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY));
-            mvc.perform(get("/registro").session(session)).andExpect(status().isForbidden());
-            mvc.perform(post("/registro").session(session).param("_csrf", token))
-                    .andExpect(status().isForbidden());
-        }
+    void registroPublicoAdmiteAmbosTiposYExigeCsrf() throws Exception {
+        mvc.perform(get("/registro")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("Persona humana")))
+                .andExpect(content().string(containsString("Persona jurídica")))
+                .andExpect(content().string(containsString("action=\"/registro\"")))
+                .andExpect(content().string(containsString("name=\"_csrf\"")));
+        mvc.perform(post("/registro")).andExpect(redirectedUrl("/login?expirada"));
     }
 
     @Test
@@ -205,8 +201,8 @@ class SecurityConfigTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("name=\"_csrf\"")))
                 .andReturn().getResponse().getContentAsString();
-        assertFalse(html.contains("/registro"));
-        assertTrue(html.contains("Contactá a administración"));
+        assertTrue(html.contains("/registro"));
+        assertTrue(html.contains("Registrate como donante"));
     }
 
     @Test

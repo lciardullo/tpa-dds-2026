@@ -35,6 +35,29 @@ class AltaDonanteControllerIntegrationTest {
 
     private String adminToken;
 
+    @Test void registroPublicoCreaSoloDonantePermiteLoginYReintentaSinDuplicar() throws Exception {
+        String body = """
+                {"solicitudId":"a1212722-57ac-4ef6-ac31-073bbff28e70", "nombre":"Donante público",
+                 "username":"publico@example.com", "password":"ClavePrueba2026!", "roles":["ADMIN"]}
+                """;
+        mockMvc.perform(post("/api/auth/registro-donante/validar").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk());
+        for (int i = 0; i < 2; i++) {
+            mockMvc.perform(post("/api/auth/registro-donante").contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isOk());
+        }
+        var usuario = usuariosRepository.findByNombreDeUsuario("publico@example.com").orElseThrow();
+        assertThat(usuario.getRoles()).extracting(Rol::getNombre).containsExactly("DONANTE");
+        mockMvc.perform(post("/api/auth").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\":\"publico@example.com\",\"password\":\"ClavePrueba2026!\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.accessToken").isNotEmpty());
+        mockMvc.perform(post("/api/auth/registro-donante").contentType(MediaType.APPLICATION_JSON)
+                .content(body.replace("a1212722", "b1212722"))).andExpect(status().isConflict());
+        mockMvc.perform(post("/api/auth/registro-donante").contentType(MediaType.APPLICATION_JSON)
+                .content(body.replace("ClavePrueba2026!", "OtraClave2026!"))).andExpect(status().isConflict());
+        assertThat(usuariosRepository.count()).isEqualTo(2);
+    }
+
     @Test void importacionPorLotesExigeAdminYNoPermiteSolicitarOtrosRoles() throws Exception {
         String solicitud = """
                 {"solicitudId":"11212722-57ac-4ef6-ac31-073bbff28e70","nombre":"Prueba lote",
