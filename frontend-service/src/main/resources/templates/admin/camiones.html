@@ -92,7 +92,7 @@
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
                 </button>
                 <form method="post" th:action="@{|/admin/camiones/${c.id}/eliminar|}" class="u-inline-block">
-                  <button type="submit" class="btn btn-icon btn-secondary tap-target" data-tooltip="Eliminar"
+                  <button type="submit" class="btn btn-icon btn-secondary tap-target" data-tooltip="Eliminar" data-busy-label="…"
                           th:attr="aria-label=${'Eliminar camión ' + c.patente()},data-confirm-delete=${'Camión ' + c.patente()}">
                     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13"/></svg>
                   </button>

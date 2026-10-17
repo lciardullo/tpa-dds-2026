@@ -10,7 +10,7 @@
     <header th:replace="~{fragments/app-shell :: topbar('Nueva misión')}"></header>
     <main id="main-content" class="main">
       <div class="main-header"><div class="title-card"><p class="eyebrow">Incentivos</p><h1>Agregar nueva misión</h1><p>Elegí el tipo de desafío, su objetivo y la imagen de la insignia.</p></div><a class="btn btn-secondary" th:href="@{/admin/misiones}">Volver a misiones</a></div>
-      <form class="card stack u-max-w-2xl" method="post" enctype="multipart/form-data" th:action="@{/admin/misiones}" th:object="${form}">
+      <form class="card stack form-page" method="post" enctype="multipart/form-data" th:action="@{/admin/misiones}" th:object="${form}">
         <div class="field"><label for="mision-nombre">Nombre de la misión</label><input id="mision-nombre" type="text" th:field="*{nombre}" maxlength="255" placeholder="Ej.: Tres aportes que llegan" required></div>
         <div class="field">
           <label for="mision-tipo">Tipo de misión</label>

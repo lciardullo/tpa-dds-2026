@@ -200,6 +200,15 @@
     </div>
 </header>
 
+<th:block th:fragment="miniaturaBien(foto, descripcion)">
+    <a th:if="${foto != null}" class="bien-thumbnail" th:href="${foto}" target="_blank" rel="noopener">
+        <img class="foto-mini" th:src="${foto}" th:alt="${descripcion}" width="52" height="52" loading="lazy">
+    </a>
+    <span th:unless="${foto != null}" class="bien-thumbnail bien-thumbnail-empty" role="img" aria-label="Bien sin foto">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v14H3zM3 7l3-4h12l3 4M12 7v14"/></svg>
+    </span>
+</th:block>
+
 <div th:fragment="fotosRecepcion(galeria)" th:if="${galeria != null and !#lists.isEmpty(galeria.fotos())}" class="fotos-recepcion">
     <a th:each="foto : ${galeria.fotos()}" th:href="${foto}" target="_blank" rel="noopener"><img th:src="${foto}" alt="Foto de la recepción" loading="lazy"></a>
 </div>

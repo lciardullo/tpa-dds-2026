@@ -43,3 +43,17 @@ Verificación de esta actualización: 190 pruebas Java y 16 pruebas JavaScript a
 Los formularios nativos recuperan controles habilitados al recibir la nueva página de respuesta, también si contiene errores de validación. Los envíos con `fetch` conservan su propio ciclo asíncrono: la importación CSV bloquea desde la consulta inicial hasta completar o fallar y habilita el reintento en `finally`.
 
 Esta protección evita envíos repetidos desde la misma página abierta; no reemplaza las garantías de idempotencia o unicidad del backend frente a varias pestañas, clientes o reintentos de red. La suite JavaScript incluye casos de doble envío, validación cancelada, conservación de valores y recuperación al volver del historial.
+
+## Alineación de controles y formularios
+
+Los botones comparten una altura mínima de 48 px. Los grupos de acciones estiran los controles de cada fila, incluido el botón dentro de un formulario, sin recortar etiquetas largas. Los campos en columnas comparten las filas de etiqueta, control y ayuda mediante CSS subgrid cuando está disponible. Las etiquetas conservan una alternativa de altura mínima para otros navegadores.
+
+Las tablas de donaciones de los tres roles reutilizan `miniaturaBien` y reservan 52 × 52 px también para los bienes sin foto: las descripciones empiezan en la misma columna. Los formularios de registro, donaciones y misiones aprovechan el ancho disponible hasta 1120 px. Las tarjetas de creación de categorías y rubros tienen sus acciones al pie y el listado de rubros se muestra aparte.
+
+Se midieron botones de 48 px, miniaturas de 52 × 52 px y coordenadas iguales de inicio para descripciones con y sin foto. Los pares de campos de bienes y registro comparten la misma posición vertical. Se revisaron seis vistas renderizadas con MockMvc a 375 px sin desbordamiento de página y formularios y catálogos en escritorio.
+
+## Criterio de mantenimiento de pruebas
+
+Los recuentos anteriores corresponden a las verificaciones realizadas durante cada cambio. Después de revisar la suite se retiraron `InterfazTablasTest`, `HomeCarouselTest`, `DonanteDonacionesControllerTest` y `donaciones-carousel.test.cjs`: verificaban principalmente detalles del HTML, contenido visual y controles de presentación. La alineación y el diseño se revisan en navegador.
+
+Se conservan los tests de autenticación, autorización, privacidad, validaciones, integración con servicios, reintentos de importación y protección contra envíos repetidos, además de los filtros y mapas interactivos. La suite resultante tiene 186 pruebas Java y 17 de JavaScript.

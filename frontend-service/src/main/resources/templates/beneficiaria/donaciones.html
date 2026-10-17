@@ -46,7 +46,7 @@
           <tbody>
             <tr th:each="f : ${filas}" data-filter-item
                 th:attr="data-search-text=${f.searchText()},data-estado=${f.estadoFiltro()}">
-              <td><img th:if="${f.fotoUrl() != null}" class="foto-mini" th:src="${f.fotoUrl()}" alt="Foto del bien" loading="lazy"><span th:text="${f.descripcion()}">Prendas de abrigo</span></td>
+              <td><div class="table-primary"><th:block th:replace="~{fragments/app-shell :: miniaturaBien(${f.fotoUrl()}, ${f.descripcion()})}"/><strong th:text="${f.descripcion()}">Prendas de abrigo</strong></div></td>
               <td th:text="${f.donante()}">Ana Pérez</td>
               <td th:text="${f.categoria()}">Vestimenta</td>
               <td th:text="${f.cantidad()}">30 u.</td>
