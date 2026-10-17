@@ -7,7 +7,7 @@
 
 <!-- Navbar de las páginas públicas (landing y legal). Los anchors apuntan a la landing. -->
 <header th:fragment="public-nav" class="public-nav">
-    <a th:href="@{/}" class="brand-mark"><span class="dot" aria-hidden="true"></span> DonaTrack</a>
+    <a th:href="@{/}" class="brand-mark"><span class="brand-symbol" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20s-9-5-9-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-9 11-9 11Z"/><path d="m8 11 3 3 5-5"/></svg></span> DonaTrack</a>
     <nav class="public-nav-links" aria-label="Navegación principal">
         <a th:href="@{/#proposito}">Nuestro propósito</a>
         <a th:href="@{/#destacadas}">Donaciones destacadas</a>

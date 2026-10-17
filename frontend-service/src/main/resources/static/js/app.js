@@ -105,25 +105,45 @@
   const sidebar = document.querySelector('.sidebar');
   const scrim = document.querySelector('.overlay-scrim');
   const menuToggle = document.querySelector('.menu-toggle');
+  const mobileNavigation = window.matchMedia('(max-width: 980px)');
 
   function openSidebar() {
-    if (!sidebar) return;
+    if (!sidebar || !mobileNavigation.matches) return;
+    sidebar.inert = false;
     sidebar.classList.add('is-open');
-    scrim.classList.add('is-visible');
+    scrim?.classList.add('is-visible');
+    document.body.classList.add('navigation-open');
     menuToggle.setAttribute('aria-expanded', 'true');
+    (sidebar.querySelector('[aria-current="page"]') || sidebar.querySelector('a, button'))?.focus();
   }
-  function closeSidebar() {
+  function closeSidebar(restoreFocus = true) {
     if (!sidebar) return;
+    const wasOpen = sidebar.classList.contains('is-open');
+    if (wasOpen && restoreFocus) menuToggle?.focus();
     sidebar.classList.remove('is-open');
-    scrim.classList.remove('is-visible');
-    menuToggle.setAttribute('aria-expanded', 'false');
+    scrim?.classList.remove('is-visible');
+    document.body.classList.remove('navigation-open');
+    sidebar.inert = mobileNavigation.matches;
+    menuToggle?.setAttribute('aria-expanded', 'false');
   }
   if (menuToggle) {
     menuToggle.addEventListener('click', () => {
       sidebar.classList.contains('is-open') ? closeSidebar() : openSidebar();
     });
   }
-  if (scrim) scrim.addEventListener('click', closeSidebar);
+  if (scrim) scrim.addEventListener('click', () => closeSidebar());
+  if (sidebar) {
+    closeSidebar(false);
+    mobileNavigation.addEventListener('change', () => closeSidebar(false));
+    sidebar.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab' || !mobileNavigation.matches || !sidebar.classList.contains('is-open')) return;
+      const controls = Array.from(sidebar.querySelectorAll('a[href], button:not(:disabled)')).filter(control => control.getClientRects().length);
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    });
+  }
 
   /* ---------- Modales genéricos (data-open-modal / data-close-modal) ---------- */
   document.querySelectorAll('[data-open-modal]').forEach((btn) => {

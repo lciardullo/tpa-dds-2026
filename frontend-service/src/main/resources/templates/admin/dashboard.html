@@ -18,7 +18,7 @@
       <div class="main-header">
         <div class="title-card">
           <p class="eyebrow">Administración</p>
-          <h1>Hola, <span th:text="${#strings.arraySplit(usuario.nombre, ' ')[0]}">María</span> 👋</h1>
+          <h1>Hola, <span th:text="${#strings.arraySplit(usuario.nombre, ' ')[0]}">María</span></h1>
           <p>Así viene el depósito y la logística de hoy, <span th:text="${#temporals.format(#temporals.createToday(), 'd')}">9</span> de <span th:text="${#temporals.monthName(#temporals.createToday())}">agosto</span>.</p>
         </div>
         <div class="u-flex u-gap-3 u-flex-wrap">

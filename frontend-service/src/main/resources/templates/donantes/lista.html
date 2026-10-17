@@ -1,13 +1,12 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Donantes · DonaTrack</title>
-    <link rel="stylesheet" th:href="@{/css/legacy.css}">
+    <th:block th:replace="~{fragments/layout :: base('Donantes · DonaTrack')}"/>
 </head>
 <body>
-<main class="page-shell">
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<header th:replace="~{fragments/public :: public-nav}"></header>
+<main class="page-shell stack" id="main-content">
     <a th:href="@{/}">← Inicio</a>
     <h1>Donantes</h1>
 

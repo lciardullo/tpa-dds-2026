@@ -18,7 +18,7 @@
       <div class="main-header">
         <div class="title-card">
           <p class="eyebrow">Persona donante</p>
-          <h1>Hola, <span th:text="${#strings.arraySplit(usuario.nombre, ' ')[0]}">Ana</span> 👋</h1>
+          <h1>Hola, <span th:text="${#strings.arraySplit(usuario.nombre, ' ')[0]}">Ana</span></h1>
           <p>Gracias por seguir sumando. Así viene tu impacto.</p>
         </div>
         <span class="category-badge" th:if="${resumen.categoria() != null}">

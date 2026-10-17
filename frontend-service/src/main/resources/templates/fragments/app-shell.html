@@ -24,8 +24,8 @@
   (sec:authorize: ADMIN, DONANTE o el rol de entidad beneficiaria); "activo" es la clave del item que se marca como página actual.
 -->
 
-<nav th:fragment="sidebar(activo)" class="sidebar" aria-label="Navegación principal">
-    <div class="sidebar-brand"><span class="dot" aria-hidden="true"></span> DonaTrack</div>
+<nav th:fragment="sidebar(activo)" class="sidebar" id="main-navigation" aria-label="Navegación principal">
+    <a class="sidebar-brand" th:href="@{${usuario.rutaBase}}" aria-label="DonaTrack · Panel general"><span class="brand-symbol" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20s-9-5-9-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-9 11-9 11Z"/><path d="m8 11 3 3 5-5"/></svg></span><span>DonaTrack<small>Conectamos solidaridad</small></span></a>
     <div class="sidebar-nav">
 
         <!-- ================= ADMIN ================= -->
@@ -112,7 +112,7 @@
         </ul>
 
     </div>
-    <div class="sidebar-foot">Sesión: <span th:text="${usuario.nombre}">Usuario</span><br>
+    <div class="sidebar-foot"><span class="sidebar-session-label">Tu espacio solidario</span><strong th:text="${usuario.nombre}">Usuario</strong><br>
         <!-- El logout es un POST (no un link): un GET no debería poder cerrar la sesión. -->
         <form class="logout-form" method="post" th:action="@{/logout}"><button type="submit" class="link-button">Cerrar sesión</button></form>
     </div>
@@ -121,7 +121,7 @@
 
 <header th:fragment="topbar(titulo)" class="topbar">
     <div class="row">
-        <button class="btn btn-icon btn-secondary menu-toggle tap-target" aria-label="Abrir menú de navegación" aria-expanded="false">
+        <button type="button" class="btn btn-icon btn-secondary menu-toggle tap-target" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="main-navigation">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
         </button>
         <div>

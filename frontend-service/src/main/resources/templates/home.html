@@ -17,12 +17,12 @@
   <!-- ===================== HERO ===================== -->
   <section class="hero">
     <div>
-      <p class="eyebrow">UTN Solidaria · Trabajo Práctico Anual</p>
-      <h1>Cada donación tiene un camino. Nosotros lo hacemos visible.</h1>
-      <p class="lede">DonaTrack organiza, registra y monitorea las donaciones desde que entran al depósito hasta que llegan a la entidad beneficiaria que las necesita — para que donar sea simple y transparente, y recibir también.</p>
+      <p class="eyebrow hero-label">Una comunidad que se mueve para ayudar</p>
+      <h1>Tu solidaridad.<br><span>Un destino real.</span></h1>
+      <p class="lede">Conectamos tus donaciones con quienes las necesitan. Seguí cada paso, desde el depósito hasta la entrega, con la transparencia que hace la diferencia.</p>
       <div class="hero-ctas">
         <a th:href="@{/registro}" class="btn btn-primary">Registrarme como donante</a>
-        <a th:href="@{/login}" class="btn btn-primary">
+        <a th:href="@{/login}" class="btn btn-ghost">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.6 6.6L22 9l-5.4 4.6L18 21l-6-3.8L6 21l1.4-7.4L2 9l7.4-.4L12 2Z"/></svg>
           Iniciar sesión
         </a>
@@ -32,7 +32,8 @@
         </a>
       </div>
     </div>
-    <div aria-hidden="true">
+    <div class="hero-journey" aria-hidden="true">
+      <div class="journey-heading"><span class="journey-label">EL CAMINO DE TU DONACIÓN</span><svg class="icon" viewBox="0 0 24 24"><path d="M12 20s-9-5-9-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-9 11-9 11Z"/></svg></div>
       <div class="route-stepper">
         <div class="stop is-done">
           <div class="stop-track"><div class="stop-node">01</div><div class="stop-line"></div></div>
@@ -47,6 +48,7 @@
           <div class="stop-body"><h4>Entregada</h4><p class="stop-meta">La entidad confirma la recepción y carga fotos como respaldo.</p></div>
         </div>
       </div>
+      <div class="journey-footer"><span class="journey-check">✓</span> Cada paso cuenta. Cada entrega conecta.</div>
     </div>
   </section>
 
@@ -64,7 +66,7 @@
   <section class="section" id="proposito">
     <div class="section-heading">
       <p class="eyebrow">Nuestro propósito</p>
-      <h2>Una organización sin fines de lucro, un sistema para no perder de vista nada</h2>
+      <h2>Ayudar es el primer paso.<br>Hacerlo llegar es nuestro compromiso.</h2>
     </div>
     <div class="grid-2">
       <div class="card">
