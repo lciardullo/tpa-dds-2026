@@ -86,16 +86,9 @@
     actualizarObjetivo();
   }
 
-  /* ---------- Login: un solo envío y formulario vigente al volver del historial ---------- */
+  /* ---------- Login: formulario vigente al volver del historial ---------- */
   const loginForm = document.querySelector('#form-login');
   if (loginForm) {
-    let enviandoLogin = false;
-    loginForm.addEventListener('submit', (event) => {
-      if (enviandoLogin) { event.preventDefault(); return; }
-      enviandoLogin = true;
-      const boton = loginForm.querySelector('button[type="submit"]');
-      if (boton) { boton.disabled = true; boton.textContent = 'Ingresando…'; }
-    });
     window.addEventListener('pageshow', (event) => {
       if (event.persisted) window.location.reload();
     });

@@ -6,7 +6,7 @@
   const boton = document.querySelector('#btn-procesar-csv');
   const error = document.querySelector('#csv-error');
   let estado = null;
-  let procesando = false;
+  let procesando = true;
 
   function mostrarError(mensaje) {
     error.textContent = mensaje || '';
@@ -66,6 +66,9 @@
     e.preventDefault();
     if (procesando) return;
     procesando = true; boton.disabled = true; mostrarError(null);
+    const etiquetaAnterior = boton.textContent;
+    boton.textContent = 'Procesando…';
+    form.setAttribute('aria-busy', 'true');
     try {
       if (!estado || estado.finalizada) {
         const datos = new FormData(form);
@@ -77,11 +80,16 @@
       }
       if (estado?.finalizada) window.showToast(`Se procesaron ${estado.procesadas} filas. Cuentas creadas: ${estado.cuentasCreadas}. Filas con errores: ${estado.fallidas}.`, estado.fallidas ? 'warning' : 'success', { title: estado.fallidas ? 'Importación finalizada con observaciones' : 'Importación completada' });
     } catch (e) { mostrarError(e.message || 'Se interrumpió la conexión. Reintentá para continuar.'); }
-    finally { procesando = false; boton.disabled = false; }
+    finally {
+      procesando = false; boton.disabled = false;
+      form.removeAttribute('aria-busy');
+      boton.textContent = estado ? (estado.finalizada ? 'Procesar otro archivo' : 'Continuar importación') : etiquetaAnterior;
+    }
   });
 
   // Recupera el trabajo de la sesión después de una recarga o una conexión interrumpida.
   boton.disabled = true;
+  form.setAttribute('aria-busy', 'true');
   pedir(`${base}/estado`).then(mostrar).catch(e => mostrarError(e.message))
-    .finally(() => { boton.disabled = false; });
+    .finally(() => { procesando = false; boton.disabled = false; form.removeAttribute('aria-busy'); });
 })();

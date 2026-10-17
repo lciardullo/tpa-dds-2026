@@ -6,6 +6,7 @@
 <th:block th:replace="~{fragments/layout :: leaflet-css}"/>
 <th:block th:replace="~{fragments/layout :: leaflet-js}"/>
 <script th:src="@{/js/index.js}" defer></script>
+<script th:src="@{/js/donaciones-carousel.js}" defer></script>
 </head>
 <body>
 <div th:replace="~{fragments/app-shell :: avisos}"></div>
@@ -87,21 +88,40 @@
     <div class="u-max-w-section u-mx-auto">
       <div class="section-heading">
         <p class="eyebrow">Este mes</p>
-        <h2>Donaciones destacadas</h2>
+        <h2 id="destacadas-titulo">Donaciones destacadas</h2>
         <p>Ejemplos de bienes que ya llegaron a destino, confirmados por cada entidad beneficiaria.</p>
       </div>
-      <div class="highlight-grid">
-        <div class="highlight-card" th:each="d : ${destacadas}">
-          <img th:if="${d.fotoUrl() != null}" class="highlight-photo" th:src="${d.fotoUrl()}"
-               th:alt="${'Foto de la entrega de ' + d.detalle() + ' a ' + d.nombre()}" alt="Foto de la entrega" loading="lazy">
-          <div class="highlight-body">
-            <span class="chip chip-neutral u-mb-2" th:text="${'Entregada · ' + d.fechaCorta()}">Entregada · 02/08</span>
-            <h3 th:text="${d.detalle()}">100 paquetes de fideos secos</h3>
-            <p class="text-mist u-m-0" th:text="${'De ' + d.donante() + ' para ' + d.nombre()}">De Ana Pérez para Comedor Escobar Sonrisas</p>
+      <div class="donation-carousel" data-donation-carousel role="region" aria-roledescription="carrusel" aria-labelledby="destacadas-titulo" th:if="${!#lists.isEmpty(destacadas)}">
+        <div class="donation-carousel-track" id="donaciones-destacadas" data-carousel-track tabindex="0" aria-label="Donaciones destacadas. Usá las flechas del teclado para recorrerlas.">
+          <article class="donation-slide" data-carousel-slide th:each="d, posicion : ${destacadas}" role="group" aria-roledescription="diapositiva" th:attr="aria-label=${posicion.count + ' de ' + #lists.size(destacadas)}">
+            <div class="donation-thumbnail">
+              <img data-carousel-image th:if="${d.fotoUrl() != null}" th:src="${d.fotoUrl()}" th:alt="${'Foto de ' + d.detalle()}" alt="Foto de la donación" loading="lazy" width="144" height="160">
+              <div class="donation-no-photo" data-carousel-placeholder th:hidden="${d.fotoUrl() != null}">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v14H3zM3 7l3-4h12l3 4M12 7v14M8 12h3"/></svg>
+                <span>Sin foto pública</span>
+              </div>
+            </div>
+            <div class="donation-summary">
+              <span class="chip chip-route">Entregada</span>
+              <h3 th:text="${d.detalle()}">100 paquetes de fideos secos</h3>
+              <dl class="donation-facts">
+                <div><dt>Donante</dt><dd th:text="${d.donante()}">Ana Pérez</dd></div>
+                <div><dt>Entidad receptora</dt><dd th:text="${d.nombre()}">Comedor Escobar Sonrisas</dd></div>
+                <div><dt>Fecha de entrega</dt><dd th:text="${d.fecha()}">02/10/2026</dd></div>
+                <div th:if="${d.categoria() != null}"><dt>Categoría</dt><dd th:text="${d.categoria()}">Alimentos</dd></div>
+              </dl>
+            </div>
+          </article>
+        </div>
+        <div class="donation-carousel-controls" data-carousel-controls hidden>
+          <p class="donation-carousel-position" data-carousel-position role="status" aria-live="polite" aria-atomic="true"></p>
+          <div class="row">
+            <button type="button" class="btn btn-secondary btn-icon" data-carousel-previous aria-label="Ver donaciones anteriores" aria-controls="donaciones-destacadas"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+            <button type="button" class="btn btn-secondary btn-icon" data-carousel-next aria-label="Ver donaciones siguientes" aria-controls="donaciones-destacadas"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
           </div>
         </div>
-        <p class="text-mist" th:if="${#lists.isEmpty(destacadas)}">Todavía no hay donaciones entregadas para mostrar.</p>
       </div>
+      <p class="empty-state" th:if="${#lists.isEmpty(destacadas)}">Todavía no hay donaciones entregadas para mostrar.</p>
       <div class="u-text-center u-mt-7">
         <a href="#mapa" class="btn btn-primary">Ver todas en el mapa interactivo →</a>
       </div>

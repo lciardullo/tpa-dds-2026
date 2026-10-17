@@ -92,8 +92,4 @@
     });
   });
   retry.addEventListener('click', () => loadRanking(activeId));
-  form.addEventListener('submit', () => {
-    confirm.disabled = true;
-    confirm.textContent = 'Guardando asignación…';
-  });
 })();

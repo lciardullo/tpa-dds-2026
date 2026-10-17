@@ -27,3 +27,19 @@ Los colores y dimensiones compartidos son variables CSS. Las tablas conservan de
 - Comprobación con teclado de apertura, foco inicial y cierre del menú móvil.
 
 Las vistas administrativas inspeccionadas usaron HTML renderizado por las pruebas MockMvc con datos de prueba. Docker no estaba activo: esta verificación no incluye un ciclo de escritura integrado contra todos los microservicios ni una inspección visual individual de las 35 vistas. Se conservaron las acciones, rutas, campos, validaciones, permisos e integraciones existentes.
+
+## Carrusel de donaciones destacadas
+
+La landing muestra dos fichas por pantalla en escritorio y una en pantallas de hasta 1100 px. Cada ficha incluye descripción, donante, entidad receptora, fecha, estado y categoría cuando ese dato está disponible. La miniatura ocupa 144 × 160 px en escritorio y 88 × 104 px en celular, con la imagen completa dentro del recuadro. Las fotos siguen respetando la autorización de publicación existente.
+
+`static/js/donaciones-carousel.js` controla exclusivamente el carrusel, sin depender de Leaflet. Se puede recorrer con botones, desplazamiento táctil y flechas del teclado; Home y End llevan al inicio y al final. No avanza automáticamente. Sin JavaScript las fichas siguen disponibles mediante desplazamiento horizontal. Si falta la foto o falla su carga se muestra una alternativa de texto.
+
+Verificación de esta actualización: 190 pruebas Java y 16 pruebas JavaScript aprobadas, renderizado con y sin donaciones y revisión visual del carrusel en escritorio y a 375 px. Los datos usados para esa revisión visual son fixtures de MockMvc.
+
+## Protección de envíos repetidos
+
+`static/js/form-submit-guard.js`, incluido desde el layout común, bloquea los formularios POST durante el envío. Deshabilita sus botones de envío, muestra «Procesando…» y cancela nuevos envíos del mismo formulario, incluso con Enter. Mantiene habilitados los campos de datos, conserva el nombre y valor del botón elegido y respeta los formularios cancelados por validación. Al volver desde el historial restaura los controles originales. Los formularios GET no se bloquean.
+
+Los formularios nativos recuperan controles habilitados al recibir la nueva página de respuesta, también si contiene errores de validación. Los envíos con `fetch` conservan su propio ciclo asíncrono: la importación CSV bloquea desde la consulta inicial hasta completar o fallar y habilita el reintento en `finally`.
+
+Esta protección evita envíos repetidos desde la misma página abierta; no reemplaza las garantías de idempotencia o unicidad del backend frente a varias pestañas, clientes o reintentos de red. La suite JavaScript incluye casos de doble envío, validación cancelada, conservación de valores y recuperación al volver del historial.
