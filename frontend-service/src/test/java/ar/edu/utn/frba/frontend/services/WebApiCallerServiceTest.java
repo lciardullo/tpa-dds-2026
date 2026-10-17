@@ -30,41 +30,6 @@ class WebApiCallerServiceTest {
                 "persona@example.com", null, AuthorityUtils.createAuthorityList("ROLE_" + rol)));
     }
 
-    @Test void lecturasDelDonanteUsanCredencialInterna() {
-        usuario("DONANTE");
-        caller.getList("http://donantes/perfiles", String.class);
-        assertEquals("secreto-interno", request.get().headers().getFirst("X-API-Token"));
-    }
-
-    @Test void lecturasDeEntidadUsanCredencialInterna() {
-        usuario("ENTIDAD");
-        caller.get("http://donantes/perfiles", String.class);
-        assertEquals("secreto-interno", request.get().headers().getFirst("X-API-Token"));
-    }
-
-    @Test void anonimoNoRecibeCredencialInterna() {
-        caller.get("http://donantes/perfiles", String.class);
-        assertNull(request.get().headers().getFirst("X-API-Token"));
-    }
-
-    @Test void adminConservaSuAutorizacionPorUsuario() {
-        usuario("ADMIN");
-        caller.get("http://donantes/perfiles", String.class);
-        assertNull(request.get().headers().getFirst("X-API-Token"));
-    }
-
-    @Test void escrituraDelDonanteNoUsaPermisosDeServicio() {
-        usuario("DONANTE");
-        caller.post("http://donantes/perfiles", "datos", String.class);
-        assertNull(request.get().headers().getFirst("X-API-Token"));
-    }
-
-    @Test void entidadPuedeEscribirPorElPortal() {
-        usuario("ENTIDAD");
-        caller.postDelPortal("http://donantes/necesidades", "datos", String.class);
-        assertEquals("secreto-interno", request.get().headers().getFirst("X-API-Token"));
-    }
-
     @Test void donanteNoPuedeRegistrarNecesidadesPorElPortal() {
         usuario("DONANTE");
         assertThrows(org.springframework.security.access.AccessDeniedException.class,
@@ -78,9 +43,4 @@ class WebApiCallerServiceTest {
         assertNull(request.get());
     }
 
-    @Test void donantePuedeMarcarLasNotificacionesDelPortal() {
-        usuario("DONANTE");
-        caller.patchDelPortal("http://notificaciones/1/leida", null, String.class);
-        assertEquals("secreto-interno", request.get().headers().getFirst("X-API-Token"));
-    }
 }

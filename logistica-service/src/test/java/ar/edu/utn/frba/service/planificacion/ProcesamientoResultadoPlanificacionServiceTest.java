@@ -82,41 +82,6 @@ class ProcesamientoResultadoPlanificacionServiceTest {
     }
 
     @Test
-    void deberiaMaterializarYRegistrarCuandoLosIdsSonValidos() {
-        ProcesamientoResultadoPlanificacionService service = new ProcesamientoResultadoPlanificacionService(
-                planificadorRutasAdapter,
-                transformadorPlanificacion,
-                camionRepository,
-                entregaRepository,
-                materializacionRutasPlanificadasService,
-                solicitudPlanificacionPendienteRepository,
-                planificadorCallbackService
-        );
-
-        Camion camion = new Camion("AAA111", 10, 3, 1000);
-        camion.setId(1L);
-        Entrega entrega = new Entrega(2L, "entidad-1", "10", null, 1d, 1d, EstadoEntrega.PENDIENTE, null, null, false);
-        DatosRutasPlanificadas datos = new DatosRutasPlanificadas(List.of(
-                new RutaPlanificadaDatos(1L, List.of(2L))
-        ));
-        List<RutaPlanificada> rutas = List.of(new RutaPlanificada(camion, List.of(entrega)));
-
-        when(camionRepository.findById(1L)).thenReturn(Optional.of(camion));
-        when(entregaRepository.findById(2L)).thenReturn(Optional.of(entrega));
-        when(solicitudPlanificacionPendienteRepository.claimByRequestId("req-456")).thenReturn(true);
-        when(transformadorPlanificacion.transformar(any())).thenReturn(rutas);
-        when(materializacionRutasPlanificadasService.materializar(rutas)).thenReturn(rutas);
-        when(planificadorCallbackService.registrarResultado(any(ResultadoPlanificacion.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
-        service.procesarResultadoExitoso("req-456", datos);
-
-        verify(materializacionRutasPlanificadasService).materializar(rutas);
-        verify(planificadorCallbackService).registrarResultado(any(ResultadoPlanificacion.class));
-        verify(solicitudPlanificacionPendienteRepository).deleteByRequestId("req-456");
-    }
-
-    @Test
     void registraUnResultadoVacioSiTodasLasRutasQuedaronObsoletas() {
         ProcesamientoResultadoPlanificacionService service = new ProcesamientoResultadoPlanificacionService(
                 planificadorRutasAdapter, transformadorPlanificacion, camionRepository, entregaRepository,

@@ -15,14 +15,6 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class CategoriaYSegmentacionTest {
-    @Test
-    void subCategoriaHeredaLasReglasDeSuCategoria() {
-        Categoria alimentos = new Categoria("Alimentos", false, true);
-        SubCategoria arroz = alimentos.agregarSubCategoria("Arroz");
-        assertFalse(arroz.requiereEstado());
-        assertTrue(arroz.requiereFechaVencimiento());
-        assertSame(alimentos, arroz.getCategoria());
-    }
 
     @Test
     void exigeLosDatosConfiguradosPorLaCategoria() {

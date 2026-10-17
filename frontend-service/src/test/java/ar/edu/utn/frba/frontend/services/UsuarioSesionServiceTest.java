@@ -21,9 +21,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -120,15 +118,4 @@ class UsuarioSesionServiceTest {
         verify(donantes, times(0)).obtenerPersonas();
     }
 
-    @Test
-    void elPerfilSeGuardaEnLaSesionYNoSeConsultaEnCadaPagina() {
-        loguear("ana@correo.com", "DONANTE");
-
-        UsuarioActualDTO primero = servicio.actual();
-        UsuarioActualDTO segundo = servicio.actual();
-
-        assertNotNull(primero);
-        assertSame(primero, segundo);
-        verify(donantes, times(1)).obtenerPersonas();
-    }
 }

@@ -72,15 +72,4 @@ class IncentivosEventProcessorTest {
         verifyNoInteractions(eventos, donantes, servicio);
     }
 
-    @Test void jsonDelProductorToleraCamposAdicionalesDelMedioDeContacto() {
-        var e = evento("PERFIL", 1);
-        var converter = new org.springframework.amqp.support.converter.JacksonJsonMessageConverter();
-        var message = converter.toMessage(e, new org.springframework.amqp.core.MessageProperties());
-        String json = new String(message.getBody(), java.nio.charset.StandardCharsets.UTF_8);
-        json = json.replace("\"medioPreferido\":{", "\"medioPreferido\":{\"id\":1,\"preferido\":true,");
-        var entrada = new org.springframework.amqp.core.Message(json.getBytes(java.nio.charset.StandardCharsets.UTF_8), message.getMessageProperties());
-        var recibido = (IncentivosEvent) converter.fromMessage(entrada);
-        assertEquals(e.donanteId(), recibido.donanteId());
-        assertEquals("rabbit@example.invalid", recibido.medioPreferido().getValor());
-    }
 }

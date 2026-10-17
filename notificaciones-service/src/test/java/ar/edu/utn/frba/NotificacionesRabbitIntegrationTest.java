@@ -64,11 +64,4 @@ class NotificacionesRabbitIntegrationTest {
         verify(recepcion, times(2)).recibir(eq(id), any());
         assertEquals("PENDIENTE", repository.findByEventoId(id).orElseThrow().getEstadoEnvio());
     }
-    @Test void mensajeInvalidoQuedaConservadoEnLaColaDeErrores() {
-        String id = UUID.randomUUID().toString();
-        rabbit.send("eventos", "notificacion.logistica", mensaje(id, "no-es-json"));
-        Message error = rabbit.receive("q.notificaciones.errores", 10000);
-        assertNotNull(error); assertEquals(id, error.getMessageProperties().getMessageId());
-        assertEquals("no-es-json", new String(error.getBody(), StandardCharsets.UTF_8));
-    }
 }

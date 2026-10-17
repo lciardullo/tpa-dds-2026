@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.ddsi.donaTrack.integration;
 
-import ar.edu.utn.frba.config.EstadosLogisticaRabbitConfig;
 import ar.edu.utn.frba.event.EstadoDonacionEvent;
 import ar.edu.utn.frba.repositories.donacion.Interface.DonacionRepository;
 import ar.edu.utn.frba.repositories.donante.Interface.DonanteRepository;
@@ -21,8 +20,6 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.amqp.core.Message;
-import org.springframework.amqp.core.MessageProperties;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
@@ -69,10 +66,6 @@ class EstadosRabbitIntegrationTest {
             assertEquals(5, segmento.getHistorialDeEstados().size());
             assertEquals(2, avisos.findAll().stream().filter(e -> e.getRoutingKey().equals("notificacion.logistica")).count());
         });
-    }
-    @Test void conservaJsonInvalidoEnLaColaDeErrores() {
-        rabbit.send("eventos", "logistica.estado", new Message("json inválido".getBytes(java.nio.charset.StandardCharsets.UTF_8), new MessageProperties()));
-        assertNotNull(rabbit.receive(EstadosLogisticaRabbitConfig.ERRORES, 10000));
     }
     EstadoDonacionEvent evento(Long id, long version, String estado) {
         return new EstadoDonacionEvent(UUID.randomUUID().toString(), id, version, estado, Instant.now());

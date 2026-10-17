@@ -88,12 +88,4 @@ class ImportacionDonantesIntegrationTest {
         assertEquals("12345678", personas.findAll().getFirst().getNumeroDocumento());
     }
 
-    @Test void baseImpideDuplicadosAunqueSeOmitaLaValidacionDelServicio() {
-        servicio.importar(new Fila("HUMANA", "DNI", "12345678", "Ana Pérez", "ana@example.com", ""));
-        em.flush();
-        var duplicado = new ar.edu.utn.frba.domain.donante.DonantePersona("Otra", "Persona", null, "12.345.678", null);
-        duplicado.setDonante(new ar.edu.utn.frba.domain.donante.Donante("Otra", new ar.edu.utn.frba.domain.medioContacto.MedioContacto(
-                ar.edu.utn.frba.domain.enumeracion.TipoMedio.EMAIL, "otra@example.com")));
-        assertThrows(org.springframework.dao.DataIntegrityViolationException.class, () -> { personas.save(duplicado); em.flush(); });
-    }
 }

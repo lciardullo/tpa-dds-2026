@@ -4,11 +4,13 @@ import ar.edu.utn.frba.integration.planificador.dto.PlanningResultDto;
 import ar.edu.utn.frba.integration.planificador.dto.RouteResultDto;
 import ar.edu.utn.frba.integration.planificador.dto.RoutingWebhookDto;
 import ar.edu.utn.frba.service.callback.PlanificadorCallbackService;
-import ar.edu.utn.frba.service.callback.ResultadoValidacionFirmaWebhook;
 import ar.edu.utn.frba.service.callback.ValidacionFirmaWebhookService;
 import ar.edu.utn.frba.service.planificacion.ProcesamientoResultadoPlanificacionService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -20,9 +22,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class PlanificadorCallbackControllerTest {
@@ -33,13 +34,15 @@ class PlanificadorCallbackControllerTest {
     @Mock
     private ProcesamientoResultadoPlanificacionService procesamientoResultadoPlanificacionService;
 
-    @Mock
-    private ValidacionFirmaWebhookService validacionFirmaWebhookService;
+    private final ValidacionFirmaWebhookService validacionFirmaWebhookService =
+            new ValidacionFirmaWebhookService("secret-test");
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    @Test
-    void deberiaResponder401SiLaFirmaEsInvalida() {
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {"sha256=bad", "sha256="})
+    void firmaAusenteOInvalidaNoProcesaLaPlanificacion(String firma) {
         PlanificadorCallbackController controller = new PlanificadorCallbackController(
                 planificadorCallbackService,
                 procesamientoResultadoPlanificacionService,
@@ -47,17 +50,10 @@ class PlanificadorCallbackControllerTest {
                 objectMapper
         );
         String rawBody = "{\"event_type\":\"routing.completed\"}";
-        when(validacionFirmaWebhookService.validar(rawBody, "sha256=bad"))
-                .thenReturn(ResultadoValidacionFirmaWebhook.error(
-                        HttpStatus.UNAUTHORIZED,
-                        "INVALID_SIGNATURE",
-                        "La firma del webhook no es valida."
-                ));
-
-        ResponseEntity<?> response = controller.recibirResultadoPlanificacion("sha256=bad", rawBody);
+        ResponseEntity<?> response = controller.recibirResultadoPlanificacion(firma, rawBody);
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        verify(procesamientoResultadoPlanificacionService, never()).procesarResultadoExitoso(eq("req-1"), eq((PlanningResultDto) null));
+        verifyNoInteractions(procesamientoResultadoPlanificacionService, planificadorCallbackService);
     }
 
     @Test
@@ -79,10 +75,8 @@ class PlanificadorCallbackControllerTest {
                 null
         );
         String rawBody = objectMapper.writeValueAsString(webhook);
-        when(validacionFirmaWebhookService.validar(rawBody, "sha256=ok"))
-                .thenReturn(ResultadoValidacionFirmaWebhook.ok());
-
-        ResponseEntity<?> response = controller.recibirResultadoPlanificacion("sha256=ok", rawBody);
+        String firma = "sha256=" + validacionFirmaWebhookService.calcularFirmaHex(rawBody);
+        ResponseEntity<?> response = controller.recibirResultadoPlanificacion(firma, rawBody);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         verify(procesamientoResultadoPlanificacionService).procesarResultadoExitoso(eq("req-1"), eq(webhook.data()));
@@ -97,12 +91,11 @@ class PlanificadorCallbackControllerTest {
                 objectMapper
         );
         String rawBody = "{no-es-json}";
-        when(validacionFirmaWebhookService.validar(rawBody, "sha256=ok"))
-                .thenReturn(ResultadoValidacionFirmaWebhook.ok());
-
-        ResponseEntity<?> response = controller.recibirResultadoPlanificacion("sha256=ok", rawBody);
+        String firma = "sha256=" + validacionFirmaWebhookService.calcularFirmaHex(rawBody);
+        ResponseEntity<?> response = controller.recibirResultadoPlanificacion(firma, rawBody);
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
         assertInstanceOf(ar.edu.utn.frba.controller.dto.WebhookErrorResponse.class, response.getBody());
+        verifyNoInteractions(procesamientoResultadoPlanificacionService, planificadorCallbackService);
     }
 }

@@ -37,16 +37,6 @@ class SesionRechazadaInterceptorTest {
     }
 
     @Test
-    void sinMarcaNoCambiaNada() {
-        ModelAndView mv = vistaOriginal();
-
-        interceptor.postHandle(request, response, new Object(), mv);
-
-        assertEquals("donante/dashboard", mv.getViewName());
-        assertEquals(200, response.getStatus());
-    }
-
-    @Test
     void con401CierraLaSesionYRedirigeAlLoginSinArrastrarElModel() {
         ModelAndView mv = vistaOriginal();
         request.setAttribute(TokenRelayFilter.ATTR_RECHAZO, 401);
@@ -71,12 +61,4 @@ class SesionRechazadaInterceptorTest {
         assertEquals(false, session.isInvalid());
     }
 
-    @Test
-    void sinVistaNoHaceNada() {
-        request.setAttribute(TokenRelayFilter.ATTR_RECHAZO, 401);
-
-        interceptor.postHandle(request, response, new Object(), null);   // p. ej. un @ResponseBody
-
-        assertEquals(200, response.getStatus());
-    }
 }

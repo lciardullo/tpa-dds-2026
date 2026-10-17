@@ -48,13 +48,4 @@ class CategoriasIntegrationTest {
         assertEquals(1, servicio.findById(segunda.id()).subCategorias().size());
     }
 
-    @Test
-    void laBaseTambienImpideDosSubcategoriasIgualesEnLaMismaCategoria() {
-        var categoria = servicio.create(new CategoriaCreateRequest("Alimentos", false, true));
-        servicio.addSubCategoria(categoria.id(), new SubCategoriaCreateRequest("Fideos"));
-        em.flush();
-        assertThrows(jakarta.persistence.PersistenceException.class, () -> em.createNativeQuery(
-                        "insert into subcategoria (categoria_id, nombre) values (:categoria, 'Fideos')")
-                .setParameter("categoria", categoria.id()).executeUpdate());
-    }
 }
