@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dtos.donacion.*;
 import java.util.List;
 
 public interface DonacionService {
+    List<DonacionSegmentadaVistaResponse> findSegmentadas();
     List<DonacionResponse> findAll();
 
     DonacionResponse findById(Long id);
@@ -20,6 +21,9 @@ public interface DonacionService {
     void marcarEnTraslado(Long id);
 
     void marcarEntregada(Long id);
+
+    void marcarVencida(Long id);
+    void actualizarFoto(Long id, String fotoUrl);
 
     void marcarEntregaFallida(Long id);
 

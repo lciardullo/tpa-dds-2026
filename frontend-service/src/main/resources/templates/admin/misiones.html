@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><th:block th:replace="~{fragments/layout :: base('Misiones e insignias · DonaTrack')}"/></head>
+<body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
+<a th:replace="~{fragments/layout :: skip-link}"></a><div class="overlay-scrim"></div>
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('misiones')}"></nav>
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Misiones e insignias')}"></header>
+    <main id="main-content" class="main">
+      <div class="main-header">
+        <div class="title-card"><p class="eyebrow">Incentivos</p><h1>Misiones e insignias</h1><p>Configurá los desafíos y las imágenes de las insignias que reciben las personas donantes.</p></div>
+        <a class="btn btn-primary" th:href="@{/admin/misiones/nueva}">Agregar nueva misión</a>
+      </div>
+      <div class="misiones-grid">
+        <article class="card mision-card" th:each="m : ${misiones}">
+          <div class="mision-imagen">
+            <img th:if="${m.imagenUrl() != null}" th:src="${m.imagenUrl()}" th:alt="${m.nombre()}" loading="lazy">
+            <svg th:unless="${m.imagenUrl() != null}" class="icon" viewBox="0 0 24 24" aria-label="Sin imagen"><path d="m12 2 2.6 6.6L22 9l-5.4 4.6L18 21l-6-3.8L6 21l1.4-7.4L2 9l7.4-.4L12 2Z"/></svg>
+          </div>
+          <div class="u-flex u-gap-3 u-mb-2"><span class="chip chip-route" th:text="${m.tipoEtiqueta()}">Donaciones Exitosas</span><span class="chip chip-neutral" th:text="${m.activa() ? 'Activa' : 'Inactiva'}">Activa</span></div>
+          <h2 th:text="${m.nombre()}">Primeros pasos</h2>
+          <p class="text-mist" th:text="${m.descripcion()}"></p>
+          <p><strong th:text="${m.objetivoEtiqueta()}">Cantidad de donaciones entregadas: 3</strong></p>
+          <p class="hint"><span th:text="${m.categoriaEtiqueta()}">Colaborador</span> · Orden <span th:text="${m.orden()}">1</span></p>
+          <p class="hint" th:if="${m.insignia() != null}">Insignia: <span th:text="${m.insignia().nombre()}">Primeros pasos</span></p>
+          <form method="post" enctype="multipart/form-data" th:action="@{/admin/misiones/{id}/imagen(id=${m.id()})}">
+            <div class="field">
+              <label th:for="${'foto-mision-' + m.id()}">Agregar o reemplazar imagen</label>
+              <input type="file" name="foto" th:id="${'foto-mision-' + m.id()}" accept="image/jpeg,image/png" required data-fotos-preview>
+              <p class="hint">JPEG o PNG, hasta 8 MB. También se usa en la insignia.</p>
+              <div class="fotos-recepcion" data-preview-fotos></div>
+            </div>
+            <button type="submit" class="btn btn-secondary">Guardar imagen</button>
+          </form>
+          <form class="u-mt-5" method="post" th:action="@{/admin/misiones/{id}/eliminar(id=${m.id()})}">
+            <button type="submit" class="btn btn-danger" th:attr="data-confirm-delete=${m.nombre()}">Eliminar misión</button>
+            <p class="hint">Se conserva el historial y las insignias ya obtenidas.</p>
+          </form>
+        </article>
+      </div>
+      <div class="card" th:if="${error == null and #lists.isEmpty(misiones)}"><h2>Todavía no hay misiones</h2><p>Agregá una misión para definir su objetivo y la insignia que se obtiene al completarla.</p></div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

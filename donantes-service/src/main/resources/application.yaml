@@ -12,6 +12,10 @@ spring:
     username: ${DONACIONES_DB_USERNAME:root}
     password: ${DONACIONES_DB_PASSWORD:donatrack}
   jpa:
+    properties:
+      hibernate.jdbc.batch_size: 50
+      hibernate.order_inserts: true
+      hibernate.default_batch_fetch_size: 100
     hibernate:
       ddl-auto: update
     open-in-view: false
@@ -20,6 +24,14 @@ spring:
     port: ${SPRING_RABBITMQ_PORT:5672}
     username: ${SPRING_RABBITMQ_USERNAME:guest}
     password: ${SPRING_RABBITMQ_PASSWORD:guest}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    listener:
+      simple:
+        acknowledge-mode: auto
+        default-requeue-rejected: false
+        prefetch: 1
+        concurrency: 1
 
 server:
   port: 8083
@@ -27,8 +39,6 @@ server:
 services:
   notificaciones:
     base-url: ${NOTIFICACIONES_SERVICE_URL:http://localhost:8080}
-  incentivos:
-    base-url: ${INCENTIVOS_SERVICE_URL:http://localhost:8081}
 
 springdoc:
   swagger-ui:
@@ -41,3 +51,11 @@ donnatrack:
       inactividad-prolongada: donante.inactivo
       donacion-asignada: donacion.asignada
       aviso-donante: donante.aviso
+      incentivos-perfil: incentivos.perfil
+      incentivos-donacion: incentivos.donacion
+
+jwt:
+  secret: ${JWT_SECRET}
+
+security:
+  api-token: ${API_TOKEN:}

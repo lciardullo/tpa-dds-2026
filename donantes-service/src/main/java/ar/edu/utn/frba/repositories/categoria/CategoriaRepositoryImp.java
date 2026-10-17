@@ -28,7 +28,6 @@ public class CategoriaRepositoryImp implements CategoriaRepository {
         return categoriaJpaRepository.save(categoria);
     }
     public SubCategoria save(SubCategoria subCategoria) {
-        categoriaJpaRepository.save(subCategoria.getCategoria());
         return subCategoriaJpaRepository.save(subCategoria);
     }
 }

@@ -12,6 +12,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @Embeddable
+@com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
 @NoArgsConstructor
 public class MedioContacto {
 

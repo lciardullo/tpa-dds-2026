@@ -15,7 +15,8 @@ public class MongoConfig {
 
     @Bean(destroyMethod = "close")
     MongoClient mongoClient(@Value("${mongodb.uri}") String uri) {
-        return MongoClients.create(new ConnectionString(uri));
+        return MongoClients.create(com.mongodb.MongoClientSettings.builder().applyConnectionString(new ConnectionString(uri))
+                .writeConcern(com.mongodb.WriteConcern.MAJORITY.withJournal(true)).build());
     }
 
     @Bean
@@ -23,6 +24,8 @@ public class MongoConfig {
             MongoClient mongoClient,
             @Value("${mongodb.database}") String database) {
         MorphiaConfig config = MorphiaConfig.load().database(database);
+        mongoClient.getDatabase(database).getCollection("entregas").updateMany(
+                com.mongodb.client.model.Filters.exists("revision", false), com.mongodb.client.model.Updates.set("revision", 1L));
         return Morphia.createDatastore(mongoClient, config);
     }
 }

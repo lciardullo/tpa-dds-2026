@@ -1,14 +1,12 @@
 package ar.edu.utn.frba.domain.estadoDonaciones;
 
-import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
-
-import java.util.Arrays;
+import java.util.List;
 
 public class Entregada extends EstadoDonacion {
 
 
     public Entregada() {
         this.nombre = "Entregada";
-        this.estadosFuturos = null;
+        this.estadosFuturos = List.of(EnRevision.class);
     }
 }

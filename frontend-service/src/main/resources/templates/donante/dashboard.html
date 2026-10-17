@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Panel general · DonaTrack Donante')}"/>
+</head>
+<body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<div class="overlay-scrim"></div>
+
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('dashboard')}"></nav>
+
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Panel general')}"></header>
+
+    <main id="main-content" class="main">
+      <div class="main-header">
+        <div class="title-card">
+          <p class="eyebrow">Persona donante</p>
+          <h1>Hola, <span th:text="${#strings.arraySplit(usuario.nombre, ' ')[0]}">Ana</span></h1>
+          <p>Gracias por seguir sumando. Así viene tu impacto.</p>
+        </div>
+        <span class="category-badge" th:if="${resumen.categoria() != null}">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.6 6.6L22 9l-5.4 4.6L18 21l-6-3.8L6 21l1.4-7.4L2 9l7.4-.4L12 2Z"/></svg>
+          <span th:text="${resumen.categoria()}">Sostenedor</span>
+        </span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Donaciones realizadas</div>
+          <div class="kpi-value" th:text="${resumen.donaciones()}">14</div>
+          <div class="kpi-sub"><a th:href="@{/donante/donaciones}">Ver mis donaciones →</a></div>
+        </div>
+        <div class="kpi-card cargo">
+          <div class="kpi-label">En camino ahora</div>
+          <div class="kpi-value" th:text="${resumen.enCamino()}">1</div>
+          <div class="kpi-sub"><a th:href="@{/donante/mapa}">Ver en el mapa →</a></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Entidades ayudadas</div>
+          <div class="kpi-value" th:text="${resumen.entidadesAyudadas()}">5</div>
+          <div class="kpi-sub"><a th:href="@{/donante/entidades}">Ver entidades →</a></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Posición en el ranking</div>
+          <div class="kpi-value" th:text="${resumen.posicion()}">#4</div>
+          <div class="kpi-sub"><a th:href="@{/donante/incentivos}">Ver ranking →</a></div>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-6">
+        <div class="card">
+          <div class="card-header">
+            <h2>Próxima misión</h2>
+            <a th:href="@{/donante/incentivos}" class="btn btn-ghost btn-sm">Ver todas</a>
+          </div>
+          <div class="mission-card" th:if="${mision != null}">
+            <div class="mission-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg></div>
+            <div class="mission-body">
+              <h4 th:text="${mision.nombre()}">Hábil Donadora</h4>
+              <p class="text-mist u-mb-2" th:text="${mision.descripcion()}">Realizá una donación que supere las 50 unidades.</p>
+              <div class="progress-row"><span>Progreso</span><span class="value" th:text="${mision.progreso()}">32 / 50</span></div>
+              <div class="progress-track"><div class="progress-fill cargo" th:attr="data-progress-value=${mision.porcentaje()}"></div></div>
+              <p class="hint" th:text="${'Te faltan ' + mision.restante() + ' para alcanzar el objetivo.'}"></p>
+            </div>
+          </div>
+          <p class="text-mist" th:if="${mision == null}">No tenés misiones en progreso en este momento.</p>
+        </div>
+
+        <div class="card">
+          <h2>Actividad reciente</h2>
+          <ul class="stack u-gap-3">
+            <li class="u-flex u-gap-3" th:each="n : ${actividad}">
+              <span class="chip chip-neutral u-flex-shrink-0">Aviso</span>
+              <span class="text-mist" th:text="${n.mensaje()}">Tu donación fue asignada.</span>
+            </li>
+            <li class="text-mist" th:if="${#lists.isEmpty(actividad)}">Todavía no tenés novedades.</li>
+          </ul>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

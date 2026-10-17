@@ -82,36 +82,27 @@ class ProcesamientoResultadoPlanificacionServiceTest {
     }
 
     @Test
-    void deberiaMaterializarYRegistrarCuandoLosIdsSonValidos() {
+    void registraUnResultadoVacioSiTodasLasRutasQuedaronObsoletas() {
         ProcesamientoResultadoPlanificacionService service = new ProcesamientoResultadoPlanificacionService(
-                planificadorRutasAdapter,
-                transformadorPlanificacion,
-                camionRepository,
-                entregaRepository,
-                materializacionRutasPlanificadasService,
-                solicitudPlanificacionPendienteRepository,
-                planificadorCallbackService
-        );
-
+                planificadorRutasAdapter, transformadorPlanificacion, camionRepository, entregaRepository,
+                materializacionRutasPlanificadasService, solicitudPlanificacionPendienteRepository,
+                planificadorCallbackService);
         Camion camion = new Camion("AAA111", 10, 3, 1000);
-        camion.setId(1L);
-        Entrega entrega = new Entrega(2L, "entidad-1", "10", null, 1d, 1d, EstadoEntrega.PENDIENTE, null, null, false);
-        DatosRutasPlanificadas datos = new DatosRutasPlanificadas(List.of(
-                new RutaPlanificadaDatos(1L, List.of(2L))
-        ));
+        Entrega entrega = new Entrega(2L, "1", "10", "99", null, 1d, 1d,
+                EstadoEntrega.PENDIENTE, null, null, false);
         List<RutaPlanificada> rutas = List.of(new RutaPlanificada(camion, List.of(entrega)));
-
         when(camionRepository.findById(1L)).thenReturn(Optional.of(camion));
         when(entregaRepository.findById(2L)).thenReturn(Optional.of(entrega));
-        when(solicitudPlanificacionPendienteRepository.claimByRequestId("req-456")).thenReturn(true);
+        when(solicitudPlanificacionPendienteRepository.claimByRequestId("req-obsoleto")).thenReturn(true);
         when(transformadorPlanificacion.transformar(any())).thenReturn(rutas);
-        when(planificadorCallbackService.registrarResultado(any(ResultadoPlanificacion.class)))
+        when(materializacionRutasPlanificadasService.materializar(rutas)).thenReturn(List.of());
+        when(planificadorCallbackService.registrarResultado(any()))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        service.procesarResultadoExitoso("req-456", datos);
+        ResultadoPlanificacion resultado = service.procesarResultadoExitoso("req-obsoleto",
+                new DatosRutasPlanificadas(List.of(new RutaPlanificadaDatos(1L, List.of(2L)))));
 
-        verify(materializacionRutasPlanificadasService).materializar(rutas);
-        verify(planificadorCallbackService).registrarResultado(any(ResultadoPlanificacion.class));
-        verify(solicitudPlanificacionPendienteRepository).deleteByRequestId("req-456");
+        assertTrue(resultado.getRutasPlanificadas().isEmpty());
+        verify(solicitudPlanificacionPendienteRepository).deleteByRequestId("req-obsoleto");
     }
 }

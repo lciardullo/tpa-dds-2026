@@ -10,6 +10,7 @@ import ar.edu.utn.frba.service.planificacion.ProcesamientoResultadoPlanificacion
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -79,6 +80,7 @@ public class PlanificadorCallbackController {
     }
 
     @GetMapping("/callbacks")
+    @PreAuthorize("hasRole('ADMIN')")
     public List<ResultadoPlanificacion> listarResultadosRecibidos() {
         return planificadorCallbackService.listarResultadosRecibidos();
     }

@@ -19,6 +19,7 @@ public class Camion {
     private int alturaM;
     private int capacidadCargaKg;
     private boolean activo;
+    private String identificadorGps;
 
     public Camion(String patente, int capacidadVolumenM3, int alturaM, int capacidadCargaKg) {
         this.patente = patente;

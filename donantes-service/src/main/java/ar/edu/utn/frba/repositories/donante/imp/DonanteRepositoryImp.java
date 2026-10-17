@@ -32,6 +32,17 @@ public class DonanteRepositoryImp implements DonanteRepository {
     }
 
     @Override
+    public Optional<Donante> bloquearPorId(UUID id) {
+        return donanteJpaRepository.bloquearPorId(id);
+    }
+
+    @Override
+    public List<Donante> findByEmail(String email) {
+        return donanteJpaRepository.findByEmail(email);
+    }
+    @Override public List<Donante> findByEmails(java.util.Collection<String> emails) { return donanteJpaRepository.findByEmails(emails); }
+
+    @Override
     public void delete(Donante donante) {
         donanteJpaRepository.delete(donante);
     }

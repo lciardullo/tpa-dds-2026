@@ -77,7 +77,9 @@ public class NecesidadExtraordinariaServiceImp implements NecesidadExtraordinari
         return new NecesidadExtraordinariaResponse(
                 necesidadExtraordinaria.getDescripcion(),
                 CategoriaDtoMapper.toResponse(necesidadExtraordinaria.getSubCategoria()),
-                necesidadExtraordinaria.getCantRequerida()
+                necesidadExtraordinaria.getCantRequerida(),
+                necesidadExtraordinaria.getEntidadBeneficiaria() == null ? null
+                        : necesidadExtraordinaria.getEntidadBeneficiaria().getId()
         );
     }
 

@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: frontend-service
+  thymeleaf:
+    cache: false
+  web:
+    resources:
+      chain:
+        strategy:
+          content:
+            enabled: true
+            paths: /css/**,/js/**
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 40MB
+
+server:
+  tomcat:
+    max-part-count: 300
+  port: 8085
+  servlet:
+    session:
+      # Nombre propio: en localhost las cookies no se aíslan por puerto, y con el nombre por
+      # defecto (JSESSIONID) otro servicio en localhost podría pisar esta sesión.
+      cookie:
+        name: DONATRACK_FRONT_SID
+        http-only: true            # JavaScript no puede leerla (mitiga robo por XSS)
+        same-site: lax             # no se envía en POSTs originados en otros sitios (mitiga CSRF)
+        secure: ${COOKIE_SECURE:false}   # true cuando se sirva por HTTPS
+        path: /
+      tracking-modes: cookie       # nunca ;jsessionid= en la URL
+      timeout: 30m
+
+# Nombre del rol de la entidad beneficiaria en el auth-service (ADMIN y DONANTE están confirmados).
+# TODO: confirmar con el equipo; hasta entonces se puede cambiar con ROL_ENTIDAD sin tocar código.
+seguridad:
+  rol-entidad: ${ROL_ENTIDAD:ENTIDAD}
+
+imagenes:
+  directorio: ${IMAGENES_STORAGE_PATH:${java.io.tmpdir}/donatrack-imagenes}
+  service-url: ${IMAGENES_SERVICE_URL:http://imagenes-service}
+
+services:
+  auth:
+    base-url: ${AUTH_SERVICE_URL:http://localhost:8084}
+  donantes:
+    base-url: ${DONANTES_SERVICE_URL:http://localhost:8083}
+  incentivos:
+    base-url: ${INCENTIVOS_SERVICE_URL:http://localhost:8081}
+  logistica:
+    base-url: ${LOGISTICA_SERVICE_URL:http://localhost:8082}
+  notificaciones:
+    base-url: ${NOTIFICACIONES_SERVICE_URL:http://localhost:8080}
+
+mapa:
+  geocodificacion:
+    url: ${GEOCODIFICACION_URL:https://nominatim.openstreetmap.org}

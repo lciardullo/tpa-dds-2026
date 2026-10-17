@@ -41,6 +41,7 @@ public class PlanificacionDataProviderImpl implements PlanificacionDataProvider 
         return donacionesAdapter.obtenerDonacionesAsignadas().stream()
                 .map(donacionesAdapterMapper::toEntrega)
                 .map(this::reutilizarOPersistir)
+                .filter(java.util.Objects::nonNull)
                 .toList();
     }
 
@@ -57,14 +58,15 @@ public class PlanificacionDataProviderImpl implements PlanificacionDataProvider 
             return entregaRepository.save(entregaGenerada);
         }
 
-        return entregaRepository.findByIdDonacionSegmentada(entregaGenerada.getIdDonacionSegmentada())
-                .map(entregaExistente -> actualizarDatos(entregaExistente, entregaGenerada))
-                .orElseGet(() -> entregaRepository.save(entregaGenerada));
+        var existente = entregaRepository.findByIdDonacionSegmentada(entregaGenerada.getIdDonacionSegmentada()).orElse(null);
+        if (existente == null) return entregaRepository.save(entregaGenerada);
+        return disponibleParaPlanificar(existente) ? actualizarDatos(existente, entregaGenerada) : null;
     }
 
     private Entrega actualizarDatos(Entrega entregaExistente, Entrega entregaGenerada) {
         boolean debeDesvincularseDeRuta = entregaExistente.getEstado() == EstadoEntrega.REPLANIFICABLE
-                || entregaExistente.getEstado() == EstadoEntrega.NO_RECIBIDA;
+                || entregaExistente.getEstado() == EstadoEntrega.NO_RECIBIDA
+                || entregaExistente.getEstado() == EstadoEntrega.EN_DEPOSITO;
 
         entregaExistente.setIdEntidadBeneficiaria(entregaGenerada.getIdEntidadBeneficiaria());
         entregaExistente.setIdDonacion(entregaGenerada.getIdDonacion());
@@ -76,12 +78,28 @@ public class PlanificacionDataProviderImpl implements PlanificacionDataProvider 
         entregaExistente.setReplanificable(false);
         entregaExistente.setMotivoFallida(null);
         entregaExistente.setFechaEntrega(null);
+        entregaExistente.setRecepcionConfirmada(false);
+        entregaExistente.setFotos(new java.util.ArrayList<>());
+        entregaExistente.setFotosPublicas(false);
+        entregaExistente.setComprobanteUrl(null);
 
         Entrega entregaActualizada = entregaRepository.save(entregaExistente);
         if (debeDesvincularseDeRuta) {
             desvincularDeRutasActivas(entregaActualizada);
         }
         return entregaActualizada;
+    }
+
+    private boolean disponibleParaPlanificar(Entrega existente) {
+        if (!existente.getEstadosPendientes().isEmpty()) return false;
+        if (existente.getEstado() == EstadoEntrega.EN_REVISION || existente.getEstado() == EstadoEntrega.EN_RUTA
+                || existente.getEstado() == EstadoEntrega.ENTREGADA) return false;
+        // Una respuesta anterior de Donaciones no debe reabrir una entrega que ya tiene ruta.
+        return rutaRepository.findAllRutas().stream()
+                .filter(r -> r.getEstado() != EstadoRuta.FINALIZADA && r.getEntregas() != null)
+                .flatMap(r -> r.getEntregas().stream())
+                .noneMatch(e -> existente.getId().equals(e.getId())
+                        && (e.getEstado() == EstadoEntrega.PENDIENTE || e.getEstado() == EstadoEntrega.EN_RUTA));
     }
 
     private void desvincularDeRutasActivas(Entrega entrega) {

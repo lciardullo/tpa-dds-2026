@@ -15,12 +15,12 @@ import ar.edu.utn.frba.repositories.notificacion.Interface.NotificacionRepositor
 @Service
 public class NotificacionServiceImp implements NotificacionService {
 
-    private final NotiSender notiSender;
     private final ResourceBundle messages;
     private final NotificacionRepository notificacionRepository;
     private final DestinatarioRepository destinatarioRepository;
 
     private final Map<TipoNotificacion, String> clavesMensajes = Map.ofEntries(
+            Map.entry(TipoNotificacion.DONANTE_BIENVENIDA, "notificacion.mensaje.donante.bienvenida"),
             Map.entry(TipoNotificacion.DONANTE_SIN_INTERACCION, "notificacion.mensaje.donante.veinteDiasSinInteraccion"),
             Map.entry(TipoNotificacion.ENTIDAD_DONACION_ASIGNADA, "notificacion.mensaje.entidadBeneficiaria.asignoDonacion"),
             Map.entry(TipoNotificacion.DONANTE_DONACION_ASIGNADA, "notificacion.mensaje.donante.asignoDonacion"),
@@ -36,7 +36,6 @@ public class NotificacionServiceImp implements NotificacionService {
 
     public NotificacionServiceImp(NotificacionRepository notificacionRepository,
                                   DestinatarioRepository destinatarioRepository) {
-        this.notiSender = new NotiSender();
         this.messages = ResourceBundle.getBundle("messages", Locale.of("es"));
         this.notificacionRepository = notificacionRepository;
         this.destinatarioRepository = destinatarioRepository;
@@ -45,6 +44,10 @@ public class NotificacionServiceImp implements NotificacionService {
     @Override
     @Transactional
     public Notificacion crearNotificacion(NotificationCreateRequest request) {
+        if (request.tipo() == TipoNotificacion.DONANTE_BIENVENIDA
+                && (request.credencialesCifradas() == null || request.credencialesCifradas().isBlank()
+                || request.medioContacto() == null || request.medioContacto().getTipo() != ar.edu.utn.frba.domain.enumeracion.TipoMedio.EMAIL))
+            throw new IllegalArgumentException("La bienvenida requiere un email y credenciales protegidas");
         Destinatario destinatario = destinatarioRepository.findByIdExterno(request.idExterno())
             .orElseGet(() -> destinatarioRepository.save(
                 new Destinatario(request.idExterno(), request.nombre())));
@@ -52,13 +55,10 @@ public class NotificacionServiceImp implements NotificacionService {
         String mensaje = obtenerMensajeSegunTipo(request.tipo(), request.nombre(), request.detalle());
 
         Notificacion notificacion = new Notificacion(destinatario, mensaje, request.medioContacto());
+        if (request.tipo() == TipoNotificacion.DONANTE_BIENVENIDA) notificacion.setCredencialesCifradas(request.credencialesCifradas());
         return notificacionRepository.save(notificacion);
     }
 
-    @Override
-    public void enviarNotificacion(Notificacion notificacion) {
-        notiSender.enviarNotificacion(notificacion);
-    }
 
     private String obtenerMensajeSegunTipo(TipoNotificacion tipo, String nombre, String detalle) {
         String clave = clavesMensajes.get(tipo);
@@ -82,7 +82,7 @@ public class NotificacionServiceImp implements NotificacionService {
     @Override
     @Transactional
     public Notificacion marcarComoLeida(String id) {
-        Notificacion notificacion = notificacionRepository.findById(id)
+        Notificacion notificacion = notificacionRepository.findParaActualizar(id)
             .orElseThrow(() -> new NoSuchElementException("Notificación no encontrada: " + id));
 
         notificacion.marcarComoLeida();

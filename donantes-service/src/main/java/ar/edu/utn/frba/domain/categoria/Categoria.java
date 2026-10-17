@@ -43,9 +43,9 @@ public class Categoria {
     }
 
     public SubCategoria agregarSubCategoria(String nombre) {
-        if (subCategorias.stream().anyMatch(sub -> sub.getNombre().equalsIgnoreCase(nombre)))
-            throw new IllegalArgumentException("La subcategoria ya existe en la categoria");
         SubCategoria subCategoria = new SubCategoria(nombre, this);
+        if (subCategorias.stream().anyMatch(sub -> sub.getNombre().equalsIgnoreCase(subCategoria.getNombre())))
+            throw new IllegalArgumentException("La subcategoria ya existe en la categoria");
         subCategorias.add(subCategoria);
         return subCategoria;
     }

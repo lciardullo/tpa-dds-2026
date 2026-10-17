@@ -66,7 +66,7 @@ public class ProcesamientoResultadoPlanificacionService {
                     requestId, asignaciones.size(), rutasPlanificadas.size());
 
             if (!rutasPlanificadas.isEmpty()) {
-                materializacionRutasPlanificadasService.materializar(rutasPlanificadas);
+                rutasPlanificadas = materializacionRutasPlanificadasService.materializar(rutasPlanificadas);
             }
 
             ResultadoPlanificacion resultadoPlanificacion = new ResultadoPlanificacion();

@@ -125,4 +125,19 @@ class PlanificacionDataProviderImplTest {
     }
 
     private Entrega primeraEntrega;
+
+    @Test void noReabreUnaRevisionAunqueDonacionesTodaviaDevuelvaAsignada() {
+        var provider = new PlanificacionDataProviderImpl(camionRepository, rutaRepository, donacionesAdapter,
+                new DonacionesAdapterMapper(), entregaRepository);
+        var donacion = new Donacion(15L, "Prueba", new Donante(java.util.UUID.randomUUID(), "Donante", null),
+                new EntidadBeneficiaria(9L, "Entidad", null, List.of(), null),
+                new Direccion("Calle", "1", "Ciudad", "Provincia", 0d, 0d), 1d, 1d, 99L);
+        var entrega = new Entrega(1L, "9", "15", "99", donacion.direccionEntrega(), 1d, 1d,
+                EstadoEntrega.EN_REVISION, null, "No llegó", false);
+        when(donacionesAdapter.obtenerDonacionesAsignadas()).thenReturn(List.of(donacion));
+        when(entregaRepository.findByIdDonacionSegmentada("99")).thenReturn(Optional.of(entrega));
+        assertEquals(List.of(), provider.obtenerDonacionesAsignadasParaPlanificar());
+        assertEquals(EstadoEntrega.EN_REVISION, entrega.getEstado());
+        verify(entregaRepository, never()).save(any());
+    }
 }

@@ -17,10 +17,24 @@ spring:
       hibernate:
         format_sql: true
   rabbitmq:
+    publisher-confirm-type: correlated
+    publisher-returns: true
     host: ${SPRING_RABBITMQ_HOST:localhost}
     port: ${SPRING_RABBITMQ_PORT:5672}
     username: ${SPRING_RABBITMQ_USERNAME:guest}
     password: ${SPRING_RABBITMQ_PASSWORD:guest}
+    listener:
+      simple:
+        acknowledge-mode: auto
+        prefetch: 1
+        concurrency: 1
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1s
+          multiplier: 2
+          max-interval: 4s
 
 server:
   port: 8081
@@ -36,6 +50,18 @@ springdoc:
 donnatrack:
   events:
     exchange: eventos
+    queues:
+      incentivos: q.incentivos.donantes
+      incentivos-errores: q.incentivos.donantes.errores
     routing-keys:
       mision-cumplida: donante.mision-cumplida
       cambio-categoria: donante.cambio-categoria
+      incentivos-perfil: incentivos.perfil
+      incentivos-donacion: incentivos.donacion
+      incentivos-error: incentivos.error
+
+jwt:
+  secret: ${JWT_SECRET}
+
+security:
+  api-token: ${API_TOKEN:}

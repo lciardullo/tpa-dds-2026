@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Mis donaciones · DonaTrack Donante')}"/>
+</head>
+<body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<div class="overlay-scrim"></div>
+
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('donaciones')}"></nav>
+
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Mis donaciones')}"></header>
+
+    <main id="main-content" class="main" data-filter-scope>
+      <div class="main-header">
+        <div class="title-card">
+          <p class="eyebrow">Persona donante</p>
+          <h1>Mis donaciones</h1>
+          <p>Todo lo que donaste, con su estado y a quién llegó.</p>
+        </div>
+      </div>
+
+      <div class="card u-mb-5 u-p-4">
+        <div class="u-flex u-gap-3 u-flex-wrap u-items-center">
+          <select class="u-max-w-xs" aria-label="Filtrar por estado" data-filter="estado">
+            <option>Todos los estados</option>
+            <option th:each="e : ${estados}" th:text="${e}">En depósito</option>
+          </select>
+          <select class="u-max-w-2xs" aria-label="Filtrar por categoría" data-filter="categoria">
+            <option>Todas las categorías</option>
+            <option th:each="c : ${categorias}" th:text="${c}">Alimentos</option>
+          </select>
+        </div>
+        <fieldset class="u-mt-4" th:if="${!#lists.isEmpty(filas)}">
+          <legend>Subcategorías</legend>
+          <p class="hint">Podés elegir varias. Sin ninguna seleccionada se muestran todas.</p>
+          <div class="u-flex u-gap-3 u-flex-wrap">
+            <label class="checkbox-row" th:each="s : ${subcategorias}">
+              <input type="checkbox" data-filter="subcategoria" th:value="${s}">
+              <span th:text="${s}">Fideos secos</span>
+            </label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Descripción</th><th>Categoría</th><th>Cantidad</th><th>Entidad</th><th>Estado</th><th>Fotos de recepción</th></tr>
+          </thead>
+          <tbody>
+            <tr th:each="f : ${filas}" data-filter-item
+                th:attr="data-search-text=${f.searchText()},data-categoria=${f.categoria()},data-subcategoria=${f.subcategoria()},data-estado=${f.estado()}">
+              <td><div class="table-primary"><th:block th:replace="~{fragments/app-shell :: miniaturaBien(${f.fotoUrl()}, ${f.descripcion()})}"/><strong th:text="${f.descripcion()}">Prendas de abrigo</strong></div></td>
+              <td th:text="${f.categoria()}">Vestimenta</td>
+              <td th:text="${f.cantidad()}">30 u.</td>
+              <td th:text="${f.entidad()}">Hogar de Niños Esperanza</td>
+              <td><span class="chip" th:classappend="${f.chip()}" th:text="${f.estado()}">En depósito</span></td>
+              <td><div th:replace="~{fragments/app-shell :: fotosRecepcion(${f.idSegmentada() != null ? fotosEntregas[f.idSegmentada()] : null})}"></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="empty-state u-text-center" th:if="${#lists.isEmpty(filas)}">Todavía no registraste donaciones.</p>
+      <p class="empty-state u-text-center" data-filter-empty hidden>No encontramos donaciones que coincidan con los filtros elegidos.</p>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

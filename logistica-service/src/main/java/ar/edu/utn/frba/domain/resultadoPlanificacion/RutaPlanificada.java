@@ -75,6 +75,7 @@ public class RutaPlanificada {
 
         this.entregas.forEach(entrega -> {
             entrega.setEstado(EstadoEntrega.REPLANIFICABLE);
+            entrega.registrarEstadoDonacion("Entrega Fallida");
             entrega.setReplanificable(true);
             entrega.setFechaEntrega(null);
         });

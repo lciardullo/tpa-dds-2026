@@ -15,18 +15,24 @@ import ar.edu.utn.frba.dto.response.MisionCatalogoResponse;
 import ar.edu.utn.frba.exceptions.BusinessException;
 import ar.edu.utn.frba.repository.MisionRepository;
 import ar.edu.utn.frba.repository.imp.MisionJpaRepository;
+import ar.edu.utn.frba.repository.imp.ProgresoMisionJpaRepository;
+import ar.edu.utn.frba.exceptions.ResourceNotFoundException;
+import org.springframework.transaction.annotation.Transactional;
 import ar.edu.utn.frba.service.mision.MisionCatalogoService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@Transactional
 public class MisionCatalogoServiceImp implements MisionCatalogoService {
 
     private final MisionJpaRepository misionRepository;
+    private final ProgresoMisionJpaRepository progresos;
 
-    public MisionCatalogoServiceImp(MisionJpaRepository misionRepository) {
+    public MisionCatalogoServiceImp(MisionJpaRepository misionRepository, ProgresoMisionJpaRepository progresos) {
         this.misionRepository = misionRepository;
+        this.progresos = progresos;
     }
 
     @Override
@@ -35,6 +41,8 @@ public class MisionCatalogoServiceImp implements MisionCatalogoService {
 
         TipoMision tipoMision = parseTipo(request.tipo());
         CategoriaDonante categoria = parseCategoria(request.categoria());
+        if (misionRepository.existsByCategoriaAndOrdenAndEliminadaFalse(categoria, request.orden()))
+            throw new BusinessException("Ya existe una misión con ese orden en la categoría. Elegí otro orden.");
 
         Mision mision = crearSegunTipo(tipoMision);
         mision.setNombre(request.nombre());
@@ -45,14 +53,37 @@ public class MisionCatalogoServiceImp implements MisionCatalogoService {
         mision.setActiva(request.activa());
         mision.setInsignia(toInsignia(request.insignia()));
 
-        return toResponse(misionRepository.save(mision), tipoMision);
+        misionRepository.saveAndFlush(mision);
+        if (Boolean.TRUE.equals(mision.getActiva()))
+            progresos.asignarAExistentes(mision.getId(), mision.getObjetivo());
+        return toResponse(mision, tipoMision);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<MisionCatalogoResponse> obtenerMisiones() {
         return misionRepository.findAll().stream()
+                .filter(mision -> !mision.isEliminada())
+                .sorted(java.util.Comparator.comparing(Mision::getCategoria, java.util.Comparator.nullsLast(java.util.Comparator.naturalOrder()))
+                        .thenComparingInt(Mision::getOrden).thenComparing(Mision::getId))
                 .map(mision -> toResponse(mision, inferirTipo(mision)))
                 .toList();
+    }
+
+    @Override
+    public void eliminarMision(Long id) {
+        var mision = misionRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("No existe la misión elegida."));
+        mision.setActiva(false);
+        mision.setEliminada(true);
+    }
+
+    @Override
+    public void actualizarImagen(Long id, String imagenUrl) {
+        if (imagenUrl == null || !imagenUrl.matches("/imagenes/[0-9a-f-]{36}\\.(jpg|png)"))
+            throw new BusinessException("Cargá una imagen JPEG o PNG desde el formulario.");
+        var mision = misionRepository.findById(id).filter(m -> !m.isEliminada())
+                .orElseThrow(() -> new ResourceNotFoundException("No existe la misión elegida."));
+        mision.getInsignia().setImagenBaseUrl(imagenUrl);
     }
 
     private void validarRequest(MisionCreateRequest request) {
@@ -128,6 +159,7 @@ public class MisionCatalogoServiceImp implements MisionCatalogoService {
             insigniaResponse.id = mision.getInsignia().getId();
             insigniaResponse.nombre = mision.getInsignia().getNombre();
             insigniaResponse.descripcion = mision.getInsignia().getDescripcion();
+            insigniaResponse.imagenBaseUrl = mision.getInsignia().getImagenBaseUrl();
         }
 
         return new MisionCatalogoResponse(

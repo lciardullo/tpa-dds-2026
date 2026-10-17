@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Mis necesidades · DonaTrack Entidad Beneficiaria')}"/>
+<script th:src="@{/js/beneficiaria-necesidades.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<div class="overlay-scrim"></div>
+
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('necesidades')}"></nav>
+
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Mis necesidades')}"></header>
+
+    <main id="main-content" class="main">
+      <div class="main-header">
+        <div class="title-card">
+          <p class="eyebrow">Entidad beneficiaria</p>
+          <h1>Necesidades materiales</h1>
+          <p>Registrá qué bienes necesitás para que el sistema pueda asignarte donaciones compatibles.</p>
+        </div>
+        <button class="btn btn-primary" data-open-modal="modal-necesidad">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          Registrar necesidad
+        </button>
+      </div>
+
+      <!-- TODO: donantes-service no devuelve a qué entidad pertenece cada necesidad, ni su id, ni el progreso.
+           Se listan todas las registradas y no se puede eliminarlas ni marcarlas como cubiertas desde acá. -->
+      <div class="card u-mb-5" role="note">
+        <p class="hint u-m-0">Por ahora el servicio no distingue las necesidades por entidad: se muestran todas las registradas en la plataforma.</p>
+      </div>
+
+      <div class="stack">
+        <div class="necesidad-card" th:each="n : ${necesidades}">
+          <div class="card-header">
+            <div>
+              <h3 class="u-mb-2px" th:text="${n.descripcion()}">Sillas</h3>
+              <p class="text-mist u-m-0"><span th:text="${n.subcategoria()}">Sillas</span> · cantidad requerida: <strong th:text="${n.cantidad()}">30</strong></p>
+            </div>
+            <div class="row">
+              <span class="chip" th:classappend="${n.recurrente() ? 'chip-route' : 'chip-alert'}" th:text="${n.tipo()}">Extraordinaria</span>
+            </div>
+          </div>
+        </div>
+        <p class="text-mist" th:if="${#lists.isEmpty(necesidades)}">Todavía no hay necesidades registradas.</p>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Modal: registrar necesidad -->
+<div class="modal-overlay" id="modal-necesidad">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-necesidad-title">
+    <div class="modal-header">
+      <h2 id="modal-necesidad-title">Registrar necesidad</h2>
+      <button class="modal-close tap-target" data-close-modal aria-label="Cerrar">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="form-necesidad" method="post" th:action="@{/beneficiaria/necesidades}">
+      <div class="field">
+        <label for="nec-tipo">Tipo de necesidad</label>
+        <select id="nec-tipo" name="tipo">
+          <option value="recurrente">Recurrente (consumo habitual)</option>
+          <option value="extraordinaria">Extraordinaria (situación puntual)</option>
+        </select>
+        <p class="hint">Las recurrentes se repiten cada período (por ejemplo, mensual). Las extraordinarias surgen ante situaciones excepcionales.</p>
+      </div>
+      <div class="field" id="campo-frecuencia">
+        <label for="nec-frecuencia">Frecuencia</label>
+        <select id="nec-frecuencia" name="frecuencia">
+          <option value="DIARIO">Diaria</option>
+          <option value="SEMANAL">Semanal</option>
+          <option value="MENSUAL" selected>Mensual</option>
+          <option value="ANUAL">Anual</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="nec-subcategoria">Categoría y subcategoría</label>
+        <select id="nec-subcategoria" name="subCategoriaId" required>
+          <optgroup th:each="c : ${categorias}" th:label="${c.nombre()}">
+            <option th:each="s : ${c.subCategorias()}" th:value="${s.id()}" th:text="${s.nombre()}">Sillas</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="field">
+        <label for="nec-cantidad">Cantidad necesaria</label>
+        <input type="number" id="nec-cantidad" name="cantidad" min="1" step="any" placeholder="30" required>
+      </div>
+      <div class="field">
+        <label for="nec-descripcion">Descripción breve</label>
+        <textarea id="nec-descripcion" name="descripcion" placeholder="Contanos brevemente para qué las necesitás" required></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal>Cancelar</button>
+        <button type="submit" class="btn btn-primary">Registrar necesidad</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+</body>
+</html>

@@ -40,6 +40,9 @@ public abstract class Mision {
     @Column
     protected Boolean activa;
 
+    @Column(nullable = false, columnDefinition = "boolean default false")
+    private boolean eliminada;
+
     @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name = "insignia_id", nullable = false, unique = true)
     private Insignia insignia;

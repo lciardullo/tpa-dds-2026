@@ -7,7 +7,7 @@ import java.util.List;
 public class EntregaFallida extends EstadoDonacion {
     public EntregaFallida() {
         this.nombre = "Entrega Fallida";
-        this.estadosFuturos = List.of(EnDeposito.class, Asignada.class);
+        this.estadosFuturos = List.of(EnDeposito.class, Asignada.class, EnRevision.class);
     }
 
 }

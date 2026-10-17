@@ -10,4 +10,8 @@ public interface MisionCatalogoService {
     MisionCatalogoResponse crearMision(MisionCreateRequest request);
 
     List<MisionCatalogoResponse> obtenerMisiones();
+
+    void eliminarMision(Long id);
+
+    void actualizarImagen(Long id, String imagenUrl);
 }

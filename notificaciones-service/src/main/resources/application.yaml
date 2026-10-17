@@ -20,6 +20,8 @@ spring:
       hibernate:
         format_sql: true
   rabbitmq:
+    publisher-confirm-type: correlated
+    publisher-returns: true
     host: ${SPRING_RABBITMQ_HOST:localhost}
     port: ${SPRING_RABBITMQ_PORT:5672}
     username: ${SPRING_RABBITMQ_USERNAME:guest}
@@ -49,3 +51,9 @@ donnatrack:
       mision-cumplida: donante.mision-cumplida
       cambio-categoria: donante.cambio-categoria
       notificacion-logistica: notificacion.logistica
+
+jwt:
+  secret: ${JWT_SECRET}
+
+security:
+  api-token: ${API_TOKEN:}

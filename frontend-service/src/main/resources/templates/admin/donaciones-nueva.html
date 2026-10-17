@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Registrar donación · DonaTrack Administración')}"/>
+</head>
+<body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<div class="overlay-scrim"></div>
+
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('donaciones-nueva')}"></nav>
+
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Registrar donación')}"></header>
+
+    <main class="main u-max-w-none" id="main-content">
+      <div class="form-page">
+      <div class="main-header">
+        <div class="title-card">
+          <p class="eyebrow">Depósito y donaciones</p>
+          <h1>Registrar donación</h1>
+          <p>Cargá todos los bienes que trajo la persona donante en esta única visita al depósito.</p>
+        </div>
+      </div>
+
+      <form id="form-registrar-donacion" class="stack" method="post" enctype="multipart/form-data" th:action="@{/admin/donaciones/nueva}">
+        <div class="card">
+          <h2>Persona donante</h2>
+          <div class="field" id="buscador-donantes" th:attr="data-url=@{/admin/donaciones/buscar-donantes}">
+            <label for="dni-donante">DNI o razón social</label>
+            <div class="donante-search-bar">
+              <div class="donante-search-input">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+                <input type="search" id="dni-donante" autocomplete="off" maxlength="100" placeholder="Ej.: 30123456" aria-controls="coincidencias-donantes" aria-describedby="resultado-busqueda-donante">
+              </div>
+              <button type="button" class="btn btn-primary" id="btn-buscar-donante">Buscar donante</button>
+            </div>
+            <p class="hint" id="resultado-busqueda-donante" role="status" aria-live="polite">Escribí al menos 3 caracteres. Buscamos por el inicio del DNI o de la razón social.</p>
+            <div id="coincidencias-donantes" class="donante-results" aria-label="Donantes encontrados"></div>
+            <input type="hidden" id="donante-elegido-id" name="idDonante" th:value="${donanteSeleccionado?.id()}">
+            <div class="donante-selected" id="donante-elegido" th:hidden="${donanteSeleccionado == null}">
+              <div><span class="eyebrow">Donante seleccionado</span><strong id="donante-elegido-nombre" th:text="${donanteSeleccionado?.etiqueta()}"></strong></div>
+              <button type="button" class="btn btn-secondary btn-sm" id="cambiar-donante">Cambiar</button>
+            </div>
+            <p class="hint">Si todavía no está registrado, <a th:href="@{/admin/donantes/registrar}">registrá al donante primero</a>.</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Descripción general</h2>
+          <div class="field">
+            <label for="descripcion-general">¿Qué trajo la persona donante?</label>
+            <textarea id="descripcion-general" name="descripcion" placeholder="Ej: Donación de alimentos secos y conservas" required
+                      th:text="${form?.descripcion()}"></textarea>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Bienes donados</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-agregar-bien">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              Agregar otro bien
+            </button>
+          </div>
+
+          <!-- Un .line-item por bien. Los names no llevan índice: cada bien manda una entrada en cada lista. -->
+          <div id="bienes-container" class="stack"
+               th:with="cantidadBienes=${form != null and !#lists.isEmpty(form.bienDescripcion()) ? #lists.size(form.bienDescripcion()) : 1}">
+            <div class="line-item" th:each="i : ${#numbers.sequence(0, cantidadBienes - 1)}">
+              <button type="button" class="btn btn-icon btn-secondary tap-target remove-line" aria-label="Quitar este bien">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+              <p class="line-item-title eyebrow" th:text="${'Bien #' + (i + 1)}">Bien #1</p>
+              <div class="field">
+                <label th:for="${'bien-descripcion-' + i}">Descripción</label>
+                <input type="text" th:id="${'bien-descripcion-' + i}" name="bienDescripcion" placeholder="Ej: Paquetes de fideos secos" required
+                       th:value="${form != null and form.bienDescripcion().size() > i ? form.bienDescripcion().get(i) : null}">
+              </div>
+              <div class="field">
+                <label th:for="${'bien-subcategoria-' + i}">Categoría y subcategoría</label>
+                <select th:id="${'bien-subcategoria-' + i}" name="subCategoriaId" required>
+                  <optgroup th:each="c : ${categorias}" th:label="${c.nombre()}">
+                    <option th:each="s : ${c.subCategorias()}" th:value="${s.id()}" th:text="${s.nombre()}"
+                            th:attr="data-requiere-vencimiento=${c.requiereFechaVencimiento()},data-requiere-estado=${c.requiereEstado()}"
+                            th:selected="${form != null and form.subCategoriaId().size() > i and s.id() == form.subCategoriaId().get(i)}">Fideos secos</option>
+                  </optgroup>
+                </select>
+              </div>
+              <div class="field">
+                <label th:for="${'bien-foto-' + i}">Foto del bien (opcional)</label>
+                <input type="file" th:id="${'bien-foto-' + i}" name="foto" accept="image/jpeg,image/png">
+                <p class="hint">JPEG o PNG, hasta 8 MB. La foto se guarda junto con la donación.</p>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label th:for="${'bien-cantidad-' + i}">Cantidad</label>
+                  <input type="number" th:id="${'bien-cantidad-' + i}" name="cantidad" min="0.01" step="any" placeholder="100" required
+                         th:value="${form != null and form.cantidad().size() > i ? form.cantidad().get(i) : null}">
+                </div>
+                <div class="field">
+                  <label th:for="${'bien-unidad-' + i}">Unidad</label>
+                  <select th:id="${'bien-unidad-' + i}" name="unidad">
+                    <option value="UNIDAD" th:selected="${form != null and form.unidad().size() > i and form.unidad().get(i) == 'UNIDAD'}">Unidades</option>
+                    <option value="KG" th:selected="${form != null and form.unidad().size() > i and form.unidad().get(i) == 'KG'}">Kg</option>
+                    <option value="LITRO" th:selected="${form != null and form.unidad().size() > i and form.unidad().get(i) == 'LITRO'}">Litros</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label th:for="${'bien-peso-' + i}">Peso total (kg)</label>
+                  <input type="number" th:id="${'bien-peso-' + i}" name="pesoKg" min="0" step="any" placeholder="25" required
+                         th:value="${form != null and form.pesoKg().size() > i ? form.pesoKg().get(i) : null}">
+                </div>
+                <div class="field">
+                  <label th:for="${'bien-volumen-' + i}">Volumen total (m³)</label>
+                  <input type="number" th:id="${'bien-volumen-' + i}" name="volumenM3" min="0" step="any" placeholder="0.5" required
+                         th:value="${form != null and form.volumenM3().size() > i ? form.volumenM3().get(i) : null}">
+                </div>
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label th:for="${'bien-estado-' + i}">Estado del bien <span class="text-mist u-font-normal" data-requisito-estado>(según categoría)</span></label>
+                  <select th:id="${'bien-estado-' + i}" name="estado">
+                    <option value="" th:selected="${form == null or form.estado().size() <= i or form.estado().get(i) == null or form.estado().get(i).isEmpty()}">No aplica</option>
+                    <option value="NUEVO" th:selected="${form != null and form.estado().size() > i and form.estado().get(i) == 'NUEVO'}">Nuevo</option>
+                    <option value="USADO" th:selected="${form != null and form.estado().size() > i and form.estado().get(i) == 'USADO'}">Usado</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label th:for="${'bien-vencimiento-' + i}">Fecha de vencimiento <span class="text-mist u-font-normal" data-requisito-vencimiento>(según categoría)</span></label>
+                  <input type="date" th:id="${'bien-vencimiento-' + i}" name="vencimiento"
+                         th:value="${form != null and form.vencimiento().size() > i ? form.vencimiento().get(i) : null}">
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="hint mt-6">El sistema generará automáticamente una donación independiente por cada subcategoría cargada, agrupando por fecha de vencimiento cuando corresponda.</p>
+        </div>
+
+        <div class="u-flex u-justify-end u-gap-3">
+          <a th:href="@{/admin/donaciones}" class="btn btn-secondary">Cancelar</a>
+          <button type="submit" class="btn btn-primary">Registrar donación</button>
+        </div>
+      </form>
+      </div>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

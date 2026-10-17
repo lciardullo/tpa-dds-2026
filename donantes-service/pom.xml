@@ -75,6 +75,11 @@
             <artifactId>opencsv</artifactId>
             <version>5.9</version>
         </dependency>
+        <dependency>
+            <groupId>ar.edu.utn.frba.ddsi</groupId>
+            <artifactId>security-commons</artifactId>
+            <version>${project.version}</version>
+        </dependency>
     </dependencies>
 
     <build>

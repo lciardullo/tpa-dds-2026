@@ -49,6 +49,14 @@ public class DonacionServiceImp implements DonacionService {
     }
 
     @Override
+    public List<DonacionSegmentadaVistaResponse> findSegmentadas() {
+        return donacionRepository.obtenerDonacionesSegmentadas().stream().map(d ->
+                new DonacionSegmentadaVistaResponse(d.getId(), d.getIdDonacion(), d.getIdDonante(),
+                        toBienDonadoResponse(d), d.getEstadoActual() == null ? null : d.getEstadoActual().getNombre(),
+                        d.getEntidadBeneficiaria() == null ? null : d.getEntidadBeneficiaria().getId())).toList();
+    }
+
+    @Override
     public DonacionResponse findById(Long id) {
         return toResponse(getDonacionOrThrow(id));
     }
@@ -208,6 +216,23 @@ public class DonacionServiceImp implements DonacionService {
     }
 
     @Override
+    public void marcarVencida(Long id) {
+        DonacionSegmentada segmento = donacionRepository.findSegmentadaParaActualizar(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación segmentada con ID: " + id));
+        segmento.marcarComoVencida();
+        donacionRepository.saveSegmentadaIndividual(segmento);
+    }
+
+    @Override
+    public void actualizarFoto(Long id, String fotoUrl) {
+        if (fotoUrl == null || !fotoUrl.matches("/imagenes/[0-9a-f-]{36}\\.(jpg|png)"))
+            throw new IllegalArgumentException("Cargá una foto JPEG o PNG desde el formulario.");
+        var segmento = donacionRepository.findSegmentadaParaActualizar(id)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación segmentada con ID: " + id));
+        segmento.getBienRepresentativo().actualizarFoto(fotoUrl);
+    }
+
+    @Override
     public void marcarEnTraslado(Long id){
         DonacionSegmentada donacion = donacionRepository.findSegmentadaById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación segmentada con ID: " + id));
@@ -229,6 +254,7 @@ public class DonacionServiceImp implements DonacionService {
         DonacionSegmentada donacion = donacionRepository.findSegmentadaById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontrÃ³ la donaciÃ³n segmentada con ID: " + id));
         donacion.transicionarA(new EnDeposito(), "Retorna al deposito");
+        donacion.liberarAsignacionEnDeposito();
         donacionRepository.saveSegmentadaIndividual(donacion);
     }
 

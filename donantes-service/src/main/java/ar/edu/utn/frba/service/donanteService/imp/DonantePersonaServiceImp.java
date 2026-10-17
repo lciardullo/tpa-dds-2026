@@ -44,6 +44,7 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
 
     @Override
     public DonantePersonaResponse crearDonante(DonantePersonaCreateRequest request) {
+        validarDni(request.dni(), null);
         DonantePersona donantePersona = new DonantePersona(request.nombre(), request.apellido(), request.edad(), request.dni(), request.genero());
         Donante donante = new Donante(donantePersona.getNombre(), toMedioContacto(request.email()), TipoDonante.PERSONA);
         donante.setDireccion(toDireccion(request.direccion()));
@@ -76,6 +77,7 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
             donantePersona.setEdad(request.edad());
         }
         if (request.dni() != null && !request.dni().isBlank()) {
+            validarDni(request.dni(), request.id());
             donantePersona.setNumeroDocumento(request.dni());
         }
         if (request.genero() != null) {
@@ -97,6 +99,12 @@ public class DonantePersonaServiceImp implements DonantePersonaService {
     @Override
     public List<DonantePersonaResponse> findAll() {
         return donantePersonaRepository.findAll().stream().map(this::toResponse).toList();
+    }
+
+    private void validarDni(String valor, UUID idActual) {
+        donantePersonaRepository.findByNumeroDocumento(DonantePersona.normalizarDni(valor)).stream()
+                .filter(p -> !p.getDonante().getId().equals(idActual))
+                .findAny().ifPresent(p -> { throw new BusinessException("Ya existe un donante con ese DNI."); });
     }
 
     @Override

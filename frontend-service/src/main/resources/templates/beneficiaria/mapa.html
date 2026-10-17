@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Mapa de entregas · DonaTrack Entidad Beneficiaria')}"/>
+<th:block th:replace="~{fragments/layout :: leaflet-css}"/>
+<th:block th:replace="~{fragments/layout :: leaflet-js}"/>
+<script th:src="@{/js/portal-mapa.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<div class="overlay-scrim"></div>
+
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('mapa')}"></nav>
+
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Mapa de entregas')}"></header>
+
+    <main class="main u-max-w-wide" id="main-content">
+      <div class="main-header">
+        <div class="title-card">
+          <p class="eyebrow">Entidad beneficiaria</p>
+          <h1>Mapa de entregas</h1>
+          <p>Seguí en tiempo real el camión que trae tu próxima donación.</p>
+        </div>
+      </div>
+
+      <div class="map-layout">
+        <div class="stack" id="entregas-activas" data-portal="beneficiaria" th:attr="data-confirmar-url=@{/beneficiaria/confirmar}">
+          <div class="card" th:each="a : ${activas}">
+            <h3>Entrega en camino</h3>
+            <div class="u-flex u-justify-between u-items-center u-mb-2">
+              <span class="mono u-font-bold" th:text="${a.patente()}">AB 123 CD</span>
+              <span class="chip chip-cargo">En traslado</span>
+            </div>
+            <p class="hint">Chofer: <span th:text="${a.chofer()}">Rubén Ibáñez</span> · Última actualización: <span th:text="${a.actualizacion()}">hace 3 min</span></p>
+            <h3 class="u-mt-4">Contenido de la entrega</h3>
+            <p class="text-mist"><span th:text="${a.detalle()}">30 prendas de abrigo</span>, donadas por <span th:text="${a.donante()}">Ana Pérez</span>.</p>
+            <a th:href="@{/beneficiaria/confirmar}" class="btn btn-primary btn-sm">Ir a confirmar recepción</a>
+          </div>
+          <div class="card" th:if="${#lists.isEmpty(activas)}">
+            <h3>Entrega en camino</h3>
+            <p class="text-mist u-m-0">No hay camiones en camino hacia tu entidad en este momento.</p>
+          </div>
+        </div>
+        <div>
+          <p id="mapa-estado" class="hint" role="status">Actualización automática cada 5 segundos.</p>
+          <div id="map" th:attr="data-ubicaciones-url=@{/beneficiaria/mapa/ubicaciones}" role="application" aria-label="Mapa interactivo con la ubicación del camión en camino"></div>
+        </div>
+      </div>
+      <!-- Pines para static/js/portal-mapa.js. TODO: la llegada estimada no se muestra: logística no la informa. -->
+      <script id="pines-data" type="application/json" th:utext="${pinesJson}">[]</script>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

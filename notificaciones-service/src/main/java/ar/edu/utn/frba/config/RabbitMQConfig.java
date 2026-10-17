@@ -16,6 +16,43 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RabbitMQConfig {
 
+    @Bean
+    public org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFactory notificacionesContainerFactory(
+            org.springframework.amqp.rabbit.connection.ConnectionFactory connectionFactory) {
+        var factory = new org.springframework.amqp.rabbit.config.SimpleRabbitListenerContainerFactory();
+        factory.setConnectionFactory(connectionFactory);
+        factory.setMessageConverter(new org.springframework.amqp.support.converter.SimpleMessageConverter());
+        factory.setAcknowledgeMode(org.springframework.amqp.core.AcknowledgeMode.AUTO);
+        factory.setDefaultRequeueRejected(true);
+        factory.setPrefetchCount(1);
+        factory.setConcurrentConsumers(1);
+        return factory;
+    }
+
+    @Bean
+    public org.springframework.amqp.rabbit.core.RabbitTemplate rabbitTemplate(org.springframework.amqp.rabbit.connection.ConnectionFactory cf) {
+        var template = new org.springframework.amqp.rabbit.core.RabbitTemplate(cf);
+        template.setMandatory(true);
+        return template;
+    }
+
+    @Bean
+    public org.springframework.amqp.core.Declarables reintentosNotificaciones(DirectExchange eventosExchange) {
+        var elementos = new java.util.ArrayList<org.springframework.amqp.core.Declarable>();
+        var errores = QueueBuilder.durable("q.notificaciones.errores").quorum().build();
+        elementos.add(errores);
+        elementos.add(BindingBuilder.bind(errores).to(eventosExchange).with("notificacion.error"));
+        for (String key : java.util.List.of(routingKeyInactividad, routingKeyDonacionAsignada, routingKeyAvisoDonante,
+                routingKeyMisionCumplida, routingKeyCambioCategoria, routingKeyNotificacionLogistica)) {
+            var cola = QueueBuilder.durable("q.notificaciones.reintentos." + key).quorum()
+                    .overflow(QueueBuilder.Overflow.rejectPublish).withArgument("x-dead-letter-strategy", "at-least-once")
+                    .ttl(5000).deadLetterExchange(eventosExchange.getName()).deadLetterRoutingKey(key).build();
+            elementos.add(cola);
+            elementos.add(BindingBuilder.bind(cola).to(eventosExchange).with("notificacion.retry." + key));
+        }
+        return new org.springframework.amqp.core.Declarables(elementos);
+    }
+
     @Value("${donnatrack.events.exchange}")
     private String exchangeName;
 

@@ -53,6 +53,7 @@ class DonanteServiceImpTest {
         donante.setUltimaInteraccion(Date.from(Instant.now().minus(21, ChronoUnit.DAYS)));
 
         when(donanteRepository.findAll()).thenReturn(List.of(donante));
+        when(donanteRepository.bloquearPorId(donante.getId())).thenReturn(java.util.Optional.of(donante));
 
         List<Donante> donantesSinInteraccion = donanteService.donantesSinInteraccionEnLosUltimos20Dias();
         donantesSinInteraccion.forEach(donanteService::notificarDonanteSinInteraccion);
@@ -60,5 +61,35 @@ class DonanteServiceImpTest {
         assertEquals(1, donantesSinInteraccion.size());
         assertEquals(donante, donantesSinInteraccion.getFirst());
         verify(publisher, times(1)).publicarDonanteInactivo(any(DonanteInactivoEvent.class));
+    }
+
+    @Test void noRepiteAvisosEntreEjecucionesYReiniciaElPeriodoTrasUnaInteraccion() {
+        var repository = mock(DonanteRepository.class);
+        var publisher = mock(DonanteInactivoPublisher.class);
+        var service = new DonanteServiceImp(repository, publisher);
+        var donante = new Donante("Ana", new MedioContacto(TipoMedio.EMAIL, "ana@example.com"));
+        donante.setId(UUID.randomUUID());
+        donante.setUltimaInteraccion(Date.from(Instant.now().minus(50, ChronoUnit.DAYS)));
+        when(repository.findAll()).thenReturn(List.of(donante));
+        when(repository.bloquearPorId(donante.getId())).thenReturn(java.util.Optional.of(donante));
+        service.notificarDonanteSinInteraccion(donante);
+        service.notificarDonanteSinInteraccion(donante);
+        assertTrue(service.donantesSinInteraccionEnLosUltimos20Dias().isEmpty());
+        verify(publisher, times(1)).publicarDonanteInactivo(any());
+        donante.setUltimaInteraccion(Date.from(Instant.now().minus(21, ChronoUnit.DAYS)));
+        service.notificarDonanteSinInteraccion(donante);
+        verify(publisher, times(2)).publicarDonanteInactivo(any());
+    }
+
+    @Test void altaRecienteOFechaDesconocidaNoRecibenAvisosDeVeinteDias() {
+        var repository = mock(DonanteRepository.class);
+        var publisher = mock(DonanteInactivoPublisher.class);
+        var service = new DonanteServiceImp(repository, publisher);
+        var reciente = new Donante("Ana", new MedioContacto(TipoMedio.EMAIL, "ana@example.com"));
+        var sinFecha = new Donante("Otra", new MedioContacto(TipoMedio.EMAIL, "otra@example.com"));
+        sinFecha.setUltimaInteraccion(null);
+        when(repository.findAll()).thenReturn(List.of(reciente, sinFecha));
+        assertTrue(service.donantesSinInteraccionEnLosUltimos20Dias().isEmpty());
+        org.mockito.Mockito.verifyNoInteractions(publisher);
     }
 }

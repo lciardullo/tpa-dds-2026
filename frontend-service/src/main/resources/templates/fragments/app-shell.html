@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Fragmentos del shell autenticado</title>
+</head>
+<body>
+
+<!--
+  Estructura que arma cada página interna (los wrappers quedan en la página porque abren y cierran tags):
+
+    <body>
+      <a th:replace="~{fragments/layout :: skip-link}"></a>
+      <div class="overlay-scrim"></div>
+      <div class="app-shell">
+        <nav th:replace="~{fragments/app-shell :: sidebar('dashboard')}"></nav>
+        <div class="shell-content">
+          <header th:replace="~{fragments/app-shell :: topbar('Panel general')}"></header>
+          <main id="main-content" class="main"> ... </main>
+        </div>
+      </div>
+    </body>
+
+  Usan ${usuario} (lo agrega UsuarioActualAdvice). Los items del sidebar cambian según el rol de la sesión
+  (sec:authorize: ADMIN, DONANTE o el rol de entidad beneficiaria); "activo" es la clave del item que se marca como página actual.
+-->
+
+<nav th:fragment="sidebar(activo)" class="sidebar" id="main-navigation" aria-label="Navegación principal">
+    <a class="sidebar-brand" th:href="@{${usuario.rutaBase}}" aria-label="DonaTrack · Panel general"><span class="brand-symbol" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20s-9-5-9-11a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-9 11-9 11Z"/><path d="m8 11 3 3 5-5"/></svg></span><span>DonaTrack<small>Conectamos solidaridad</small></span></a>
+    <div class="sidebar-nav">
+
+        <!-- ================= ADMIN ================= -->
+        <th:block sec:authorize="hasRole('ADMIN')">
+            <ul>
+                <li><a class="sidebar-link" th:href="@{${usuario.rutaBase}}" th:attr="aria-current=${activo == 'dashboard' ? 'page' : null}">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                    Panel general</a></li>
+            </ul>
+            <div class="sidebar-section">Depósito y donaciones</div>
+            <ul>
+                <li><a class="sidebar-link" th:href="@{|${usuario.rutaBase}/donaciones|}" th:attr="aria-current=${activo == 'donaciones' ? 'page' : null}">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7H9l-2-2H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Z"/></svg>
+                    Gestión de donaciones</a></li>
+                <li><a class="sidebar-link" th:href="@{|${usuario.rutaBase}/donantes/registrar|}" th:attr="aria-current=${activo == 'donantes-registrar' ? 'page' : null}">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M19 8v6M22 11h-6"/></svg>
+                    Registrar donante</a></li>
+                <li><a class="sidebar-link" th:href="@{/admin/entidades/registrar}" th:attr="aria-current=${activo == 'entidades-registrar' ? 'page' : null}">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M9 9h1M14 9h1"/></svg>
+                    Registrar entidad</a></li>
+                <li><a class="sidebar-link" th:href="@{|${usuario.rutaBase}/donaciones/nueva|}" th:attr="aria-current=${activo == 'donaciones-nueva' ? 'page' : null}">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v14H3zM3 7l3-4h12l3 4M12 11v6M9 14h6"/></svg>
+                    Registrar donación</a></li>
+            </ul>
+            <ul><li><a class="sidebar-link" th:href="@{/admin/catalogos}" th:attr="aria-current=${activo == 'catalogos' ? 'page' : null}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h7l3 3h8v13H3z"/><path d="M7 11h10M7 15h6"/></svg><span>Categorías y rubros</span></a></li></ul>
+            <div class="sidebar-section">Logística</div>
+            <ul><li><a class="sidebar-link" th:href="@{/admin/choferes}" th:attr="aria-current=${activo == 'choferes' ? 'page' : null}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3M9 17l3 3 3-3"/></svg><span>Choferes</span></a></li></ul>
+            <ul>
+                <li><a class="sidebar-link" th:href="@{|${usuario.rutaBase}/camiones|}" th:attr="aria-current=${activo == 'camiones' ? 'page' : null}">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h11v9H2z"/><path d="M13 11h4l4 3v3h-8z"/><circle cx="6.5" cy="19" r="1.8"/><circle cx="16.5" cy="19" r="1.8"/></svg>
+                    Camiones</a></li>
+                <li><a class="sidebar-link" th:href="@{|${usuario.rutaBase}/rutas|}" th:attr="aria-current=${activo == 'rutas' ? 'page' : null}">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.3"/><circle cx="18" cy="18" r="2.3"/><path d="M8 6h6a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4h-6" stroke-dasharray="2.4 2.4"/></svg>
+                    Rutas y entregas</a></li>
+                <li><a class="sidebar-link" th:href="@{|${usuario.rutaBase}/mapa|}" th:attr="aria-current=${activo == 'mapa' ? 'page' : null}">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 3 5.5v15L9 18l6 2.5 6-2.5v-15L15 5.5 9 3Z"/><path d="M9 3v15M15 5.5v15"/></svg>
+                    Mapa en vivo</a></li>
+            </ul>
+            <div class="sidebar-section">Incentivos</div>
+            <ul>
+                <li><a class="sidebar-link" th:href="@{|${usuario.rutaBase}/ranking|}" th:attr="aria-current=${activo == 'ranking' ? 'page' : null}">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.6 6.6L22 9l-5.4 4.6L18 21l-6-3.8L6 21l1.4-7.4L2 9l7.4-.4L12 2Z"/></svg>
+                    Ranking de donantes</a></li>
+                <li><a class="sidebar-link" th:href="@{/admin/misiones}" th:attr="aria-current=${activo == 'misiones' ? 'page' : null}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 4 5 4-5M5 3h14l-4 7H9z"/><circle cx="12" cy="15" r="6"/><path d="m12 12 .9 1.8 2 .3-1.4 1.4.3 2-1.8-1-1.8 1 .3-2-1.4-1.4 2-.3z"/></svg><span>Misiones e insignias</span></a></li>
+            </ul>
+        </th:block>
+
+        <!-- ================= DONANTE ================= -->
+        <ul sec:authorize="hasRole('DONANTE')">
+            <li><a class="sidebar-link" th:href="@{${usuario.rutaBase}}" th:attr="aria-current=${activo == 'dashboard' ? 'page' : null}">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                Panel general</a></li>
+            <li><a class="sidebar-link" th:href="@{|${usuario.rutaBase}/donaciones|}" th:attr="aria-current=${activo == 'donaciones' ? 'page' : null}">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7H9l-2-2H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Z"/></svg>
+                Mis donaciones</a></li>
+            <li><a class="sidebar-link" th:href="@{|${usuario.rutaBase}/entidades|}" th:attr="aria-current=${activo == 'entidades' ? 'page' : null}">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg>
+                Entidades beneficiarias</a></li>
+            <li><a class="sidebar-link" th:href="@{|${usuario.rutaBase}/incentivos|}" th:attr="aria-current=${activo == 'incentivos' ? 'page' : null}">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.6 6.6L22 9l-5.4 4.6L18 21l-6-3.8L6 21l1.4-7.4L2 9l7.4-.4L12 2Z"/></svg>
+                Incentivos</a></li>
+            <li><a class="sidebar-link" th:href="@{|${usuario.rutaBase}/mapa|}" th:attr="aria-current=${activo == 'mapa' ? 'page' : null}">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 3 5.5v15L9 18l6 2.5 6-2.5v-15L15 5.5 9 3Z"/><path d="M9 3v15M15 5.5v15"/></svg>
+                Mapa de entregas</a></li>
+        </ul>
+
+        <!-- ================= ENTIDAD BENEFICIARIA ================= -->
+        <ul sec:authorize="hasRole(@roles.entidad())">
+            <li><a class="sidebar-link" th:href="@{${usuario.rutaBase}}" th:attr="aria-current=${activo == 'dashboard' ? 'page' : null}">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+                Panel general</a></li>
+            <li><a class="sidebar-link" th:href="@{|${usuario.rutaBase}/necesidades|}" th:attr="aria-current=${activo == 'necesidades' ? 'page' : null}">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v6M9 5h6"/><path d="M4 10h16l-1.5 10.5a2 2 0 0 1-2 1.5H7.5a2 2 0 0 1-2-1.5Z"/></svg>
+                Mis necesidades</a></li>
+            <li><a class="sidebar-link" th:href="@{|${usuario.rutaBase}/donaciones|}" th:attr="aria-current=${activo == 'donaciones' ? 'page' : null}">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7H9l-2-2H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1Z"/></svg>
+                Donaciones asignadas</a></li>
+            <li><a class="sidebar-link" th:href="@{|${usuario.rutaBase}/confirmar|}" th:attr="aria-current=${activo == 'confirmar' ? 'page' : null}">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7 9.6 4h4.8L16 7"/><circle cx="12" cy="13.5" r="3.2"/></svg>
+                Confirmar recepción</a></li>
+            <li><a class="sidebar-link" th:href="@{|${usuario.rutaBase}/mapa|}" th:attr="aria-current=${activo == 'mapa' ? 'page' : null}">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3 3 5.5v15L9 18l6 2.5 6-2.5v-15L15 5.5 9 3Z"/><path d="M9 3v15M15 5.5v15"/></svg>
+                Mapa de entregas</a></li>
+        </ul>
+
+    </div>
+    <div class="sidebar-foot"><span class="sidebar-session-label">Tu espacio solidario</span><strong th:text="${usuario.nombre}">Usuario</strong><br>
+        <!-- El logout es un POST (no un link): un GET no debería poder cerrar la sesión. -->
+        <form class="logout-form" method="post" th:action="@{/logout}"><button type="submit" class="link-button">Cerrar sesión</button></form>
+    </div>
+</nav>
+
+
+<header th:fragment="topbar(titulo)" class="topbar">
+    <div class="row">
+        <button type="button" class="btn btn-icon btn-secondary menu-toggle tap-target" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="main-navigation">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div>
+            <p class="topbar-eyebrow" th:text="${usuario.rolEtiqueta}">Rol</p>
+            <p class="topbar-title" th:text="${titulo}">Título</p>
+        </div>
+    </div>
+    <div class="topbar-user">
+        <a th:href="@{|${usuario.rutaBase}/notificaciones|}" class="btn btn-icon btn-secondary tap-target bell-wrap"
+           th:attr="aria-label=${usuario.notificacionesSinLeer > 0 ? 'Ver notificaciones (' + usuario.notificacionesSinLeer + ' sin leer)' : 'Ver notificaciones'}">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            <span class="bell-dot" aria-hidden="true" th:if="${usuario.notificacionesSinLeer > 0}"></span>
+        </a>
+        <div class="user-menu">
+            <button type="button" class="avatar-trigger" id="user-menu-trigger" aria-haspopup="true" aria-expanded="false"
+                    aria-controls="user-menu-panel" th:attr="aria-label=${'Abrir menú de ' + usuario.nombre}">
+                <img th:if="${fotoPerfilUrl != null}" th:src="${fotoPerfilUrl}" alt="Foto de perfil">
+                <span th:unless="${fotoPerfilUrl != null}" aria-hidden="true" th:text="${usuario.iniciales}">US</span>
+            </button>
+            <form id="user-menu-photo-form" method="post" enctype="multipart/form-data" th:action="@{/perfil/foto}" class="sr-only">
+                <input type="file" id="user-menu-photo-input" name="foto" accept="image/jpeg,image/png" required aria-label="Elegir nueva foto de perfil">
+            </form>
+            <div class="user-menu-panel" id="user-menu-panel" role="menu" th:attr="aria-label=${'Menú de ' + usuario.nombre}" hidden>
+                <div class="user-menu-header">
+                    <span class="user-menu-photo u-flex u-items-center u-justify-center u-font-bold" aria-hidden="true"><img th:if="${fotoPerfilUrl != null}" th:src="${fotoPerfilUrl}" alt=""><span th:unless="${fotoPerfilUrl != null}" th:text="${usuario.iniciales}">US</span></span>
+                    <div>
+                        <p class="user-menu-name" th:text="${usuario.nombre}">Usuario</p>
+                        <p class="user-menu-role" th:text="${usuario.rolEtiqueta}">Rol</p>
+                    </div>
+                </div>
+                <div class="user-menu-section" th:if="${rolesDisponibles != null and #lists.size(rolesDisponibles) > 1}">
+                    <p class="user-menu-section-title">Operar como</p>
+                    <p class="hint">Las vistas y acciones corresponden al perfil seleccionado.</p>
+                    <form method="post" th:action="@{/perfil/rol}" class="role-switcher" th:each="opcion : ${rolesDisponibles}">
+                        <button type="submit" name="rol" th:value="${opcion.valor}" class="user-menu-item role-option"
+                                th:classappend="${opcion.activo ? 'is-active' : ''}" th:disabled="${opcion.activo}"
+                                th:attr="aria-pressed=${opcion.activo}">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4M4 7h12a4 4 0 0 1 4 4M16 21l4-4-4-4M20 17H8a4 4 0 0 1-4-4"/></svg>
+                            <span th:text="${opcion.etiqueta}">Donante</span>
+                            <span class="role-active-label" th:if="${opcion.activo}">Activo</span>
+                        </button>
+                    </form>
+                </div>
+                <div class="user-menu-section" th:if="${usuario.insignia != null}">
+                    <p class="user-menu-section-title">Insignia actual</p>
+                    <span class="category-badge">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.6 6.6L22 9l-5.4 4.6L18 21l-6-3.8L6 21l1.4-7.4L2 9l7.4-.4L12 2Z"/></svg>
+                        <span th:text="${usuario.insignia}">Sostenedora</span>
+                    </span>
+                </div>
+                <div class="user-menu-section">
+                    <p class="user-menu-section-title">Datos personales</p>
+                    <div class="user-menu-field" th:each="dato : ${usuario.datos}">
+                        <span class="label" th:text="${dato.key}">Email</span><span class="value" th:text="${dato.value}">valor</span>
+                    </div>
+                </div>
+                <ul class="user-menu-list" role="none">
+                    <li role="none"><a class="user-menu-item" th:href="@{/perfil}" role="menuitem">Mi perfil y contraseña</a></li>
+                    <li role="none">
+                        <button type="button" class="user-menu-item" id="user-menu-edit-photo" role="menuitem">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                            Editar foto de perfil
+                        </button>
+                    </li>
+                    <li role="none">
+                        <form class="logout-form" method="post" th:action="@{/logout}">
+                            <button type="submit" class="user-menu-item is-danger" id="user-menu-logout" role="menuitem">
+                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+                                Cerrar sesión
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</header>
+
+<th:block th:fragment="miniaturaBien(foto, descripcion)">
+    <a th:if="${foto != null}" class="bien-thumbnail" th:href="${foto}" target="_blank" rel="noopener">
+        <img class="foto-mini" th:src="${foto}" th:alt="${descripcion}" width="52" height="52" loading="lazy">
+    </a>
+    <span th:unless="${foto != null}" class="bien-thumbnail bien-thumbnail-empty" role="img" aria-label="Bien sin foto">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v14H3zM3 7l3-4h12l3 4M12 7v14"/></svg>
+    </span>
+</th:block>
+
+<div th:fragment="fotosRecepcion(galeria)" th:if="${galeria != null and !#lists.isEmpty(galeria.fotos())}" class="fotos-recepcion">
+    <a th:each="foto : ${galeria.fotos()}" th:href="${foto}" target="_blank" rel="noopener"><img th:src="${foto}" alt="Foto de la recepción" loading="lazy"></a>
+</div>
+
+<!-- Mensajes de éxito / error que dejan los controllers (flash attributes o atributos del Model). -->
+<div th:fragment="avisos">
+    <div class="aviso aviso-exito u-mb-5" role="status" data-toast="success"
+         th:if="${mensaje != null}">
+        <span class="aviso-icono" aria-hidden="true">✓</span>
+        <div>
+            <p class="aviso-titulo" th:text="${mensajeTitulo ?: 'Operación realizada correctamente'}">Operación realizada correctamente</p>
+            <p class="aviso-detalle" th:text="${mensaje}">Operación realizada.</p>
+        </div>
+    </div>
+    <div class="aviso aviso-error u-mb-5" role="alert" data-toast="error"
+         th:if="${error != null}">
+        <span class="aviso-icono" aria-hidden="true">!</span>
+        <div>
+            <p class="aviso-titulo" th:text="${errorTitulo ?: 'No se pudo completar la operación'}">No se pudo completar la operación</p>
+            <p class="aviso-detalle" th:text="${error}">Mensaje de error</p>
+            <p class="aviso-ayuda" th:if="${errorAyuda != null}" th:text="${errorAyuda}"></p>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -5,6 +5,7 @@ import ar.edu.utn.frba.dtos.camion.CamionResponse;
 import ar.edu.utn.frba.dtos.camion.CamionUpdateRequest;
 import ar.edu.utn.frba.service.camionService.Interface.CamionService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -29,33 +30,47 @@ public class CamionController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_CAMIONES') or hasRole('SERVICE')")
     public List<CamionResponse> getAll() {
         return camionService.findAll();
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_CAMIONES') or hasRole('SERVICE')")
     public CamionResponse getById(@PathVariable Long id) {
         return camionService.findById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_CAMIONES')")
     public CamionResponse create(@RequestBody CamionCreateRequest request) {
         return camionService.create(request);
     }
 
     @PutMapping
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_CAMIONES')")
     public CamionResponse update(@RequestBody CamionUpdateRequest request) {
         return camionService.update(request);
     }
 
     @PatchMapping("/{id}/baja")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_CAMIONES')")
     public CamionResponse darDeBaja(@PathVariable Long id) {
         return camionService.darDeBaja(id);
     }
 
+    public record VinculoGpsRequest(String identificadorGps) { }
+
+    @PutMapping("/{id}/gps")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_CAMIONES')")
+    public CamionResponse vincularGps(@PathVariable Long id, @RequestBody VinculoGpsRequest request) {
+        return camionService.vincularGps(id, request.identificadorGps());
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_CAMIONES')")
     public void delete(@PathVariable Long id) {
         camionService.deleteById(id);
     }

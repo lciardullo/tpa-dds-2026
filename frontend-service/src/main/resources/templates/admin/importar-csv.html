@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <th:block th:replace="~{fragments/layout :: base('Importar donantes por CSV · DonaTrack Administración')}"/>
+  <script th:src="@{/js/importar-csv.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<div class="overlay-scrim"></div>
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('donantes-registrar')}"></nav>
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Importar donantes por CSV')}"></header>
+    <main class="main u-max-w-3xl" id="main-content">
+      <div class="main-header"><div class="title-card">
+        <p class="eyebrow">Depósito y donaciones</p>
+        <h1>Importar donantes por CSV</h1>
+        <p>Importá personas donantes y sus cuentas desde administración.</p>
+      </div></div>
+      <section class="card u-mb-5">
+        <h2>Formato requerido</h2>
+        <p><a th:href="@{/plantillas/donantes.csv}" download="donantes.csv">Descargar plantilla CSV</a></p>
+        <p>Archivo UTF-8 con estas seis columnas, separadas por comas. El teléfono es opcional. Admite hasta 50.000 filas y 20 MB.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>TipoPersona</th><th>TipoDoc</th><th>Documento</th><th>Nombre/Razón Social</th><th>Email</th><th>Teléfono</th></tr></thead>
+          <tbody>
+            <tr><td>HUMANA</td><td>DNI</td><td>12345678</td><td>Ana Pérez</td><td>ana@ejemplo.com</td><td>+54 11 5555-5555</td></tr>
+            <tr><td>JURIDICA</td><td>CUIT</td><td>30-12345678-9</td><td>Arcos S.A.</td><td>contacto@ejemplo.com</td><td></td></tr>
+          </tbody>
+        </table></div>
+        <p class="hint">Si el email ya pertenece a un donante, se actualizan los datos del CSV y se conserva su contraseña. El email queda como contacto preferido para vincular la cuenta; los demás datos del perfil se mantienen. Los emails duplicados dentro del archivo se informan como errores.</p>
+        <p class="hint">Las cuentas nuevas reciben una contraseña aleatoria. Solo las cuentas nuevas de los primeros 5 registros del archivo reciben un correo de bienvenida con usuario y contraseña. Descargá las credenciales de todas las cuentas nuevas para entregarlas a los demás donantes. La descarga está disponible en esta sesión durante 30 minutos de inactividad.</p>
+      </section>
+      <section class="card u-mb-5">
+        <h2>Subir archivo</h2>
+        <form id="form-importar-csv" method="post" enctype="multipart/form-data" th:action="@{/admin/importar-csv}">
+          <div class="field">
+            <label for="csv-input">Archivo CSV de donantes</label>
+            <input type="file" id="csv-input" name="archivo" accept=".csv,text/csv" required>
+          </div>
+          <button type="submit" class="btn btn-primary" id="btn-procesar-csv">Procesar archivo</button>
+          <p class="hint">Mantené esta página abierta mientras se procesan los lotes. Si se interrumpe, volvé a esta pantalla con la misma sesión y continuá.</p>
+        </form>
+        <p id="csv-error" class="error-msg u-block" role="alert" hidden></p>
+        <noscript>Para procesar el archivo por lotes necesitás habilitar JavaScript.</noscript>
+      </section>
+      <section class="card" id="csv-resultado" hidden>
+        <h2>Resultado de la importación</h2>
+        <p id="csv-progreso" role="status" aria-live="polite"></p>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Donantes creados</div><div class="kpi-value" id="csv-creados">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">Donantes actualizados</div><div class="kpi-value" id="csv-actualizados">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">Cuentas nuevas</div><div class="kpi-value" id="csv-cuentas">0</div></div>
+          <div class="kpi-card alert"><div class="kpi-label">Filas con errores</div><div class="kpi-value" id="csv-fallidas">0</div></div>
+        </div>
+        <p class="hint">Los contadores de donantes corresponden a filas cuyo perfil y cuenta quedaron confirmados.</p>
+        <div class="u-flex u-gap-3 u-mt-5">
+          <a id="csv-credenciales" class="btn btn-primary" hidden>Descargar credenciales</a>
+          <a id="csv-errores-descarga" class="btn btn-secondary" hidden>Descargar todos los errores</a>
+        </div>
+        <p class="hint" id="csv-errores-aviso" hidden>Se muestran hasta 100 errores. Descargá el detalle completo para corregir y reimportar esas filas.</p>
+        <ul id="csv-errores"></ul>
+      </section>
+    </main>
+  </div>
+</div>
+</body>
+</html>

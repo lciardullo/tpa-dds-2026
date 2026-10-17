@@ -54,8 +54,13 @@ public class EntregaServiceImp implements EntregaService {
     @Override
     public EntregaResponse update(Long id, EntregaRequest request) {
         validateRequest(request);
-        getEntregaOrThrow(id);
-        Entrega entrega = toEntrega(id, request);
+        Entrega entrega = getEntregaOrThrow(id);
+        if (!request.donacion().id().toString().equals(entrega.getIdDonacion())
+                || !request.entidadBeneficiaria().id().toString().equals(entrega.getIdEntidadBeneficiaria()))
+            throw new BusinessException("No se puede cambiar la donación o destinataria de una entrega existente");
+        entrega.setDireccion(toDireccion(request.direccion()));
+        entrega.setPesoKg(request.pesoKg());
+        entrega.setVolumenM3(request.volumenM3());
         return toResponse(entregaRepository.save(entrega));
     }
 
@@ -68,6 +73,16 @@ public class EntregaServiceImp implements EntregaService {
     private Entrega getEntregaOrThrow(Long id) {
         return entregaRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro entrega con id " + id));
+    }
+
+    @Override
+    public void actualizarFotos(Long id, List<String> fotos, boolean publicas) {
+        if (fotos == null || fotos.isEmpty() || fotos.size() > 4 || fotos.stream().anyMatch(f -> f == null || !f.matches("/imagenes/[0-9a-f-]{36}\\.(jpg|png)")))
+            throw new BusinessException("Cargá entre 1 y 4 fotos de recepción mediante el formulario.");
+        var entrega = getEntregaOrThrow(id);
+        if (entrega.getEstado() != EstadoEntrega.ENTREGADA) throw new BusinessException("Solo se pueden adjuntar fotos a una entrega confirmada.");
+        entrega.setFotos(new java.util.ArrayList<>(fotos)); entrega.setFotosPublicas(publicas); entrega.setComprobanteUrl(fotos.getFirst());
+        entregaRepository.save(entrega);
     }
 
     private Entrega toEntrega(Long id, EntregaRequest request) {
@@ -118,7 +133,11 @@ public class EntregaServiceImp implements EntregaService {
                 entrega.getFechaEntrega(),
                 entrega.isReplanificable(),
                 entidadBeneficiaria,
-                donacion
+                donacion,
+                entrega.getIdDonacionSegmentada() == null ? null
+                        : parseId(entrega.getIdDonacionSegmentada(), "donacion segmentada"),
+                entrega.getFotos() == null ? List.of() : entrega.getFotos(), entrega.isFotosPublicas(), entrega.getComprobanteUrl(),
+                entrega.isRecepcionConfirmada(), entrega.getMotivoFallida()
         );
     }
 

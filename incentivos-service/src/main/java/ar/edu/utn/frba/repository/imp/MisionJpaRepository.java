@@ -8,4 +8,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface MisionJpaRepository extends JpaRepository<Mision, Long> {
   List<Mision> findByActivaTrue();
   List<Mision> findByCategoria(CategoriaDonante categoria);
+  boolean existsByCategoriaAndOrdenAndEliminadaFalse(CategoriaDonante categoria, int orden);
 }

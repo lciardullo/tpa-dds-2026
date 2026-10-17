@@ -52,7 +52,7 @@ public class DonacionSegmentada {
     @Column(name = "volumen_m3_total", precision = 19, scale = 4)
     private BigDecimal volumenM3Total;
     @OneToMany(mappedBy = "donacionSegmentada", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("fechaHora ASC")
+    @OrderBy("fechaHora ASC, id ASC")
     private List<HistorialDeEstado> historialDeEstados;
     private Date fechaAsignacion;
     @OneToMany(mappedBy = "donacionSegmentada", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
@@ -60,6 +60,8 @@ public class DonacionSegmentada {
 
     @Column(name = "ranking_generado", nullable = false)
     private boolean rankingGenerado;
+    private Long ultimaVersionLogistica;
+    private String ultimoEventoLogisticaId;
     @Transient
     private EstadoDonacion estadoActual;
     @ManyToOne(fetch = FetchType.LAZY)
@@ -102,6 +104,24 @@ public class DonacionSegmentada {
         return bienesDonados.getFirst();
     }
 
+    public void validarNoVencida() {
+        if (bienesDonados.stream().anyMatch(b -> b.getFechaVencimiento() != null
+                && b.getFechaVencimiento().isBefore(java.time.LocalDate.now()))) {
+            throw new ar.edu.utn.frba.exceptions.BusinessException("La donación está vencida y no puede asignarse.");
+        }
+    }
+
+    public void marcarComoVencida() {
+        var actual = getEstadoActual();
+        if (actual instanceof ar.edu.utn.frba.domain.estadoDonaciones.Vencida) return;
+        if (!(actual instanceof EnDeposito) || entidadBeneficiaria != null)
+            throw new ar.edu.utn.frba.exceptions.BusinessException("Solo se puede marcar vencida una donación en depósito y sin entidad asignada.");
+        if (bienesDonados.stream().noneMatch(b -> b.getFechaVencimiento() != null
+                && b.getFechaVencimiento().isBefore(java.time.LocalDate.now())))
+            throw new ar.edu.utn.frba.exceptions.BusinessException("La donación todavía no venció o no tiene fecha de vencimiento.");
+        transicionarA(new ar.edu.utn.frba.domain.estadoDonaciones.Vencida(), "Vencimiento registrado por el administrador");
+    }
+
     public BigDecimal getCantidadTotal() {
         return cantidadTotal;
     }
@@ -138,8 +158,10 @@ public class DonacionSegmentada {
     }
 
     public void transicionarA(EstadoDonacion nuevoEstado, String justificacion) {
-        if (this.estadoActual != null) {
-            this.estadoActual.validarTransicion(nuevoEstado);
+        // El campo temporal estadoActual no se reconstruye al cargar desde la base.
+        EstadoDonacion estadoVigente = getEstadoActual();
+        if (estadoVigente != null) {
+            estadoVigente.validarTransicion(nuevoEstado);
         }
 
         this.setEstadoActual(nuevoEstado);
@@ -158,6 +180,16 @@ public class DonacionSegmentada {
 
     public void asociarAEntidadBeneficiaria(EntidadBeneficiaria entidadBeneficiaria) {
         this.entidadBeneficiaria = entidadBeneficiaria;
+    }
+
+    public void liberarAsignacionEnDeposito() {
+        if (!(getEstadoActual() instanceof EnDeposito)) {
+            throw new ar.edu.utn.frba.exceptions.BusinessException("Solo se puede liberar la asignación de una donación en depósito.");
+        }
+        this.entidadBeneficiaria = null;
+        this.fechaAsignacion = null;
+        this.listaCandidatos.clear();
+        this.rankingGenerado = false;
     }
 
     public void setListaCandidatos(List<ResultadoAsignacion> candidatos) {

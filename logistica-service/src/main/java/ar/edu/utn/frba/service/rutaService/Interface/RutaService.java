@@ -21,6 +21,8 @@ public interface RutaService {
 
     RutaResponse updateRuta(RutaUpdateRequest request);
 
+    RutaResponse asignarChofer(Long rutaId, Long choferId);
+
     void deleteRutaById(Long id);
 
     RutaResponse iniciarRuta(Long id);

@@ -35,8 +35,9 @@ public class MisionRacha extends Mision {
         YearMonth ultimoPeriodo =
                 YearMonth.from(progreso.getUltimaActualizacion());
 
-        if (ultimoPeriodo.equals(periodoActual.minusMonths(1))
-                || ultimoPeriodo.equals(periodoActual)) {
+        if (!periodoActual.isAfter(ultimoPeriodo)) return;
+
+        if (ultimoPeriodo.equals(periodoActual.minusMonths(1))) {
 
             progreso.incrementar(fechaDonacion);
 

@@ -3,6 +3,8 @@ package ar.edu.utn.frba.controller;
 import ar.edu.utn.frba.dtos.donacion.*;
 import ar.edu.utn.frba.service.donacionService.Interface.DonacionService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,77 +19,114 @@ public class DonacionController {
     this.donacionService = donacionService;
   }
 
+  @ExceptionHandler(IllegalArgumentException.class)
+  public ResponseEntity<java.util.Map<String, String>> datosInvalidos(IllegalArgumentException exception) {
+    return ResponseEntity.badRequest().body(java.util.Map.of("mensaje", exception.getMessage()));
+  }
+
   @GetMapping
+  @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
   public List<DonacionResponse> getAll() {
     return donacionService.findAll();
   }
 
   @GetMapping({"/{id}"})
+  @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
   public DonacionResponse getById(@PathVariable Long id) {
     return donacionService.findById(id);
   }
 
   @PostMapping
   @ResponseStatus(HttpStatus.CREATED)
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('CREAR_DONACIONES')")
   public List<DonacionSegmentadaResponse> create(@RequestBody DonacionCreateRequest request) {
     return donacionService.create(request);
   }
 
   @PutMapping
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('EDITAR_DONACIONES')")
   public DonacionResponse update(@RequestBody DonacionUpdateRequest request) {
     return donacionService.update(request);
   }
 
   @DeleteMapping({"/{id}"})
   @ResponseStatus(HttpStatus.NO_CONTENT)
+  @PreAuthorize("hasRole('ADMIN') or hasAuthority('ELIMINAR_DONACIONES')")
   public void delete(@PathVariable long id) {
     donacionService.deleteById(id);
   }
 
   @GetMapping({"/donaciones"})
+  @PreAuthorize("hasRole('ADMIN')")
   public String saludar() {
     return "Hola desde el servicio de Donaciones.";
   }
 
   @PatchMapping("/segmentadas/{id}/lista-para-entregar")
   @ResponseStatus(HttpStatus.NO_CONTENT)
+  @PreAuthorize("hasRole('SERVICE')")
   public void marcarListaParaEntregar(@PathVariable Long id) {
     donacionService.marcarListaParaEntregar(id);
   }
 
+  @PatchMapping("/segmentadas/{id}/vencida")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  @PreAuthorize("hasRole('ADMIN')")
+  public void marcarVencida(@PathVariable Long id) {
+    donacionService.marcarVencida(id);
+  }
+
+  public record FotoRequest(String fotoUrl) {}
+  @PatchMapping("/segmentadas/{id}/foto")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  @PreAuthorize("hasRole('ADMIN')")
+  public void actualizarFoto(@PathVariable Long id, @RequestBody FotoRequest request) { donacionService.actualizarFoto(id, request.fotoUrl()); }
+
   @PatchMapping("/segmentadas/{id}/en-traslado")
   @ResponseStatus(HttpStatus.NO_CONTENT)
+  @PreAuthorize("hasRole('SERVICE')")
   public void marcarEnTraslado(@PathVariable Long id) {
     donacionService.marcarEnTraslado(id);
   }
 
   @PatchMapping("/segmentadas/{id}/entregada")
   @ResponseStatus(HttpStatus.NO_CONTENT)
+  @PreAuthorize("hasRole('SERVICE')")
   public void marcarEntregada(@PathVariable Long id) {
     donacionService.marcarEntregada(id);
   }
 
   @PatchMapping("/segmentadas/{id}/entrega-fallida")
   @ResponseStatus(HttpStatus.NO_CONTENT)
+  @PreAuthorize("hasRole('SERVICE')")
   public void marcarEntregaFallida(@PathVariable Long id) {
     donacionService.marcarEntregaFallida(id);
   }
 
   @PatchMapping("/segmentadas/{id}/en-deposito")
   @ResponseStatus(HttpStatus.NO_CONTENT)
+  @PreAuthorize("hasRole('SERVICE')")
   public void marcarEnDeposito(@PathVariable Long id) {
     donacionService.marcarEnDeposito(id);
   }
 
   @PatchMapping("/segmentadas/{id}/replanificar")
   @ResponseStatus(HttpStatus.NO_CONTENT)
+  @PreAuthorize("hasRole('SERVICE')")
   public void replanificar(@PathVariable Long id) {
     donacionService.replanificar(id);
   }
 
   @GetMapping("/segmentadas/asignadas")
+  @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
   public List<DonacionAsignadaResponse> getSegmentadasAsignadas() {
     return donacionService.findSegmentadasAsignadas();
+  }
+
+  @GetMapping("/segmentadas")
+  @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+  public List<DonacionSegmentadaVistaResponse> getSegmentadas() {
+    return donacionService.findSegmentadas();
   }
 
 }

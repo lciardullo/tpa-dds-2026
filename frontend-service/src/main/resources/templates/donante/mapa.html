@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Mapa de entregas · DonaTrack Donante')}"/>
+<th:block th:replace="~{fragments/layout :: leaflet-css}"/>
+<th:block th:replace="~{fragments/layout :: leaflet-js}"/>
+<script th:src="@{/js/portal-mapa.js}" defer></script>
+</head>
+<body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<div class="overlay-scrim"></div>
+
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('mapa')}"></nav>
+
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Mapa de entregas')}"></header>
+
+    <main class="main u-max-w-wide" id="main-content">
+      <div class="main-header">
+        <div class="title-card">
+          <p class="eyebrow">Persona donante</p>
+          <h1>Mapa de entregas</h1>
+          <p>Seguí en tiempo real las donaciones que ya asignaste y están en camino.</p>
+        </div>
+      </div>
+
+      <div class="map-layout">
+        <div class="stack" id="entregas-activas" data-portal="donante">
+          <div class="card" th:if="${!#lists.isEmpty(activas)}">
+            <h3>Tu donación en camino</h3>
+            <div th:each="a, st : ${activas}" th:classappend="${st.first ? '' : 'u-mt-4'}">
+              <div class="u-flex u-justify-between u-items-center u-mb-2">
+                <span class="mono u-font-bold" th:text="${a.patente()}">AB 123 CD</span>
+                <span class="chip chip-cargo">En traslado</span>
+              </div>
+              <p class="hint"><span th:text="${a.detalle()}">30 prendas de abrigo</span> → <span th:text="${a.entidad()}">Hogar de Niños Esperanza</span></p>
+              <p class="hint">Chofer: <span th:text="${a.chofer()}">Rubén Ibáñez</span> · Última actualización: <span th:text="${a.actualizacion()}">hace 3 min</span></p>
+            </div>
+          </div>
+          <div class="card" th:if="${#lists.isEmpty(activas)}">
+            <h3>Tu donación en camino</h3>
+            <p class="text-mist">No tenés donaciones en tránsito en este momento.</p>
+            <a th:href="@{/donante/donaciones}" class="btn btn-ghost btn-sm">Ver todas mis donaciones →</a>
+          </div>
+        </div>
+        <div>
+          <p id="mapa-estado" class="hint" role="status">Actualización automática cada 5 segundos.</p>
+          <div id="map" th:attr="data-ubicaciones-url=@{/donante/mapa/ubicaciones}" role="application" aria-label="Mapa interactivo con la ubicación del camión que traslada tu donación"></div>
+        </div>
+      </div>
+      <!-- Pines para static/js/portal-mapa.js. TODO: el destino no se dibuja porque el back no expone coordenadas. -->
+      <script id="pines-data" type="application/json" th:utext="${pinesJson}">[]</script>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

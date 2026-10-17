@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Notificaciones · DonaTrack Donante')}"/>
+</head>
+<body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<div class="overlay-scrim"></div>
+
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('notificaciones')}"></nav>
+
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Notificaciones')}"></header>
+
+    <main class="main u-max-w-xl" id="main-content">
+      <div class="main-header">
+        <div class="title-card">
+          <p class="eyebrow">Persona donante</p>
+          <h1>Notificaciones</h1>
+          <p>Novedades sobre tus donaciones, misiones e insignias.</p>
+        </div>
+        <form method="post" th:action="@{/donante/notificaciones/leer-todas}" th:if="${!#lists.isEmpty(notificaciones)}">
+          <button type="submit" class="btn btn-secondary" id="btn-marcar-leidas">Marcar todas como leídas</button>
+        </form>
+      </div>
+      <div th:replace="~{fragments/notificaciones :: lista(${notificaciones})}"></div>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

@@ -10,9 +10,7 @@ import ar.edu.utn.frba.domain.enumeracion.EstadoEntrega;
 import ar.edu.utn.frba.domain.enumeracion.EstadoRuta;
 import ar.edu.utn.frba.domain.resultadoPlanificacion.RutaPlanificada;
 import ar.edu.utn.frba.dtos.ruta.ActualizarEntregaRequest;
-import ar.edu.utn.frba.dtos.ruta.ActualizarEstadoRutaRequest;
 import ar.edu.utn.frba.dtos.ruta.AccionEntrega;
-import ar.edu.utn.frba.dtos.ruta.AccionRuta;
 import ar.edu.utn.frba.dtos.ruta.EntregaExitosaRequest;
 import ar.edu.utn.frba.dtos.entrega.DonacionResponse;
 import ar.edu.utn.frba.dtos.entrega.DonanteResponse;
@@ -23,10 +21,8 @@ import ar.edu.utn.frba.repositories.camion.Interface.CamionRepository;
 import ar.edu.utn.frba.repositories.chofer.Interface.ChoferRepository;
 import ar.edu.utn.frba.repositories.entrega.Interface.EntregaRepository;
 import ar.edu.utn.frba.repositories.ruta.Interface.RutaRepository;
-import ar.edu.utn.frba.event.NotificacionLogisticaPublisher;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -37,11 +33,8 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -52,37 +45,13 @@ class RutaServiceImpTest {
     @Mock private CamionRepository camionRepository;
     @Mock private ChoferRepository choferRepository;
     @Mock private EntregaRepository entregaRepository;
-    @Mock private NotificacionLogisticaPublisher notificacionLogisticaPublisher;
     @Mock private DonacionesAdapter donacionesAdapter;
     @Mock private DonacionesAdapterMapper donacionesAdapterMapper;
-
-    @Test
-    void deberiaDelegarLaAccionConfirmarAlMetodoExistente() {
-        RutaServiceImp service = spy(service());
-        doReturn(null).when(service).confirmarEntregaExitosa(eq(10L), eq(20L), any(EntregaExitosaRequest.class));
-
-        service.actualizarEntrega(10L, 20L,
-                new ActualizarEntregaRequest(AccionEntrega.CONFIRMAR, "https://comprobantes/20", null, null));
-
-        ArgumentCaptor<EntregaExitosaRequest> requestCaptor = ArgumentCaptor.forClass(EntregaExitosaRequest.class);
-        verify(service).confirmarEntregaExitosa(eq(10L), eq(20L), requestCaptor.capture());
-        org.junit.jupiter.api.Assertions.assertEquals("https://comprobantes/20", requestCaptor.getValue().comprobanteUrl());
-    }
 
     @Test
     void deberiaRechazarFallarSinCampoReplanificable() {
         assertThrows(BusinessException.class, () -> service().actualizarEntrega(10L, 20L,
                 new ActualizarEntregaRequest(AccionEntrega.FALLAR, null, "No se pudo entregar", null)));
-    }
-
-    @Test
-    void deberiaDelegarLaAccionIniciarAlMetodoExistente() {
-        RutaServiceImp service = spy(service());
-        doReturn(null).when(service).iniciarRuta(10L);
-
-        service.actualizarEstadoRuta(10L, new ActualizarEstadoRutaRequest(AccionRuta.INICIAR));
-
-        verify(service).iniciarRuta(10L);
     }
 
     @Test
@@ -121,7 +90,7 @@ class RutaServiceImpTest {
 
         service().volverEntregaAPendiente(10L, 20L);
 
-        verify(donacionesAdapter).replanificar(30L);
+        assertEquals("Asignada", entrega.getEstadosPendientes().getFirst().getEstado());
         verify(entregaRepository).save(entrega);
         verify(rutaRepository).deleteRuta(ruta);
         verify(rutaRepository, never()).saveRuta(ruta);
@@ -135,7 +104,7 @@ class RutaServiceImpTest {
         RutaPlanificada ruta = rutaEnCursoConEntrega(EstadoEntrega.REPLANIFICABLE);
         when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
         doThrow(new BusinessException("No se pudo replanificar la donacion"))
-                .when(donacionesAdapter).replanificar(30L);
+                .when(entregaRepository).save(any(Entrega.class));
 
         assertThrows(BusinessException.class, () -> service().volverEntregaAPendiente(10L, 20L));
 
@@ -157,9 +126,9 @@ class RutaServiceImpTest {
     void deberiaMarcarLaDonacionSegmentadaComoEntregadaAlConfirmarLaEntrega() {
         RutaPlanificada ruta = rutaEnCursoConEntrega(EstadoEntrega.EN_RUTA);
         Entrega entrega = ruta.getEntregas().getFirst();
+        entrega.setIdDonacionSegmentada("301");
         when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
         when(rutaRepository.saveRuta(ruta)).thenReturn(ruta);
-        when(camionRepository.findById(1L)).thenReturn(Optional.of(ruta.getCamion()));
         when(donacionesAdapter.obtenerEntidadBeneficiaria(1L)).thenReturn(null);
         when(donacionesAdapter.obtenerDonacion(30L)).thenReturn(null);
         when(donacionesAdapterMapper.toEntidadBeneficiariaResponse(null)).thenReturn(
@@ -169,10 +138,12 @@ class RutaServiceImpTest {
                         UUID.randomUUID(), "Donante", new ar.edu.utn.frba.client.notificacion.medioContacto.MedioContacto(
                                 ar.edu.utn.frba.client.notificacion.medioContacto.TipoMedio.EMAIL, "donante@example.com"))));
 
-        service().confirmarEntregaExitosa(10L, 20L, new EntregaExitosaRequest("https://comprobantes/20"));
+        var respuesta = service().confirmarEntregaExitosa(10L, 20L, new EntregaExitosaRequest("https://comprobantes/20"));
 
         assertEquals(EstadoEntrega.ENTREGADA, entrega.getEstado());
-        verify(donacionesAdapter).marcarEntregada(30L);
+        assertEquals(301L, respuesta.entregas().getFirst().idDonacionSegmentada());
+        assertEquals(30L, respuesta.entregas().getFirst().donacion().id());
+        assertEquals("Entregada", entrega.getEstadosPendientes().getFirst().getEstado());
         verify(rutaRepository).saveRuta(ruta);
     }
 
@@ -201,10 +172,58 @@ class RutaServiceImpTest {
         return ruta;
     }
 
+    @Test
+    void entidadConfirmaDespuesDelChoferYDeFinalizarLaRutaSinDuplicarElEvento() {
+        var ruta = rutaEnCursoConEntrega(EstadoEntrega.ENTREGADA);
+        ruta.setEstado(EstadoRuta.FINALIZADA);
+        var entrega = ruta.getEntregas().getFirst();
+        var fecha = java.time.LocalDateTime.of(2026, 10, 16, 10, 0);
+        entrega.setFechaEntrega(fecha);
+        when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
+        var request = new ActualizarEntregaRequest(AccionEntrega.CONFIRMAR_RECEPCION, null, null, null);
+        var respuesta = service().actualizarEntrega(10L, 20L, request);
+        org.junit.jupiter.api.Assertions.assertTrue(respuesta.entregas().getFirst().recepcionConfirmada());
+        assertEquals(fecha, entrega.getFechaEntrega());
+        org.junit.jupiter.api.Assertions.assertTrue(entrega.getEstadosPendientes().isEmpty());
+        service().actualizarEntrega(10L, 20L, request);
+        verify(rutaRepository).saveRuta(ruta);
+    }
+
+    @Test
+    void entidadPuedeConfirmarAntesDelChoferPeroNoUnaEntregaPendienteOFallida() {
+        var ruta = rutaEnCursoConEntrega(EstadoEntrega.EN_RUTA);
+        when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
+        service().actualizarEntrega(10L, 20L, new ActualizarEntregaRequest(AccionEntrega.CONFIRMAR_RECEPCION, null, null, null));
+        var entrega = ruta.getEntregas().getFirst();
+        org.junit.jupiter.api.Assertions.assertTrue(entrega.isRecepcionConfirmada());
+        assertEquals(EstadoEntrega.ENTREGADA, entrega.getEstado());
+        assertEquals(1, entrega.getEstadosPendientes().size());
+        for (var estado : List.of(EstadoEntrega.PENDIENTE, EstadoEntrega.FALLIDA, EstadoEntrega.NO_RECIBIDA)) {
+            var otra = rutaEnCursoConEntrega(estado);
+            when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(otra));
+            assertThrows(BusinessException.class, () -> service().actualizarEntrega(10L, 20L,
+                    new ActualizarEntregaRequest(AccionEntrega.CONFIRMAR_RECEPCION, null, null, null)));
+        }
+    }
+
     private RutaPlanificada rutaPendienteConEntrega() {
         RutaPlanificada ruta = rutaEnCursoConEntrega(EstadoEntrega.PENDIENTE);
         ruta.setEstado(EstadoRuta.PENDIENTE);
         return ruta;
+    }
+
+    @Test void reclamoTrasFinalizarRutaQuedaEnRevisionYNoSeSobrescribe() {
+        var ruta = rutaEnCursoConEntrega(EstadoEntrega.ENTREGADA);
+        ruta.setEstado(EstadoRuta.FINALIZADA);
+        when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
+        when(rutaRepository.saveRuta(ruta)).thenReturn(ruta);
+        service().actualizarEntrega(10L, 20L, new ActualizarEntregaRequest(AccionEntrega.NO_RECIBIDA, null, "No llegó", null));
+        assertEquals(EstadoEntrega.EN_REVISION, ruta.getEntregas().getFirst().getEstado());
+        ruta.setEstado(EstadoRuta.EN_CURSO);
+        assertThrows(BusinessException.class, () -> service().confirmarEntregaExitosa(10L, 20L, null));
+        service().actualizarEntrega(10L, 20L, new ActualizarEntregaRequest(AccionEntrega.RESOLVER_ASIGNADA, null, "Volver a enviar", null));
+        assertEquals(EstadoEntrega.REPLANIFICABLE, ruta.getEntregas().getFirst().getEstado());
+        assertEquals("Asignada", ruta.getEntregas().getFirst().getEstadosPendientes().getLast().getEstado());
     }
 
     private RutaServiceImp service() {
@@ -213,10 +232,32 @@ class RutaServiceImpTest {
                 camionRepository,
                 choferRepository,
                 entregaRepository,
-                notificacionLogisticaPublisher,
                 donacionesAdapter,
                 donacionesAdapterMapper,
                 "http://localhost:8082/api/v1/rutas"
         );
+    }
+
+    @Test
+    void cambiarChoferNoRecreaEntregasNiModificaSusIds() {
+        var ruta = rutaPendienteConEntrega();
+        var originales = List.copyOf(ruta.getEntregas());
+        var nuevo = new Chofer("Ana", "Perez", "30111222", "1122334455"); nuevo.setId(8L);
+        when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
+        when(choferRepository.findById(8L)).thenReturn(Optional.of(nuevo));
+        when(rutaRepository.findAllRutas()).thenReturn(List.of(ruta));
+        when(rutaRepository.saveRuta(ruta)).thenReturn(ruta);
+        service().asignarChofer(10L, 8L);
+        assertEquals(nuevo, ruta.getChofer());
+        org.junit.jupiter.api.Assertions.assertSame(originales.getFirst(), ruta.getEntregas().getFirst());
+        assertEquals(20L, ruta.getEntregas().getFirst().getId());
+    }
+
+    @Test
+    void noCambiaChoferDeUnaRutaEnCurso() {
+        var ruta = rutaEnCursoConEntrega(EstadoEntrega.EN_RUTA);
+        when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
+        assertThrows(BusinessException.class, () -> service().asignarChofer(10L, 8L));
+        verify(rutaRepository, never()).saveRuta(any());
     }
 }

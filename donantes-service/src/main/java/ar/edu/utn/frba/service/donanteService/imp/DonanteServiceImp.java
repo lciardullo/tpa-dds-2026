@@ -33,7 +33,7 @@ public class DonanteServiceImp implements DonanteService {
     @Override
     public List<Donante> donantesSinInteraccionEnLosUltimos20Dias() {
         return this.findAll().stream()
-                .filter(donante -> !tuvoInteraccionEnLosUltimosNDias(donante, 20))
+                .filter(this::requiereAviso)
                 .toList();
     }
 
@@ -48,9 +48,19 @@ public class DonanteServiceImp implements DonanteService {
         return ultimaInteraccion.toInstant().isAfter(haceNDias);
     }
 
+    private boolean requiereAviso(Donante donante) {
+        return donante.getUltimaInteraccion() != null && !tuvoInteraccionEnLosUltimosNDias(donante, 20)
+                && !donante.getUltimaInteraccion().equals(donante.getInteraccionConAvisoInactividad());
+    }
+
     @Override
+    @org.springframework.transaction.annotation.Transactional
     public void notificarDonanteSinInteraccion(Donante donante) {
-        donanteInactivoPublisher.publicarDonanteInactivo(toDonanteInactivoEvent(donante));
+        Donante actual = donanteRepository.bloquearPorId(donante.getId()).orElseThrow();
+        if (!requiereAviso(actual)) return;
+        donanteInactivoPublisher.publicarDonanteInactivo(toDonanteInactivoEvent(actual));
+        actual.setInteraccionConAvisoInactividad(new Date(actual.getUltimaInteraccion().getTime()));
+        donanteRepository.save(actual);
     }
 
     private DonanteInactivoEvent toDonanteInactivoEvent(Donante donante) {

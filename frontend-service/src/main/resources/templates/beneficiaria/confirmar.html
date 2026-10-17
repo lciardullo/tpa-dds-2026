@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Confirmar recepción · DonaTrack Entidad Beneficiaria')}"/>
+</head>
+<body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<div class="overlay-scrim"></div>
+
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('confirmar')}"></nav>
+
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Confirmar recepción')}"></header>
+
+    <main class="main u-max-w-xl" id="main-content">
+      <div class="main-header">
+        <div class="title-card">
+          <p class="eyebrow">Entidad beneficiaria</p>
+          <h1>Confirmar recepción</h1>
+          <p>Cuando el camión llegue con tu donación, contanos qué pasó.</p>
+        </div>
+      </div>
+
+      <!-- Incluye entregas realizadas por el chofer que aún esperan confirmación de la entidad. -->
+      <div th:each="p : ${pendientes}" data-recepcion-scope class="u-mb-6">
+        <div class="card u-mb-5">
+          <div class="card-header">
+            <h2 class="u-m-0" th:text="${p.entregada() ? 'Donación entregada por el chofer' : 'Donación en camino'}">Donación en camino</h2>
+            <span class="chip chip-cargo" th:text="${p.entregada() ? 'Recepción pendiente de confirmar' : 'En traslado'}">En traslado</span>
+          </div>
+          <div class="route-stepper" aria-hidden="true">
+            <div class="stop is-done">
+              <div class="stop-body"><h4>Donación asignada</h4><p class="stop-meta"><span th:text="${p.detalle()}">30 prendas de abrigo</span> · donante: <span th:text="${p.donante()}">Ana Pérez</span></p></div>
+            </div>
+            <div class="stop is-current">
+              <div class="stop-track"><div class="stop-node">2</div></div>
+              <div class="stop-body"><h4 th:text="${p.entregada() ? 'El chofer registró la entrega' : 'Camión en camino'}">Camión en camino</h4><p class="stop-meta"><span class="mono" th:text="${p.patente()}">AB 123 CD</span> · chofer <span th:text="${p.chofer()}">Rubén Ibáñez</span></p></div>
+            </div>
+          </div>
+          <a th:if="${!p.entregada()}" th:href="@{/beneficiaria/mapa}" class="btn btn-ghost btn-sm">Seguir el camión en el mapa →</a>
+        </div>
+
+        <div class="card u-mb-5">
+          <h2>¿Recibiste la donación?</h2>
+          <p>Confirmá la recepción para que quede registrado en el sistema.</p>
+          <div class="u-flex u-gap-3 u-flex-wrap">
+            <button type="button" class="btn btn-primary" data-recepcion-si>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              Sí, la recibimos
+            </button>
+            <button type="button" class="btn btn-secondary" data-recepcion-no>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              No la recibimos
+            </button>
+          </div>
+        </div>
+
+        <!-- Panel: sí la recibimos -->
+        <form class="card recepcion-panel recepcion-si" hidden method="post" enctype="multipart/form-data"
+              th:action="@{|/beneficiaria/confirmar/${p.rutaId()}/${p.entregaId()}|}">
+          <h2>Confirmar recepción</h2>
+          <div class="field">
+            <label th:for="${'fotos-' + p.entregaId()}">Fotos de la recepción (opcional)</label>
+            <input type="file" name="fotos" th:id="${'fotos-' + p.entregaId()}" accept="image/jpeg,image/png" multiple data-fotos-preview>
+            <p class="hint">Hasta 4 fotos JPEG o PNG, de hasta 8 MB cada una. Quedan guardadas como respaldo de esta entrega.</p>
+            <div class="fotos-recepcion" data-preview-fotos></div>
+          </div>
+          <label><input type="checkbox" name="publicas" value="true"> Mostrar estas fotos en las entregas públicas de la página de inicio</label>
+          <p class="hint">Sin esta opción, solo podrán verlas tu entidad, el donante y administración.</p>
+          <button type="submit" class="btn btn-primary btn-block">Confirmar recepción</button>
+        </form>
+
+        <!-- Panel: no la recibimos -->
+        <form class="card recepcion-panel recepcion-no" hidden method="post"
+              th:action="@{|/beneficiaria/confirmar/${p.rutaId()}/${p.entregaId()}/no-recibida|}">
+          <h2>Contanos qué pasó</h2>
+          <div class="field">
+            <label th:for="${'motivo-' + p.entregaId()}">Motivo</label>
+            <textarea th:id="${'motivo-' + p.entregaId()}" name="motivo" required
+                      placeholder='Por ejemplo: "El camión nunca llegó" o "Llegó pero faltaban productos"'></textarea>
+            <p class="hint">Tu reporte deja la entrega en revisión. Administración evaluará el caso y decidirá si vuelve al depósito, se prepara otro envío o se da por entregada.</p>
+          </div>
+          <button type="submit" class="btn btn-danger btn-block">Reportar que no se recibió</button>
+        </form>
+      </div>
+
+      <div class="card" th:if="${#lists.isEmpty(pendientes)}">
+        <h2>No tenés entregas por confirmar</h2>
+        <p class="text-mist u-m-0">Cuando un camión salga hacia tu entidad con una donación, vas a poder confirmarla acá.</p>
+      </div>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

@@ -9,13 +9,15 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.Getter;
 import lombok.Setter;
 import java.util.Objects;
 
 @Getter
 @Entity
-@Table(name = "subcategoria")
+@Table(name = "subcategoria", uniqueConstraints = @UniqueConstraint(
+        name = "uk_subcategoria_categoria_nombre", columnNames = {"categoria_id", "nombre"}))
 public class SubCategoria {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

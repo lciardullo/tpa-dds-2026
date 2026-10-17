@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Entidades beneficiarias · DonaTrack Donante')}"/>
+</head>
+<body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<div class="overlay-scrim"></div>
+
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('entidades')}"></nav>
+
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Entidades beneficiarias')}"></header>
+
+    <main id="main-content" class="main" data-filter-scope>
+      <div class="main-header">
+        <div class="title-card">
+          <p class="eyebrow">Persona donante</p>
+          <h1>Entidades beneficiarias</h1>
+          <p>Conocé a las organizaciones registradas en DonaTrack y lo que necesitan.</p>
+        </div>
+      </div>
+
+      <div class="card u-mb-5 u-p-4">
+        <div class="input-with-icon">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" placeholder="Buscar entidad por nombre…" aria-label="Buscar entidad beneficiaria" data-filter="search">
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="necesidad-card" th:each="e : ${entidades}" data-filter-item
+             th:attr="data-search-text=${#strings.toLowerCase(e.nombre() + ' ' + e.detalle())}">
+          <div class="card-header">
+            <div>
+              <h3 class="u-mb-2px" th:text="${e.nombre()}">Hogar de Niños Esperanza</h3>
+              <p class="text-mist u-m-0" th:text="${e.detalle()}">Rivadavia 3310</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="empty-state u-text-center" th:if="${#lists.isEmpty(entidades)}">Todavía no hay entidades registradas.</p>
+      <p class="empty-state u-text-center" data-filter-empty hidden>No encontramos entidades que coincidan con la búsqueda.</p>
+
+      <!-- TODO: donantes-service no dice a qué entidad pertenece cada necesidad ni cuánto se cubrió,
+           así que las necesidades se muestran juntas y sin progreso. -->
+      <div class="card mt-6">
+        <h2>Necesidades registradas</h2>
+        <p class="hint">Lo que las entidades pidieron a la plataforma.</p>
+        <div class="stack">
+          <div th:each="n : ${necesidades}">
+            <div class="progress-row">
+              <span><span th:text="${n.descripcion()}">Sillas</span>
+                <span class="chip u-ml-6px" th:classappend="${n.recurrente() ? 'chip-route' : 'chip-alert'}" th:text="${n.tipo()}">Extraordinaria</span></span>
+              <span class="value"><span th:text="${n.subcategoria()}">Sillas</span> · <span th:text="${n.cantidad()}">30</span></span>
+            </div>
+          </div>
+          <p class="text-mist" th:if="${#lists.isEmpty(necesidades)}">No hay necesidades registradas por ahora.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Registrar donante · DonaTrack Administración')}"/>
+</head>
+<body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<div class="overlay-scrim"></div>
+
+<div class="app-shell">
+  <nav th:replace="~{fragments/app-shell :: sidebar('donantes-registrar')}"></nav>
+
+  <div class="shell-content">
+    <header th:replace="~{fragments/app-shell :: topbar('Registrar donante')}"></header>
+
+    <main class="main u-max-w-none" id="main-content">
+      <div class="form-page">
+        <div class="main-header">
+          <div class="title-card">
+            <p class="eyebrow">Depósito y donaciones</p>
+            <h1>Registrar donante</h1>
+            <p>Registrá el donante y su cuenta de acceso. Podrá iniciar sesión con su email y la contraseña que definas.</p>
+          </div>
+        </div>
+
+        <div th:replace="~{fragments/registro-donante :: formulario(false)}"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+</body>
+</html>

@@ -25,7 +25,6 @@ import jakarta.transaction.Transactional;
 import java.time.LocalDate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -53,13 +52,12 @@ public class DonanteServiceImpl implements DonanteService {
         this.metricaPeriodoRepository= metricaPeriodoRepository;
     }
 
-    @Async
     @Transactional
     @Override
     public void procesarDonacion(DonacionProcesada donacion) {
 
         Donante perfil =
-                repository.findByDonanteId(
+                repository.buscarParaActualizar(
                         donacion.getDonanteId()
                 ).orElse(new Donante());
 
@@ -67,13 +65,20 @@ public class DonanteServiceImpl implements DonanteService {
             perfil.setDonanteId(donacion.getDonanteId());
         }
 
+        var categoriaAnterior = perfil.getCategoriaActual();
+        asignarMisionesActivasFaltantes(perfil);
+        perfil.recalcularCategoria();
+        var misionActual = perfil.obtenerMisionActual();
         perfil.actualizarAnalitica(donacion);
 
-        boolean categoriaActualizada =
-                perfil.recalcularCategoria();
+        perfil.recalcularCategoria();
+        boolean categoriaActualizada = categoriaAnterior != perfil.getCategoriaActual();
 
         repository.save(perfil);
         registrarMetricaPeriodo(perfil, donacion);
+
+        if (misionActual != null && misionActual.getEstado() == EstadoProgresoMision.COMPLETADA)
+            incentivoPublisher.publicarMisionCumplida(toEvent(perfil, "DONANTE_MISION_CUMPLIDA"));
 
         if (categoriaActualizada) {
             incentivoPublisher.publicarCambioCategoria(
@@ -81,17 +86,6 @@ public class DonanteServiceImpl implements DonanteService {
             );
         }
 
-        System.out.println(
-                "Analitica actualizada correctamente"
-        );
-
-        System.out.println(
-                "Notificando mision cumplida..."
-        );
-
-        System.out.println(
-                "Publicando insignia en red social..."
-        );
     }
 
     @Transactional
@@ -103,14 +97,7 @@ public class DonanteServiceImpl implements DonanteService {
         repository.save(donante);
 
         if (categoriaActualizada) {
-            try {
-                incentivoPublisher.publicarCambioCategoria(
-                    toEvent(donante, "DONANTE_CAMBIO_CATEGORIA")
-                );
-            } catch (Exception e) {
-                log.warn("No se pudo publicar cambio de categoria para donante {}: {}",
-                    donante.getDonanteId(), e.getMessage());
-            }
+            incentivoPublisher.publicarCambioCategoria(toEvent(donante, "DONANTE_CAMBIO_CATEGORIA"));
         }
 
         return categoriaActualizada;
@@ -124,6 +111,7 @@ public class DonanteServiceImpl implements DonanteService {
         repository.save(donante);
     }
 
+    @Transactional
     @Override
     public void sincronizarPerfil(UUID donanteId, String nombre, TipoDonante tipoDonante, MedioContacto medioPreferido) {
         Donante perfil = repository.findByDonanteId(donanteId).orElse(this.crearPerfilVacio());
@@ -140,6 +128,7 @@ public class DonanteServiceImpl implements DonanteService {
             perfil.setImpactoAcumulado(BigDecimal.ZERO);
         }
         asignarMisionesActivasFaltantes(perfil);
+        perfil.recalcularCategoria();
 
         repository.save(perfil);
     }
@@ -163,8 +152,7 @@ public class DonanteServiceImpl implements DonanteService {
         progreso.setMision(mision);
         progreso.setValorActual(0);
         progreso.setObjetivo(mision.getObjetivo());
-        progreso.setEstado(EstadoProgresoMision.EN_PROGRESO);
-        progreso.setIniciadaEn(LocalDateTime.now());
+        progreso.setEstado(EstadoProgresoMision.BLOQUEADA);
         return progreso;
     }
 

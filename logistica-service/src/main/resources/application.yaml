@@ -9,6 +9,8 @@ spring:
     port: ${SPRING_RABBITMQ_PORT:5672}
     username: ${SPRING_RABBITMQ_USERNAME:guest}
     password: ${SPRING_RABBITMQ_PASSWORD:guest}
+    publisher-confirm-type: correlated
+    publisher-returns: true
 
 mongodb:
   uri: ${LOGISTICA_MONGO_URI:mongodb://logistica:logistica@localhost:27017/donatrack_logistica?authSource=admin}
@@ -22,6 +24,7 @@ services:
     base-url: ${NOTIFICACIONES_SERVICE_URL:http://localhost:8080}
   donaciones:
     base-url: ${DONACIONES_SERVICE_URL:http://localhost:8083}
+    api-token: ${API_TOKEN:}
   planificador-rutas:
     base-url: ${PLANIFICADOR_RUTAS_URL:https://api-ddsi-route-generator.dds.apps.disilab.ar}
     plan-endpoint: ${PLANIFICADOR_RUTAS_PLAN_ENDPOINT:/api/v1/plan-route}
@@ -29,7 +32,7 @@ services:
     api-key: ${ROUTE_GENERATOR_API_KEY:}
     client-secret: ${ROUTE_GENERATOR_CLIENT_SECRET:a138212ee45374d104cb9b44f5a1d450b027fdbee1f25b37de3c3732b55f76f1}
   logistica:
-    tracking-base-url: ${LOGISTICA_TRACKING_BASE_URL:http://localhost:8082/api/v1/rutas}
+    tracking-base-url: ${LOGISTICA_TRACKING_BASE_URL:http://localhost:8085/rutas}
     public-base-url: ${LOGISTICA_PUBLIC_BASE_URL:http://localhost:8082}
     planificador-callback-path: ${LOGISTICA_PLANIFICADOR_CALLBACK_PATH:/api/v1/logistica/planificador/callback}
 
@@ -39,3 +42,9 @@ donnatrack:
     routing-keys:
       donacion-asignada: donacion.asignada
       notificacion-logistica: notificacion.logistica
+
+jwt:
+  secret: ${JWT_SECRET}
+
+security:
+  api-token: ${API_TOKEN:}

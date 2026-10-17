@@ -65,6 +65,7 @@ public class InsigniaServiceImp
                             .getDescripcion();
 
             responses.add(response);
+            response.imagenBaseUrl = insigniaObtenida.getInsignia().getImagenBaseUrl();
         }
 
         return responses;
