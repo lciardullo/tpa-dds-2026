@@ -28,23 +28,18 @@
         </button>
       </div>
 
-      <!-- TODO: donantes-service no devuelve a qué entidad pertenece cada necesidad, ni su id, ni el progreso.
-           Se listan todas las registradas y no se puede eliminarlas ni marcarlas como cubiertas desde acá. -->
-      <div class="card u-mb-5" role="note">
-        <p class="hint u-m-0">Por ahora el servicio no distingue las necesidades por entidad: se muestran todas las registradas en la plataforma.</p>
-      </div>
-
       <div class="stack">
         <div class="necesidad-card" th:each="n : ${necesidades}">
           <div class="card-header">
             <div>
               <h3 class="u-mb-2px" th:text="${n.descripcion()}">Sillas</h3>
-              <p class="text-mist u-m-0"><span th:text="${n.subcategoria()}">Sillas</span> · cantidad requerida: <strong th:text="${n.cantidad()}">30</strong></p>
+              <p class="text-mist u-m-0"><span th:text="${n.subcategoria()}">Sillas</span></p>
             </div>
             <div class="row">
               <span class="chip" th:classappend="${n.recurrente() ? 'chip-route' : 'chip-alert'}" th:text="${n.tipo()}">Extraordinaria</span>
             </div>
           </div>
+          <div th:replace="~{fragments/necesidades :: cobertura(${n})}"></div>
         </div>
         <p class="text-mist" th:if="${#lists.isEmpty(necesidades)}">Todavía no hay necesidades registradas.</p>
       </div>
@@ -89,7 +84,7 @@
       </div>
       <div class="field">
         <label for="nec-cantidad">Cantidad necesaria</label>
-        <input type="number" id="nec-cantidad" name="cantidad" min="1" step="any" placeholder="30" required>
+        <input type="number" id="nec-cantidad" name="cantidad" min="0" step="any" placeholder="30" required>
       </div>
       <div class="field">
         <label for="nec-descripcion">Descripción breve</label>

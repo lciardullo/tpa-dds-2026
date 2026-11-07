@@ -55,8 +55,9 @@ public class EntidadBeneficiariaController {
     @PostMapping("/{entidadId}/donaciones-segmentadas/{donacionSegmentadaId}")
     @PreAuthorize("hasRole('ADMIN') or hasRole('SERVICE') or hasAuthority('ASIGNAR_DONACIONES')")
     public EntidadBeneficiariaResponse asignarDonacion(@PathVariable Long entidadId,
-                                                       @PathVariable Long donacionSegmentadaId) {
-        return entidadBeneficiariaService.asignarDonacion(entidadId, donacionSegmentadaId);
+                                                       @PathVariable Long donacionSegmentadaId,
+                                                       @RequestParam(required = false) Long necesidadId) {
+        return entidadBeneficiariaService.asignarDonacion(entidadId, donacionSegmentadaId, necesidadId);
     }
 
     @DeleteMapping({"/{id}"})

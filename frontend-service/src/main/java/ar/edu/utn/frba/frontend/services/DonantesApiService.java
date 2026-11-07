@@ -60,9 +60,9 @@ public class DonantesApiService {
                 + id + "/ranking?algoritmo=TODOS", RankingAsignacionDTO.class);
     }
 
-    public void asignarDonacion(Long id, Long entidadId) {
+    public void asignarDonacion(Long id, Long entidadId, Long necesidadId) {
         apiCaller.postSinBody(donantesServiceUrl + "/api/v1/entidades-beneficiarias/" + entidadId
-                + "/donaciones-segmentadas/" + id, Void.class);
+                + "/donaciones-segmentadas/" + id + "?necesidadId=" + necesidadId, Void.class);
     }
 
     public void marcarDonacionVencida(Long id) {

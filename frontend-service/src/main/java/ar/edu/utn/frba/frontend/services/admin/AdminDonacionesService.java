@@ -89,11 +89,12 @@ public class AdminDonacionesService {
         donantes.actualizarFotoDonacion(id, fotoUrl);
     }
 
-    public void asignar(Long id, Long entidadId) {
+    public void asignar(Long id, Long entidadId, Long necesidadId) {
         if (id == null || id <= 0 || entidadId == null || entidadId <= 0)
             throw new IllegalArgumentException("Elegí una donación y una entidad válidas.");
         // El backend verifica el estado y que la entidad pertenezca al ranking persistido.
-        donantes.asignarDonacion(id, entidadId);
+        if (necesidadId == null || necesidadId <= 0) throw new IllegalArgumentException("Elegí una necesidad válida.");
+        donantes.asignarDonacion(id, entidadId, necesidadId);
     }
 
     public List<DonacionFila> filas() {

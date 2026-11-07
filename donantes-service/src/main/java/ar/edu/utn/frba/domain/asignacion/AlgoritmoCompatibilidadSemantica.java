@@ -32,6 +32,7 @@ public class AlgoritmoCompatibilidadSemantica implements AlgoritmoDeAsignacion{
             necesidades.addAll(entidad.getNecesidadesRecurrentes());
             necesidades.addAll(entidad.getNecesidadesExtraordinarias());
 
+            necesidades.removeIf(Necesidad::estaSatisfecha);
             long necesidadesCoincidentes = necesidades.stream()
                     .filter(necesidad -> Objects.equals(
                             necesidad.getSubCategoria().getId(),

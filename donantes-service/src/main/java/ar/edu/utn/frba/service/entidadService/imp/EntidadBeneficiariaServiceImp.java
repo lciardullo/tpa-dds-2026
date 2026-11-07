@@ -42,17 +42,19 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
     private final DonanteRepository donanteRepository;
     private final DonacionAsignadaPublisher donacionAsignadaPublisher;
     private final IncentivosAdapter incentivosAdapter;
+    private final CoberturaNecesidadesService cobertura;
 
     public EntidadBeneficiariaServiceImp(EntidadBeneficiariaRepository entidadBeneficiariaRepository,
                                          DonacionRepository donacionRepository,
                                          DonanteRepository donanteRepository,
                                          DonacionAsignadaPublisher donacionAsignadaPublisher,
-                                         IncentivosAdapter incentivosAdapter) {
+                                         IncentivosAdapter incentivosAdapter, CoberturaNecesidadesService cobertura) {
         this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
         this.donacionRepository = donacionRepository;
         this.donanteRepository = donanteRepository;
         this.donacionAsignadaPublisher = donacionAsignadaPublisher;
         this.incentivosAdapter = incentivosAdapter;
+        this.cobertura = cobertura;
     }
 
     @Override
@@ -126,12 +128,25 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
 
     @Override
     public EntidadBeneficiariaResponse asignarDonacion(Long entidadBeneficiariaId, Long donacionSegmentadaId) {
+        return asignarDonacion(entidadBeneficiariaId, donacionSegmentadaId, null);
+    }
+
+    @Override
+    public EntidadBeneficiariaResponse asignarDonacion(Long entidadBeneficiariaId, Long donacionSegmentadaId, Long necesidadId) {
         EntidadBeneficiaria entidadBeneficiaria = getEntidadOrThrow(entidadBeneficiariaId);
         DonacionSegmentada donacionSegmentada = getDonacionSegmentadaOrThrow(donacionSegmentadaId);
         Donante donante = getDonanteOrThrow(donacionSegmentada.getIdDonante());
 
         validarAsignacionFinal(entidadBeneficiaria, donacionSegmentada);
 
+        if (necesidadId == null) {
+            var compatibles = entidadBeneficiaria.getNecesidades().stream()
+                    .filter(n -> !n.estaSatisfecha() && java.util.Objects.equals(n.getSubCategoria().getId(), donacionSegmentada.getSubCategoria().getId()))
+                    .toList();
+            if (compatibles.size() != 1) throw new BusinessException("Elegí la necesidad que cubrirá la donación");
+            necesidadId = compatibles.getFirst().getId();
+        }
+        donacionSegmentada.setNecesidad(cobertura.seleccionar(necesidadId, entidadBeneficiariaId, donacionSegmentada.getSubCategoria().getId()));
         donacionSegmentada.transicionarA(new Asignada(),null);
         donacionSegmentada.setFechaAsignacion(new Date());
         entidadBeneficiaria.agregarDonacionAsignada(donacionSegmentada);
@@ -150,7 +165,7 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
     }
 
     private DonacionSegmentada getDonacionSegmentadaOrThrow(Long id) {
-        return donacionRepository.findSegmentadaById(id)
+        return donacionRepository.findSegmentadaParaActualizar(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro donacion segmentada con id " + id));
     }
 

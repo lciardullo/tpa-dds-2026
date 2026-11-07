@@ -60,9 +60,8 @@ public class NecesidadExtraordinariaServiceImp implements NecesidadExtraordinari
     @Override
     public NecesidadExtraordinariaResponse update(NecesidadExtraordinariaUpdateRequest request) {
         Necesidad necesidadExtraordinaria = getEntidadOrThrow(request.id());
-        necesidadExtraordinaria.setSubCategoria(categoriaService.getSubCategoria(request.subCategoriaId()));
-        necesidadExtraordinaria.setDescripcion(request.descripcion());
-        necesidadExtraordinaria.setCantRequerida(request.cantRequerida());
+        necesidadExtraordinaria.actualizarDatos(categoriaService.getSubCategoria(request.subCategoriaId()),
+                request.descripcion(), request.cantRequerida(), null);
 
         necesidadExtraordinariaRepository.save(necesidadExtraordinaria);
         return toResponse(necesidadExtraordinaria);
@@ -79,7 +78,10 @@ public class NecesidadExtraordinariaServiceImp implements NecesidadExtraordinari
                 CategoriaDtoMapper.toResponse(necesidadExtraordinaria.getSubCategoria()),
                 necesidadExtraordinaria.getCantRequerida(),
                 necesidadExtraordinaria.getEntidadBeneficiaria() == null ? null
-                        : necesidadExtraordinaria.getEntidadBeneficiaria().getId()
+                        : necesidadExtraordinaria.getEntidadBeneficiaria().getId(),
+                necesidadExtraordinaria.getId(), necesidadExtraordinaria.getCantRecibida(), necesidadExtraordinaria.getCantPendiente(),
+                necesidadExtraordinaria.getPorcentajeCubierto(), necesidadExtraordinaria.estaSatisfecha(),
+                necesidadExtraordinaria.getInicioPeriodo(), necesidadExtraordinaria.getProximaRenovacion()
         );
     }
 

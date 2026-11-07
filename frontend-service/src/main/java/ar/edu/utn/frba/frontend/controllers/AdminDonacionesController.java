@@ -50,9 +50,9 @@ public class AdminDonacionesController {
     }
 
     @PostMapping("/segmentadas/{id}/asignar")
-    public String asignar(@PathVariable Long id, @RequestParam Long entidadId, RedirectAttributes flash) {
+    public String asignar(@PathVariable Long id, @RequestParam Long entidadId, @RequestParam Long necesidadId, RedirectAttributes flash) {
         try {
-            donaciones.asignar(id, entidadId);
+            donaciones.asignar(id, entidadId, necesidadId);
             flash.addFlashAttribute("mensaje", "Donación asignada correctamente.");
         } catch (RuntimeException e) {
             flash.addFlashAttribute("error", ErroresApi.mensajeAsignacion(e));

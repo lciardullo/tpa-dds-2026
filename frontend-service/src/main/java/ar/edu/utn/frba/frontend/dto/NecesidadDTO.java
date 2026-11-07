@@ -9,5 +9,7 @@ public record NecesidadDTO(
         DonacionDTO.SubCategoriaDTO subCategoria,
         Double cantRequerida,
         String frecuencia,
-        Long idEntidadBeneficiaria) {
+        Long idEntidadBeneficiaria, Long id, Double cantRecibida, Double cantPendiente,
+        Double porcentajeCubierto, Boolean satisfecha, java.time.LocalDate inicioPeriodo,
+        java.time.LocalDate proximaRenovacion) {
 }

@@ -44,18 +44,18 @@
       <p class="empty-state u-text-center" th:if="${#lists.isEmpty(entidades)}">Todavía no hay entidades registradas.</p>
       <p class="empty-state u-text-center" data-filter-empty hidden>No encontramos entidades que coincidan con la búsqueda.</p>
 
-      <!-- TODO: donantes-service no dice a qué entidad pertenece cada necesidad ni cuánto se cubrió,
-           así que las necesidades se muestran juntas y sin progreso. -->
       <div class="card mt-6">
         <h2>Necesidades registradas</h2>
         <p class="hint">Lo que las entidades pidieron a la plataforma.</p>
         <div class="stack">
-          <div th:each="n : ${necesidades}">
+          <div th:each="n : ${necesidades}" class="necesidad-card">
+            <p class="eyebrow" th:text="${n.entidad()}">Entidad</p>
             <div class="progress-row">
               <span><span th:text="${n.descripcion()}">Sillas</span>
                 <span class="chip u-ml-6px" th:classappend="${n.recurrente() ? 'chip-route' : 'chip-alert'}" th:text="${n.tipo()}">Extraordinaria</span></span>
               <span class="value"><span th:text="${n.subcategoria()}">Sillas</span> · <span th:text="${n.cantidad()}">30</span></span>
             </div>
+            <div th:replace="~{fragments/necesidades :: cobertura(${n})}"></div>
           </div>
           <p class="text-mist" th:if="${#lists.isEmpty(necesidades)}">No hay necesidades registradas por ahora.</p>
         </div>

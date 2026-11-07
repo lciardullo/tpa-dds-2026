@@ -99,7 +99,9 @@ public class BeneficiariaPortalService {
             throw new IllegalArgumentException("No pudimos identificar a la entidad. Intentá de nuevo en unos minutos.");
         }
         if (subCategoriaId == null) throw new IllegalArgumentException("Elegí una categoría y subcategoría.");
-        if (cantidad == null || cantidad <= 0) throw new IllegalArgumentException("La cantidad necesaria debe ser mayor a cero.");
+        if (cantidad == null || !Double.isFinite(cantidad) || cantidad <= 0) throw new IllegalArgumentException("La cantidad necesaria debe ser mayor a cero.");
+        if (!List.of("recurrente", "extraordinaria").contains(tipo == null ? "" : tipo))
+            throw new IllegalArgumentException("Elegí un tipo de necesidad válido.");
         if (descripcion == null || descripcion.isBlank()) throw new IllegalArgumentException("Falta completar la descripción.");
 
         if ("recurrente".equals(tipo)) {
@@ -240,10 +242,6 @@ public class BeneficiariaPortalService {
     }
 
     private NecesidadVista aVista(NecesidadDTO n, boolean recurrente) {
-        String cantidad = n.cantRequerida() == null ? "?"
-                : java.math.BigDecimal.valueOf(n.cantRequerida()).stripTrailingZeros().toPlainString();
-        String tipo = recurrente ? "Recurrente · " + (n.frecuencia() == null ? "" : n.frecuencia().toLowerCase(Locale.ROOT)) : "Extraordinaria";
-        return new NecesidadVista(n.descripcion(), n.subCategoria() != null ? n.subCategoria().nombre() : "—",
-                cantidad, tipo.trim(), recurrente);
+        return NecesidadVista.de(n, recurrente, "");
     }
 }

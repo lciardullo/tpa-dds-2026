@@ -21,7 +21,7 @@ class NecesidadExtraordinariaTest {
     @Test
     @DisplayName("TEST: Es posible ir registrando las cantidades recibidas de varias donaciones")
     public void registrarCantidadesRecibidasDeVariasDonaciones() {
-        NecesidadExtraordinaria unaNecesidaExtraordinaria = new NecesidadExtraordinaria(unaSubCategoria, "", 20.0);
+        NecesidadExtraordinaria unaNecesidaExtraordinaria = new NecesidadExtraordinaria(unaSubCategoria, "Necesidad de prueba", 20.0);
         unaNecesidaExtraordinaria.registrarCantRecibida(unBienDonado);
         unaNecesidaExtraordinaria.registrarCantRecibida(unBienDonado);
 
@@ -31,7 +31,7 @@ class NecesidadExtraordinariaTest {
     @Test
     @DisplayName("TEST: Una necesidad no esta satisfecha si no se alcanza por lo menos la cantidad requerida")
     public void necesidadNoSatisfecha() {
-        NecesidadExtraordinaria unaNecesidaExtraordinaria = new NecesidadExtraordinaria(unaSubCategoria, "", 20.0);
+        NecesidadExtraordinaria unaNecesidaExtraordinaria = new NecesidadExtraordinaria(unaSubCategoria, "Necesidad de prueba", 20.0);
         unaNecesidaExtraordinaria.registrarCantRecibida(unBienDonado);
 
         Assertions.assertFalse(unaNecesidaExtraordinaria.estaSatisfecha());
@@ -40,7 +40,7 @@ class NecesidadExtraordinariaTest {
     @Test
     @DisplayName("TEST: Una necesidad esta satisfecha si se alcanza al menos la cantida requerida")
     public void necesidadSatisfecha() {
-        NecesidadExtraordinaria unaNecesidaExtraordinaria = new NecesidadExtraordinaria(unaSubCategoria, "", 5.0);
+        NecesidadExtraordinaria unaNecesidaExtraordinaria = new NecesidadExtraordinaria(unaSubCategoria, "Necesidad de prueba", 5.0);
         unaNecesidaExtraordinaria.registrarCantRecibida(unBienDonado);
 
         Assertions.assertTrue(unaNecesidaExtraordinaria.estaSatisfecha());
@@ -49,7 +49,7 @@ class NecesidadExtraordinariaTest {
     @Test
     @DisplayName("TEST: Una necesidad esta satisfecha si se supera la cantidad requerida")
     public void necesidadSuperaySatisfecha() {
-        NecesidadExtraordinaria unaNecesidaExtraordinaria = new NecesidadExtraordinaria(unaSubCategoria, "", 2.0);
+        NecesidadExtraordinaria unaNecesidaExtraordinaria = new NecesidadExtraordinaria(unaSubCategoria, "Necesidad de prueba", 2.0);
         unaNecesidaExtraordinaria.registrarCantRecibida(unBienDonado);
 
         Assertions.assertTrue(unaNecesidaExtraordinaria.estaSatisfecha());

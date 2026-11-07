@@ -25,9 +25,10 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop", showSql = false)
-@Import({EstadoLogisticaProcessor.class, DonacionRepositoryImp.class, DonanteRepositoryImp.class, CategoriaRepositoryImp.class,
+@Import({ar.edu.utn.frba.service.entidadService.imp.CoberturaNecesidadesService.class, EstadoLogisticaProcessor.class, DonacionRepositoryImp.class, DonanteRepositoryImp.class, CategoriaRepositoryImp.class,
         ar.edu.utn.frba.repositories.entidadBeneficiaria.imp.EntidadBeneficiariaRepositoryImp.class})
 class EstadosLogisticaIntegrationTest {
+    @Autowired ar.edu.utn.frba.service.entidadService.imp.CoberturaNecesidadesService cobertura;
     @org.springframework.test.context.bean.override.mockito.MockitoBean ar.edu.utn.frba.service.eventos.NotificadorEstadosLogistica notificador;
     @Autowired DonacionRepository repository;
     @Autowired DonanteRepository donantes;
@@ -118,7 +119,13 @@ class EstadosLogisticaIntegrationTest {
                 var asignaciones = new ar.edu.utn.frba.service.entidadService.imp.EntidadBeneficiariaServiceImp(
                         entidades, repository, donantes,
                         org.mockito.Mockito.mock(ar.edu.utn.frba.event.DonacionAsignadaPublisher.class),
-                        org.mockito.Mockito.mock(ar.edu.utn.frba.domain.adapter.adapterIncentivos.IncentivosAdapter.class));
+                        org.mockito.Mockito.mock(ar.edu.utn.frba.domain.adapter.adapterIncentivos.IncentivosAdapter.class), cobertura);
+                var destinoActual = entidades.findById(entidad.getId()).orElseThrow();
+                var segmentoActual = repository.findSegmentadaById(id).orElseThrow();
+                destinoActual.agregarNecesidadesExtraordinarias(new ar.edu.utn.frba.domain.entidad.Necesidad(
+                        ar.edu.utn.frba.domain.enumeracion.TipoNecesidad.EXTRAORDINARIA, segmentoActual.getSubCategoria(), "Reasignación", 10.0, null));
+                entidades.save(destinoActual);
+                em.flush();
                 asignaciones.asignarDonacion(entidad.getId(), id);
                 em.flush(); em.clear();
                 var reasignada = repository.findSegmentadaById(id).orElseThrow();
@@ -140,5 +147,48 @@ class EstadosLogisticaIntegrationTest {
                 em.flush(); em.clear();
                 assertEquals("Entregada", repository.findSegmentadaById(id).orElseThrow().getEstadoActual().getNombre());
             }
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(doubles = {1, 5})
+    void recepcionActualizaCoberturaSinDuplicadosYLaRevisionRevierteElSaldo(double requerida) {
+        Long id = segmento();
+        var segmento = repository.findSegmentadaById(id).orElseThrow();
+        var entidad = new ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria("Comedor",
+                new ar.edu.utn.frba.domain.direccion.Direccion("Calle", "1", "Ciudad", "Provincia"),
+                new MedioContacto(TipoMedio.TELEFONO, "11111111"));
+        var necesidad = new ar.edu.utn.frba.domain.entidad.Necesidad(
+                ar.edu.utn.frba.domain.enumeracion.TipoNecesidad.EXTRAORDINARIA,
+                segmento.getSubCategoria(), "Abrigos", requerida, null);
+        entidad.agregarNecesidadesExtraordinarias(necesidad);
+        entidades.save(entidad);
+        segmento.asociarAEntidadBeneficiaria(entidad);
+        em.flush();
+        assertThrows(ar.edu.utn.frba.exceptions.BusinessException.class,
+                () -> cobertura.seleccionar(necesidad.getId(), entidad.getId() + 1, segmento.getSubCategoria().getId()));
+        segmento.setNecesidad(cobertura.seleccionar(necesidad.getId(), entidad.getId(), segmento.getSubCategoria().getId()));
+        repository.saveSegmentadaIndividual(segmento);
+        em.flush(); em.clear();
+
+        processor.procesar(evento(id, 1, "Lista Para Entregar"));
+        processor.procesar(evento(id, 2, "En Traslado"));
+        var recibida = evento(id, 3, "Entregada");
+        processor.procesar(recibida);
+        processor.procesar(recibida);
+        em.flush(); em.clear();
+        var cubierta = repository.findSegmentadaById(id).orElseThrow().getNecesidad();
+        assertEquals(1.0, cubierta.getCantRecibida());
+        assertEquals(Math.max(0, requerida - 1), cubierta.getCantPendiente());
+        assertEquals(100 / requerida, cubierta.getPorcentajeCubierto());
+        assertEquals(requerida == 1, cubierta.estaSatisfecha());
+        if (requerida == 1) assertThrows(ar.edu.utn.frba.exceptions.BusinessException.class,
+                () -> cobertura.seleccionar(cubierta.getId(), entidad.getId(), cubierta.getSubCategoria().getId()));
+
+        processor.procesar(evento(id, 4, "En Revisión"));
+        em.flush(); em.clear();
+        assertEquals(requerida, repository.findSegmentadaById(id).orElseThrow().getNecesidad().getCantPendiente());
+        processor.procesar(evento(id, 5, "Entregada"));
+        em.flush(); em.clear();
+        assertEquals(1.0, repository.findSegmentadaById(id).orElseThrow().getNecesidad().getCantRecibida());
     }
 }

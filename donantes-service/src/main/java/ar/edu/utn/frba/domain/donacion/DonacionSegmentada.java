@@ -1,5 +1,9 @@
 package ar.edu.utn.frba.domain.donacion;
 
+import java.time.LocalDate;
+
+import ar.edu.utn.frba.domain.entidad.Necesidad;
+
 import ar.edu.utn.frba.domain.asignacion.ResultadoAsignacion;
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.categoria.SubCategoria;
@@ -67,6 +71,11 @@ public class DonacionSegmentada {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "entidad_beneficiaria_id")
     private EntidadBeneficiaria entidadBeneficiaria;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "necesidad_id")
+    private Necesidad necesidad;
+    private Double cantidadImputada;
+    private LocalDate fechaRecepcionImputada;
 
     protected DonacionSegmentada() {
         this.historialDeEstados = new ArrayList<>();
@@ -106,7 +115,7 @@ public class DonacionSegmentada {
 
     public void validarNoVencida() {
         if (bienesDonados.stream().anyMatch(b -> b.getFechaVencimiento() != null
-                && b.getFechaVencimiento().isBefore(java.time.LocalDate.now()))) {
+                && b.getFechaVencimiento().isBefore(LocalDate.now()))) {
             throw new ar.edu.utn.frba.exceptions.BusinessException("La donación está vencida y no puede asignarse.");
         }
     }
@@ -117,7 +126,7 @@ public class DonacionSegmentada {
         if (!(actual instanceof EnDeposito) || entidadBeneficiaria != null)
             throw new ar.edu.utn.frba.exceptions.BusinessException("Solo se puede marcar vencida una donación en depósito y sin entidad asignada.");
         if (bienesDonados.stream().noneMatch(b -> b.getFechaVencimiento() != null
-                && b.getFechaVencimiento().isBefore(java.time.LocalDate.now())))
+                && b.getFechaVencimiento().isBefore(LocalDate.now())))
             throw new ar.edu.utn.frba.exceptions.BusinessException("La donación todavía no venció o no tiene fecha de vencimiento.");
         transicionarA(new ar.edu.utn.frba.domain.estadoDonaciones.Vencida(), "Vencimiento registrado por el administrador");
     }
@@ -187,6 +196,7 @@ public class DonacionSegmentada {
             throw new ar.edu.utn.frba.exceptions.BusinessException("Solo se puede liberar la asignación de una donación en depósito.");
         }
         this.entidadBeneficiaria = null;
+        this.necesidad = null;
         this.fechaAsignacion = null;
         this.listaCandidatos.clear();
         this.rankingGenerado = false;

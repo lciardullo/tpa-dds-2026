@@ -53,10 +53,8 @@ public class NecesidadRecurrenteServiceImp implements NecesidadRecurrenteService
     @Override
     public NecesidadRecurrenteResponse update(NecesidadRecurrenteUpdateRequest request) {
         Necesidad necesidadRecurrente = getEntidadOrThrow(request.id());
-        necesidadRecurrente.setSubCategoria(categoriaService.getSubCategoria(request.subCategoriaId()));
-        necesidadRecurrente.setDescripcion(request.descripcion());
-        necesidadRecurrente.setCantRequerida(request.cantRequerida());
-        necesidadRecurrente.setFrecuencia(request.frecuencia());
+        necesidadRecurrente.actualizarDatos(categoriaService.getSubCategoria(request.subCategoriaId()),
+                request.descripcion(), request.cantRequerida(), request.frecuencia());
 
         necesidadRecurrenteRepository.save(necesidadRecurrente);
         return toResponse(necesidadRecurrente);
@@ -74,7 +72,10 @@ public class NecesidadRecurrenteServiceImp implements NecesidadRecurrenteService
                 necesidadRecurrente.getCantRequerida(),
                 necesidadRecurrente.getFrecuencia(),
                 necesidadRecurrente.getEntidadBeneficiaria() == null ? null
-                        : necesidadRecurrente.getEntidadBeneficiaria().getId()
+                        : necesidadRecurrente.getEntidadBeneficiaria().getId(),
+                necesidadRecurrente.getId(), necesidadRecurrente.getCantRecibida(), necesidadRecurrente.getCantPendiente(),
+                necesidadRecurrente.getPorcentajeCubierto(), necesidadRecurrente.estaSatisfecha(),
+                necesidadRecurrente.getInicioPeriodo(), necesidadRecurrente.getProximaRenovacion()
         );
     }
 

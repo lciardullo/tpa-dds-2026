@@ -75,13 +75,13 @@ class AdminAsignacionControllerTest {
         mvc.perform(get("/admin/donaciones").session(session)).andExpect(content().string(org.hamcrest.Matchers.containsString("data-segmentada-id=\"71\"")));
         mvc.perform(post("/admin/donaciones/segmentadas/71/ranking").session(session).header("X-CSRF-TOKEN", token))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.algoritmoSolicitado").value("TODOS"));
-        mvc.perform(post("/admin/donaciones/segmentadas/71/asignar").session(session).param("_csrf", token).param("entidadId", "9"))
+        mvc.perform(post("/admin/donaciones/segmentadas/71/asignar").session(session).param("_csrf", token).param("entidadId", "9").param("necesidadId", "12"))
                 .andExpect(redirectedUrl("/admin/donaciones")).andExpect(flash().attribute("mensaje", "Donación asignada correctamente."));
-        verify(donaciones).asignar(71L, 9L);
+        verify(donaciones).asignar(71L, 9L, 12L);
     }
 
     @Test void noPermiteAsignarSinCsrfNiConRolDonante() throws Exception {
-        mvc.perform(post("/admin/donaciones/segmentadas/71/asignar").session(session("ADMIN")).param("entidadId", "9"))
+        mvc.perform(post("/admin/donaciones/segmentadas/71/asignar").session(session("ADMIN")).param("entidadId", "9").param("necesidadId", "12"))
                 .andExpect(redirectedUrl("/403?csrf"));
         var session = new MockHttpSession();
         String token = csrf(session, "/login");
@@ -89,7 +89,7 @@ class AdminAsignacionControllerTest {
                 session("DONANTE").getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY));
         mvc.perform(post("/admin/donaciones/segmentadas/71/ranking").session(session).header("X-CSRF-TOKEN", token))
                 .andExpect(status().isForbidden());
-        mvc.perform(post("/admin/donaciones/segmentadas/71/asignar").session(session).param("_csrf", token).param("entidadId", "9"))
+        mvc.perform(post("/admin/donaciones/segmentadas/71/asignar").session(session).param("_csrf", token).param("entidadId", "9").param("necesidadId", "12"))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(donaciones);
     }

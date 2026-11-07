@@ -96,15 +96,16 @@ public class DonantePortalService {
                 .toList();
     }
 
-    // TODO: donantes-service no devuelve a qué entidad pertenece cada necesidad ni cuánto se cubrió,
-    //  por eso se muestran todas juntas y sin barra de progreso.
     public List<NecesidadVista> necesidades() {
+        var entidades = new java.util.HashMap<Long, String>();
+        for (var e : Intento.de("entidades", donantes::obtenerEntidadesBeneficiarias, List.<EntidadBeneficiariaDTO>of()))
+            entidades.put(e.id(), e.razonSocial());
         List<NecesidadVista> necesidades = new ArrayList<>();
         for (NecesidadDTO n : Intento.de("necesidades extraordinarias", donantes::obtenerNecesidadesExtraordinarias, List.<NecesidadDTO>of())) {
-            necesidades.add(aNecesidad(n, false));
+            necesidades.add(NecesidadVista.de(n, false, entidades.getOrDefault(n.idEntidadBeneficiaria(), "Entidad beneficiaria")));
         }
         for (NecesidadDTO n : Intento.de("necesidades recurrentes", donantes::obtenerNecesidadesRecurrentes, List.<NecesidadDTO>of())) {
-            necesidades.add(aNecesidad(n, true));
+            necesidades.add(NecesidadVista.de(n, true, entidades.getOrDefault(n.idEntidadBeneficiaria(), "Entidad beneficiaria")));
         }
         return necesidades;
     }
@@ -220,11 +221,4 @@ public class DonantePortalService {
         return direccion.isBlank() ? (mail != null ? mail : "") : direccion;
     }
 
-    private NecesidadVista aNecesidad(NecesidadDTO n, boolean recurrente) {
-        String cantidad = n.cantRequerida() == null ? "?"
-                : java.math.BigDecimal.valueOf(n.cantRequerida()).stripTrailingZeros().toPlainString();
-        String tipo = recurrente ? "Recurrente · " + (n.frecuencia() == null ? "" : n.frecuencia().toLowerCase()) : "Extraordinaria";
-        return new NecesidadVista(n.descripcion(), n.subCategoria() != null ? n.subCategoria().nombre() : "—",
-                cantidad, tipo.trim(), recurrente);
-    }
 }

@@ -38,7 +38,7 @@ class VencimientoDonacionesIntegrationTest {
     @Autowired EntityManager em;
     DonacionServiceImp service;
     @BeforeEach void iniciar() {
-        service = new DonacionServiceImp(repository, mock(EntidadBeneficiariaRepository.class), mock(CategoriaService.class), donantes);
+        service = new DonacionServiceImp(repository, mock(EntidadBeneficiariaRepository.class), mock(CategoriaService.class), donantes, org.mockito.Mockito.mock(ar.edu.utn.frba.service.entidadService.imp.CoberturaNecesidadesService.class));
     }
     List<DonacionSegmentada> segmentos(LocalDate... fechas) {
         var donante = donantes.save(new Donante("Prueba vencimiento", new MedioContacto(TipoMedio.EMAIL, "prueba@example.invalid")));
@@ -56,11 +56,11 @@ class VencimientoDonacionesIntegrationTest {
         Long vigente = segmentos.stream().filter(s -> !s.getId().equals(vencido)).findFirst().orElseThrow().getId();
         service.marcarVencida(vencido); em.flush(); em.clear();
         service.marcarVencida(vencido); em.flush(); em.clear();
-        var guardada = repository.findSegmentadaById(vencido).orElseThrow();
+        var guardada = repository.findSegmentadaParaActualizar(vencido).orElseThrow();
         assertEquals("Vencida", guardada.getEstadoActual().getNombre());
         assertEquals(2, guardada.getHistorialDeEstados().size());
         assertEquals(LocalDate.now().minusDays(1), guardada.getBienRepresentativo().getFechaVencimiento());
-        assertEquals("En Depósito", repository.findSegmentadaById(vigente).orElseThrow().getEstadoActual().getNombre());
+        assertEquals("En Depósito", repository.findSegmentadaParaActualizar(vigente).orElseThrow().getEstadoActual().getNombre());
         assertEquals(2, repository.findById(guardada.getIdDonacion()).orElseThrow().getBienesDonados().size());
     }
 
@@ -68,7 +68,7 @@ class VencimientoDonacionesIntegrationTest {
         var segmento = segmentos(LocalDate.now().plusDays(1)).getFirst();
         String foto = "/imagenes/" + UUID.randomUUID() + ".jpg";
         service.actualizarFoto(segmento.getId(), foto); em.flush(); em.clear();
-        var recuperado = repository.findSegmentadaById(segmento.getId()).orElseThrow();
+        var recuperado = repository.findSegmentadaParaActualizar(segmento.getId()).orElseThrow();
         assertEquals(foto, recuperado.getBienRepresentativo().getFotoUrl());
         assertEquals("En Depósito", recuperado.getEstadoActual().getNombre());
         assertEquals(foto, repository.findById(recuperado.getIdDonacion()).orElseThrow().getBienesDonados().getFirst().getFotoUrl());
@@ -78,7 +78,7 @@ class VencimientoDonacionesIntegrationTest {
         Long id = segmentos(LocalDate.now().plusDays(dias)).getFirst().getId();
         assertThrows(BusinessException.class, () -> service.marcarVencida(id));
         em.flush(); em.clear();
-        assertEquals("En Depósito", repository.findSegmentadaById(id).orElseThrow().getEstadoActual().getNombre());
+        assertEquals("En Depósito", repository.findSegmentadaParaActualizar(id).orElseThrow().getEstadoActual().getNombre());
     }
     @Test void rechazaBienesSinVencimiento() {
         Long id = segmentos((LocalDate) null).getFirst().getId();
@@ -87,7 +87,7 @@ class VencimientoDonacionesIntegrationTest {
     @ParameterizedTest @ValueSource(strings = {"Asignada", "Lista Para Entregar", "En Traslado", "Entregada", "Entrega Fallida"})
     void noModificaSegmentosQueYaSalieronDelDeposito(String estado) {
         Long id = segmentos(LocalDate.now().minusDays(1)).getFirst().getId();
-        var segmento = repository.findSegmentadaById(id).orElseThrow();
+        var segmento = repository.findSegmentadaParaActualizar(id).orElseThrow();
         for (var siguiente : List.of("Asignada", "Lista Para Entregar", "En Traslado", estado)) {
             if (!segmento.getEstadoActual().getNombre().equals(siguiente)) segmento.transicionarA(EstadoDonacion.desdeNombre(siguiente), null);
             if (siguiente.equals(estado)) break;
@@ -95,7 +95,7 @@ class VencimientoDonacionesIntegrationTest {
         repository.saveSegmentadaIndividual(segmento); em.flush(); em.clear();
         assertThrows(BusinessException.class, () -> service.marcarVencida(id));
         em.flush(); em.clear();
-        assertEquals(estado, repository.findSegmentadaById(id).orElseThrow().getEstadoActual().getNombre());
+        assertEquals(estado, repository.findSegmentadaParaActualizar(id).orElseThrow().getEstadoActual().getNombre());
     }
     @Test void segmentoInexistenteNoMarcaOtraDonacion() {
         assertThrows(ResourceNotFoundException.class, () -> service.marcarVencida(Long.MAX_VALUE));

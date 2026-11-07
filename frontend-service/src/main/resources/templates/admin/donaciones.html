@@ -112,7 +112,7 @@
   <div class="modal u-max-w-lg" role="dialog" aria-modal="true" aria-labelledby="modal-asignar-title">
     <div class="modal-header">
       <div>
-        <h2 class="u-mb-2px" id="modal-asignar-title">Asignar entidad beneficiaria</h2>
+        <h2 class="u-mb-2px" id="modal-asignar-title">Asignar a una necesidad</h2>
         <p class="text-mist u-m-0" id="asignar-contexto"></p>
       </div>
       <button class="modal-close tap-target" data-close-modal aria-label="Cerrar">
@@ -131,7 +131,7 @@
     </div>
     <form id="asignar-form" method="post" th:action="@{/admin/donaciones/segmentadas/0/asignar}">
       <fieldset id="asignar-candidatos" hidden>
-        <legend>Entidades habilitadas para la selección final</legend>
+        <legend>Necesidades habilitadas para la selección final</legend>
         <div id="asignar-opciones" class="stack"></div>
       </fieldset>
     <div class="modal-footer">
