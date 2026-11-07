@@ -1,6 +1,5 @@
 package ar.edu.utn.frba.service.entidadService.imp;
 
-import ar.edu.utn.frba.domain.adapter.adapterIncentivos.IncentivosAdapter;
 import ar.edu.utn.frba.event.DonacionAsignadaPublisher;
 import ar.edu.utn.frba.event.dto.DonanteDonacionAsignadaEvent;
 import ar.edu.utn.frba.event.dto.EntidadDonacionAsignadaEvent;
@@ -24,8 +23,6 @@ import ar.edu.utn.frba.service.entidadService.Interface.EntidadBeneficiariaServi
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Stream;
@@ -41,19 +38,17 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
     private final DonacionRepository donacionRepository;
     private final DonanteRepository donanteRepository;
     private final DonacionAsignadaPublisher donacionAsignadaPublisher;
-    private final IncentivosAdapter incentivosAdapter;
     private final CoberturaNecesidadesService cobertura;
 
     public EntidadBeneficiariaServiceImp(EntidadBeneficiariaRepository entidadBeneficiariaRepository,
                                          DonacionRepository donacionRepository,
                                          DonanteRepository donanteRepository,
                                          DonacionAsignadaPublisher donacionAsignadaPublisher,
-                                         IncentivosAdapter incentivosAdapter, CoberturaNecesidadesService cobertura) {
+                                         CoberturaNecesidadesService cobertura) {
         this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
         this.donacionRepository = donacionRepository;
         this.donanteRepository = donanteRepository;
         this.donacionAsignadaPublisher = donacionAsignadaPublisher;
-        this.incentivosAdapter = incentivosAdapter;
         this.cobertura = cobertura;
     }
 
@@ -153,7 +148,6 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
         donacionRepository.saveSegmentadaIndividual(donacionSegmentada);
         donacionAsignadaPublisher.publicarAsignacionAEntidad(toNotificationRequest(entidadBeneficiaria));
         donacionAsignadaPublisher.publicarAvisoADonante(toNotificationDonanteRequest(donante));
-        procesarDonacionEnIncentivos(donacionSegmentada, entidadBeneficiaria);
         entidadBeneficiariaRepository.save(entidadBeneficiaria);
         return toResponse(entidadBeneficiaria);
     }
@@ -261,23 +255,4 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
         if (request == null) throw new BusinessException("El body de la entidad beneficiaria es obligatorio");
     }
 
-    private void procesarDonacionEnIncentivos(
-            DonacionSegmentada donacionSegmentada,
-            EntidadBeneficiaria entidadBeneficiaria
-    ) {
-        BigDecimal valorEstimado = donacionSegmentada.getCantidadTotal();
-
-        incentivosAdapter.procesarDonacion(
-                donacionSegmentada.getIdDonacion(),
-                donacionSegmentada.getIdDonante(),
-                entidadBeneficiaria.getId(),
-                donacionSegmentada.getSubCategoria() != null
-                        ? donacionSegmentada.getSubCategoria().getCategoria().getNombre()
-                        : null,
-                1,
-                valorEstimado,
-                "REGISTRADA",
-                LocalDateTime.now()
-        );
-    }
 }

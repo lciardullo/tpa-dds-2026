@@ -359,3 +359,6 @@ body > .public-nav + .main { margin: 0 auto; padding-top: 48px; }
 
 .necesidad-card progress { display: block; width: 100%; height: 12px; accent-color: var(--route); }
 .necesidad-card .progress-row { flex-wrap: wrap; gap: var(--sp-2); }
+.bar-chart.historial-chart { height: auto; }
+.historial-chart .bar-col { height: auto; }
+.historial-barra { display: flex; align-items: flex-end; justify-content: center; height: 120px; width: 100%; }

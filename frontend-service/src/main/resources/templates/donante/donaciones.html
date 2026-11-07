@@ -52,7 +52,7 @@
             <tr><th>Descripción</th><th>Categoría</th><th>Cantidad</th><th>Entidad</th><th>Estado</th><th>Fotos de recepción</th></tr>
           </thead>
           <tbody>
-            <tr th:each="f : ${filas}" data-filter-item
+            <tr th:each="f : ${filas}" th:id="${'donacion-' + f.idSegmentada()}" data-filter-item
                 th:attr="data-search-text=${f.searchText()},data-categoria=${f.categoria()},data-subcategoria=${f.subcategoria()},data-estado=${f.estado()}">
               <td><div class="table-primary"><th:block th:replace="~{fragments/app-shell :: miniaturaBien(${f.fotoUrl()}, ${f.descripcion()})}"/><strong th:text="${f.descripcion()}">Prendas de abrigo</strong></div></td>
               <td th:text="${f.categoria()}">Vestimenta</td>

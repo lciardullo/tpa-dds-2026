@@ -29,7 +29,7 @@ public class LoginSuccessHandler implements AuthenticationSuccessHandler {
         if (guardada != null && "GET".equals(guardada.getMethod())) {
             String ruta = java.net.URI.create(guardada.getRedirectUrl()).getPath();
             String contexto = request.getContextPath();
-            if (ruta.startsWith(contexto) && ruta.substring(contexto.length()).matches("/rutas/[0-9]+/seguimiento")) {
+            if (ruta.startsWith(contexto) && ruta.substring(contexto.length()).matches("/rutas/[0-9]+/seguimiento|/donante/donaciones")) {
                 response.sendRedirect(ruta);
                 return;
             }

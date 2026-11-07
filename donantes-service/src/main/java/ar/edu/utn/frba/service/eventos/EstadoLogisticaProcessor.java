@@ -17,9 +17,11 @@ public class EstadoLogisticaProcessor {
     private final DonacionRepository repository;
     private final NotificadorEstadosLogistica notificador;
     private final CoberturaNecesidadesService cobertura;
+    private final IncentivosEntregaService incentivos;
     public EstadoLogisticaProcessor(DonacionRepository repository, NotificadorEstadosLogistica notificador,
-            CoberturaNecesidadesService cobertura) {
+            CoberturaNecesidadesService cobertura, IncentivosEntregaService incentivos) {
         this.repository = repository; this.notificador = notificador; this.cobertura = cobertura;
+        this.incentivos = incentivos;
     }
 
     @Transactional
@@ -47,6 +49,7 @@ public class EstadoLogisticaProcessor {
         if ("En Depósito".equals(e.estado())) {
             segmento.liberarAsignacionEnDeposito();
         }
+        incentivos.registrar(segmento, e.ocurridoEn().atZone(ar.edu.utn.frba.domain.entidad.Necesidad.ZONA).toLocalDateTime());
         segmento.setUltimaVersionLogistica(e.version());
         segmento.setUltimoEventoLogisticaId(e.eventoId());
         repository.saveSegmentadaIndividual(segmento);

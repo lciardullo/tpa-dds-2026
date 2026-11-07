@@ -35,7 +35,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
-@Import({ar.edu.utn.frba.service.entidadService.imp.CoberturaNecesidadesService.class,
+@Import({ar.edu.utn.frba.service.eventos.IncentivosEntregaService.class, ar.edu.utn.frba.service.entidadService.imp.CoberturaNecesidadesService.class,
         DonanteRepositoryImp.class,
         CategoriaRepositoryImp.class,
         DonacionRepositoryImp.class,
@@ -44,6 +44,7 @@ import static org.assertj.core.api.Assertions.assertThat;
         DonacionServiceImp.class
 })
 class PersistenciaDonacionesIntegrationTest {
+    @org.springframework.test.context.bean.override.mockito.MockitoBean ar.edu.utn.frba.domain.adapter.adapterIncentivos.IncentivosAdapter incentivos;
     @Autowired ar.edu.utn.frba.service.entidadService.imp.CoberturaNecesidadesService cobertura;
 
     @Autowired
@@ -61,6 +62,23 @@ class PersistenciaDonacionesIntegrationTest {
     private jakarta.persistence.EntityManager entityManager;
 
     @Test
+    void rechazaUnLoteConUnBienVencidoSinGuardarDonacionNiSegmentosParciales() {
+        var donante = donanteRepository.save(new Donante("Prueba", new MedioContacto(TipoMedio.EMAIL, "prueba@example.invalid")));
+        var categoria = new Categoria("Alimentos perecederos", false, true);
+        var sub = categoria.agregarSubCategoria("Conservas"); categoriaRepository.save(categoria);
+        var hoy = ar.edu.utn.frba.domain.entidad.Necesidad.hoy();
+        var pedido = new DonacionCreateRequest(donante.getId(), "Lote", List.of(
+                new BienDonadoRequest("Conserva vigente", BigDecimal.ONE, null, hoy, null, UnidadMedida.UNIDAD,
+                        sub.getId(), BigDecimal.ONE, BigDecimal.ONE),
+                new BienDonadoRequest("Conserva vencida", BigDecimal.ONE, null, hoy.minusDays(1), null, UnidadMedida.UNIDAD,
+                        sub.getId(), BigDecimal.ONE, BigDecimal.ONE)));
+        org.junit.jupiter.api.Assertions.assertThrows(ar.edu.utn.frba.exceptions.BusinessException.class, () -> donaciones.create(pedido));
+        entityManager.flush(); entityManager.clear();
+        assertThat(donacionRepository.findAll()).isEmpty();
+        assertThat(donacionRepository.obtenerDonacionesSegmentadas()).isEmpty();
+    }
+
+    @Test
     void protegeElEstadoEntregadaDespuesDeRecargarDesdeLaBase() {
         var donante = donanteRepository.save(new Donante("QA estado final",
                 new MedioContacto(TipoMedio.EMAIL, "estado-final@example.invalid")));
@@ -74,7 +92,7 @@ class PersistenciaDonacionesIntegrationTest {
         Long id = donacionRepository.saveSegmentadas(donacion, Segmentador.segmentarDonacion(donacion)).getFirst().getId();
         var service = new ar.edu.utn.frba.service.donacionService.imp.DonacionServiceImp(donacionRepository,
                 entidadBeneficiariaRepository, org.mockito.Mockito.mock(ar.edu.utn.frba.service.categoria.CategoriaService.class),
-                donanteRepository, cobertura);
+                donanteRepository, cobertura, org.mockito.Mockito.mock(ar.edu.utn.frba.service.eventos.IncentivosEntregaService.class));
         var segmento = donacionRepository.findSegmentadaById(id).orElseThrow();
         segmento.transicionarA(new ar.edu.utn.frba.domain.estadoDonaciones.Asignada(), null);
         donacionRepository.saveSegmentadaIndividual(segmento);
@@ -140,13 +158,13 @@ class PersistenciaDonacionesIntegrationTest {
         var publisher = org.mockito.Mockito.mock(ar.edu.utn.frba.event.DonacionAsignadaPublisher.class);
         var incentivos = org.mockito.Mockito.mock(ar.edu.utn.frba.domain.adapter.adapterIncentivos.IncentivosAdapter.class);
         var asignaciones = new ar.edu.utn.frba.service.entidadService.imp.EntidadBeneficiariaServiceImp(
-                entidadBeneficiariaRepository, donacionRepository, donanteRepository, publisher, incentivos, cobertura);
+                entidadBeneficiariaRepository, donacionRepository, donanteRepository, publisher, cobertura);
         asignaciones.asignarDonacion(entidadId, segmentoId);
         entityManager.flush();
         entityManager.clear();
 
         var listado = new ar.edu.utn.frba.service.donacionService.imp.DonacionServiceImp(donacionRepository,
-                entidadBeneficiariaRepository, org.mockito.Mockito.mock(ar.edu.utn.frba.service.categoria.CategoriaService.class), donanteRepository, cobertura);
+                entidadBeneficiariaRepository, org.mockito.Mockito.mock(ar.edu.utn.frba.service.categoria.CategoriaService.class), donanteRepository, cobertura, org.mockito.Mockito.mock(ar.edu.utn.frba.service.eventos.IncentivosEntregaService.class));
         var recargada = listado.findSegmentadas().stream().filter(d -> d.id().equals(segmentoId)).findFirst().orElseThrow();
         assertThat(recargada.estado()).isEqualTo("Asignada");
         assertThat(recargada.idEntidadBeneficiaria()).isEqualTo(entidadId);

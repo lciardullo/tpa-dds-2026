@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.service.donacionService.imp;
 
+import ar.edu.utn.frba.service.eventos.IncentivosEntregaService;
+
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.donacion.Donacion;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
@@ -37,14 +39,17 @@ public class DonacionServiceImp implements DonacionService {
     private final CategoriaService categoriaService;
     private final DonanteRepository donanteRepository;
     private final CoberturaNecesidadesService cobertura;
+    private final IncentivosEntregaService incentivos;
 
     public DonacionServiceImp(DonacionRepository donacionRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository,
-                              CategoriaService categoriaService, DonanteRepository donanteRepository, CoberturaNecesidadesService cobertura) {
+                              CategoriaService categoriaService, DonanteRepository donanteRepository, CoberturaNecesidadesService cobertura,
+                              IncentivosEntregaService incentivos) {
         this.donacionRepository = donacionRepository;
         this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
         this.categoriaService = categoriaService;
         this.donanteRepository = donanteRepository;
         this.cobertura = cobertura;
+        this.incentivos = incentivos;
     }
 
     @Override
@@ -129,6 +134,8 @@ public class DonacionServiceImp implements DonacionService {
 
     private BienDonado toBienDonado(BienDonadoRequest request) {
         validarMedidasLogistica(request);
+        if (request.fechaVencimiento() != null && request.fechaVencimiento().isBefore(Necesidad.hoy()))
+            throw new BusinessException("El bien '" + request.descripcion() + "' tiene una fecha de vencimiento pasada");
         return new BienDonado(
                 request.descripcion(),
                 request.cantidad(),
@@ -251,6 +258,7 @@ public class DonacionServiceImp implements DonacionService {
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación segmentada con ID: " + id));
         donacion.transicionarA(new Entregada(), null);
         cobertura.actualizarRecepcion(donacion, "Entregada", Necesidad.hoy());
+        incentivos.registrar(donacion, java.time.LocalDateTime.now(Necesidad.ZONA));
         donacionRepository.saveSegmentadaIndividual(donacion);
     }
 

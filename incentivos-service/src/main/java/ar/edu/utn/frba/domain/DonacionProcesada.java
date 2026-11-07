@@ -14,7 +14,7 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 @Entity
-@Table(name="donacion_procesada")
+@Table(name="donacion_procesada", indexes = @Index(name = "idx_donacion_historial", columnList = "donante_id_externo,estado,fecha_donacion"))
 public class DonacionProcesada {
 
     @Id

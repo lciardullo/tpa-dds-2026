@@ -75,6 +75,7 @@ public class DonacionSegmentada {
     @JoinColumn(name = "necesidad_id")
     private Necesidad necesidad;
     private Double cantidadImputada;
+    private Boolean entregaIncentivada;
     private LocalDate fechaRecepcionImputada;
 
     protected DonacionSegmentada() {

@@ -45,6 +45,20 @@ class NotificacionesConfiablesIntegrationTest {
         assertEquals("PENDIENTE", repository.findByEventoId(id).orElseThrow().getEstadoEnvio());
         verifyNoInteractions(sender);
     }
+
+    @Test void avisoAdministrativoDisponibleEnPortalNoIntentaEnviarCorreoNiSeDuplica() {
+        var id = UUID.randomUUID().toString();
+        var request = new NotificationCreateRequest("ADMIN", "Administración", new MedioContacto(TipoMedio.PORTAL, "ADMIN"),
+                TipoNotificacion.ADMIN_ENTREGA_FALLIDA, "Donación #12: sede cerrada");
+        recepcion.recibir(id, request); recepcion.recibir(id, request);
+        var aviso = repository.findByEventoId(id).orElseThrow();
+        assertEquals("DISPONIBLE_EN_PORTAL", aviso.getEstadoEnvio());
+        assertTrue(aviso.getMensaje().contains("sede cerrada"));
+        assertFalse(aviso.getLeida());
+        dispatcher.despachar();
+        verifyNoInteractions(sender);
+        assertEquals(1, repository.count());
+    }
     @Test void falloDeProveedorQuedaPendienteYSeReintentaTrasReiniciar() {
         var id = UUID.randomUUID().toString(); recepcion.recibir(id, request());
         doThrow(new IllegalStateException("Proveedor caído")).doNothing().when(sender).enviarNotificacion(any());

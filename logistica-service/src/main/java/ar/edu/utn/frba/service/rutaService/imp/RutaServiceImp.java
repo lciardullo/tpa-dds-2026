@@ -239,7 +239,7 @@ public class RutaServiceImp implements RutaService {
         entrega.setFechaEntrega(LocalDateTime.now());
         entrega.setMotivoFallida(null);
         entrega.setReplanificable(false);
-        entrega.registrarEstadoDonacion("Entregada", buildComprobanteDetalle(entrega, rutaPlanificada.getCamion(), request));
+        entrega.registrarEstadoDonacion("Entregada", buildComprobanteDetalle(entrega, rutaPlanificada.getCamion()));
         rutaRepository.saveRuta(rutaPlanificada);
         return toRutaResponse(rutaPlanificada);
     }
@@ -255,7 +255,7 @@ public class RutaServiceImp implements RutaService {
             entrega.setFechaEntrega(LocalDateTime.now());
             entrega.setMotivoFallida(null);
             entrega.setReplanificable(false);
-            entrega.registrarEstadoDonacion("Entregada", buildComprobanteDetalle(entrega, ruta.getCamion(), request));
+            entrega.registrarEstadoDonacion("Entregada", buildComprobanteDetalle(entrega, ruta.getCamion()));
         } else if (entrega.getEstado() == EstadoEntrega.ENTREGADA) {
             if (request.fotos() != null && !request.fotos().isEmpty()) aplicarComprobante(entrega, request);
         }
@@ -549,12 +549,11 @@ public class RutaServiceImp implements RutaService {
                 : trackingBaseUrl + "/" + rutaId + "/seguimiento";
     }
 
-    private String buildComprobanteDetalle(Entrega entrega, Camion camion, EntregaExitosaRequest request) {
+    private String buildComprobanteDetalle(Entrega entrega, Camion camion) {
         String fechaHora = entrega.getFechaEntrega().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
-        String comprobante = request != null && request.comprobanteUrl() != null && !request.comprobanteUrl().isBlank()
-                ? " Comprobante: " + request.comprobanteUrl() + "."
-                : "";
-        return "Fecha y hora: " + fechaHora + ". Camion: " + camion.getPatente() + "." + comprobante;
+        String portal = trackingBaseUrl.replaceFirst("/rutas/?$", "");
+        String comprobante = portal + "/donante/donaciones#donacion-" + entrega.getIdDonacionSegmentada();
+        return "Fecha y hora: " + fechaHora + ". Camion: " + camion.getPatente() + ". Comprobante: " + comprobante;
     }
 
     private void validateRutaCreateRequest(RutaCreateRequest request) {

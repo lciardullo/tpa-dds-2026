@@ -1,5 +1,8 @@
 package ar.edu.utn.frba.frontend.controllers;
 
+import ar.edu.utn.frba.frontend.services.NotificacionesVistaService;
+import org.springframework.web.bind.annotation.PostMapping;
+
 import ar.edu.utn.frba.frontend.dto.AdminLogisticaVistas.RutaTarjeta;
 import ar.edu.utn.frba.frontend.services.admin.AdminLogisticaService;
 import ar.edu.utn.frba.frontend.services.admin.AdminRankingService;
@@ -18,10 +21,13 @@ public class AdminController {
 
     private final AdminLogisticaService logistica;
     private final AdminRankingService ranking;
+    private final NotificacionesVistaService notificaciones;
 
-    public AdminController(AdminLogisticaService logistica, AdminRankingService ranking) {
+    public AdminController(AdminLogisticaService logistica, AdminRankingService ranking,
+            NotificacionesVistaService notificaciones) {
         this.logistica = logistica;
         this.ranking = ranking;
+        this.notificaciones = notificaciones;
     }
 
     @GetMapping
@@ -35,11 +41,16 @@ public class AdminController {
         return "admin/dashboard";
     }
 
-    // TODO: no hay un endpoint de notificaciones para el rol administración en notificaciones-service
-    //  (los avisos se guardan por destinatario), así que la pantalla muestra el estado vacío.
     @GetMapping("/notificaciones")
-    public String notificaciones() {
+    public String notificaciones(Model model) {
+        model.addAttribute("notificaciones", notificaciones.deUsuario("ADMIN"));
         return "admin/notificaciones";
+    }
+
+    @PostMapping("/notificaciones/leer-todas")
+    public String marcarLeidas() {
+        notificaciones.marcarTodasComoLeidas("ADMIN");
+        return "redirect:/admin/notificaciones";
     }
 
 }

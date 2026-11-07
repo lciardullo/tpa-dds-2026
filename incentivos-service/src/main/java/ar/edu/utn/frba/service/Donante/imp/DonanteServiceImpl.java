@@ -55,7 +55,7 @@ public class DonanteServiceImpl implements DonanteService {
     @Transactional
     @Override
     public void procesarDonacion(DonacionProcesada donacion) {
-
+        if (donacion.getEstado() != ar.edu.utn.frba.domain.enumeracion.EstadoDonacion.RECIBIDA_EXITOSAMENTE) return;
         Donante perfil =
                 repository.buscarParaActualizar(
                         donacion.getDonanteId()
@@ -200,7 +200,7 @@ public class DonanteServiceImpl implements DonanteService {
     }
 
     private void registrarMetricaPeriodo(Donante perfil, DonacionProcesada donacion) {
-        LocalDate hoy = LocalDate.now();
+        LocalDate hoy = donacion.getFechaDonacion().toLocalDate();
 
         MetricaPeriodoDonante metrica = metricaPeriodoRepository
             .findByDonante_IdAndPeriodo_AnioAndPeriodo_Mes(perfil.getId(), hoy.getYear(), hoy.getMonthValue())

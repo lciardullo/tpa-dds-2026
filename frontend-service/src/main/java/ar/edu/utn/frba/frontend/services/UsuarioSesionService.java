@@ -89,7 +89,7 @@ public class UsuarioSesionService {
     private UsuarioActualDTO admin(String username) {
         Map<String, String> datos = new LinkedHashMap<>();
         datos.put("Usuario", username);
-        return new UsuarioActualDTO(username, iniciales(username), "ADMIN", "Administración", "/admin", datos, null, 0, null);
+        return new UsuarioActualDTO(username, iniciales(username), "ADMIN", "Administración", "/admin", datos, null, notificaciones.sinLeer("ADMIN"), null);
     }
 
     private UsuarioActualDTO donante(String username) {

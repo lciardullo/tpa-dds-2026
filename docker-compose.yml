@@ -318,6 +318,7 @@ services:
     ports:
       - "8083:8083"
     environment:
+      ADMIN_NOTIFICACIONES_EMAIL: ${ADMIN_NOTIFICACIONES_EMAIL:-}
       NOTIFICACIONES_SERVICE_URL: http://notificaciones-service:8080
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672

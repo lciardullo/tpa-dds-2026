@@ -1,5 +1,8 @@
 package ar.edu.utn.frba.frontend.services;
 
+import ar.edu.utn.frba.frontend.dto.DonacionesMensualesDTO;
+import ar.edu.utn.frba.frontend.dto.PortalVistas.MesDonaciones;
+
 import ar.edu.utn.frba.frontend.dto.AdminDonacionesVistas.DonacionFila;
 import ar.edu.utn.frba.frontend.dto.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.frontend.dto.EntregaDTO;
@@ -132,8 +135,14 @@ public class DonantePortalService {
                         id != null && id.equals(p.donanteId())))
                 .toList();
 
+        var historial = id == null ? null : Intento.de("historial de donaciones", () -> incentivos.historial(id), null);
+        long maximo = historial == null ? 0 : historial.stream().mapToLong(DonacionesMensualesDTO::cantidad).max().orElse(0);
+        var meses = historial == null ? List.<MesDonaciones>of() : historial.stream()
+                .map(m -> new MesDonaciones(
+                        YearMonth.of(m.anio(), m.mes()).format(java.time.format.DateTimeFormatter.ofPattern("MMM yy", java.util.Locale.forLanguageTag("es-AR"))),
+                        m.cantidad(), maximo == 0 ? 0 : m.cantidad() * 100.0 / maximo)).toList();
         return new IncentivosVista(UsuarioSesionService.etiquetaCategoria(metricas), pasos, misionesActuales, insignias,
-                ranking.etiqueta(ahora), puestos);
+                ranking.etiqueta(ahora), puestos, meses, historial != null);
     }
 
     // ------------------------------------------------------------ mapa

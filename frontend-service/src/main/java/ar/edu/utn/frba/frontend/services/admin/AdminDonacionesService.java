@@ -256,7 +256,10 @@ public class AdminDonacionesService {
     private LocalDate fecha(String texto, int indice) {
         if (texto == null || texto.isBlank()) return null;
         try {
-            return LocalDate.parse(texto.trim());
+            LocalDate fecha = LocalDate.parse(texto.trim());
+            if (fecha.isBefore(LocalDate.now(java.time.ZoneId.of("America/Argentina/Buenos_Aires"))))
+                throw new IllegalArgumentException("La fecha de vencimiento del bien #" + (indice + 1) + " no puede ser anterior a hoy.");
+            return fecha;
         } catch (java.time.format.DateTimeParseException e) {
             throw new IllegalArgumentException("La fecha de vencimiento del bien #" + (indice + 1) + " no es válida.");
         }

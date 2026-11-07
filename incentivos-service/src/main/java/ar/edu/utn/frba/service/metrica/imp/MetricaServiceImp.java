@@ -1,5 +1,12 @@
 package ar.edu.utn.frba.service.metrica.imp;
 
+import ar.edu.utn.frba.dto.response.DonacionesMensualesResponse;
+import java.util.List;
+import java.util.HashMap;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.util.stream.IntStream;
+
 import ar.edu.utn.frba.domain.Donante;
 import ar.edu.utn.frba.dto.response.MetricasResponse;
 import ar.edu.utn.frba.repository.DonanteRepository;
@@ -55,5 +62,19 @@ public class MetricaServiceImp
                 perfil.getImpactoAcumulado() != null ? perfil.getImpactoAcumulado().toString() : null;
 
         return response;
+    }
+
+    @Override
+    public List<DonacionesMensualesResponse> historial(UUID donanteId) {
+        var mes = YearMonth.now(ZoneId.of("America/Argentina/Buenos_Aires"));
+        var inicio = mes.minusMonths(5);
+        var cantidades = new HashMap<YearMonth, Long>();
+        for (var fila : repository.historialMensual(donanteId, inicio.atDay(1).atStartOfDay(), mes.plusMonths(1).atDay(1).atStartOfDay()))
+            cantidades.put(YearMonth.of(fila.anio(), fila.mes()), fila.cantidad());
+        return IntStream.range(0, 6).mapToObj(i -> {
+            var periodo = inicio.plusMonths(i);
+            return new DonacionesMensualesResponse(periodo.getYear(), periodo.getMonthValue(),
+                    cantidades.getOrDefault(periodo, 0L));
+        }).toList();
     }
 }

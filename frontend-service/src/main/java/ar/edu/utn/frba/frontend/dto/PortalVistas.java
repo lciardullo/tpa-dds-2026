@@ -93,6 +93,8 @@ public final class PortalVistas {
             List<MisionVista> misiones,
             List<InsigniaDTO> insignias,
             String tituloRanking,
-            List<PuestoVista> ranking) {
+            List<PuestoVista> ranking, List<MesDonaciones> historial, boolean historialDisponible) {
     }
+
+    public record MesDonaciones(String mes, long cantidad, double altura) {}
 }

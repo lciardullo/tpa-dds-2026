@@ -86,16 +86,15 @@
         <!-- Evolución de donaciones -->
         <div class="card">
           <h2>Tu evolución mensual</h2>
-          <!-- TODO: ningún servicio devuelve las donaciones por mes. Gráfico de ejemplo. -->
-          <div class="bar-chart" role="img" aria-label="Gráfico de ejemplo: donaciones por mes">
-            <div class="bar-col"><div class="bar" data-bar-value="35"></div><span class="bar-label">Abr</span></div>
-            <div class="bar-col"><div class="bar" data-bar-value="55"></div><span class="bar-label">May</span></div>
-            <div class="bar-col"><div class="bar" data-bar-value="40"></div><span class="bar-label">Jun</span></div>
-            <div class="bar-col"><div class="bar" data-bar-value="70"></div><span class="bar-label">Jul</span></div>
-            <div class="bar-col"><div class="bar is-peak" data-bar-value="100"></div><span class="bar-label">Ago</span></div>
-            <div class="bar-col"><div class="bar" data-bar-value="60"></div><span class="bar-label">Sep</span></div>
+          <p class="hint">Donaciones recibidas exitosamente por las entidades en los últimos seis meses.</p>
+          <div class="bar-chart historial-chart" role="group" th:if="${vista.historialDisponible()}" aria-label="Historial mensual de donaciones recibidas">
+            <div class="bar-col" th:each="m : ${vista.historial()}">
+              <strong th:text="${m.cantidad()}">0</strong>
+              <div class="historial-barra"><div class="bar" th:attr="data-bar-value=${m.altura()}" aria-hidden="true"></div></div>
+              <span class="bar-label" th:text="${m.mes()}">Mes</span>
+            </div>
           </div>
-          <p class="hint"><strong>Datos de ejemplo:</strong> todavía no hay un servicio que informe tus donaciones por mes.</p>
+          <p role="status" th:unless="${vista.historialDisponible()}">No pudimos consultar tu historial. Intentá nuevamente en unos minutos.</p>
         </div>
 
         <!-- Ranking -->

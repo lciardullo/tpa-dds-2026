@@ -38,7 +38,7 @@ class VencimientoDonacionesIntegrationTest {
     @Autowired EntityManager em;
     DonacionServiceImp service;
     @BeforeEach void iniciar() {
-        service = new DonacionServiceImp(repository, mock(EntidadBeneficiariaRepository.class), mock(CategoriaService.class), donantes, org.mockito.Mockito.mock(ar.edu.utn.frba.service.entidadService.imp.CoberturaNecesidadesService.class));
+        service = new DonacionServiceImp(repository, mock(EntidadBeneficiariaRepository.class), mock(CategoriaService.class), donantes, org.mockito.Mockito.mock(ar.edu.utn.frba.service.entidadService.imp.CoberturaNecesidadesService.class), org.mockito.Mockito.mock(ar.edu.utn.frba.service.eventos.IncentivosEntregaService.class));
     }
     List<DonacionSegmentada> segmentos(LocalDate... fechas) {
         var donante = donantes.save(new Donante("Prueba vencimiento", new MedioContacto(TipoMedio.EMAIL, "prueba@example.invalid")));

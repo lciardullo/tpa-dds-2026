@@ -25,9 +25,10 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop", showSql = false)
-@Import({ar.edu.utn.frba.service.entidadService.imp.CoberturaNecesidadesService.class, EstadoLogisticaProcessor.class, DonacionRepositoryImp.class, DonanteRepositoryImp.class, CategoriaRepositoryImp.class,
+@Import({ar.edu.utn.frba.service.eventos.IncentivosEntregaService.class, ar.edu.utn.frba.service.entidadService.imp.CoberturaNecesidadesService.class, EstadoLogisticaProcessor.class, DonacionRepositoryImp.class, DonanteRepositoryImp.class, CategoriaRepositoryImp.class,
         ar.edu.utn.frba.repositories.entidadBeneficiaria.imp.EntidadBeneficiariaRepositoryImp.class})
 class EstadosLogisticaIntegrationTest {
+    @org.springframework.test.context.bean.override.mockito.MockitoBean ar.edu.utn.frba.domain.adapter.adapterIncentivos.IncentivosAdapter incentivos;
     @Autowired ar.edu.utn.frba.service.entidadService.imp.CoberturaNecesidadesService cobertura;
     @org.springframework.test.context.bean.override.mockito.MockitoBean ar.edu.utn.frba.service.eventos.NotificadorEstadosLogistica notificador;
     @Autowired DonacionRepository repository;
@@ -119,7 +120,7 @@ class EstadosLogisticaIntegrationTest {
                 var asignaciones = new ar.edu.utn.frba.service.entidadService.imp.EntidadBeneficiariaServiceImp(
                         entidades, repository, donantes,
                         org.mockito.Mockito.mock(ar.edu.utn.frba.event.DonacionAsignadaPublisher.class),
-                        org.mockito.Mockito.mock(ar.edu.utn.frba.domain.adapter.adapterIncentivos.IncentivosAdapter.class), cobertura);
+                        cobertura);
                 var destinoActual = entidades.findById(entidad.getId()).orElseThrow();
                 var segmentoActual = repository.findSegmentadaById(id).orElseThrow();
                 destinoActual.agregarNecesidadesExtraordinarias(new ar.edu.utn.frba.domain.entidad.Necesidad(
@@ -190,5 +191,9 @@ class EstadosLogisticaIntegrationTest {
         processor.procesar(evento(id, 5, "Entregada"));
         em.flush(); em.clear();
         assertEquals(1.0, repository.findSegmentadaById(id).orElseThrow().getNecesidad().getCantRecibida());
+        org.mockito.Mockito.verify(incentivos, org.mockito.Mockito.times(1)).procesarDonacion(org.mockito.ArgumentMatchers.eq(id),
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.eq(entidad.getId()), org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.eq(1), org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.eq("RECIBIDA_EXITOSAMENTE"),
+                org.mockito.ArgumentMatchers.any());
     }
 }
