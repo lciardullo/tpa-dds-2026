@@ -32,7 +32,9 @@ docker compose -f docker-compose.yml -f docker-compose.docker-observability.yml 
 
 Los componentes de recolección Docker necesitan autorización para acceder al socket
 del daemon. El único contenedor que lo monta es `docker-state`. La API que publica
-solo permite GET de inventario, estadísticas y logs; rechaza escrituras y otras rutas,
+solo permite GET de inventario, estadísticas, logs y eventos de contenedores;
+el stream `/events` fuerza filtros por tipo contenedor y por proyecto, conserva
+los filtros de acciones y no corta la conexión cuando queda inactiva. Rechaza escrituras y otras rutas,
 elimina Env/comandos/montajes del inspect y filtra contenedores por proyecto.
 Montar un socket con `:ro` no restringe por sí mismo las operaciones de la API:
 el control lo implementa el proxy. El proceso que monta el socket sigue teniendo

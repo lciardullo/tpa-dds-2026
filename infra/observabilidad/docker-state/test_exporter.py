@@ -1,8 +1,10 @@
 import http.client
+import json
 import threading
 import unittest
 from unittest.mock import patch
 from http.server import ThreadingHTTPServer
+from urllib.parse import parse_qs, urlsplit, urlencode
 import exporter
 
 class ExporterTest(unittest.TestCase):
@@ -29,10 +31,58 @@ class ExporterTest(unittest.TestCase):
         self.assertEqual("healthy", safe["State"]["Health"]["Status"])
 
     def test_proxy_path_allowlist(self):
-        for path in ("/containers/" + "a"*64 + "/stats?stream=false", "/v1.53/containers/json", "/version", "/_ping"):
+        for path in ("/containers/" + "a"*64 + "/stats?stream=false", "/v1.53/containers/json", "/version", "/_ping", "/events", "/v1.53/events?since=123"):
             self.assertTrue(exporter.permitted_path(path), path)
         for path in ("/images/json", "/containers/create", "/containers/" + "a"*64 + "/archive", "/volumes", "/exec/abc/start"):
             self.assertFalse(exporter.permitted_path(path), path)
+
+    def test_events_are_always_scoped_to_project_containers(self):
+        filters = {"type": ["image"], "label": ["com.docker.compose.project=other"], "event": ["start", "die"]}
+        path = "/v1.53/events?" + urlencode({"since": "123", "until": "456", "filters": json.dumps(filters)})
+        with patch.object(exporter, "PROJECT", "our-project"):
+            result = urlsplit(exporter.scoped_events_path(path))
+        query = parse_qs(result.query)
+        scoped = json.loads(query["filters"][0])
+        self.assertEqual("/v1.53/events", result.path)
+        self.assertEqual(["container"], scoped["type"])
+        self.assertEqual(["com.docker.compose.project=our-project"], scoped["label"])
+        self.assertEqual(["start", "die"], scoped["event"])
+        self.assertEqual(["123"], query["since"])
+        self.assertEqual(["456"], query["until"])
+
+    def test_events_fail_closed_for_missing_project_or_invalid_filters(self):
+        with patch.object(exporter, "PROJECT", ""):
+            with self.assertRaises(ValueError):
+                exporter.scoped_events_path("/events")
+        with patch.object(exporter, "PROJECT", "our-project"):
+            for query in ("filters=invalid", "filters=[]", "filters=null", "filters=%7B%22event%22%3A%22start%22%7D", "filters={}&filters={}"):
+                with self.subTest(query=query), self.assertRaises(ValueError):
+                    exporter.scoped_events_path("/events?" + query)
+
+    def test_http_events_forward_scoped_stream_without_idle_timeout(self):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), exporter.ReadOnlyProxy)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            with patch.object(exporter, "PROJECT", "our-project"), patch.object(exporter, "DockerConnection") as docker:
+                response = docker.return_value.getresponse.return_value
+                response.status = 200
+                response.getheader.side_effect = lambda name, default=None: default
+                response.read1.side_effect = [b'{"Type":"container","Action":"start"}\n', b'']
+                client = http.client.HTTPConnection(*server.server_address, timeout=3)
+                client.request("GET", "/v1.53/events?since=123")
+                result = client.getresponse()
+                self.assertEqual(200, result.status)
+                self.assertIn(b'"Action":"start"', result.read())
+                forwarded = docker.return_value.request.call_args.args
+                self.assertEqual("GET", forwarded[0])
+                filters = json.loads(parse_qs(urlsplit(forwarded[1]).query)["filters"][0])
+                self.assertEqual(["com.docker.compose.project=our-project"], filters["label"])
+                docker.return_value.sock.settimeout.assert_called_once_with(None)
+                docker.return_value.close.assert_called_once()
+                client.close()
+        finally:
+            server.shutdown()
+            server.server_close()
 
     def test_http_proxy_rejects_mutations_and_other_project(self):
         server = ThreadingHTTPServer(("127.0.0.1", 0), exporter.ReadOnlyProxy)

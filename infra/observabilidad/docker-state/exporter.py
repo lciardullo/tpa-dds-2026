@@ -7,7 +7,7 @@ import re
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 STATES = ("created", "running", "paused", "restarting", "removing", "exited", "dead")
 HEALTH = ("none", "starting", "healthy", "unhealthy")
@@ -75,8 +75,29 @@ class Handler(BaseHTTPRequestHandler):
 
 def permitted_path(path):
     path = re.sub(r"^/v[0-9.]+/", "/", urlsplit(path).path)
-    return path in ("/version", "/_ping", "/info", "/containers/json") or bool(
+    return path in ("/version", "/_ping", "/info", "/containers/json", "/events") or bool(
         re.fullmatch(r"/containers/[a-f0-9]{12,64}/(json|stats|logs)", path))
+
+def scoped_events_path(path):
+    if not PROJECT:
+        raise ValueError("COMPOSE_PROJECT_NAME is required for events")
+    parts = urlsplit(path)
+    query = parse_qsl(parts.query, keep_blank_values=True)
+    values = [value for key, value in query if key == "filters"]
+    if len(values) > 1:
+        raise ValueError("Duplicate event filters")
+    filters = json.loads(values[0]) if values else {}
+    if not isinstance(filters, dict) or any(
+        not isinstance(value, list) or not all(isinstance(item, str) for item in value)
+        for value in filters.values()
+    ):
+        raise ValueError("Invalid event filters")
+    # Replace these filters: multiple values can mean OR and widen access.
+    filters["type"] = ["container"]
+    filters["label"] = ["com.docker.compose.project=" + PROJECT]
+    query = [(key, value) for key, value in query if key != "filters"]
+    query.append(("filters", json.dumps(filters)))
+    return urlunsplit(("", "", parts.path, urlencode(query), ""))
 
 def sanitized_details(details):
     # Never expose Config.Env, command arguments, mounts or filesystem locations.
@@ -115,6 +136,13 @@ class ReadOnlyProxy(BaseHTTPRequestHandler):
             self.send_error(403)
             return
         route = re.sub(r"^/v[0-9.]+/", "/", urlsplit(self.path).path)
+        upstream_path = self.path
+        if route == "/events":
+            try:
+                upstream_path = scoped_events_path(self.path)
+            except ValueError:
+                self.send_error(400)
+                return
         connection = None
         try:
             match = re.fullmatch(r"/containers/([a-f0-9]{12,64})/(json|stats|logs)", route)
@@ -137,9 +165,9 @@ class ReadOnlyProxy(BaseHTTPRequestHandler):
                 self.json_response({key: data.get(key) for key in ("NCPU", "MemTotal", "OSType", "Containers", "ContainersRunning", "ContainersStopped")})
             else:
                 connection = DockerConnection()
-                connection.request("GET", self.path)
+                connection.request("GET", upstream_path)
                 response = connection.getresponse()
-                if match and match[2] == "logs" and connection.sock is not None:
+                if (route == "/events" or (match and match[2] in ("logs", "stats"))) and connection.sock is not None:
                     connection.sock.settimeout(None)
                 self.send_response(response.status)
                 self.send_header("Content-Type", response.getheader("Content-Type", "application/json"))
