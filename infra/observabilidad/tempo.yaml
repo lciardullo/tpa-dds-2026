@@ -13,7 +13,7 @@ ingester:
 
 compactor:
   compaction:
-    block_retention: 168h
+    block_retention: 72h
 
 storage:
   trace:

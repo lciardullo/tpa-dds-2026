@@ -1,7 +1,7 @@
 receivers:
   docker_stats:
     endpoint: http://docker-state:2375
-    collection_interval: 15s
+    collection_interval: 30s
     metrics:
       container.cpu.utilization:
         enabled: true

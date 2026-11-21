@@ -320,6 +320,11 @@ Esta es una plantilla de proyecto diseñada para:
   * [Entrada de Blog (en español)](https://www.paradigmadigital.com/dev/nos-espera-junit-5/)
 * Maven 3.9 o superior (recomendado)
 
+## Consumo de Docker
+
+Los valores de desarrollo local y sus ajustes de memoria, conexiones y
+observabilidad estan documentados en [infra/CONSUMO_DOCKER.md](infra/CONSUMO_DOCKER.md).
+
 ## Ejecutar tests
 
 ```

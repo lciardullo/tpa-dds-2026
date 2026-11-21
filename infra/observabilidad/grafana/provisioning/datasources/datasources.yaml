@@ -9,7 +9,7 @@ datasources:
     isDefault: true
     editable: false
     jsonData:
-      timeInterval: 15s
+      timeInterval: 30s
       exemplarTraceIdDestinations:
         - name: trace_id
           datasourceUid: tempo

@@ -1,22 +1,41 @@
 name: ${COMPOSE_PROJECT_NAME:-2026-tpa-mi-no-grupo-23-1}
 
 x-otel-environment: &otel-environment
+  JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--Xms64m -Xmx384m -XX:MinHeapFreeRatio=20 -XX:MaxHeapFreeRatio=40}
+  SERVER_TOMCAT_THREADS_MIN_SPARE: ${TOMCAT_MIN_SPARE_THREADS:-2}
+  SERVER_TOMCAT_THREADS_MAX: ${TOMCAT_MAX_THREADS:-50}
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
   OTEL_RESOURCE_ATTRIBUTES: service.namespace=donatrack,deployment.environment.name=${DEPLOYMENT_ENVIRONMENT:-local}
-  OTEL_TRACES_SAMPLER_ARG: ${OTEL_TRACES_SAMPLER_ARG:-1.0}
+  OTEL_TRACES_SAMPLER_ARG: ${OTEL_TRACES_SAMPLER_ARG:-0.25}
+  OTEL_METRIC_EXPORT_INTERVAL: ${OTEL_METRIC_EXPORT_INTERVAL:-30000}
   OTEL_SDK_DISABLED: ${OTEL_SDK_DISABLED:-false}
   OTEL_LOGS_EXPORTER: otlp
   LOGGING_LEVEL_ROOT: INFO
   LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
 
+x-jdbc-environment: &jdbc-environment
+  SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: ${JDBC_MINIMUM_IDLE:-1}
+  SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: ${JDBC_MAXIMUM_POOL_SIZE:-5}
+  SPRING_DATASOURCE_HIKARI_IDLE_TIMEOUT: ${JDBC_IDLE_TIMEOUT:-60000}
+
+# Se aplica a las cinco instancias; conserva performance_schema para las metricas.
+x-mysql-command: &mysql-command
+  - --innodb-buffer-pool-size=${MYSQL_BUFFER_POOL_SIZE:-64M}
+  - --max-connections=${MYSQL_MAX_CONNECTIONS:-40}
+  - --table-open-cache=${MYSQL_TABLE_OPEN_CACHE:-400}
+  - --table-definition-cache=${MYSQL_TABLE_DEFINITION_CACHE:-400}
+  - --temptable-max-ram=${MYSQL_TEMPTABLE_MAX_RAM:-32M}
+
 x-default-logging: &default-logging
   driver: json-file
   options:
-    max-size: "50m"
-    max-file: "5"
+    max-size: "10m"
+    max-file: "3"
 
 services:
   otel-storage-init:
+    mem_limit: 64m
+    logging: *default-logging
     image: alpine:3.22
     command: ["chown", "-R", "10001:10001", "/data"]
     read_only: true
@@ -24,11 +43,13 @@ services:
     volumes:
       - otel-collector-data:/data
   otel-collector:
+    mem_limit: ${OTEL_MEMORY_LIMIT:-512m}
     logging: *default-logging
     image: otel/opentelemetry-collector-contrib:0.164.0
     restart: unless-stopped
     command: ["--config=/etc/otelcol/config.yaml"]
     environment:
+      GOMEMLIMIT: ${OTEL_GO_MEMORY_LIMIT:-384MiB}
       AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:-donatrack}
       DONACIONES_DB_PASSWORD: ${DONACIONES_DB_PASSWORD:-donatrack}
       INCENTIVOS_DB_PASSWORD: ${INCENTIVOS_DB_PASSWORD:-donatrack}
@@ -55,6 +76,9 @@ services:
       - donnatrack
 
   loki:
+    mem_limit: ${LOKI_MEMORY_LIMIT:-512m}
+    environment:
+      GOMEMLIMIT: ${LOKI_GO_MEMORY_LIMIT:-384MiB}
     logging: *default-logging
     image: grafana/loki:3.4.2
     restart: unless-stopped
@@ -66,6 +90,9 @@ services:
       - donnatrack
 
   tempo:
+    mem_limit: ${TEMPO_MEMORY_LIMIT:-768m}
+    environment:
+      GOMEMLIMIT: ${TEMPO_GO_MEMORY_LIMIT:-576MiB}
     logging: *default-logging
     image: grafana/tempo:2.7.2
     restart: unless-stopped
@@ -77,13 +104,16 @@ services:
       - donnatrack
 
   prometheus:
+    mem_limit: ${PROMETHEUS_MEMORY_LIMIT:-512m}
+    environment:
+      GOMEMLIMIT: ${PROMETHEUS_GO_MEMORY_LIMIT:-384MiB}
     logging: *default-logging
     image: prom/prometheus:v3.7.3
     restart: unless-stopped
     command:
       - --config.file=/etc/prometheus/prometheus.yaml
       - --storage.tsdb.path=/prometheus
-      - --storage.tsdb.retention.time=7d
+      - --storage.tsdb.retention.time=${PROMETHEUS_RETENTION_TIME:-3d}
     volumes:
       - ./infra/observabilidad/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
       - ./infra/observabilidad/alerts.yaml:/etc/prometheus/alerts.yaml:ro
@@ -98,10 +128,12 @@ services:
       - donnatrack
 
   grafana:
+    mem_limit: ${GRAFANA_MEMORY_LIMIT:-384m}
     logging: *default-logging
     image: grafana/grafana:12.1.1
     restart: unless-stopped
     environment:
+      GOMEMLIMIT: ${GRAFANA_GO_MEMORY_LIMIT:-288MiB}
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
       GF_USERS_ALLOW_SIGN_UP: "false"
@@ -124,12 +156,15 @@ services:
       - donnatrack
 
   n8n:
+    mem_limit: ${N8N_MEMORY_LIMIT:-1g}
     logging: *default-logging
     image: docker.n8n.io/n8nio/n8n:2.48.7
     container_name: donnatrack-n8n
     restart: unless-stopped
     entrypoint: ["/bin/sh", "/bootstrap/start.sh"]
     environment:
+      NODE_OPTIONS: ${N8N_NODE_OPTIONS:---max-old-space-size=384}
+      N8N_RUNNERS_MAX_OLD_SPACE_SIZE: ${N8N_RUNNERS_MAX_OLD_SPACE_SIZE:-256}
       DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
       GENERIC_TIMEZONE: America/Argentina/Buenos_Aires
       TZ: America/Argentina/Buenos_Aires
@@ -138,7 +173,7 @@ services:
       N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
       N8N_SECURE_COOKIE: ${N8N_SECURE_COOKIE:-false}
       EXECUTIONS_DATA_PRUNE: "true"
-      EXECUTIONS_DATA_MAX_AGE: "168"
+      EXECUTIONS_DATA_MAX_AGE: ${N8N_EXECUTIONS_MAX_AGE:-72}
     ports:
       - "127.0.0.1:${N8N_PORT:-5678}:5678"
     volumes:
@@ -146,14 +181,17 @@ services:
       - ./n8n:/bootstrap:ro
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5678/healthz/readiness').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 30
+      start_interval: 10s
       start_period: 90s
     networks:
       - donnatrack
 
   mysql-traccar:
+    mem_limit: ${MYSQL_MEMORY_LIMIT:-768m}
+    command: *mysql-command
     logging: *default-logging
     image: mysql:8.4
     container_name: donnatrack-mysql-traccar
@@ -165,10 +203,11 @@ services:
       MYSQL_PASSWORD: ${TRACCAR_DB_PASSWORD:-traccar-local}
     healthcheck:
       test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql --protocol=TCP -h127.0.0.1 -u$$MYSQL_USER -D $$MYSQL_DATABASE -e 'SELECT 1'"]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 20
       # La inicializacion de volumenes vacios puede tardar varios minutos.
+      start_interval: 10s
       start_period: 600s
     volumes:
       - mysql-traccar-data:/var/lib/mysql
@@ -176,6 +215,7 @@ services:
       - donnatrack
 
   traccar:
+    mem_limit: ${TRACCAR_MEMORY_LIMIT:-1g}
     logging: *default-logging
     image: traccar/traccar:6.16.0-alpine
     container_name: donnatrack-traccar
@@ -184,6 +224,8 @@ services:
       mysql-traccar:
         condition: service_healthy
     environment:
+      JAVA_TOOL_OPTIONS: ${TRACCAR_JAVA_TOOL_OPTIONS:--Xms64m -Xmx384m -XX:MinHeapFreeRatio=20 -XX:MaxHeapFreeRatio=40}
+      DATABASE_MAXPOOLSIZE: ${TRACCAR_DB_MAX_POOL_SIZE:-5}
       CONFIG_USE_ENVIRONMENT_VARIABLES: "true"
       DATABASE_DRIVER: com.mysql.cj.jdbc.Driver
       DATABASE_URL: "jdbc:mysql://mysql-traccar:3306/traccar?zeroDateTimeBehavior=round&serverTimezone=UTC&allowPublicKeyRetrieval=true&useSSL=false&allowMultiQueries=true&autoReconnect=true&useUnicode=yes&characterEncoding=UTF-8&sessionVariables=sql_mode=''"
@@ -201,9 +243,10 @@ services:
       - "${TRACCAR_CLIENT_PORT:-5055}:5055"
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8082/api/health"]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 20
+      start_interval: 10s
       start_period: 300s
     volumes:
       - traccar-logs:/opt/traccar/logs
@@ -211,6 +254,7 @@ services:
       - donnatrack
 
   imagenes-service:
+    mem_limit: ${IMAGENES_MEMORY_LIMIT:-64m}
     logging: *default-logging
     restart: unless-stopped
     image: nginx:stable-alpine
@@ -225,13 +269,15 @@ services:
       - /tmp
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/health"]
-      interval: 10s
+      interval: 30s
       timeout: 3s
       retries: 5
     networks:
       - donnatrack
 
   mysql-auth:
+    mem_limit: ${MYSQL_MEMORY_LIMIT:-768m}
+    command: *mysql-command
     logging: *default-logging
     restart: unless-stopped
     image: mysql:8.4
@@ -243,9 +289,10 @@ services:
       - "3309:3306"
     healthcheck:
       test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysql --protocol=TCP -h127.0.0.1 -uroot -D $$MYSQL_DATABASE -e 'SELECT 1'"]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 10
+      start_interval: 10s
       start_period: 600s
     volumes:
       - mysql-auth-data:/var/lib/mysql
@@ -253,6 +300,7 @@ services:
       - donnatrack
 
   auth-service:
+    mem_limit: ${JAVA_MEMORY_LIMIT:-1g}
     logging: *default-logging
     restart: unless-stopped
     build:
@@ -267,7 +315,7 @@ services:
     ports:
       - "8084:8084"
     environment:
-      <<: *otel-environment
+      <<: [*otel-environment, *jdbc-environment]
       OTEL_SERVICE_NAME: auth-service
       AUTH_DB_URL: jdbc:mysql://mysql-auth:3306/donatrack_auth?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&rewriteBatchedStatements=true
       AUTH_DB_USERNAME: root
@@ -278,6 +326,8 @@ services:
       - donnatrack
 
   mysql-donaciones:
+    mem_limit: ${MYSQL_MEMORY_LIMIT:-768m}
+    command: *mysql-command
     logging: *default-logging
     restart: unless-stopped
     image: mysql:8.4
@@ -289,9 +339,10 @@ services:
       - "3306:3306"
     healthcheck:
       test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysql --protocol=TCP -h127.0.0.1 -uroot -D $$MYSQL_DATABASE -e 'SELECT 1'"]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 10
+      start_interval: 10s
       start_period: 600s
     volumes:
       - mysql-donaciones-data:/var/lib/mysql
@@ -299,6 +350,8 @@ services:
       - donnatrack
 
   mysql-notificaciones:
+    mem_limit: ${MYSQL_MEMORY_LIMIT:-768m}
+    command: *mysql-command
     logging: *default-logging
     restart: unless-stopped
     image: mysql:8.4
@@ -310,9 +363,10 @@ services:
       - "3307:3306"
     healthcheck:
       test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysql --protocol=TCP -h127.0.0.1 -uroot -D $$MYSQL_DATABASE -e 'SELECT 1'"]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 10
+      start_interval: 10s
       start_period: 600s
     volumes:
       - mysql-notificaciones-data:/var/lib/mysql
@@ -320,6 +374,8 @@ services:
       - donnatrack
 
   mysql-incentivos:
+    mem_limit: ${MYSQL_MEMORY_LIMIT:-768m}
+    command: *mysql-command
     logging: *default-logging
     restart: unless-stopped
     image: mysql:8.4
@@ -331,9 +387,10 @@ services:
       - "3308:3306"
     healthcheck:
       test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysql --protocol=TCP -h127.0.0.1 -uroot -D $$MYSQL_DATABASE -e 'SELECT 1'"]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 10
+      start_interval: 10s
       start_period: 600s
     volumes:
       - mysql-incentivos-data:/var/lib/mysql
@@ -341,6 +398,7 @@ services:
       - donnatrack
 
   rabbitmq:
+    mem_limit: ${RABBITMQ_MEMORY_LIMIT:-768m}
     logging: *default-logging
     restart: unless-stopped
     image: rabbitmq:3-management
@@ -350,21 +408,26 @@ services:
       - "5672:5672"
       - "15672:15672"
     environment:
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: ${RABBITMQ_ERL_ARGS:-+S 2:2}
       RABBITMQ_DEFAULT_USER: guest
       RABBITMQ_DEFAULT_PASS: guest
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
       - ./infra/observabilidad/rabbitmq-enabled-plugins:/etc/rabbitmq/enabled_plugins:ro
+      - ./infra/rabbitmq/rabbitmq.conf:/etc/rabbitmq/conf.d/20-resources.conf:ro
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "ping"]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 10
+      start_interval: 10s
       start_period: 20s
     networks:
       - donnatrack
 
   mongo-logistica:
+    mem_limit: ${MONGO_MEMORY_LIMIT:-768m}
+    command: ["mongod", "--wiredTigerCacheSizeGB", "${MONGO_CACHE_SIZE_GB:-0.25}"]
     logging: *default-logging
     image: mongo:8.0
     container_name: donnatrack-mongo-logistica
@@ -379,9 +442,10 @@ services:
       - "27017:27017"
     healthcheck:
       test: ["CMD-SHELL", "mongosh --quiet --username $$MONGO_INITDB_ROOT_USERNAME --password $$MONGO_INITDB_ROOT_PASSWORD --authenticationDatabase admin --eval \"db.runCommand({ ping: 1 }).ok\" | grep 1"]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 10
+      start_interval: 10s
       start_period: 20s
     volumes:
       - mongo-logistica-data:/data/db
@@ -390,6 +454,7 @@ services:
       - donnatrack
 
   notificaciones-service:
+    mem_limit: ${JAVA_MEMORY_LIMIT:-1g}
     logging: *default-logging
     restart: unless-stopped
     build:
@@ -408,7 +473,7 @@ services:
     ports:
       - "8080:8080"
     environment:
-      <<: *otel-environment
+      <<: [*otel-environment, *jdbc-environment]
       OTEL_SERVICE_NAME: notificaciones-service
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
@@ -423,6 +488,7 @@ services:
       - donnatrack
 
   incentivos-service:
+    mem_limit: ${JAVA_MEMORY_LIMIT:-1g}
     logging: *default-logging
     restart: unless-stopped
     build:
@@ -443,7 +509,7 @@ services:
     ports:
       - "8081:8081"
     environment:
-      <<: *otel-environment
+      <<: [*otel-environment, *jdbc-environment]
       OTEL_SERVICE_NAME: incentivos-service
       N8N_WEBHOOK_URL: http://n8n:5678/webhook/publicar-insignia
       NOTIFICACIONES_SERVICE_URL: http://notificaciones-service:8080
@@ -458,14 +524,16 @@ services:
       API_TOKEN: ${API_TOKEN}
     healthcheck:
       test: ["CMD-SHELL", "curl --fail --silent --show-error --max-time 3 --output /dev/null --header \"X-API-Token: $$API_TOKEN\" http://127.0.0.1:8081/misiones"]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 30
+      start_interval: 10s
       start_period: 90s
     networks:
       - donnatrack
 
   logistica-service:
+    mem_limit: ${JAVA_MEMORY_LIMIT:-1g}
     logging: *default-logging
     restart: unless-stopped
     build:
@@ -489,7 +557,7 @@ services:
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: guest
       SPRING_RABBITMQ_PASSWORD: guest
-      LOGISTICA_MONGO_URI: mongodb://${LOGISTICA_MONGO_USERNAME:-logistica}:${LOGISTICA_MONGO_PASSWORD:-logistica}@mongo-logistica:27017/donatrack_logistica?authSource=admin
+      LOGISTICA_MONGO_URI: mongodb://${LOGISTICA_MONGO_USERNAME:-logistica}:${LOGISTICA_MONGO_PASSWORD:-logistica}@mongo-logistica:27017/donatrack_logistica?authSource=admin&maxPoolSize=${MONGO_MAX_POOL_SIZE:-10}&minPoolSize=0&maxIdleTimeMS=60000
       LOGISTICA_MONGO_DATABASE: donatrack_logistica
       LOGISTICA_TRACKING_BASE_URL: ${LOGISTICA_TRACKING_BASE_URL:-http://localhost:8085/rutas}
       ROUTE_GENERATOR_API_KEY: ${ROUTE_GENERATOR_API_KEY}
@@ -500,6 +568,7 @@ services:
       - donnatrack
 
   donantes-service:
+    mem_limit: ${JAVA_MEMORY_LIMIT:-1g}
     logging: *default-logging
     restart: unless-stopped
     build:
@@ -518,7 +587,7 @@ services:
     ports:
       - "8083:8083"
     environment:
-      <<: *otel-environment
+      <<: [*otel-environment, *jdbc-environment]
       OTEL_SERVICE_NAME: donantes-service
       ADMIN_NOTIFICACIONES_EMAIL: ${ADMIN_NOTIFICACIONES_EMAIL:-}
       NOTIFICACIONES_SERVICE_URL: http://notificaciones-service:8080
@@ -533,14 +602,16 @@ services:
       API_TOKEN: ${API_TOKEN}
     healthcheck:
       test: ["CMD-SHELL", "curl --fail --silent --show-error --max-time 3 --output /dev/null --header \"X-API-Token: $$API_TOKEN\" http://127.0.0.1:8083/api/v1/categorias"]
-      interval: 10s
+      interval: 30s
       timeout: 5s
       retries: 60
+      start_interval: 10s
       start_period: 180s
     networks:
       - donnatrack
 
   frontend-service:
+    mem_limit: ${JAVA_MEMORY_LIMIT:-1g}
     logging: *default-logging
     restart: unless-stopped
     build:
@@ -571,6 +642,7 @@ services:
       GEOCODIFICACION_URL: ${GEOCODIFICACION_URL:-https://nominatim.openstreetmap.org}
       API_TOKEN: ${API_TOKEN:?API_TOKEN debe estar definido para las lecturas internas del portal}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      SPRING_THYMELEAF_CACHE: "true"
       ROL_ENTIDAD: ${ROL_ENTIDAD:-ENTIDAD}
       SERVER_SERVLET_SESSION_TIMEOUT: ${FRONTEND_SESSION_TIMEOUT:-30m}
       DONANTES_SERVICE_URL: http://donantes-service:8083

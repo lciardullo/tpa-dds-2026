@@ -9,7 +9,7 @@
     "observability"
   ],
   "timezone": "browser",
-  "refresh": "15s",
+  "refresh": "30s",
   "time": {
     "from": "now-1h",
     "to": "now"

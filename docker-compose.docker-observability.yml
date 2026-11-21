@@ -3,10 +3,17 @@ services:
     volumes:
       - ./infra/observabilidad/docker-targets.json:/etc/prometheus/targets/docker.json:ro
   alloy:
+    mem_limit: ${ALLOY_MEMORY_LIMIT:-384m}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     image: grafana/alloy:v1.21.0
     restart: unless-stopped
     command: ["run", "--storage.path=/var/lib/alloy", "/etc/alloy/config.alloy"]
     environment:
+      GOMEMLIMIT: ${ALLOY_GO_MEMORY_LIMIT:-288MiB}
       COMPOSE_PROJECT_NAME: ${COMPOSE_PROJECT_NAME:-2026-tpa-mi-no-grupo-23-1}
     volumes:
       - ./infra/observabilidad/alloy.alloy:/etc/alloy/config.alloy:ro
@@ -19,6 +26,12 @@ services:
     networks: [donnatrack]
 
   docker-state:
+    mem_limit: ${DOCKER_STATE_MEMORY_LIMIT:-128m}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     build:
       context: .
       dockerfile: infra/observabilidad/docker-state/Dockerfile

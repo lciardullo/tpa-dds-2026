@@ -9,35 +9,35 @@ receivers:
     endpoint: mysql-auth:3306
     username: root
     password: ${env:AUTH_DB_PASSWORD}
-    collection_interval: 15s
+    collection_interval: 30s
     tls:
       insecure: true
   mysql/donaciones:
     endpoint: mysql-donaciones:3306
     username: root
     password: ${env:DONACIONES_DB_PASSWORD}
-    collection_interval: 15s
+    collection_interval: 30s
     tls:
       insecure: true
   mysql/incentivos:
     endpoint: mysql-incentivos:3306
     username: root
     password: ${env:INCENTIVOS_DB_PASSWORD}
-    collection_interval: 15s
+    collection_interval: 30s
     tls:
       insecure: true
   mysql/notificaciones:
     endpoint: mysql-notificaciones:3306
     username: root
     password: ${env:NOTIFICACIONES_DB_PASSWORD}
-    collection_interval: 15s
+    collection_interval: 30s
     tls:
       insecure: true
   mysql/traccar:
     endpoint: mysql-traccar:3306
     username: traccar
     password: ${env:TRACCAR_DB_PASSWORD}
-    collection_interval: 15s
+    collection_interval: 30s
     tls:
       insecure: true
     metrics:
