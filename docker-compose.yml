@@ -84,6 +84,35 @@ services:
     networks:
       - donnatrack
 
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.48.7
+    container_name: donnatrack-n8n
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/bootstrap/start.sh"]
+    environment:
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+      GENERIC_TIMEZONE: America/Argentina/Buenos_Aires
+      TZ: America/Argentina/Buenos_Aires
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
+      N8N_SECURE_COOKIE: ${N8N_SECURE_COOKIE:-false}
+      EXECUTIONS_DATA_PRUNE: "true"
+      EXECUTIONS_DATA_MAX_AGE: "168"
+    ports:
+      - "127.0.0.1:${N8N_PORT:-5678}:5678"
+    volumes:
+      - n8n-data:/home/node/.n8n
+      - ./n8n:/bootstrap:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5678/healthz/readiness').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
+    networks:
+      - donnatrack
+
   mysql-traccar:
     image: mysql:8.4
     container_name: donnatrack-mysql-traccar
@@ -140,6 +169,7 @@ services:
       - donnatrack
 
   imagenes-service:
+    restart: unless-stopped
     image: nginx:stable-alpine
     container_name: donnatrack-imagenes-service
     read_only: true
@@ -159,6 +189,7 @@ services:
       - donnatrack
 
   mysql-auth:
+    restart: unless-stopped
     image: mysql:8.4
     container_name: donnatrack-mysql-auth
     environment:
@@ -178,6 +209,7 @@ services:
       - donnatrack
 
   auth-service:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: auth-service/Dockerfile
@@ -201,6 +233,7 @@ services:
       - donnatrack
 
   mysql-donaciones:
+    restart: unless-stopped
     image: mysql:8.4
     container_name: donnatrack-mysql-donaciones
     environment:
@@ -220,6 +253,7 @@ services:
       - donnatrack
 
   mysql-notificaciones:
+    restart: unless-stopped
     image: mysql:8.4
     container_name: donnatrack-mysql-notificaciones
     environment:
@@ -239,6 +273,7 @@ services:
       - donnatrack
 
   mysql-incentivos:
+    restart: unless-stopped
     image: mysql:8.4
     container_name: donnatrack-mysql-incentivos
     environment:
@@ -258,6 +293,7 @@ services:
       - donnatrack
 
   rabbitmq:
+    restart: unless-stopped
     image: rabbitmq:3-management
     hostname: rabbitmq
     container_name: donnatrack-rabbitmq
@@ -300,6 +336,7 @@ services:
       - donnatrack
 
   notificaciones-service:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: notificaciones-service/Dockerfile
@@ -331,6 +368,7 @@ services:
       - donnatrack
 
   incentivos-service:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: incentivos-service/Dockerfile
@@ -338,6 +376,8 @@ services:
         SERVICE_NAME: incentivos-service
     container_name: donnatrack-incentivos-service
     depends_on:
+      n8n:
+        condition: service_healthy
       mysql-incentivos:
         condition: service_healthy
       rabbitmq:
@@ -349,6 +389,7 @@ services:
     environment:
       <<: *otel-environment
       OTEL_SERVICE_NAME: incentivos-service
+      N8N_WEBHOOK_URL: http://n8n:5678/webhook/publicar-insignia
       NOTIFICACIONES_SERVICE_URL: http://notificaciones-service:8080
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
@@ -359,10 +400,17 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${INCENTIVOS_DB_PASSWORD:-donatrack}
       JWT_SECRET: ${JWT_SECRET}
       API_TOKEN: ${API_TOKEN}
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent --show-error --max-time 3 --output /dev/null --header \"X-API-Token: $$API_TOKEN\" http://127.0.0.1:8081/misiones"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 90s
     networks:
       - donnatrack
 
   logistica-service:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: logistica-service/Dockerfile
@@ -395,6 +443,7 @@ services:
       - donnatrack
 
   donantes-service:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: donantes-service/Dockerfile
@@ -434,6 +483,7 @@ services:
       - donnatrack
 
   frontend-service:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: frontend-service/Dockerfile
@@ -448,7 +498,7 @@ services:
       donantes-service:
         condition: service_healthy
       incentivos-service:
-        condition: service_started
+        condition: service_healthy
       logistica-service:
         condition: service_started
       notificaciones-service:
@@ -484,6 +534,7 @@ volumes:
   tempo-data:
   prometheus-data:
   grafana-data:
+  n8n-data:
   mysql-traccar-data:
   traccar-logs:
   imagenes-data:

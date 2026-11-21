@@ -3,6 +3,8 @@ package ar.edu.utn.frba.controller;
 import ar.edu.utn.frba.dto.request.PublicarInsigniaRequest;
 import ar.edu.utn.frba.service.publicacion.PublicacionInsigniaService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.RestClientException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,5 +35,16 @@ public class PublicacionInsigniaController {
         );
 
         return "Publicacion enviada correctamente";
+    }
+
+    @ExceptionHandler(RestClientException.class)
+    public ResponseEntity<String> publicacionFallida() {
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body("No se pudo confirmar la publicacion en Discord");
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<String> datosInvalidos(IllegalArgumentException exception) {
+        return ResponseEntity.badRequest().body(exception.getMessage());
     }
 }
