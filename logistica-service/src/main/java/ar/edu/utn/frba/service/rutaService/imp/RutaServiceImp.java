@@ -483,7 +483,7 @@ public class RutaServiceImp implements RutaService {
                     donacionesAdapter.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion"))
             );
         } catch (RuntimeException e) {
-            log.warn("No se pudieron completar los datos de Donaciones para la entrega {}", entrega.getId());
+            log.error("No se pudieron completar los datos de Donaciones para la entrega {}", entrega.getId());
             entidadBeneficiaria = new EntidadBeneficiariaResponse(parseId(entrega.getIdEntidadBeneficiaria(), "entidad"), "Entidad", null, List.of(), null);
             donacion = new DonacionResponse(parseId(entrega.getIdDonacion(), "donacion"), "Donación", null);
         }

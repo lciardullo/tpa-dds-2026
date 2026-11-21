@@ -30,7 +30,7 @@ public class IncentivosOutboxDispatcher {
                 entry.setEnviadoEn(Instant.now());
                 entry.setUltimoError(null);
                 ar.edu.utn.frba.observability.Telemetry.count("donatrack.outbox.deliveries", "incentivos", "success", 1);
-                log.info("Evento publicado para Incentivos: operation=outbox.publish target_service=incentivos-service event_type={} event_id={} donante_id={} donacion_id={} outcome=success attempts={}",
+                log.info("Evento de tipo {} enviado a Incentivos (evento {}, donante {}, donación {}, intento {})",
                         entry.getTipo(), entry.getEventoId(), evento.donanteId(), evento.donacionId(), entry.getIntentos());
             } catch (RuntimeException e) {
                 entry.setIntentos(entry.getIntentos() + 1);
@@ -38,7 +38,7 @@ public class IncentivosOutboxDispatcher {
                 String error = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
                 entry.setUltimoError(error.substring(0, Math.min(error.length(), 500)));
                 ar.edu.utn.frba.observability.Telemetry.count("donatrack.outbox.deliveries", "incentivos", "retry", 1);
-                log.warn("No se confirmo el evento para Incentivos: operation=outbox.publish target_service=incentivos-service event_id={} outcome=retry attempts={} error_type={}", entry.getEventoId(), entry.getIntentos(), e.getClass().getSimpleName());
+                log.error("No se pudo enviar el evento {} a Incentivos (intento {}, causa {}). Se reintentará", entry.getEventoId(), entry.getIntentos(), e.getClass().getSimpleName());
             }
             repository.save(entry);
         });

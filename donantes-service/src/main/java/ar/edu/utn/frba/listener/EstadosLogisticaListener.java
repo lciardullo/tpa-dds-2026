@@ -33,7 +33,7 @@ public class EstadosLogisticaListener {
         catch (RuntimeException e) { apartar(mensaje); return; }
         try {
             processor.procesar(evento);
-            log.info("Estado recibido de Logistica y procesado: operation=donation.state.received source_service=logistica-service event_id={} donacion_segmentada_id={} estado={} outcome=success",
+            log.info("Evento {} recibido de Logística: el segmento de donación {} se actualizó al estado {}",
                     evento.eventoId(), evento.segmentoId(), evento.estado());
         }
         catch (IllegalArgumentException e) { apartar(mensaje); }

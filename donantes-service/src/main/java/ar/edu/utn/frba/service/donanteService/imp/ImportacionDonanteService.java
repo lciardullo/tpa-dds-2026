@@ -90,8 +90,7 @@ public class ImportacionDonanteService {
     }
 
     private void logImportado(UUID donanteId, boolean creado) {
-        log.info("Donante {} mediante importacion: event={} donante_id={} outcome=success",
-                creado ? "creado" : "actualizado", creado ? "donor.created" : "donor.updated", donanteId);
+        log.info("Donante {} mediante importación (ID {})", creado ? "creado" : "actualizado", donanteId);
     }
 
     private Resultado guardar(Fila f) {

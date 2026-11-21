@@ -71,7 +71,7 @@ public class BusinessOperationAspect {
             MDC.put("span_id", span.getSpanContext().getSpanId());
             MDC.put("operation", operation);
             addIdentifiers(point, span);
-            log.debug("operation={} outcome=started", operation);
+            log.debug("Comenzó la operación {}", operation);
             Object result = point.proceed();
             if (result instanceof ResponseEntity<?> response) {
                 int status = response.getStatusCode().value();
@@ -85,12 +85,13 @@ public class BusinessOperationAspect {
                 span.setAttribute("business.event", flowLog.event());
                 MDC.put("event", flowLog.event());
                 MDC.put("operation", flowLog.event());
-                log.info("{}: event={} outcome=success resource_id={} duration_ms={}", flowLog.value(),
-                        flowLog.event(), MDC.get("result_id") == null ? MDC.get("id") : MDC.get("result_id"), elapsed(start));
+                String id = MDC.get("result_id") == null ? MDC.get("id") : MDC.get("result_id");
+                if (id == null) log.info("{}", flowLog.value());
+                else log.info("{} (ID {})", flowLog.value(), id);
             }
-            if ("error".equals(outcome)) log.error("operation={} outcome={} duration_ms={}", operation, outcome, elapsed(start));
-            else if ("rejected".equals(outcome)) log.warn("operation={} outcome={} duration_ms={}", operation, outcome, elapsed(start));
-            else log.debug("operation={} outcome={} duration_ms={}", operation, outcome, elapsed(start));
+            if (!"success".equals(outcome)) log.error("La solicitud no pudo completarse: el servicio respondió HTTP {}",
+                    ((ResponseEntity<?>) result).getStatusCode().value());
+            else log.debug("Finalizó la operación {} en {} ms", operation, elapsed(start));
             return result;
         } catch (Throwable error) {
             outcome = isRejection(error) ? "rejected" : "error";
@@ -101,8 +102,11 @@ public class BusinessOperationAspect {
             if ("error".equals(outcome)) {
                 span.recordException(safe);
                 span.setStatus(StatusCode.ERROR);
-                if (failures.logged.add(error)) log.error("operation={} outcome=error error_type={} duration_ms={}", operation, error.getClass().getSimpleName(), elapsed(start), safe);
-            } else log.warn("operation={} outcome=rejected error_type={} duration_ms={}", operation, error.getClass().getSimpleName(), elapsed(start));
+            }
+            if (failures.logged.add(error)) {
+                if ("error".equals(outcome)) log.error("La operación no pudo completarse ({})", error.getClass().getSimpleName(), safe);
+                else log.error("La solicitud fue rechazada ({})", error.getClass().getSimpleName());
+            }
             throw error;
         } finally {
             span.setAttribute("business.outcome", outcome);

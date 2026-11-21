@@ -69,7 +69,7 @@ Crear, asignar y confirmar una donación son acciones distintas y pueden tener d
 En **Explore → Loki**:
 
 ```logql
-{service_name="donantes-service"} |= "operation=donation.created"
+{service_name="donantes-service"} |= "Donación " |= " creada para el donante "
 ```
 
 Por traza conocida:
@@ -88,22 +88,34 @@ cambios de estado; registro de cuentas e inicio/cierre de sesión. Las consultas
 internas y el inicio/final de cada método están en `DEBUG`. Los spans y las
 métricas siguen activos aunque esas líneas no se impriman.
 
-Los mensajes contienen una descripción, `event` u `operation`, resultado e IDs
-disponibles. El formato JSON de consola agrega `@timestamp`, `level` y contexto
-de traza. Los horarios con `Z` están en UTC; Grafana puede mostrarlos en la zona
-del navegador.
+Los mensajes están escritos para personas: describen el hecho y los IDs
+disponibles, sin `outcome=success` ni listas de campos técnicos. En Docker, la
+consola usa fecha, hora de Buenos Aires, nivel y mensaje:
+
+```text
+2026-11-21 16:20:01 [INFO] Donación 4 creada para el donante 123, con 2 segmentos
+2026-11-21 16:20:02 [INFO] Segmento de donación 4 asignado a la entidad 1 para la necesidad 1
+2026-11-21 16:20:03 [ERROR] No se pudo contactar a notificaciones-service mediante POST (IOException, después de 500 ms)
+```
+
+Los fallos y rechazos propios se imprimen en `ERROR`. Las consultas HTTP GET/HEAD
+exitosas y el registro de cada petición de Logística están en `DEBUG`.
+OpenTelemetry sigue enviando los registros a Grafana con su nivel, timestamp y
+contexto de traza; los atributos de spans y métricas conservan su clasificación
+de resultados. El formato de consola no cambia la ingesta OTLP. Grafana muestra
+los horarios según la zona seleccionada en su interfaz.
 
 Para investigar una asignación, seguir estas etapas:
 
 | Mensaje | Qué confirma |
 |---|---|
-| `Donacion asignada` | El servicio de asignación terminó correctamente. |
-| `Aviso publicado para Notificaciones` | RabbitMQ confirmó la publicación del aviso; incluye `routing_key` y `event_id`. |
-| `Aviso recibido y guardado para envio` | Notificaciones recibió el aviso y confirmó su recepción durable. |
-| `Notificacion enviada` | El proveedor aceptó el envío; no acredita entrega final en la bandeja de entrada. |
-| `Fallo al enviar notificacion` | Quedó pendiente para reintentar; incluye canal, tipo de error, causa, categoría y código SMTP cuando está disponible. |
+| `Segmento de donación … asignado a la entidad …` | El servicio de asignación terminó correctamente. |
+| `Aviso de tipo … enviado al servicio de Notificaciones` | RabbitMQ confirmó la publicación del aviso; incluye su tipo e ID. |
+| `Aviso … recibido y guardado para enviar por …` | Notificaciones recibió el aviso y confirmó su recepción durable. |
+| `Notificación … enviada por …` | El proveedor aceptó el envío; no acredita entrega final en la bandeja de entrada. |
+| `No se pudo enviar la notificación …` | Quedó pendiente para reintentar; incluye canal, intento, explicación del fallo y código SMTP cuando está disponible. |
 
-El `event_id` identifica el mismo aviso en publicación, recepción y reintentos.
+El ID del aviso identifica el mismo mensaje en publicación, recepción y reintentos.
 La asignación puede generar avisos diferentes para donante y entidad.
 Una redelivery puede registrar otra recepción sin crear una segunda notificación.
 Las llamadas HTTP registran destino, método, estado, duración y fallo, sin URL,
@@ -112,17 +124,17 @@ un correo entregado. Los eventos para Incentivos y los estados de Logística
 también registran publicación y recepción con sus IDs.
 
 ```logql
-{service_name="donantes-service"} |= "Donacion asignada"
+{service_name="donantes-service"} |= "Segmento de donación " |= " asignado a la entidad "
 ```
 
 ```logql
-{service_namespace="donatrack"} |= "event_id=REEMPLAZAR_POR_ID"
+{service_namespace="donatrack"} |= "REEMPLAZAR_POR_ID_DEL_AVISO"
 ```
 
 Los fallos de correo recorren las excepciones anidadas (incluidos los errores por
 mensaje de `MailSendException`) y exponen solamente campos seguros. Las
-categorías incluyen `authentication`, `dns`, `timeout`, `connection`, `tls` y
-`smtp_rejected`. No se imprimen contraseñas, direcciones, cuerpos ni mensajes
+explicaciones incluyen credenciales rechazadas, problemas de DNS, demora de
+respuesta, conexión, TLS y rechazo SMTP. No se imprimen contraseñas, direcciones, cuerpos ni mensajes
 completos del proveedor. Los errores reales del agente OpenTelemetry se mantienen
 visibles; no se silencian para ocultar una caída de la observabilidad.
 

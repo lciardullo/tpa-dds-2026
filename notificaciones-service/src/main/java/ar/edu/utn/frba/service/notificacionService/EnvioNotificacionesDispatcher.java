@@ -44,7 +44,7 @@ public class EnvioNotificacionesDispatcher {
                     sender.enviarNotificacion(envio);
                     n.setCredencialesCifradas(null);
                     ar.edu.utn.frba.observability.Telemetry.count("donatrack.notification.deliveries", "send", "success", 1);
-                    log.info("Notificacion enviada: operation=notification.send event_id={} channel={} outcome=success attempts={}",
+                    log.info("Notificación {} enviada por {} en el intento {}",
                             n.getEventoId(), n.getMedio().getTipo(), n.getIntentosEnvio());
                     n.setEstadoEnvio("ENVIADA"); n.setEnviadaEn(Instant.now()); n.setUltimoErrorEnvio(null);
                 } catch (Exception e) {
@@ -52,9 +52,9 @@ public class EnvioNotificacionesDispatcher {
                     n.setUltimoErrorEnvio(e.getClass().getSimpleName());
                     ar.edu.utn.frba.observability.Telemetry.count("donatrack.notification.deliveries", "send", "retry", 1);
                     var failure = NotificationFailure.describe(e);
-                    log.warn("Fallo al enviar notificacion: operation=notification.send event_id={} channel={} outcome=retry attempts={} error_type={} cause_type={} reason={} smtp_code={}",
+                    log.error("No se pudo enviar la notificación {} por {} (intento {}): {}. Se reintentará",
                             n.getEventoId(), n.getMedio().getTipo(), n.getIntentosEnvio(),
-                            e.getClass().getSimpleName(), failure.causeType(), failure.reason(), failure.smtpCode());
+                            failure.description());
                 }
                 return true;
             });

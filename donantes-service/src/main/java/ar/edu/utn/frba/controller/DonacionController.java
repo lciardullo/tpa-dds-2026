@@ -43,7 +43,7 @@ public class DonacionController {
   @PreAuthorize("hasRole('ADMIN') or hasAuthority('CREAR_DONACIONES')")
   public List<DonacionSegmentadaResponse> create(@RequestBody DonacionCreateRequest request) {
     var resultado = donacionService.create(request);
-    log.info("Donacion creada: operation=donation.created outcome=success donacion_id={} donante_id={} segmentos={}",
+    log.info("Donación {} creada para el donante {}, con {} segmentos",
         resultado.isEmpty() ? null : resultado.getFirst().idDonacion(), request.idDonante(), resultado.size());
     return resultado;
   }

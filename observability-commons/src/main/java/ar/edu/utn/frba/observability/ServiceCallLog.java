@@ -32,14 +32,13 @@ public class ServiceCallLog implements ClientHttpRequestInterceptor {
 
     public static void response(String destination, String method, int status, long start, Map<String, String> context) {
         withContext(context, () -> {
-            var entry = status >= 400 ? log.atWarn() : log.atInfo();
-            entry.log("Respuesta HTTP de servicio recibida: operation=service.http target_service={} method={} status={} outcome={} duration_ms={}",
-                    destination, method, status, status >= 500 ? "error" : status >= 400 ? "rejected" : "success", elapsed(start));
+            var entry = status >= 400 ? log.atError() : "GET".equals(method) || "HEAD".equals(method) ? log.atDebug() : log.atInfo();
+            entry.log("{} respondió HTTP {} a la solicitud {} en {} ms", destination, status, method, elapsed(start));
         });
     }
 
     public static void failure(String destination, String method, Throwable error, long start, Map<String, String> context) {
-        withContext(context, () -> log.warn("Fallo de comunicacion HTTP con servicio: operation=service.http target_service={} method={} outcome=error error_type={} duration_ms={}",
+        withContext(context, () -> log.error("No se pudo contactar a {} mediante {} ({}, después de {} ms)",
                 destination, method, error.getClass().getSimpleName(), elapsed(start)));
     }
 

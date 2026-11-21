@@ -90,19 +90,26 @@ class ObservabilityTest {
     @Test void businessBoundaryLogsOneHumanEventWithRecordIdAndNoRequestSecrets() {
         var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(BusinessOperationAspect.class);
         var previousLevel = logger.getLevel();
-        var appender = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+        var appender = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>() {
+            @Override protected void append(ch.qos.logback.classic.spi.ILoggingEvent event) {
+                event.prepareForDeferredProcessing();
+                super.append(event);
+            }
+        };
         appender.start(); logger.addAppender(appender); logger.setLevel(ch.qos.logback.classic.Level.INFO);
         try {
             assertEquals(17L, proxy(new FixtureService(null)).alta(17L, "private-password").id());
             assertEquals(1, appender.list.size());
             String message = appender.list.getFirst().getFormattedMessage();
             assertTrue(message.contains("Donante creado"));
-            assertTrue(message.contains("event=donor.created"));
-            assertTrue(message.contains("resource_id=17"));
+            assertEquals("Donante creado (ID 17)", message);
+            assertEquals("donor.created", appender.list.getFirst().getMDCPropertyMap().get("event"));
+            assertNotNull(appender.list.getFirst().getMDCPropertyMap().get("trace_id"));
             assertFalse(message.contains("private-password"));
             assertFalse(message.contains("FixtureService"));
             assertThrows(IllegalArgumentException.class, () -> proxy(new FixtureService(null)).alta(-1L, "private-password"));
             assertEquals(1, appender.list.stream().filter(e -> e.getLevel() == ch.qos.logback.classic.Level.INFO).count());
+            assertEquals(ch.qos.logback.classic.Level.ERROR, appender.list.getLast().getLevel());
         } finally {
             logger.setLevel(previousLevel); logger.detachAppender(appender); appender.stop();
         }

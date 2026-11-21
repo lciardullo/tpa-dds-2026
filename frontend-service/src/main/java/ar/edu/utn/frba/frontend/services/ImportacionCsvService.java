@@ -59,7 +59,7 @@ public class ImportacionCsvService implements ar.edu.utn.frba.observability.Trac
         traceParent = ar.edu.utn.frba.observability.TraceContext.capture();
         startedAt = System.nanoTime(); completionRecorded = false;
         filas = nuevas; trabajo = UUID.randomUUID(); procesadas = creados = actualizados = 0;
-        log.info("operation=import.start import_id={} rows={} outcome=started", trabajo, filas.size());
+        log.info("Importación {} iniciada con {} filas", trabajo, filas.size());
         errores.clear(); credenciales.clear(); lote = List.of(); pausa = null; descargadas = false;
         return estado();
     }
@@ -104,13 +104,14 @@ public class ImportacionCsvService implements ar.edu.utn.frba.observability.Trac
                 String outcome = errores.isEmpty() ? "success" : "partial";
                 ar.edu.utn.frba.observability.Telemetry.duration("donatrack.import.duration", "csv", outcome, (System.nanoTime()-startedAt)/1e9);
                 ar.edu.utn.frba.observability.Telemetry.count("donatrack.import.rows", "csv", "failed", errores.size());
-                log.info("operation=import.complete import_id={} outcome={} processed={} created={} updated={} failed={}", trabajo, outcome, procesadas, creados, actualizados, errores.size());
+                var registro = errores.isEmpty() ? log.atInfo() : log.atError();
+                registro.log("Importación {} finalizada: {} filas procesadas, {} donantes creados, {} actualizados y {} filas con errores", trabajo, procesadas, creados, actualizados, errores.size());
             }
-            log.info("importacion={} filas={} procesadas={} validacionMs={} perfilesMs={} cuentasMs={} totalMs={}",
+            log.debug("Importación {}: lote de {} filas confirmado, {} procesadas en total (validación {} ms, perfiles {} ms, cuentas {} ms, lote {} ms)",
                     trabajo, cantidad, procesadas, (validacion-inicio)/1_000_000, (perfiles-validacion)/1_000_000,
                     (cuentas-perfiles)/1_000_000, (System.nanoTime()-inicio)/1_000_000);
         } catch (RuntimeException e) {
-            log.warn("importacion={} filas={} etapa={} resultado=pausa causa={} totalMs={}", trabajo, cantidad, etapa,
+            log.error("No se pudo completar el lote de la importación {}: {} filas, etapa {}, causa {}, después de {} ms. La importación quedó pausada", trabajo, cantidad, etapa,
                     e.getClass().getSimpleName(), (System.nanoTime()-inicio)/1_000_000);
             ar.edu.utn.frba.observability.Telemetry.duration("donatrack.import.batch.duration", etapa, "paused", (System.nanoTime()-inicio)/1e9);
             pausa = "No se pudo confirmar el lote completo. Reintentá para continuar con los mismos identificadores y credenciales, sin duplicar las cuentas.";

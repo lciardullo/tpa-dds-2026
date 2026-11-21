@@ -46,7 +46,7 @@ public class EntidadBeneficiariaController {
     @PreAuthorize("hasRole('ADMIN')")
     public void create(@RequestBody EntidadBeneficiariaCreateRequest entidadBeneficiaria) {
         var creada = entidadBeneficiariaService.crearEntidad(entidadBeneficiaria);
-        log.info("Entidad beneficiaria creada: event=beneficiary.created outcome=success entidad_id={}", creada.id());
+        log.info("Entidad beneficiaria {} creada", creada.id());
     }
 
     @PutMapping
@@ -62,7 +62,7 @@ public class EntidadBeneficiariaController {
                                                        @PathVariable Long donacionSegmentadaId,
                                                        @RequestParam(required = false) Long necesidadId) {
         var resultado = entidadBeneficiariaService.asignarDonacion(entidadId, donacionSegmentadaId, necesidadId);
-        log.info("Donacion asignada: operation=donation.assigned outcome=success donacion_segmentada_id={} entidad_id={} necesidad_id={}",
+        log.info("Segmento de donación {} asignado a la entidad {} para la necesidad {}",
                 donacionSegmentadaId, entidadId, necesidadId);
         return resultado;
     }

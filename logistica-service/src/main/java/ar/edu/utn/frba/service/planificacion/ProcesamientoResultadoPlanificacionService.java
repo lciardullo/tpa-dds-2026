@@ -55,14 +55,14 @@ public class ProcesamientoResultadoPlanificacionService {
 
     public ResultadoPlanificacion procesarResultadoExitoso(String requestId, DatosRutasPlanificadas datosRutasPlanificadas) {
         if (!solicitudPlanificacionPendienteRepository.claimByRequestId(requestId)) {
-            log.warn("Resultado ignorado: no hay solicitud pendiente para requestId={}", requestId);
+            log.error("Resultado descartado: no hay una planificación pendiente con ID {}", requestId);
             return new ResultadoPlanificacion();
         }
 
         try {
             List<CamionEntregaPlanificada> asignaciones = completarAsignacionesPlanificadas(datosRutasPlanificadas);
             List<RutaPlanificada> rutasPlanificadas = transformadorPlanificacion.transformar(asignaciones);
-            log.info("Resultado adaptado requestId={}: asignacionesValidas={} rutasMaterializables={}",
+            log.info("Planificación {} validada: {} asignaciones válidas y {} rutas disponibles para crear",
                     requestId, asignaciones.size(), rutasPlanificadas.size());
 
             if (!rutasPlanificadas.isEmpty()) {
@@ -74,12 +74,12 @@ public class ProcesamientoResultadoPlanificacionService {
             ResultadoPlanificacion resultadoRegistrado = planificadorCallbackService.registrarResultado(resultadoPlanificacion);
             registrarDuracion(requestId, "success");
             eliminarSolicitudPendiente(requestId);
-            log.info("Resultado persistido requestId={}: resultadoId={} rutas={}",
+            log.info("Planificación {} guardada como resultado {}, con {} rutas",
                     requestId, resultadoRegistrado.getId(), rutasPlanificadas.size());
             return resultadoRegistrado;
         } catch (RuntimeException e) {
             solicitudPlanificacionPendienteRepository.releaseClaim(requestId);
-            log.error("Error al materializar rutas requestId={}", requestId, e);
+            log.error("No se pudieron crear las rutas de la planificación {}", requestId, e);
             throw e;
         }
     }

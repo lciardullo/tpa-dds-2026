@@ -11,6 +11,13 @@ import org.springframework.mail.MailSendException;
 import static org.junit.jupiter.api.Assertions.*;
 
 class NotificationFailureTest {
+    @Test void explainsDailyQuotaInSpanishWithoutCopyingTheProviderResponse() {
+        var error = new MailSendException("private", new MessagingException("550 5.4.5 private@example.invalid"));
+        var description = NotificationFailure.describe(error).description();
+        assertTrue(description.contains("límite diario"));
+        assertTrue(description.contains("550/5.4.5"));
+        assertFalse(description.contains("private"));
+    }
     @Test void unwrapsPerMessageSmtpFailureWithoutLeakingMailOrCredentials() {
         var rejected = new MessagingException("535 5.7.8 password=private mail recipient@example.invalid");
         var error = new MailSendException("Original body: secret-content", null,

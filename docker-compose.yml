@@ -11,7 +11,8 @@ x-otel-environment: &otel-environment
   OTEL_SDK_DISABLED: ${OTEL_SDK_DISABLED:-false}
   OTEL_LOGS_EXPORTER: otlp
   LOGGING_LEVEL_ROOT: INFO
-  LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
+  LOGGING_STRUCTURED_FORMAT_CONSOLE: ""
+  LOGGING_PATTERN_CONSOLE: '%d{yyyy-MM-dd HH:mm:ss,America/Argentina/Buenos_Aires} [%level] %msg%n%ex{short}'
 
 x-jdbc-environment: &jdbc-environment
   SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: ${JDBC_MINIMUM_IDLE:-1}

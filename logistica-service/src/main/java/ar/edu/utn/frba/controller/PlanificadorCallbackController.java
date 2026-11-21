@@ -49,7 +49,7 @@ public class PlanificadorCallbackController {
             @RequestBody String rawBody) {
         ResultadoValidacionFirmaWebhook validacion = validacionFirmaWebhookService.validar(rawBody, signatureHeader);
         if (!validacion.valida()) {
-            log.warn("Callback de planificador rechazado: code={} status={}", validacion.code(), validacion.status());
+            log.error("Se rechazó la respuesta del planificador: motivo {}, código HTTP {}", validacion.code(), validacion.status());
             return ResponseEntity.status(validacion.status())
                     .body(new WebhookErrorResponse(validacion.code(), validacion.message()));
         }
@@ -65,14 +65,14 @@ public class PlanificadorCallbackController {
             return badRequest("INVALID_PAYLOAD", "El webhook debe incluir event_type.");
         }
 
-        log.info("Callback de planificador recibido: eventType={} requestId={}", webhook.eventType(), webhook.requestId());
+        log.info("Respuesta de tipo {} recibida del planificador para la solicitud {}", webhook.eventType(), webhook.requestId());
 
         if ("routing.completed".equalsIgnoreCase(webhook.eventType()) && webhook.data() != null) {
-            log.info("Procesando resultado de planificacion requestId={} rutas={}", webhook.requestId(),
+            log.info("Procesando el resultado de la planificación {} con {} rutas", webhook.requestId(),
                     webhook.data().routes() == null ? 0 : webhook.data().routes().size());
             procesamientoResultadoPlanificacionService.procesarResultadoExitoso(webhook.requestId(), webhook.data());
         } else if ("routing.failed".equalsIgnoreCase(webhook.eventType())) {
-            log.warn("Planificador informo fallo requestId={}", webhook.requestId());
+            log.error("El planificador informó que la solicitud {} falló", webhook.requestId());
             procesamientoResultadoPlanificacionService.procesarResultadoFallido(webhook.requestId());
         }
 

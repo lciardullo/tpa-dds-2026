@@ -24,13 +24,13 @@ public class EstadosOutboxDispatcher {
             try (var observationScope = ar.edu.utn.frba.observability.TraceContext.restore(pendiente.traceParent())) {
                 publisher.publicar(pendiente.evento()); store.confirmar(pendiente);
                 ar.edu.utn.frba.observability.Telemetry.count("donatrack.outbox.deliveries", "estados", "success", 1);
-                log.info("Estado logistico publicado para Donantes: operation=outbox.publish target_service=donantes-service event_id={} donacion_segmentada_id={} estado={} outcome=success",
+                log.info("Evento {} enviado a Donantes: el segmento de donación {} pasó al estado {}",
                         pendiente.evento().eventoId(), pendiente.evento().segmentoId(), pendiente.evento().estado());
             }
             catch (RuntimeException e) {
                 store.reintentar(pendiente, e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
                 ar.edu.utn.frba.observability.Telemetry.count("donatrack.outbox.deliveries", "estados", "retry", 1);
-                log.warn("No se confirmo el estado para Donantes: operation=outbox.publish target_service=donantes-service event_id={} outcome=retry attempts={} error_type={}", pendiente.evento().eventoId(), pendiente.intentos() + 1, e.getClass().getSimpleName());
+                log.error("No se pudo enviar el evento {} de cambio de estado a Donantes (intento {}, causa {}). Se reintentará", pendiente.evento().eventoId(), pendiente.intentos() + 1, e.getClass().getSimpleName());
             }
         }
     }

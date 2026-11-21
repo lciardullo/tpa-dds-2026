@@ -11,6 +11,6 @@ public class PublicacionAutomaticaService {
             String insignia
     ) {
 
-        log.info("operation=insignia.automatic outcome=recorded");
+        log.info("Solicitud de publicación automática de insignia registrada");
     }
 }

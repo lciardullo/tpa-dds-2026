@@ -74,7 +74,7 @@ public class NominatimGeocodificador implements GeocodificadorDireccion {
             Thread.currentThread().interrupt();
             return Optional.empty();
         } catch (RuntimeException e) {
-            log.warn("No se pudo geocodificar una dirección del mapa público: {}", e.getClass().getSimpleName());
+            log.error("No se pudo geocodificar una dirección del mapa público: {}", e.getClass().getSimpleName());
             resultado = Optional.empty();
         }
         if (cache.size() >= MAX_DIRECCIONES) cache.remove(cache.keySet().iterator().next());

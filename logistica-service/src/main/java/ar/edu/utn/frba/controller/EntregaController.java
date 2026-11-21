@@ -52,14 +52,14 @@ public class EntregaController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
-    @FlowLog(event = "delivery.created", value = "Entrega creado")
+    @FlowLog(event = "delivery.created", value = "Entrega creada")
     public EntregaResponse create(@RequestBody EntregaRequest request) {
         return entregaService.create(request);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
-    @FlowLog(event = "delivery.updated", value = "Entrega actualizado")
+    @FlowLog(event = "delivery.updated", value = "Entrega actualizada")
     public EntregaResponse update(@PathVariable Long id, @RequestBody EntregaRequest request) {
         return entregaService.update(id, request);
     }
@@ -67,7 +67,7 @@ public class EntregaController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
-    @FlowLog(event = "delivery.deleted", value = "Entrega eliminado")
+    @FlowLog(event = "delivery.deleted", value = "Entrega eliminada")
     public void delete(@PathVariable Long id) {
         entregaService.deleteById(id);
     }

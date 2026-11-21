@@ -142,7 +142,7 @@ public class UsuarioSesionService {
     }
 
     private UsuarioActualDTO sinPerfil(String username, String rol, String etiqueta, String rutaBase) {
-        log.warn("El usuario '{}' ({}) no coincide con ningún email en donantes-service: no se pudo asociar su perfil",
+        log.error("El usuario '{}' ({}) no coincide con ningún email en donantes-service: no se pudo asociar su perfil",
                 username, rol);
         Map<String, String> datos = new LinkedHashMap<>();
         datos.put("Usuario", username);

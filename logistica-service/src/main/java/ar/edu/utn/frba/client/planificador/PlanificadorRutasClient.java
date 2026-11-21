@@ -38,7 +38,7 @@ public class PlanificadorRutasClient {
 
     public PlanRouteResponseDto solicitarPlanificacion(PlanRouteRequestDto request) {
         try {
-            log.info("Planificador: enviando solicitud requestId={} entregas={} camiones={}",
+            log.info("Solicitud {} enviada al planificador con {} entregas y {} camiones",
                     request.requestId(), request.deliveries().size(), request.trucks().size());
             PlanRouteResponseDto response = restClient.post()
                     .uri(planEndpoint)
@@ -46,29 +46,29 @@ public class PlanificadorRutasClient {
                     .body(request)
                     .retrieve()
                     .body(PlanRouteResponseDto.class);
-            log.info("Planificador: respuesta solicitud requestId={} status={}",
+            log.info("El planificador respondió a la solicitud {} con estado {}",
                     response == null ? request.requestId() : response.requestId(),
                     response == null ? "SIN_BODY" : response.status());
             return response;
         } catch (RestClientException e) {
-            log.warn("Planificador: fallo al enviar solicitud requestId={}", request.requestId(), e);
+            log.error("No se pudo enviar la solicitud {} al planificador", request.requestId(), e);
             throw new BusinessException("No se pudo enviar el lote de donaciones al planificador externo");
         }
     }
 
     public GetRouteStatusResponseDto consultarEstado(String requestId) {
         try {
-            log.debug("Planificador: consultando estado requestId={}", requestId);
+            log.debug("Consultando el estado de la planificación {}", requestId);
             GetRouteStatusResponseDto response = restClient.get()
                     .uri(statusEndpoint, requestId)
                     .header(HttpHeaders.AUTHORIZATION, bearerToken())
                     .retrieve()
                     .body(GetRouteStatusResponseDto.class);
-            log.debug("Planificador: estado recibido requestId={} status={}", requestId,
+            log.debug("La planificación {} tiene estado {}", requestId,
                     response == null ? "SIN_BODY" : response.status());
             return response;
         } catch (RestClientException e) {
-            log.warn("Planificador: fallo al consultar estado requestId={}", requestId, e);
+            log.error("No se pudo consultar el estado de la planificación {}", requestId, e);
             throw new BusinessException("No se pudo consultar el estado de la planificacion " + requestId);
         }
     }

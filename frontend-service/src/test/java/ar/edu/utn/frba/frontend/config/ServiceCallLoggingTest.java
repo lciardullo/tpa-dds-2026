@@ -33,7 +33,7 @@ class ServiceCallLoggingTest {
             ServiceCallLogging.filter("auth-service").filter(request, ignored -> Mono.fromCallable(() ->
                     ClientResponse.create(HttpStatus.OK).body("private-body").build()).subscribeOn(Schedulers.boundedElastic())).block();
             assertEquals(1, messages.size());
-            assertTrue(messages.getFirst().contains("target_service=auth-service"));
+            assertTrue(messages.getFirst().contains("auth-service respondió HTTP 200"));
             assertFalse(messages.getFirst().contains("private"));
             assertEquals("flow-trace", contexts.getFirst().get("trace_id"));
             assertEquals("flow-trace", MDC.get("trace_id"));

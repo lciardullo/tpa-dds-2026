@@ -21,6 +21,6 @@ public class RankingScheduler {
         YearMonth mesAnterior = YearMonth.now().minusMonths(1);
         rankingService.generarRankingMensual(mesAnterior.getYear(), mesAnterior.getMonthValue());
 
-        log.info("operation=ranking.monthly outcome=success month={}", mesAnterior);
+        log.info("Ranking mensual generado para {}", mesAnterior);
     }
 }

@@ -14,7 +14,7 @@ public class DonantesIncentivosListener {
     @RabbitListener(queues = "${donnatrack.events.queues.incentivos}")
     public void recibirEvento(IncentivosEvent evento) {
         processor.procesar(evento);
-        log.info("Evento recibido de Donantes y procesado: operation=incentive.event.received source_service=donantes-service event_id={} event_type={} donante_id={} donacion_id={} outcome=success",
+        log.info("Evento {} de tipo {} recibido de Donantes y procesado (donante {}, donación {})",
                 evento.eventoId(), evento.tipo(), evento.donanteId(), evento.donacionId());
     }
 }

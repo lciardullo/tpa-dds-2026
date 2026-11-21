@@ -17,6 +17,21 @@ import org.springframework.mail.MailSendException;
 record NotificationFailure(String causeType, String reason, String smtpCode) {
     private static final Pattern SMTP_STATUS = Pattern.compile("(?<![0-9])([245][0-9]{2})[ -]+([245]\\.[0-9]{1,3}\\.[0-9]{1,3})(?![0-9])");
 
+    String description() {
+        if ("550/5.4.5".equals(smtpCode)) return "El proveedor rechazó el envío porque se alcanzó el límite diario (SMTP 550/5.4.5)";
+        String message = switch (reason) {
+            case "authentication" -> "El proveedor rechazó las credenciales de correo";
+            case "dns" -> "No se pudo resolver la dirección del servidor de correo";
+            case "timeout" -> "El servidor de correo no respondió a tiempo";
+            case "connection" -> "No se pudo conectar con el servidor de correo";
+            case "tls" -> "No se pudo establecer una conexión segura con el servidor de correo";
+            case "configuration_or_state" -> "La configuración o el estado del envío no permite enviar el correo";
+            case "smtp_rejected" -> "El servidor de correo rechazó el envío";
+            default -> "El proveedor no pudo completar el envío";
+        };
+        return "none".equals(smtpCode) ? message : message + " (SMTP " + smtpCode + ")";
+    }
+
     static NotificationFailure describe(Exception failure) {
         var pending = new ArrayDeque<Throwable>();
         var seen = Collections.newSetFromMap(new IdentityHashMap<Throwable, Boolean>());
