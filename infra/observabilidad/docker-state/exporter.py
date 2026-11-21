@@ -87,11 +87,14 @@ def scoped_events_path(path):
     if len(values) > 1:
         raise ValueError("Duplicate event filters")
     filters = json.loads(values[0]) if values else {}
-    if not isinstance(filters, dict) or any(
-        not isinstance(value, list) or not all(isinstance(item, str) for item in value)
-        for value in filters.values()
-    ):
+    if not isinstance(filters, dict):
         raise ValueError("Invalid event filters")
+    for key, value in filters.items():
+        # Moby's Go client sends value sets as objects; the API also accepts lists.
+        if isinstance(value, dict) and all(isinstance(enabled, bool) for enabled in value.values()):
+            filters[key] = [item for item, enabled in value.items() if enabled]
+        elif not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+            raise ValueError("Invalid event filters")
     # Replace these filters: multiple values can mean OR and widen access.
     filters["type"] = ["container"]
     filters["label"] = ["com.docker.compose.project=" + PROJECT]
@@ -106,10 +109,18 @@ def sanitized_details(details):
     if "Health" in state:
         safe_state["Health"] = {key: state["Health"][key] for key in ("Status", "FailingStreak") if key in state["Health"]}
     network = details.get("NetworkSettings", {})
-    return {key: details[key] for key in ("Id", "Name", "RestartCount") if key in details} | {
+    config = details.get("Config") or {}
+    host = details.get("HostConfig") or {}
+    # docker_stats dereferences HostConfig even when no CPU limit is configured.
+    safe_host = {key: host[key] for key in (
+        "CpuShares", "CpuPeriod", "CpuQuota", "NanoCpus", "CpusetCpus",
+        "CpuCount", "CpuPercent", "Memory", "MemorySwap", "MemoryReservation", "PidsLimit"
+    ) if key in host}
+    return {key: details[key] for key in ("Id", "Name", "Image", "RestartCount") if key in details} | {
         "State": safe_state,
+        "HostConfig": safe_host,
         "NetworkSettings": {key: network[key] for key in ("Networks", "Ports") if key in network},
-        "Config": {"Labels": details.get("Config", {}).get("Labels", {}), "Tty": details.get("Config", {}).get("Tty", False)}}
+        "Config": {key: config[key] for key in ("Labels", "Tty", "Hostname", "Image") if key in config}}
 
 class ReadOnlyProxy(BaseHTTPRequestHandler):
     def do_HEAD(self):
