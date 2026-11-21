@@ -1,5 +1,64 @@
 # java-base-project
 
+## n8n y Discord con Docker
+
+`docker compose up -d --build --wait --wait-timeout 1200` levanta también n8n.
+Incentivos usa `http://n8n:5678/webhook/publicar-insignia`, el endpoint de
+producción dentro de la red Docker. No requiere abrir el editor ni pulsar
+"Listen for test event". El workflow se importa y publica antes de iniciar n8n;
+incentivos espera a que esté saludable.
+
+Agregar `DISCORD_WEBHOOK_URL` al `.env` de la raíz con la URL del webhook del
+canal de Discord (ver `n8n/.env.example`). Si falta o tiene formato inválido,
+n8n falla al arrancar con un mensaje de configuración. No guardar esa URL en Git.
+El valor se incorpora al workflow solamente dentro del contenedor. Si la URL
+anterior estuvo compartida o publicada, regenerarla en Discord y actualizar el
+`.env`; quitarla del archivo actual no la elimina del historial.
+
+El editor queda en `http://localhost:5678`, accesible solo desde el host.
+Crear la cuenta propietaria al abrirlo por primera vez. Los workflows, ejecuciones
+y clave de cifrado se conservan en `n8n-data`; respaldar ese volumen de forma
+privada. Cada arranque restaura el workflow versionado `n8n/n8nWebhook.json`:
+para cambios permanentes, modificar ese archivo. No editar en el editor esperando
+que los cambios sobrevivan al siguiente arranque. `docker compose down` conserva
+los datos; `down -v` y el script de reinicio de datos también borran n8n.
+
+Para publicar, enviar `POST /publicaciones/insignia` a incentivos (puerto 8081),
+con autenticación ADMIN o token interno SERVICE y JSON
+`{"usuario":"Ana","insignia":"Solidario"}`. El endpoint confirma éxito después
+de que Discord acepta el mensaje (`wait=true`); devuelve 502 si n8n/Discord
+fallan y 400 si faltan datos. Los textos se serializan como JSON, se limitan a
+2000 caracteres y no generan menciones automáticas. No hay reintentos automáticos:
+si se pierde la respuesta tras aceptar Discord el mensaje, un reintento manual
+puede duplicarlo. La publicación es explícita mediante este endpoint; completar
+una misión no invoca automáticamente esta integración.
+
+### Despliegue en la nube
+
+Copiar el proyecto y configurar el `.env` privado **en el servidor**, con Docker
+Engine/Compose y almacenamiento persistente. Ejecutar allí el mismo comando de
+arranque y habilitar el inicio automático de Docker. Los servicios tienen
+`restart: unless-stopped`. El servidor necesita salida HTTPS hacia Discord;
+Discord no necesita conectarse a la PC ni al puerto 5678. Con el conjunto
+ejecutándose en el servidor, apagar la PC no interrumpe las publicaciones.
+
+Para administrar n8n remoto, usar un túnel SSH al puerto 5678 o un proxy HTTPS
+con acceso restringido. Para HTTPS, configurar `N8N_SECURE_COOKIE=true` y las
+opciones de proxy/URL de n8n. No exponer bases, RabbitMQ ni APIs internas a
+Internet: el Compose actual publica sus puertos para desarrollo; restringirlos
+en el host/firewall al desplegar. Configurar también la URL pública de tracking
+(`LOGISTICA_TRACKING_BASE_URL`) y las opciones HTTPS/cookies del portal.
+
+Para una prueba real en PowerShell: `./scripts/probar-discord.ps1`. Envía un único
+mensaje al canal configurado usando el token interno del `.env`. Usar solamente
+cuando se quiera publicar ese mensaje de prueba.
+
+Diagnóstico: `docker compose ps`, `docker compose logs --tail=100 n8n incentivos-service`
+y la vista de ejecuciones de n8n. Un estado saludable comprueba
+el proceso; la prueba de entrega requiere invocar la publicación y verificar su
+respuesta. La configuración usa los comandos de
+[importación y publicación oficiales de n8n](https://docs.n8n.io/hosting/cli-commands/).
+
 ## Gestión administrativa
 
 Al iniciar `auth-service`, se crea el usuario `admin` con contraseña `admin` y rol
