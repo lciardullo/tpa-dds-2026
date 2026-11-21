@@ -101,15 +101,33 @@ class SecurityConfigTest {
     @Test
     void rolIncorrectoRecibe403() throws Exception {
         mvc.perform(get("/admin/mapa/ubicaciones")).andExpect(redirectedUrl("/login"));
-        mvc.perform(get("/admin/mapa/ubicaciones").session(sesionConRol("DONANTE"))).andExpect(status().isForbidden());
+        mvc.perform(get("/admin/mapa/ubicaciones").session(sesionConRol("DONANTE"))).andExpect(status().isNotFound());
         mvc.perform(get("/donante/mapa/ubicaciones")).andExpect(redirectedUrl("/login"));
         mvc.perform(get("/beneficiaria/mapa/ubicaciones")).andExpect(redirectedUrl("/login"));
         mvc.perform(get("/donante/mapa/ubicaciones").session(sesionConRol("ENTIDAD"))).andExpect(status().isForbidden());
         mvc.perform(get("/beneficiaria/mapa/ubicaciones").session(sesionConRol("DONANTE"))).andExpect(status().isForbidden());
-        mvc.perform(get("/admin").session(sesionConRol("DONANTE"))).andExpect(status().isForbidden());
+        mvc.perform(get("/admin").session(sesionConRol("DONANTE"))).andExpect(status().isNotFound());
         mvc.perform(get("/donante").session(sesionConRol("ADMIN"))).andExpect(status().isForbidden());
         mvc.perform(get("/beneficiaria").session(sesionConRol("DONANTE"))).andExpect(status().isForbidden());
-        mvc.perform(get("/donantes").session(sesionConRol("DONANTE"))).andExpect(status().isForbidden());
+        mvc.perform(get("/donantes").session(sesionConRol("DONANTE"))).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void administracionOcultaParaDonanteSinPerderSuSesion() throws Exception {
+        var session = new MockHttpSession();
+        String token = tokenRenderizado(session);
+        session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,
+                sesionConRol("DONANTE").getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY));
+        for (String ruta : java.util.List.of("/admin", "/admin/camiones", "/admin/no-existe", "/donantes")) {
+            mvc.perform(get(ruta).session(session)).andExpect(status().isNotFound())
+                    .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.forwardedUrl("/404"));
+        }
+        mvc.perform(get("/404").session(session)).andExpect(status().isNotFound())
+                .andExpect(content().string(containsString("Página no encontrada")))
+                .andExpect(content().string(containsString("href=\"/donante\"")));
+        mvc.perform(post("/admin/camiones").session(session).param("_csrf", token))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/login").session(session)).andExpect(redirectedUrl("/donante"));
     }
 
     @Test

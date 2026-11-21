@@ -18,7 +18,7 @@ import java.io.IOException;
 //  - Falta o no coincide el token CSRF: casi siempre es un formulario que quedó abierto y la sesión venció
 //    (o hay dos pestañas con sesiones distintas). No es un tema de permisos, y mostrar "no tenés permiso"
 //    confundiría. Sin sesión -> al login; con sesión -> página 403 con el aviso de formulario vencido.
-//  - Rol insuficiente: página 403 de siempre.
+//  - Rol insuficiente: oculta las páginas de administración con un 404.
 @Component
 public class AccesoDenegadoHandler implements AccessDeniedHandler {
 
@@ -44,6 +44,14 @@ public class AccesoDenegadoHandler implements AccessDeniedHandler {
                 return;
             }
             response.sendRedirect(request.getContextPath() + (logueado ? "/403?csrf" : "/login?expirada"));
+            return;
+        }
+        String ruta = request.getRequestURI().substring(request.getContextPath().length());
+        boolean paginaAdministracion = ruta.equals("/admin") || ruta.startsWith("/admin/")
+                || ruta.equals("/donantes") || ruta.startsWith("/donantes/");
+        if (paginaAdministracion && ("GET".equals(request.getMethod()) || "HEAD".equals(request.getMethod()))) {
+            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+            request.getRequestDispatcher("/404").forward(request, response);
             return;
         }
         porRol.handle(request, response, exception);

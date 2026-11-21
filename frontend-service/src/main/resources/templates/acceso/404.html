@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+<th:block th:replace="~{fragments/layout :: base('Página no encontrada · DonaTrack')}"/>
+<meta name="robots" content="noindex">
+</head>
+<body>
+<div th:replace="~{fragments/app-shell :: avisos}"></div>
+<a th:replace="~{fragments/layout :: skip-link}"></a>
+<header th:replace="~{fragments/public :: public-nav}"></header>
+<main class="section u-max-w-2xl" id="main-content">
+  <div class="title-card mt-6 u-mb-7">
+    <p class="eyebrow">Error 404</p>
+    <h1>Página no encontrada</h1>
+    <p class="lede">No encontramos la página que estás buscando. Podés volver a tu panel para continuar.</p>
+  </div>
+  <p><a class="btn btn-primary" th:href="@{${panel}}">Volver a mi panel</a></p>
+</main>
+</body>
+</html>
