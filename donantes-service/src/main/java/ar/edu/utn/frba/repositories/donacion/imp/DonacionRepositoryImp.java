@@ -89,6 +89,15 @@ public class DonacionRepositoryImp implements DonacionRepository {
 
 
     @Override
+    public List<DonacionSegmentada> buscarSegmentadas(java.util.UUID donanteId, String estado,
+            String categoria, String subcategoria, java.time.LocalDateTime desde,
+            java.time.LocalDateTime hastaExclusivo, int pagina, int tamanio) {
+        return donacionSegmentadaJpaRepository.buscarFiltradas(donanteId, estado, categoria,
+                subcategoria, desde, hastaExclusivo,
+                org.springframework.data.domain.PageRequest.of(pagina, tamanio));
+    }
+
+    @Override
     public List<DonacionSegmentada>  buscarPorEstado(EstadoDonacion estado){
         return obtenerDonacionesSegmentadas().stream()
                 .filter(donacion -> donacion.getEstadoActual().getClass().equals(estado.getClass()))

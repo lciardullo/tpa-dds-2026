@@ -1,0 +1,41 @@
+type Query {
+    donaciones(
+        estado: String
+        categoria: String
+        subcategoria: String
+        desde: String
+        hasta: String
+        donanteId: ID
+        "Pagina desde cero; por defecto 0."
+        pagina: Int = 0
+        "Cantidad por pagina, entre 1 y 100; por defecto 50."
+        tamanio: Int = 50
+    ): [DonacionSegmentadaGQL!]!
+
+    donacion(id: ID!): DonacionSegmentadaGQL
+}
+
+type DonacionSegmentadaGQL {
+    id: ID!
+    idDonacion: ID!
+    descripcion: String!
+    donanteId: ID!
+    donanteNombre: String
+    categoria: String!
+    subcategoria: String!
+    cantidad: Float!
+    unidad: String!
+    pesoKg: Float
+    volumenM3: Float
+    fechaVencimiento: String
+    estadoArticulo: String
+    entidadBeneficiaria: String
+    estadoActual: String
+    historialEstados: [CambioEstadoGQL!]!
+}
+
+type CambioEstadoGQL {
+    estado: String!
+    fechaHora: String!
+    justificacion: String
+}

@@ -33,6 +33,9 @@ spring:
         prefetch: 1
         concurrency: 1
 
+  graphql:
+    graphiql:
+      enabled: true
 server:
   port: 8083
 
@@ -59,3 +62,7 @@ jwt:
 
 security:
   api-token: ${API_TOKEN:}
+
+
+
+

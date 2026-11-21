@@ -45,6 +45,7 @@ public class DonacionSegmentada {
     @JoinColumn(name = "donacion_id", nullable = false)
     private Donacion donacion;
     @OneToMany(mappedBy = "donacionSegmentada", fetch = FetchType.LAZY)
+    @org.hibernate.annotations.BatchSize(size = 100)
     private List<BienDonado> bienesDonados = new ArrayList<>();
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "subcategoria_id", nullable = false)
@@ -57,6 +58,7 @@ public class DonacionSegmentada {
     private BigDecimal volumenM3Total;
     @OneToMany(mappedBy = "donacionSegmentada", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("fechaHora ASC, id ASC")
+    @org.hibernate.annotations.BatchSize(size = 100)
     private List<HistorialDeEstado> historialDeEstados;
     private Date fechaAsignacion;
     @OneToMany(mappedBy = "donacionSegmentada", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
