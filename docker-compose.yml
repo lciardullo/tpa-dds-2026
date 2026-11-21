@@ -1,4 +1,89 @@
+x-otel-environment: &otel-environment
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+  OTEL_RESOURCE_ATTRIBUTES: service.namespace=donatrack,deployment.environment.name=${DEPLOYMENT_ENVIRONMENT:-local}
+  OTEL_TRACES_SAMPLER_ARG: ${OTEL_TRACES_SAMPLER_ARG:-1.0}
+  OTEL_SDK_DISABLED: ${OTEL_SDK_DISABLED:-false}
+  LOGGING_PATTERN_LEVEL: "%5p [trace_id=%X{trace_id} span_id=%X{span_id}]"
+
 services:
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.164.0
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes:
+      - ./infra/observabilidad/otel-collector.yaml:/etc/otelcol/config.yaml:ro
+    ports:
+      - "127.0.0.1:4317:4317"
+      - "127.0.0.1:4318:4318"
+    depends_on:
+      loki:
+        condition: service_started
+      tempo:
+        condition: service_started
+    networks:
+      - donnatrack
+
+  loki:
+    image: grafana/loki:3.4.2
+    restart: unless-stopped
+    command: ["-config.file=/etc/loki/config.yaml"]
+    volumes:
+      - ./infra/observabilidad/loki.yaml:/etc/loki/config.yaml:ro
+      - loki-data:/loki
+    networks:
+      - donnatrack
+
+  tempo:
+    image: grafana/tempo:2.7.2
+    restart: unless-stopped
+    command: ["-config.file=/etc/tempo/config.yaml"]
+    volumes:
+      - ./infra/observabilidad/tempo.yaml:/etc/tempo/config.yaml:ro
+      - tempo-data:/var/tempo
+    networks:
+      - donnatrack
+
+  prometheus:
+    image: prom/prometheus:v3.7.3
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yaml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./infra/observabilidad/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    depends_on:
+      otel-collector:
+        condition: service_started
+    networks:
+      - donnatrack
+
+  grafana:
+    image: grafana/grafana:12.1.1
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    volumes:
+      - ./infra/observabilidad/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    depends_on:
+      prometheus:
+        condition: service_started
+      loki:
+        condition: service_started
+      tempo:
+        condition: service_started
+    networks:
+      - donnatrack
+
   n8n:
     image: docker.n8n.io/n8nio/n8n:2.48.7
     container_name: donnatrack-n8n
@@ -137,6 +222,8 @@ services:
     ports:
       - "8084:8084"
     environment:
+      <<: *otel-environment
+      OTEL_SERVICE_NAME: auth-service
       AUTH_DB_URL: jdbc:mysql://mysql-auth:3306/donatrack_auth?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&rewriteBatchedStatements=true
       AUTH_DB_USERNAME: root
       AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:-donatrack}
@@ -266,6 +353,8 @@ services:
     ports:
       - "8080:8080"
     environment:
+      <<: *otel-environment
+      OTEL_SERVICE_NAME: notificaciones-service
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: guest
@@ -298,6 +387,8 @@ services:
     ports:
       - "8081:8081"
     environment:
+      <<: *otel-environment
+      OTEL_SERVICE_NAME: incentivos-service
       N8N_WEBHOOK_URL: http://n8n:5678/webhook/publicar-insignia
       NOTIFICACIONES_SERVICE_URL: http://notificaciones-service:8080
       SPRING_RABBITMQ_HOST: rabbitmq
@@ -334,6 +425,8 @@ services:
     ports:
       - "8082:8082"
     environment:
+      <<: *otel-environment
+      OTEL_SERVICE_NAME: logistica-service
       DONACIONES_SERVICE_URL: http://donantes-service:8083
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
@@ -367,6 +460,8 @@ services:
     ports:
       - "8083:8083"
     environment:
+      <<: *otel-environment
+      OTEL_SERVICE_NAME: donantes-service
       ADMIN_NOTIFICACIONES_EMAIL: ${ADMIN_NOTIFICACIONES_EMAIL:-}
       NOTIFICACIONES_SERVICE_URL: http://notificaciones-service:8080
       SPRING_RABBITMQ_HOST: rabbitmq
@@ -411,6 +506,8 @@ services:
     ports:
       - "8085:8085"
     environment:
+      <<: *otel-environment
+      OTEL_SERVICE_NAME: frontend-service
       AUTH_SERVICE_URL: http://auth-service:8084
       GEOCODIFICACION_URL: ${GEOCODIFICACION_URL:-https://nominatim.openstreetmap.org}
       API_TOKEN: ${API_TOKEN:?API_TOKEN debe estar definido para las lecturas internas del portal}
@@ -433,6 +530,10 @@ networks:
     driver: bridge
 
 volumes:
+  loki-data:
+  tempo-data:
+  prometheus-data:
+  grafana-data:
   n8n-data:
   mysql-traccar-data:
   traccar-logs:
