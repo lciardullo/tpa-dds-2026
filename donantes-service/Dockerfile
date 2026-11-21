@@ -14,6 +14,9 @@ ARG SERVICE_NAME=donantes-service
 
 COPY --from=builder /app/${SERVICE_NAME}/target/${SERVICE_NAME}-0.0.1-SNAPSHOT.jar app.jar
 
+COPY --from=builder /app/${SERVICE_NAME}/target/otel/opentelemetry-javaagent.jar /otel/opentelemetry-javaagent.jar
+COPY infra/observabilidad/otel-javaagent.properties /otel/otel-javaagent.properties
+
 EXPOSE 8083
 
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-javaagent:/otel/opentelemetry-javaagent.jar", "-Dotel.javaagent.configuration-file=/otel/otel-javaagent.properties", "-jar", "app.jar"]

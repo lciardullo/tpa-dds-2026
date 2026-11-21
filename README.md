@@ -1,5 +1,88 @@
 # java-base-project
 
+## Observabilidad con OpenTelemetry
+
+Los seis servicios Java usan el agente de OpenTelemetry: HTTP entrante y saliente,
+JDBC, RabbitMQ, métricas de JVM/HTTP y logs de Logback. El flujo es:
+
+```text
+Servicios Java --OTLP--> OpenTelemetry Collector
+                          |-- logs ------> Loki
+                          |-- trazas ----> Tempo
+                          |-- métricas --> endpoint :8889 <-- Prometheus
+Grafana consulta Loki, Tempo y Prometheus.
+```
+
+La versión del agente se administra en el POM raíz. Cada servicio habilita el
+plugin Maven que lo descarga a `target/otel` durante `prepare-package`; su
+Dockerfile lo copia y lo activa con `-javaagent`. No agregar simultáneamente un
+starter OpenTelemetry o un bridge de tracing: duplicaría la instrumentación.
+La configuración común está en `infra/observabilidad/otel-javaagent.properties`;
+las variables `OTEL_*` de Compose tienen precedencia. Cada servicio declara un
+`OTEL_SERVICE_NAME` distinto, incluso donantes y notificaciones.
+
+Para levantar solamente las herramientas, sin reconstruir las aplicaciones:
+
+```powershell
+docker compose up -d loki tempo otel-collector prometheus grafana
+```
+
+Para incorporar el agente en las aplicaciones, reconstruirlas con
+`docker compose up -d --build`. Si ya estaban ejecutándose, las imágenes anteriores
+no tienen el agente. El arranque completo también requiere las variables del
+`.env` utilizadas por las otras integraciones del proyecto.
+
+- Grafana: <http://localhost:3000>, usuario/contraseña iniciales `admin`/`admin`.
+  Se pueden definir `GRAFANA_ADMIN_USER` y `GRAFANA_ADMIN_PASSWORD` en `.env`
+  **antes del primer arranque**; el volumen conserva luego las credenciales.
+- Prometheus: <http://localhost:9090>. En Targets debe aparecer `otel-collector`
+  en estado UP. Esto valida el scrape; para ver métricas de aplicaciones deben
+  estar ejecutándose los servicios instrumentados.
+- OTLP local: `localhost:4317` (gRPC) y `localhost:4318` (HTTP/protobuf).
+  Grafana, Prometheus y OTLP se publican solo en loopback. Loki y Tempo se
+  consultan desde Grafana dentro de Docker.
+
+Las tres fuentes se aprovisionan automáticamente. En **Explore** de Grafana:
+
+- Loki: `{service_name="frontend-service"}`. Los logs con contexto incluyen
+  `trace_id` y permiten abrir la traza en Tempo.
+- Tempo: `{ resource.service.name = "frontend-service" }`. Visitar el portal
+  genera trazas; al abrir un span se puede consultar su contexto en Loki.
+- Prometheus: `jvm_memory_used_bytes{service_name="frontend-service"}` o
+  `http_server_request_duration_seconds_count`. Las métricas se exportan cada
+  15 segundos y Prometheus las consulta cada 15 segundos; esperar unos 30 segundos.
+
+El muestreo predeterminado conserva el 100% de las trazas locales. Para reducirlo,
+definir por ejemplo `OTEL_TRACES_SAMPLER_ARG=0.1` en `.env` y recrear los servicios.
+`DEPLOYMENT_ENVIRONMENT` vale `local` por defecto. `OTEL_SDK_DISABLED=true`
+desactiva la exportación de las aplicaciones al recrearlas.
+
+Para ejecutar un servicio desde el IDE, primero empaquetarlo y agregar a las
+opciones de la JVM (rutas relativas a la raíz del repositorio):
+
+```text
+-javaagent:frontend-service/target/otel/opentelemetry-javaagent.jar
+-Dotel.javaagent.configuration-file=infra/observabilidad/otel-javaagent.properties
+-Dotel.service.name=frontend-service
+```
+
+Reemplazar el nombre del servicio según corresponda. Fuera de Docker el endpoint
+predeterminado es `http://localhost:4318`; `application.yaml` no configura el
+agente porque este arranca antes que Spring.
+
+Loki, Tempo y Prometheus conservan aproximadamente siete días de datos en
+volúmenes; Grafana también persiste su estado. `docker compose down` conserva
+estos volúmenes; `down -v` y `scripts/reiniciar-datos.ps1` los eliminan.
+Esta configuración usa almacenamiento local y está pensada para desarrollo.
+El Collector usa colas en memoria: una caída prolongada o un reinicio puede
+perder telemetría pendiente. Los logs de infraestructura (MySQL, n8n, Nginx,
+RabbitMQ, etc.) y las escrituras directas a stdout no se recolectan en esta etapa.
+
+Diagnóstico: `docker compose logs --tail=100 otel-collector loki tempo prometheus grafana`.
+Las configuraciones siguen la documentación de
+[OpenTelemetry Java Agent](https://opentelemetry.io/docs/zero-code/java/agent/configuration/)
+y la [ingesta OTLP de Loki](https://grafana.com/docs/loki/latest/send-data/otel/).
+
 ## Gestión administrativa
 
 Al iniciar `auth-service`, se crea el usuario `admin` con contraseña `admin` y rol
