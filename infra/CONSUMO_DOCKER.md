@@ -21,6 +21,7 @@ hay que medir antes de usarlos con mas concurrencia. No representan un ahorro me
 | Prometheus | Objetivo Go de 384 MiB | 512 MiB |
 | Grafana | Objetivo Go de 288 MiB | 384 MiB |
 | Nginx de imagenes / inicializador de almacenamiento | Rotacion de logs | 64 MiB cada uno |
+| Documentacion web | MkDocs solo durante el build; Nginx sirve archivos estaticos | 64 MiB |
 | Alloy / docker-state, opcionales | Objetivo Go de 288 MiB en Alloy; rotacion de logs | 384 / 128 MiB |
 | node-exporter, opcional | Rotacion de logs | 64 MiB |
 

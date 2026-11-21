@@ -7,6 +7,18 @@ las decisiones de diseño, la seguridad, el despliegue, las pruebas y los límit
 actuales. Incluye [diagramas de arquitectura, secuencia, datos y estados](documentacion/diagramas/README.md)
 y dos vistas interactivas que se pueden abrir en el navegador.
 
+Para leerla como una web con menú, buscador y diagramas:
+
+```powershell
+docker compose up -d --build docs
+```
+
+Abrir <http://localhost:8000>. También se incluye al levantar todo con
+`docker compose up -d --build`. MkDocs genera el sitio durante la construcción;
+en ejecución solo queda Nginx sirviendo archivos estáticos, con un límite de
+64 MiB. Para actualizar la web después de editar los Markdown, repetir el comando.
+El puerto se puede cambiar con `DOCS_PORT` en `.env`.
+
 ## Observabilidad con OpenTelemetry
 
 Los seis servicios Java envían logs INFO/WARN/ERROR, métricas y trazas mediante

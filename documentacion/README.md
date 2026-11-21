@@ -35,12 +35,19 @@ docker compose up -d --build --wait --wait-timeout 1200
 | Acceso local | Dirección |
 |---|---|
 | Portal | http://localhost:8085 |
+| Documentación web | http://localhost:8000 |
 | Grafana | http://localhost:3000 |
 | Prometheus | http://localhost:9090 |
 | n8n | http://localhost:5678 |
 | Traccar | http://localhost:8086 |
 
 El puerto **8080 pertenece a Notificaciones**. El portal usa **8085**.
+
+La documentación se genera con MkDocs y se sirve como archivos estáticos con
+Nginx. Para levantar o actualizar solo esta web, ejecutar
+`docker compose up -d --build docs`. Incluye buscador, menú de navegación,
+diagramas Mermaid y las vistas HTML interactivas. Las referencias al código se
+abren en GitHub; los Markdown originales conservan sus enlaces relativos.
 
 ## Convenciones de esta documentación
 
