@@ -28,5 +28,9 @@ public interface DonacionRepository {
 
     List<DonacionSegmentada>  obtenerDonacionesSegmentadas();
 
+    List<DonacionSegmentada> buscarSegmentadas(java.util.UUID donanteId, String estado,
+            String categoria, String subcategoria, java.time.LocalDateTime desde,
+            java.time.LocalDateTime hastaExclusivo, int pagina, int tamanio);
+
     List<DonacionSegmentada> buscarPorEstado(EstadoDonacion estado);
 }
