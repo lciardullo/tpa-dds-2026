@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.domain.DonacionProcesada;
 import ar.edu.utn.frba.service.Donante.DonanteService;
 import org.springframework.http.HttpStatus;
@@ -19,6 +20,7 @@ public class DonacionController {
     @PostMapping("/procesadas")
     @ResponseStatus(HttpStatus.ACCEPTED)
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+    @FlowLog(event = "incentive.donation.processed", value = "Donación procesada en Incentivos")
     public void procesarDonacion(@RequestBody DonacionProcesada donacionProcesada) {
         donanteService.procesarDonacion(donacionProcesada);
     }

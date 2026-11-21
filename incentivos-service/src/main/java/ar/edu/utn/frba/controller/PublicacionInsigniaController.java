@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.dto.request.PublicarInsigniaRequest;
 import ar.edu.utn.frba.service.publicacion.PublicacionInsigniaService;
 import org.springframework.http.HttpStatus;
@@ -24,6 +25,7 @@ public class PublicacionInsigniaController {
     @PostMapping("/insignia")
     @ResponseStatus(HttpStatus.OK)
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+    @FlowLog(event = "badge.published", value = "Publicación de insignia confirmada")
     public String publicarInsignia(
             @RequestBody
             PublicarInsigniaRequest request

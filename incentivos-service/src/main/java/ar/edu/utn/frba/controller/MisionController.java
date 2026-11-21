@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.dto.request.MisionCreateRequest;
 import ar.edu.utn.frba.dto.response.MisionCatalogoResponse;
 import ar.edu.utn.frba.dto.response.MisionResponse;
@@ -30,6 +31,7 @@ public class MisionController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAnyRole('ADMIN')")
+    @FlowLog(event = "mission.created", value = "Misión creada")
     public MisionCatalogoResponse crearMision(@RequestBody MisionCreateRequest request) {
         return misionCatalogoService.crearMision(request);
     }
@@ -43,6 +45,7 @@ public class MisionController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasRole('ADMIN')")
+    @FlowLog(event = "mission.deleted", value = "Misión eliminada")
     public void eliminar(@PathVariable Long id) { misionCatalogoService.eliminarMision(id); }
 
     public record ImagenRequest(String imagenBaseUrl) {}
@@ -50,6 +53,7 @@ public class MisionController {
     @PatchMapping("/{id}/imagen")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasRole('ADMIN')")
+    @FlowLog(event = "mission.image.updated", value = "Imagen de misión actualizada")
     public void imagen(@PathVariable Long id, @RequestBody ImagenRequest request) {
         misionCatalogoService.actualizarImagen(id, request.imagenBaseUrl());
     }
@@ -73,6 +77,7 @@ public class MisionController {
 
     @PutMapping("/{donanteId}/completar/{idMision}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+    @FlowLog(event = "mission.completed", value = "Misión de donante completada")
     public MisionResponse completarMisionDeUnDonante(@PathVariable UUID donanteId, @PathVariable Long idMision){
         return misionService.completarMisionDeUnDonante(donanteId, idMision);
     }

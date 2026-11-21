@@ -44,14 +44,14 @@ public class NotificacionOutboxDispatcher {
                         throw new IllegalStateException("Publicación sin cola de destino confirmada");
                     e.setEnviado(true); e.setUltimoError(null);
                     ar.edu.utn.frba.observability.Telemetry.count("donatrack.outbox.deliveries", "notificaciones", "success", 1);
-                    log.info("operation=outbox.publish event_id={} outcome=success attempts={}", e.getId(), e.getIntentos());
+                    log.info("Aviso publicado para Notificaciones: operation=outbox.publish target_service=notificaciones-service routing_key={} event_id={} outcome=success attempts={}", e.getRoutingKey(), e.getId(), e.getIntentos());
                 } catch (Exception error) {
                     if (error instanceof InterruptedException) Thread.currentThread().interrupt();
                     e.setIntentos(e.getIntentos() + 1);
                     e.setProximoIntento(Instant.now().plusSeconds(Math.min(300, 2L << Math.min(e.getIntentos(), 7))));
                     e.setUltimoError(error.getClass().getSimpleName());
                     ar.edu.utn.frba.observability.Telemetry.count("donatrack.outbox.deliveries", "notificaciones", "retry", 1);
-                    log.warn("operation=outbox.publish event_id={} outcome=retry attempts={}", e.getId(), e.getIntentos());
+                    log.warn("No se confirmo el aviso para Notificaciones: operation=outbox.publish target_service=notificaciones-service routing_key={} event_id={} outcome=retry attempts={} error_type={}", e.getRoutingKey(), e.getId(), e.getIntentos(), error.getClass().getSimpleName());
                 }
                 return true;
             });

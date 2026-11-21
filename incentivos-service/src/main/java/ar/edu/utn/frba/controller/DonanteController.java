@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
 import ar.edu.utn.frba.dto.request.DonanteSyncRequest;
 import ar.edu.utn.frba.service.Donante.DonanteService;
@@ -19,6 +20,7 @@ public class DonanteController {
 
     @PutMapping("/{donanteId}/sincronizacion")
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+    @FlowLog(event = "incentive.donor.synced", value = "Perfil de donante sincronizado en Incentivos")
     public void sincronizarDonante(@PathVariable UUID donanteId, @RequestBody DonanteSyncRequest request) {
         donanteService.sincronizarPerfil(
                 donanteId,

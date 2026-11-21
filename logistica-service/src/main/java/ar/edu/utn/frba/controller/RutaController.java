@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.dtos.ruta.RutaCreateRequest;
 import ar.edu.utn.frba.dtos.ruta.ActualizarEntregaRequest;
 import ar.edu.utn.frba.dtos.ruta.ActualizarEstadoRutaRequest;
@@ -52,12 +53,14 @@ public class RutaController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+    @FlowLog(event = "route.created", value = "Ruta creada")
     public RutaResponse createRuta(@RequestBody RutaCreateRequest request) {
         return rutaService.createRuta(request);
     }
 
     @PutMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+    @FlowLog(event = "route.updated", value = "Ruta actualizada")
     public RutaResponse updateRuta(@RequestBody RutaUpdateRequest request) {
         return rutaService.updateRuta(request);
     }
@@ -65,12 +68,14 @@ public class RutaController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+    @FlowLog(event = "route.deleted", value = "Ruta eliminada")
     public void deleteRuta(@PathVariable Long id) {
         rutaService.deleteRutaById(id);
     }
 
     @PatchMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE') or hasAuthority('INICIAR_RUTA')")
+    @FlowLog(event = "route.state.updated", value = "Estado de ruta actualizado")
     public RutaResponse actualizarEstadoRuta(@PathVariable Long id,
                                              @RequestBody(required = false) ActualizarEstadoRutaRequest request) {
         try {
@@ -85,6 +90,7 @@ public class RutaController {
 
     @PatchMapping("/{id}/chofer")
     @PreAuthorize("hasRole('ADMIN')")
+    @FlowLog(event = "route.driver.assigned", value = "Chofer asignado a la ruta")
     public RutaResponse asignarChofer(@PathVariable Long id, @RequestBody AsignarChoferRequest request) {
         try {
             return rutaService.asignarChofer(id, request.choferId());
@@ -95,6 +101,7 @@ public class RutaController {
 
     @PatchMapping("/{rutaId}/entregas/{entregaId}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE') or hasAnyAuthority('CONFIRMAR_RECEPCION', 'INICIAR_RUTA')")
+    @FlowLog(event = "route.delivery.updated", value = "Estado de entrega de la ruta actualizado")
     public RutaResponse actualizarEntrega(@PathVariable Long rutaId,
                                           @PathVariable Long entregaId,
                                           @RequestBody(required = false) ActualizarEntregaRequest request) {

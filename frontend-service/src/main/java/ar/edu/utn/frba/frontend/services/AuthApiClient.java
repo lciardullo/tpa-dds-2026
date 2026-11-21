@@ -20,7 +20,8 @@ public class AuthApiClient {
     private final WebClient webClient;
 
     public AuthApiClient(@Value("${services.auth.base-url}") String authServiceUrl) {
-        this.webClient = WebClient.builder().baseUrl(authServiceUrl).build();
+        this.webClient = WebClient.builder().baseUrl(authServiceUrl)
+                .filter(ar.edu.utn.frba.frontend.config.ServiceCallLogging.filter("auth-service")).build();
     }
 
     // 401 = credenciales inválidas, 429 = demasiados intentos: salen como WebClientResponseException.

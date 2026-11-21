@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.dtos.donacion.*;
 import ar.edu.utn.frba.service.donacionService.Interface.DonacionService;
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,7 @@ import java.util.List;
 @RequestMapping("/api/v1/donaciones")
 public class DonacionController {
 
+  private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(DonacionController.class);
   private final DonacionService donacionService;
 
   public DonacionController(DonacionService donacionService) {
@@ -40,11 +42,15 @@ public class DonacionController {
   @ResponseStatus(HttpStatus.CREATED)
   @PreAuthorize("hasRole('ADMIN') or hasAuthority('CREAR_DONACIONES')")
   public List<DonacionSegmentadaResponse> create(@RequestBody DonacionCreateRequest request) {
-    return donacionService.create(request);
+    var resultado = donacionService.create(request);
+    log.info("Donacion creada: operation=donation.created outcome=success donacion_id={} donante_id={} segmentos={}",
+        resultado.isEmpty() ? null : resultado.getFirst().idDonacion(), request.idDonante(), resultado.size());
+    return resultado;
   }
 
   @PutMapping
   @PreAuthorize("hasRole('ADMIN') or hasAuthority('EDITAR_DONACIONES')")
+  @FlowLog(event = "donation.updated", value = "Donación actualizada")
   public DonacionResponse update(@RequestBody DonacionUpdateRequest request) {
     return donacionService.update(request);
   }
@@ -52,6 +58,7 @@ public class DonacionController {
   @DeleteMapping({"/{id}"})
   @ResponseStatus(HttpStatus.NO_CONTENT)
   @PreAuthorize("hasRole('ADMIN') or hasAuthority('ELIMINAR_DONACIONES')")
+  @FlowLog(event = "donation.deleted", value = "Donación eliminada")
   public void delete(@PathVariable long id) {
     donacionService.deleteById(id);
   }
@@ -65,6 +72,7 @@ public class DonacionController {
   @PatchMapping("/segmentadas/{id}/lista-para-entregar")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   @PreAuthorize("hasRole('SERVICE')")
+  @FlowLog(event = "donation.ready", value = "Donación lista para entregar")
   public void marcarListaParaEntregar(@PathVariable Long id) {
     donacionService.marcarListaParaEntregar(id);
   }
@@ -72,6 +80,7 @@ public class DonacionController {
   @PatchMapping("/segmentadas/{id}/vencida")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   @PreAuthorize("hasRole('ADMIN')")
+  @FlowLog(event = "donation.expired", value = "Donación vencida")
   public void marcarVencida(@PathVariable Long id) {
     donacionService.marcarVencida(id);
   }
@@ -80,11 +89,13 @@ public class DonacionController {
   @PatchMapping("/segmentadas/{id}/foto")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   @PreAuthorize("hasRole('ADMIN')")
+  @FlowLog(event = "donation.photo.updated", value = "Foto de donación actualizada")
   public void actualizarFoto(@PathVariable Long id, @RequestBody FotoRequest request) { donacionService.actualizarFoto(id, request.fotoUrl()); }
 
   @PatchMapping("/segmentadas/{id}/en-traslado")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   @PreAuthorize("hasRole('SERVICE')")
+  @FlowLog(event = "donation.in_transit", value = "Donación en traslado")
   public void marcarEnTraslado(@PathVariable Long id) {
     donacionService.marcarEnTraslado(id);
   }
@@ -92,6 +103,7 @@ public class DonacionController {
   @PatchMapping("/segmentadas/{id}/entregada")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   @PreAuthorize("hasRole('SERVICE')")
+  @FlowLog(event = "donation.delivered", value = "Donación entregada")
   public void marcarEntregada(@PathVariable Long id) {
     donacionService.marcarEntregada(id);
   }
@@ -99,6 +111,7 @@ public class DonacionController {
   @PatchMapping("/segmentadas/{id}/entrega-fallida")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   @PreAuthorize("hasRole('SERVICE')")
+  @FlowLog(event = "donation.delivery.failed", value = "Entrega de donación fallida")
   public void marcarEntregaFallida(@PathVariable Long id) {
     donacionService.marcarEntregaFallida(id);
   }
@@ -106,6 +119,7 @@ public class DonacionController {
   @PatchMapping("/segmentadas/{id}/en-deposito")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   @PreAuthorize("hasRole('SERVICE')")
+  @FlowLog(event = "donation.in_depot", value = "Donación en depósito")
   public void marcarEnDeposito(@PathVariable Long id) {
     donacionService.marcarEnDeposito(id);
   }
@@ -113,6 +127,7 @@ public class DonacionController {
   @PatchMapping("/segmentadas/{id}/replanificar")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   @PreAuthorize("hasRole('SERVICE')")
+  @FlowLog(event = "donation.rescheduled", value = "Donación preparada para replanificar")
   public void replanificar(@PathVariable Long id) {
     donacionService.replanificar(id);
   }

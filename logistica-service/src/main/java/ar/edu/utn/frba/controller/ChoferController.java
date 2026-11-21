@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.dtos.chofer.ChoferCreateRequest;
 import ar.edu.utn.frba.dtos.chofer.ChoferResponse;
 import ar.edu.utn.frba.dtos.chofer.ChoferUpdateRequest;
@@ -44,18 +45,21 @@ public class ChoferController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('ADMIN')")
+    @FlowLog(event = "driver.created", value = "Chofer creado")
     public ChoferResponse create(@RequestBody ChoferCreateRequest request) {
         return choferService.create(request);
     }
 
     @PutMapping
     @PreAuthorize("hasRole('ADMIN')")
+    @FlowLog(event = "driver.updated", value = "Chofer actualizado")
     public ChoferResponse update(@RequestBody ChoferUpdateRequest request) {
         return choferService.update(request);
     }
 
     @PatchMapping("/{id}/baja")
     @PreAuthorize("hasRole('ADMIN')")
+    @FlowLog(event = "driver.deactivated", value = "Chofer dado de baja")
     public ChoferResponse darDeBaja(@PathVariable Long id) {
         return choferService.darDeBaja(id);
     }
@@ -63,6 +67,7 @@ public class ChoferController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasRole('ADMIN')")
+    @FlowLog(event = "driver.deleted", value = "Chofer eliminado")
     public void delete(@PathVariable Long id) {
         choferService.deleteById(id);
     }

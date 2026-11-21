@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.entities.Usuario;
 import ar.edu.utn.frba.entities.Permiso;
 import ar.edu.utn.frba.entities.Rol;
@@ -31,6 +32,7 @@ public class AuthController {
     private final CambioPasswordService cambioPasswordService;
 
     @PostMapping("/password")
+    @FlowLog(event = "account.password.changed", value = "Contraseña actualizada")
     public ResponseEntity<?> cambiarPassword(@RequestBody CambioPasswordRequest datos, HttpServletRequest request) {
         String ip = request.getRemoteAddr();
         if (!loginRateLimiter.permite(ip)) {
@@ -51,6 +53,7 @@ public class AuthController {
     public record CambioPasswordRequest(String email, String passwordActual, String passwordNueva, String confirmacion) { }
 
     @PostMapping
+    @FlowLog(event = "session.opened", value = "Inicio de sesión confirmado")
     public ResponseEntity<AuthResponse> login(@RequestBody Map<String, String> credentials, HttpServletRequest request) {
         String ip = request.getRemoteAddr();
         if (!loginRateLimiter.permite(ip)) {
@@ -85,6 +88,7 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
+    @FlowLog(event = "session.closed", value = "Cierre de sesión confirmado")
     public ResponseEntity<Void> logout(@RequestBody RefreshRequest request) {
         try {
             refreshTokenService.revocar(request.refreshToken());

@@ -17,6 +17,7 @@ import java.util.concurrent.TimeUnit;
 
 @Component
 public class NotificacionesListener {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(NotificacionesListener.class);
     private final RecepcionNotificacionService recepcion;
     private final ObjectMapper mapper;
     private final RabbitTemplate rabbit;
@@ -45,6 +46,8 @@ public class NotificacionesListener {
         } catch (RuntimeException e) { trasladar(mensaje, "notificacion.error"); return; }
         try {
             recepcion.recibir(mensaje.getMessageProperties().getMessageId(), request);
+            log.info("Aviso recibido y guardado para envio: operation=notification.received event_id={} notification_type={} channel={} outcome=success",
+                    mensaje.getMessageProperties().getMessageId(), request.tipo(), request.medioContacto().getTipo());
         } catch (IllegalArgumentException e) { trasladar(mensaje, "notificacion.error"); }
         catch (RuntimeException e) {
             trasladar(mensaje, "notificacion.retry." + mensaje.getMessageProperties().getReceivedRoutingKey());
@@ -58,6 +61,8 @@ public class NotificacionesListener {
         try {
             if (!confirmacion.getFuture().get(5, TimeUnit.SECONDS).isAck() || confirmacion.getReturned() != null)
                 throw new IllegalStateException("No se confirmó la conservación de la notificación");
+            log.warn("Aviso trasladado a cola de revision o reintento: operation=notification.requeued event_id={} routing_key={} outcome=retry",
+                    mensaje.getMessageProperties().getMessageId(), routingKey);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt(); throw new IllegalStateException("Publicación interrumpida", e);
         } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException e) {

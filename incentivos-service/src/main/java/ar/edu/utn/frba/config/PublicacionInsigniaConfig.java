@@ -12,6 +12,7 @@ public class PublicacionInsigniaConfig {
     SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
     factory.setConnectTimeout(5000);
     factory.setReadTimeout(20000);
-    return RestClient.builder().requestFactory(factory).build();
+    return RestClient.builder().requestFactory(factory)
+            .requestInterceptor(new ar.edu.utn.frba.observability.ServiceCallLog("n8n")).build();
   }
 }

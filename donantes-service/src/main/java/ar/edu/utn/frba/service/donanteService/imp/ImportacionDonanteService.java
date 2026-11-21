@@ -15,6 +15,7 @@ import java.util.*;
 /** Una transacción por fila: el perfil y su evento de incentivos se confirman juntos. */
 @Service
 public class ImportacionDonanteService {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ImportacionDonanteService.class);
     private final DonanteRepository donantes;
     private final DonantePersonaRepository personas;
     private final DonantePersonaJuridicaRepository juridicas;
@@ -62,10 +63,12 @@ public class ImportacionDonanteService {
         if (filas == null || filas.isEmpty() || filas.size() > 500) throw new IllegalArgumentException("El lote debe contener entre 1 y 500 filas.");
         try {
             var limpias = filas.stream().map(this::validar).toList();
-            return transacciones.execute(status -> {
+            var resultado = transacciones.execute(status -> {
                 var datos = cargar(limpias);
                 return limpias.stream().map(f -> { var r = guardar(f, datos); return new ResultadoFila(f.email(), r.donanteId(), r.creado(), null); }).toList();
             });
+            for (var fila : resultado) logImportado(fila.donanteId(), fila.creado());
+            return resultado;
         } catch (IllegalArgumentException | org.springframework.dao.DataIntegrityViolationException e) {
             List<ResultadoFila> resultado = new ArrayList<>();
             for (var fila : filas) {
@@ -81,7 +84,14 @@ public class ImportacionDonanteService {
     // Serializa las importaciones concurrentes dentro de esta instancia, incluyendo el commit.
     public synchronized Resultado importar(Fila fila) {
         Fila f = validar(fila);
-        return transacciones.execute(status -> guardar(f));
+        var resultado = transacciones.execute(status -> guardar(f));
+        logImportado(resultado.donanteId(), resultado.creado());
+        return resultado;
+    }
+
+    private void logImportado(UUID donanteId, boolean creado) {
+        log.info("Donante {} mediante importacion: event={} donante_id={} outcome=success",
+                creado ? "creado" : "actualizado", creado ? "donor.created" : "donor.updated", donanteId);
     }
 
     private Resultado guardar(Fila f) {

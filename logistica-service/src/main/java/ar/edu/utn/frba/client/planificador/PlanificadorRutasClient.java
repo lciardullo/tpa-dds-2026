@@ -28,6 +28,7 @@ public class PlanificadorRutasClient {
             @Value("${services.planificador-rutas.status-endpoint:/api/v1/routes/plan/{id}}") String statusEndpoint,
             @Value("${services.planificador-rutas.api-key:}") String apiKey) {
         this.restClient = RestClient.builder()
+                .requestInterceptor(new ar.edu.utn.frba.observability.ServiceCallLog("planificador"))
                 .baseUrl(baseUrl)
                 .build();
         this.planEndpoint = planEndpoint;
@@ -57,13 +58,13 @@ public class PlanificadorRutasClient {
 
     public GetRouteStatusResponseDto consultarEstado(String requestId) {
         try {
-            log.info("Planificador: consultando estado requestId={}", requestId);
+            log.debug("Planificador: consultando estado requestId={}", requestId);
             GetRouteStatusResponseDto response = restClient.get()
                     .uri(statusEndpoint, requestId)
                     .header(HttpHeaders.AUTHORIZATION, bearerToken())
                     .retrieve()
                     .body(GetRouteStatusResponseDto.class);
-            log.info("Planificador: estado recibido requestId={} status={}", requestId,
+            log.debug("Planificador: estado recibido requestId={} status={}", requestId,
                     response == null ? "SIN_BODY" : response.status());
             return response;
         } catch (RestClientException e) {

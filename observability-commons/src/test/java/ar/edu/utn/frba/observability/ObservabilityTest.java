@@ -68,6 +68,45 @@ class ObservabilityTest {
         assertEquals(io.opentelemetry.api.trace.StatusCode.ERROR, span.getStatus().getStatusCode());
         assertEquals("error", span.getAttributes().get(io.opentelemetry.api.common.AttributeKey.stringKey("business.outcome")));
     }
+    @Test void successfulOperationsStaySilentAtInfoButStillCreateSpans() {
+        var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(BusinessOperationAspect.class);
+        var previousLevel = logger.getLevel();
+        var appender = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+        appender.start();
+        logger.addAppender(appender);
+        logger.setLevel(ch.qos.logback.classic.Level.INFO);
+        try {
+            assertEquals(17L, proxy(new FixtureService(null)).create(17L, "private"));
+            assertTrue(appender.list.isEmpty(), "A successful method must not flood INFO logs");
+            var span = exporter.getFinishedSpanItems().getFirst();
+            assertEquals("FixtureService.create", span.getName());
+            assertEquals("success", span.getAttributes().get(io.opentelemetry.api.common.AttributeKey.stringKey("business.outcome")));
+        } finally {
+            logger.setLevel(previousLevel);
+            logger.detachAppender(appender);
+            appender.stop();
+        }
+    }
+    @Test void businessBoundaryLogsOneHumanEventWithRecordIdAndNoRequestSecrets() {
+        var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(BusinessOperationAspect.class);
+        var previousLevel = logger.getLevel();
+        var appender = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+        appender.start(); logger.addAppender(appender); logger.setLevel(ch.qos.logback.classic.Level.INFO);
+        try {
+            assertEquals(17L, proxy(new FixtureService(null)).alta(17L, "private-password").id());
+            assertEquals(1, appender.list.size());
+            String message = appender.list.getFirst().getFormattedMessage();
+            assertTrue(message.contains("Donante creado"));
+            assertTrue(message.contains("event=donor.created"));
+            assertTrue(message.contains("resource_id=17"));
+            assertFalse(message.contains("private-password"));
+            assertFalse(message.contains("FixtureService"));
+            assertThrows(IllegalArgumentException.class, () -> proxy(new FixtureService(null)).alta(-1L, "private-password"));
+            assertEquals(1, appender.list.stream().filter(e -> e.getLevel() == ch.qos.logback.classic.Level.INFO).count());
+        } finally {
+            logger.setLevel(previousLevel); logger.detachAppender(appender); appender.stop();
+        }
+    }
     @Test void legacyContextDoesNotDetachCurrentTrace() {
         Span current = GlobalOpenTelemetry.getTracer("test").spanBuilder("legacy").startSpan();
         try (var scope = current.makeCurrent(); var restored = TraceContext.restore(null)) {
@@ -129,9 +168,15 @@ class ObservabilityTest {
         public FixtureService(String parent) { this.parent = parent; }
         public String observationTraceParent() { return parent; }
         public Long create(Long id, String password) { return id; }
+        @FlowLog(event = "donor.created", value = "Donante creado")
+        public IdResult alta(Long id, String password) {
+            if (id < 0) throw new IllegalArgumentException("private-password");
+            return new IdResult(id);
+        }
         public void fail() { throw new IllegalStateException("secret-response-body"); }
         public void reject() { throw new IllegalArgumentException("invalid"); }
     }
+    public record IdResult(Long id) { }
     @RestController public static class FixtureController {
         public ResponseEntity<Void> failure() { return ResponseEntity.status(502).build(); }
     }

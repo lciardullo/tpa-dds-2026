@@ -16,6 +16,7 @@ import java.util.concurrent.TimeUnit;
 
 @Component
 public class EstadosLogisticaListener {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(EstadosLogisticaListener.class);
     private final EstadoLogisticaProcessor processor;
     private final ObjectMapper mapper;
     private final RabbitTemplate rabbit;
@@ -30,7 +31,11 @@ public class EstadosLogisticaListener {
         EstadoDonacionEvent evento;
         try { evento = mapper.readValue(mensaje.getBody(), EstadoDonacionEvent.class); }
         catch (RuntimeException e) { apartar(mensaje); return; }
-        try { processor.procesar(evento); }
+        try {
+            processor.procesar(evento);
+            log.info("Estado recibido de Logistica y procesado: operation=donation.state.received source_service=logistica-service event_id={} donacion_segmentada_id={} estado={} outcome=success",
+                    evento.eventoId(), evento.segmentoId(), evento.estado());
+        }
         catch (IllegalArgumentException e) { apartar(mensaje); }
         // Cualquier otro fallo provoca rechazo y pasa por la cola con demora antes de reintentar.
     }

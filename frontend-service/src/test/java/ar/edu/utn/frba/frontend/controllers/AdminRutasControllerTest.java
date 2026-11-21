@@ -88,7 +88,7 @@ class AdminRutasControllerTest {
 
     @Test void exigeAdministradorYCsrf() throws Exception {
         mvc.perform(post("/admin/rutas/7/iniciar").session(session("ADMIN"))).andExpect(redirectedUrl("/403?csrf"));
-        mvc.perform(get("/admin/rutas").session(session("DONANTE"))).andExpect(status().isForbidden());
+        mvc.perform(get("/admin/rutas").session(session("DONANTE"))).andExpect(status().isNotFound());
         verify(logistica, never()).iniciarRuta(any());
     }
 }

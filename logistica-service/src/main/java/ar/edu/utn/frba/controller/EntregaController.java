@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.dtos.entrega.EntregaRequest;
 import ar.edu.utn.frba.dtos.entrega.EntregaResponse;
 import ar.edu.utn.frba.service.entregaService.Interface.EntregaService;
@@ -25,6 +26,7 @@ public class EntregaController {
     @org.springframework.web.bind.annotation.PatchMapping("/{id}/fotos")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasRole('SERVICE')")
+    @FlowLog(event = "delivery.photos.updated", value = "Fotos de entrega actualizadas")
     public void actualizarFotos(@PathVariable Long id, @RequestBody FotosRequest request) {
         entregaService.actualizarFotos(id, request.fotos(), request.publicas());
     }
@@ -50,12 +52,14 @@ public class EntregaController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+    @FlowLog(event = "delivery.created", value = "Entrega creado")
     public EntregaResponse create(@RequestBody EntregaRequest request) {
         return entregaService.create(request);
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+    @FlowLog(event = "delivery.updated", value = "Entrega actualizado")
     public EntregaResponse update(@PathVariable Long id, @RequestBody EntregaRequest request) {
         return entregaService.update(id, request);
     }
@@ -63,6 +67,7 @@ public class EntregaController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+    @FlowLog(event = "delivery.deleted", value = "Entrega eliminado")
     public void delete(@PathVariable Long id) {
         entregaService.deleteById(id);
     }

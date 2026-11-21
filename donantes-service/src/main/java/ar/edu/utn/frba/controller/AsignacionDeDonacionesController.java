@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.domain.enumeracion.TipoAlgoritmoAsignacion;
 import ar.edu.utn.frba.dtos.asignacion.RankingAsignacionResponse;
 import ar.edu.utn.frba.service.asignacionDeDonacionesService.interfaces.AsignacionDeDonacionesService;
@@ -18,6 +19,7 @@ public class AsignacionDeDonacionesController {
 
     @PostMapping("/donaciones-segmentadas/{donacionSegmentadaId}/ranking")
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('ASIGNAR_DONACIONES')")
+    @FlowLog(event = "donation.matching.completed", value = "Candidatos de asignación calculados")
     public RankingAsignacionResponse ejecutarAlgoritmosADemanda(
             @PathVariable Long donacionSegmentadaId,
             @RequestParam(defaultValue = "TODOS") TipoAlgoritmoAsignacion algoritmo

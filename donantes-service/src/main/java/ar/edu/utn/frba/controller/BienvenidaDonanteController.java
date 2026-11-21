@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.service.donanteService.imp.BienvenidaDonanteService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +15,7 @@ public class BienvenidaDonanteController {
     public BienvenidaDonanteController(BienvenidaDonanteService bienvenida) { this.bienvenida = bienvenida; }
     @PostMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @FlowLog(event = "donor.welcome.queued", value = "Aviso de bienvenida preparado para envío")
     public void enviar(@RequestBody BienvenidaDonanteService.Solicitud solicitud) {
         try { bienvenida.notificar(solicitud); }
         catch (IllegalArgumentException e) { throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage()); }

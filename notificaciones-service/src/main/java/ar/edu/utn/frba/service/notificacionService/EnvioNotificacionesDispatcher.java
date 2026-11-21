@@ -44,13 +44,17 @@ public class EnvioNotificacionesDispatcher {
                     sender.enviarNotificacion(envio);
                     n.setCredencialesCifradas(null);
                     ar.edu.utn.frba.observability.Telemetry.count("donatrack.notification.deliveries", "send", "success", 1);
-                    log.info("operation=notification.send event_id={} outcome=success attempts={}", n.getEventoId(), n.getIntentosEnvio());
+                    log.info("Notificacion enviada: operation=notification.send event_id={} channel={} outcome=success attempts={}",
+                            n.getEventoId(), n.getMedio().getTipo(), n.getIntentosEnvio());
                     n.setEstadoEnvio("ENVIADA"); n.setEnviadaEn(Instant.now()); n.setUltimoErrorEnvio(null);
                 } catch (Exception e) {
                     n.setProximoIntento(Instant.now().plusSeconds(Math.min(3600, 5L << Math.min(n.getIntentosEnvio(), 10))));
                     n.setUltimoErrorEnvio(e.getClass().getSimpleName());
                     ar.edu.utn.frba.observability.Telemetry.count("donatrack.notification.deliveries", "send", "retry", 1);
-                    log.warn("operation=notification.send event_id={} outcome=retry attempts={}", n.getEventoId(), n.getIntentosEnvio());
+                    var failure = NotificationFailure.describe(e);
+                    log.warn("Fallo al enviar notificacion: operation=notification.send event_id={} channel={} outcome=retry attempts={} error_type={} cause_type={} reason={} smtp_code={}",
+                            n.getEventoId(), n.getMedio().getTipo(), n.getIntentosEnvio(),
+                            e.getClass().getSimpleName(), failure.causeType(), failure.reason(), failure.smtpCode());
                 }
                 return true;
             });

@@ -39,6 +39,7 @@ public class NominatimGeocodificador implements GeocodificadorDireccion {
         var factory = new JdkClientHttpRequestFactory(http);
         factory.setReadTimeout(Duration.ofSeconds(5));
         return RestClient.builder().baseUrl(url).requestFactory(factory)
+                .requestInterceptor(new ar.edu.utn.frba.observability.ServiceCallLog("geocodificacion"))
                 .defaultHeader("User-Agent", "DonaTrack/1.0 (mapa de entregas)")
                 .build();
     }

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.dtos.commonDto.MedioContactoResponse;
 import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaCreateRequest;
 import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
@@ -15,6 +16,7 @@ import java.util.List;
 @RequestMapping("/api/v1/entidades-beneficiarias")
 public class EntidadBeneficiariaController {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(EntidadBeneficiariaController.class);
     private final EntidadBeneficiariaService entidadBeneficiariaService;
 
     public EntidadBeneficiariaController(EntidadBeneficiariaService entidadBeneficiariaService) {
@@ -43,11 +45,13 @@ public class EntidadBeneficiariaController {
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('ADMIN')")
     public void create(@RequestBody EntidadBeneficiariaCreateRequest entidadBeneficiaria) {
-        entidadBeneficiariaService.crearEntidad(entidadBeneficiaria);
+        var creada = entidadBeneficiariaService.crearEntidad(entidadBeneficiaria);
+        log.info("Entidad beneficiaria creada: event=beneficiary.created outcome=success entidad_id={}", creada.id());
     }
 
     @PutMapping
     @PreAuthorize("hasRole('ADMIN')")
+    @FlowLog(event = "beneficiary.updated", value = "Entidad beneficiaria actualizada")
     public EntidadBeneficiariaResponse update(@RequestBody EntidadBeneficiariaUpdateRequest request) {
         return entidadBeneficiariaService.update(request);
     }
@@ -57,12 +61,16 @@ public class EntidadBeneficiariaController {
     public EntidadBeneficiariaResponse asignarDonacion(@PathVariable Long entidadId,
                                                        @PathVariable Long donacionSegmentadaId,
                                                        @RequestParam(required = false) Long necesidadId) {
-        return entidadBeneficiariaService.asignarDonacion(entidadId, donacionSegmentadaId, necesidadId);
+        var resultado = entidadBeneficiariaService.asignarDonacion(entidadId, donacionSegmentadaId, necesidadId);
+        log.info("Donacion asignada: operation=donation.assigned outcome=success donacion_segmentada_id={} entidad_id={} necesidad_id={}",
+                donacionSegmentadaId, entidadId, necesidadId);
+        return resultado;
     }
 
     @DeleteMapping({"/{id}"})
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasRole('ADMIN')")
+    @FlowLog(event = "beneficiary.deleted", value = "Entidad beneficiaria eliminada")
     public void delete(@PathVariable long id) {
         entidadBeneficiariaService.deleteById(id);
     }

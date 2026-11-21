@@ -69,7 +69,7 @@ Crear, asignar y confirmar una donación son acciones distintas y pueden tener d
 En **Explore → Loki**:
 
 ```logql
-{service_name="donantes-service"} |= "DonacionController.create"
+{service_name="donantes-service"} |= "operation=donation.created"
 ```
 
 Por traza conocida:
@@ -79,6 +79,52 @@ Por traza conocida:
 ```
 
 Los logs Java contienen `trace_id` y `span_id` cuando hay contexto. El campo derivado **Ver traza** abre Tempo. Desde una traza, la configuración permite buscar los logs relacionados. Los IDs individuales se conservan como atributos/campos y no se usan como etiquetas de métricas.
+
+### Logs de los flujos
+
+En `INFO` se registran hechos de negocio: donante, entidad, donación, chofer,
+camión, necesidad, ruta o misión creados; sus modificaciones, asignaciones y
+cambios de estado; registro de cuentas e inicio/cierre de sesión. Las consultas
+internas y el inicio/final de cada método están en `DEBUG`. Los spans y las
+métricas siguen activos aunque esas líneas no se impriman.
+
+Los mensajes contienen una descripción, `event` u `operation`, resultado e IDs
+disponibles. El formato JSON de consola agrega `@timestamp`, `level` y contexto
+de traza. Los horarios con `Z` están en UTC; Grafana puede mostrarlos en la zona
+del navegador.
+
+Para investigar una asignación, seguir estas etapas:
+
+| Mensaje | Qué confirma |
+|---|---|
+| `Donacion asignada` | El servicio de asignación terminó correctamente. |
+| `Aviso publicado para Notificaciones` | RabbitMQ confirmó la publicación del aviso; incluye `routing_key` y `event_id`. |
+| `Aviso recibido y guardado para envio` | Notificaciones recibió el aviso y confirmó su recepción durable. |
+| `Notificacion enviada` | El proveedor aceptó el envío; no acredita entrega final en la bandeja de entrada. |
+| `Fallo al enviar notificacion` | Quedó pendiente para reintentar; incluye canal, tipo de error, causa, categoría y código SMTP cuando está disponible. |
+
+El `event_id` identifica el mismo aviso en publicación, recepción y reintentos.
+La asignación puede generar avisos diferentes para donante y entidad.
+Una redelivery puede registrar otra recepción sin crear una segunda notificación.
+Las llamadas HTTP registran destino, método, estado, duración y fallo, sin URL,
+parámetros, headers ni cuerpos. Una respuesta HTTP aceptada tampoco equivale a
+un correo entregado. Los eventos para Incentivos y los estados de Logística
+también registran publicación y recepción con sus IDs.
+
+```logql
+{service_name="donantes-service"} |= "Donacion asignada"
+```
+
+```logql
+{service_namespace="donatrack"} |= "event_id=REEMPLAZAR_POR_ID"
+```
+
+Los fallos de correo recorren las excepciones anidadas (incluidos los errores por
+mensaje de `MailSendException`) y exponen solamente campos seguros. Las
+categorías incluyen `authentication`, `dns`, `timeout`, `connection`, `tls` y
+`smtp_rejected`. No se imprimen contraseñas, direcciones, cuerpos ni mensajes
+completos del proveedor. Los errores reales del agente OpenTelemetry se mantienen
+visibles; no se silencian para ocultar una caída de la observabilidad.
 
 ## Importación y planificación
 

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.dto.response.PosicionRankingResponse;
 import ar.edu.utn.frba.dto.response.RankingDonantesResponse;
 import ar.edu.utn.frba.service.rankingService.Interface.RankingService;
@@ -21,6 +22,7 @@ public class RankingController {
 
     @PostMapping("/mensual/{anio}/{mes}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+    @FlowLog(event = "ranking.monthly.generated", value = "Ranking mensual generado")
     public RankingDonantesResponse generarRankingMensual(@PathVariable int anio, @PathVariable int mes) {
         return rankingService.generarRankingMensual(anio, mes);
     }
@@ -39,6 +41,7 @@ public class RankingController {
 
     @PostMapping("/historico")
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+    @FlowLog(event = "ranking.historic.generated", value = "Ranking histórico generado")
     public RankingDonantesResponse generarRankingHistorico() {
         return rankingService.generarRankingHistorico();
     }

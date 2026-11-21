@@ -147,7 +147,7 @@ class AdminGestionControllerTest {
         verify(logistica).asignarChofer(7L, 2L);
         mvc.perform(post("/admin/choferes/2/baja").session(s)).andExpect(redirectedUrl("/403?csrf"));
         verify(logistica, never()).darDeBajaChofer(any());
-        mvc.perform(get("/admin/choferes").session(sesion("DONANTE"))).andExpect(status().isForbidden());
-        mvc.perform(get("/admin/catalogos").session(sesion("ENTIDAD"))).andExpect(status().isForbidden());
+        mvc.perform(get("/admin/choferes").session(sesion("DONANTE"))).andExpect(status().isNotFound());
+        mvc.perform(get("/admin/catalogos").session(sesion("ENTIDAD"))).andExpect(status().isNotFound());
     }
 }

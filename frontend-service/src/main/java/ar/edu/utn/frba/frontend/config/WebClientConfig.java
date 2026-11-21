@@ -13,6 +13,7 @@ public class WebClientConfig {
     @Bean
     WebClient webClient(TokenRelayFilter tokenRelayFilter) {
         return WebClient.builder()
+                .filter(ServiceCallLogging.filter(null))
                 .filter(tokenRelayFilter)
                 .build();
     }

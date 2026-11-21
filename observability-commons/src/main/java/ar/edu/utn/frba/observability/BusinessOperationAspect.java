@@ -38,6 +38,9 @@ public class BusinessOperationAspect {
     public Object observe(ProceedingJoinPoint point) throws Throwable {
         String method = point.getSignature().getName();
         String operation = point.getTarget().getClass().getSimpleName() + "." + method;
+        var concreteMethod = org.springframework.aop.support.AopUtils.getMostSpecificMethod(
+                ((MethodSignature) point.getSignature()).getMethod(), point.getTarget().getClass());
+        FlowLog flowLog = concreteMethod.getAnnotation(FlowLog.class);
         String parent = !method.equals("iniciar") && point.getTarget() instanceof TraceParentSource source ? source.observationTraceParent() : null;
         List<OperationContextResolver> available;
         try { available = resolvers.get(); } catch (RuntimeException ignored) { available = List.of(); }
@@ -68,7 +71,7 @@ public class BusinessOperationAspect {
             MDC.put("span_id", span.getSpanContext().getSpanId());
             MDC.put("operation", operation);
             addIdentifiers(point, span);
-            log.info("operation={} outcome=started", operation);
+            log.debug("operation={} outcome=started", operation);
             Object result = point.proceed();
             if (result instanceof ResponseEntity<?> response) {
                 int status = response.getStatusCode().value();
@@ -78,8 +81,16 @@ public class BusinessOperationAspect {
             }
             if ("error".equals(outcome)) span.setStatus(StatusCode.ERROR);
             addResultIdentifier(result, span);
+            if (flowLog != null && "success".equals(outcome)) {
+                span.setAttribute("business.event", flowLog.event());
+                MDC.put("event", flowLog.event());
+                MDC.put("operation", flowLog.event());
+                log.info("{}: event={} outcome=success resource_id={} duration_ms={}", flowLog.value(),
+                        flowLog.event(), MDC.get("result_id") == null ? MDC.get("id") : MDC.get("result_id"), elapsed(start));
+            }
             if ("error".equals(outcome)) log.error("operation={} outcome={} duration_ms={}", operation, outcome, elapsed(start));
-            else log.info("operation={} outcome={} duration_ms={}", operation, outcome, elapsed(start));
+            else if ("rejected".equals(outcome)) log.warn("operation={} outcome={} duration_ms={}", operation, outcome, elapsed(start));
+            else log.debug("operation={} outcome={} duration_ms={}", operation, outcome, elapsed(start));
             return result;
         } catch (Throwable error) {
             outcome = isRejection(error) ? "rejected" : "error";
@@ -125,7 +136,7 @@ public class BusinessOperationAspect {
         if (result == null) return;
         Object id = result;
         if (!(id instanceof Number || id instanceof UUID)) {
-            try { id = result.getClass().getMethod("getId").invoke(result); }
+            try { id = result.getClass().getMethod(result.getClass().isRecord() ? "id" : "getId").invoke(result); }
             catch (ReflectiveOperationException ignored) { return; }
         }
         if (id != null && (id instanceof Number || id instanceof UUID || id instanceof String)

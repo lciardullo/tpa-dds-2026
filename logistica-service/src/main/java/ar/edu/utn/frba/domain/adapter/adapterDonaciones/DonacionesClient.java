@@ -26,7 +26,8 @@ public class DonacionesClient {
 
     public DonacionesClient(@Value("${services.donaciones.base-url}") String baseUrl,
                             @Value("${services.donaciones.api-token:}") String apiToken) {
-        RestClient.Builder builder = RestClient.builder().baseUrl(baseUrl);
+        RestClient.Builder builder = RestClient.builder().baseUrl(baseUrl)
+                .requestInterceptor(new ar.edu.utn.frba.observability.ServiceCallLog("donantes-service"));
         if (apiToken != null && !apiToken.isBlank()) {
             builder.defaultHeader("X-API-Token", apiToken);
         }

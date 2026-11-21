@@ -18,7 +18,8 @@ public class ImagenesController {
     public ImagenesController(ImagenesService imagenes, @Value("${imagenes.service-url:http://imagenes-service}") String url) {
         this.imagenes = imagenes;
         var factory = new SimpleClientHttpRequestFactory(); factory.setConnectTimeout(Duration.ofSeconds(3)); factory.setReadTimeout(Duration.ofSeconds(5));
-        this.cliente = RestClient.builder().baseUrl(url).requestFactory(factory).build();
+        this.cliente = RestClient.builder().baseUrl(url).requestFactory(factory)
+                .requestInterceptor(new ar.edu.utn.frba.observability.ServiceCallLog("imagenes-service")).build();
     }
     @GetMapping("/imagenes/{nombre}") @ResponseBody
     public ResponseEntity<byte[]> obtener(@PathVariable String nombre) {

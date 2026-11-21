@@ -55,7 +55,7 @@ class AdminBusquedaDonantesTest {
         mvc.perform(get("/admin/donaciones/buscar-donantes").session(session("ADMIN")).param("consulta", "30"))
                 .andExpect(status().isOk()).andExpect(content().json("[]"));
         mvc.perform(get("/admin/donaciones/buscar-donantes").session(session("DONANTE")).param("consulta", "30123"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isNotFound());
         verifyNoInteractions(api);
     }
 

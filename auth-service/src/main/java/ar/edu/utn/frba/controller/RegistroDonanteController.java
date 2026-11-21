@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.service.AltaDonanteService;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,6 +17,7 @@ public class RegistroDonanteController {
     }
 
     @PostMapping
+    @FlowLog(event = "account.donor.registered", value = "Registro de cuenta donante confirmado")
     public void registrar(@RequestBody AltaDonanteController.Solicitud solicitud) {
         altas.registrarPublico(solicitud);
     }
