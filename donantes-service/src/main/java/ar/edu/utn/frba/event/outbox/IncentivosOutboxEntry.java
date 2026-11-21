@@ -19,6 +19,9 @@ public class IncentivosOutboxEntry {
     private String tipo;
     @Lob @Column(nullable = false, columnDefinition = "LONGTEXT")
     private String payload;
+    @Column(length = 128)
+    private String traceParent;
+    private Instant creadoEn = Instant.now();
     private boolean enviado;
     private int intentos;
     @Column(name = "proximo_intento", nullable = false)
@@ -28,6 +31,7 @@ public class IncentivosOutboxEntry {
     private String ultimoError;
 
     public IncentivosOutboxEntry(String tipo) {
+        this.traceParent = ar.edu.utn.frba.observability.TraceContext.capture();
         this.eventoId = UUID.randomUUID();
         this.tipo = tipo;
         this.payload = "{}";

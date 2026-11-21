@@ -53,6 +53,8 @@ public class EntregaRepositoryImp implements EntregaRepository {
         }
         entrega.getEstadosPendientes().stream().filter(e -> e.getVersion() == 0).forEach(e ->
                 e.setVersion(sequenceService.next("estado-segmento-" + e.getSegmentoId())));
+        entrega.getEstadosPendientes().stream().filter(e -> e.getTraceParent() == null).forEach(e ->
+                e.setTraceParent(ar.edu.utn.frba.observability.TraceContext.capture()));
         datastore.save(entrega);
         return entrega;
     }

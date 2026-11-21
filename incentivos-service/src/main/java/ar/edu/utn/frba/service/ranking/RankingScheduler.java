@@ -8,6 +8,7 @@ import java.time.YearMonth;
 
 @Service
 public class RankingScheduler {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(RankingScheduler.class);
 
     private final RankingService rankingService;
 
@@ -20,8 +21,6 @@ public class RankingScheduler {
         YearMonth mesAnterior = YearMonth.now().minusMonths(1);
         rankingService.generarRankingMensual(mesAnterior.getYear(), mesAnterior.getMonthValue());
 
-        System.out.println(
-                "Generando ranking mensual de donantes..."
-        );
+        log.info("operation=ranking.monthly outcome=success month={}", mesAnterior);
     }
 }

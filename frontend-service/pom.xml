@@ -16,6 +16,11 @@
 
     <dependencies>
         <dependency>
+            <groupId>ar.edu.utn.frba.ddsi</groupId>
+            <artifactId>observability-commons</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
             <groupId>com.opencsv</groupId>
             <artifactId>opencsv</artifactId>
             <version>5.9</version>

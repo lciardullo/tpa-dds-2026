@@ -9,6 +9,21 @@ import static org.mockito.ArgumentMatchers.*;
 import static ar.edu.utn.frba.frontend.services.CsvDonantesReaderTest.*;
 
 class ImportacionCsvServiceTest {
+    @Test void preservesOriginalContextAcrossBatchesAndPausedRetries() {
+        respuestas(false);
+        var parent = io.opentelemetry.api.trace.Span.wrap(io.opentelemetry.api.trace.SpanContext.create(
+            "0123456789abcdef0123456789abcdef", "0123456789abcdef",
+            io.opentelemetry.api.trace.TraceFlags.getSampled(), io.opentelemetry.api.trace.TraceState.getDefault()));
+        ImportacionCsvService.Estado job;
+        try (var scope = parent.makeCurrent()) { job = servicio.iniciar(archivo(csv(501))); }
+        String captured = servicio.observationTraceParent();
+        assertTrue(captured.contains(parent.getSpanContext().getTraceId()));
+        servicio.procesar(job.id());
+        assertEquals(captured, servicio.observationTraceParent());
+        servicio.procesar(job.id());
+        assertEquals(captured, servicio.observationTraceParent());
+        assertTrue(servicio.estado().finalizada());
+    }
     final DonantesApiService donantes = mock(DonantesApiService.class);
     final AuthDonantesApiService auth = mock(AuthDonantesApiService.class);
     final ImportacionCsvService servicio = new ImportacionCsvService(new CsvDonantesReader(), donantes, auth);

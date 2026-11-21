@@ -10,7 +10,11 @@ import java.util.*;
 /** El trabajo pertenece a la sesión administradora; cada petición procesa un lote acotado. */
 @Service
 @SessionScope
-public class ImportacionCsvService {
+public class ImportacionCsvService implements ar.edu.utn.frba.observability.TraceParentSource {
+    private volatile String traceParent;
+    private long startedAt;
+    private boolean completionRecorded;
+    @Override public String observationTraceParent() { return traceParent; }
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ImportacionCsvService.class);
     private final CsvDonantesReader lector;
     private final DonantesApiService donantes;
@@ -52,7 +56,10 @@ public class ImportacionCsvService {
         if (trabajo != null && procesadas < filas.size()) throw new IllegalArgumentException("Ya hay una importación en curso. Continuá el trabajo actual.");
         if (!credenciales.isEmpty() && !descargadas) throw new IllegalArgumentException("Descargá las credenciales del trabajo anterior antes de iniciar otro.");
         var nuevas = lector.leer(archivo);
+        traceParent = ar.edu.utn.frba.observability.TraceContext.capture();
+        startedAt = System.nanoTime(); completionRecorded = false;
         filas = nuevas; trabajo = UUID.randomUUID(); procesadas = creados = actualizados = 0;
+        log.info("operation=import.start import_id={} rows={} outcome=started", trabajo, filas.size());
         errores.clear(); credenciales.clear(); lote = List.of(); pausa = null; descargadas = false;
         return estado();
     }
@@ -70,11 +77,11 @@ public class ImportacionCsvService {
         String etapa = "validacion";
         int cantidad = lote.size();
         try {
-            validarCuentas();
+            ar.edu.utn.frba.observability.Telemetry.stage("import.validate_accounts", this::validarCuentas);
             long validacion = System.nanoTime(); etapa = "perfiles";
-            guardarPerfiles();
+            ar.edu.utn.frba.observability.Telemetry.stage("import.save_profiles", this::guardarPerfiles);
             long perfiles = System.nanoTime(); etapa = "cuentas";
-            guardarCuentas();
+            ar.edu.utn.frba.observability.Telemetry.stage("import.save_accounts", this::guardarCuentas);
             long cuentas = System.nanoTime(); etapa = "bienvenidas";
             for (int i = 0; i < lote.size(); i++) {
                 var p = lote.get(i);
@@ -90,12 +97,22 @@ public class ImportacionCsvService {
                 }
             }
             procesadas += lote.size(); lote = List.of();
+            ar.edu.utn.frba.observability.Telemetry.count("donatrack.import.rows", "csv", "processed", cantidad);
+            ar.edu.utn.frba.observability.Telemetry.duration("donatrack.import.batch.duration", "csv", "success", (System.nanoTime()-inicio)/1e9);
+            if (procesadas == filas.size() && !completionRecorded) {
+                completionRecorded = true;
+                String outcome = errores.isEmpty() ? "success" : "partial";
+                ar.edu.utn.frba.observability.Telemetry.duration("donatrack.import.duration", "csv", outcome, (System.nanoTime()-startedAt)/1e9);
+                ar.edu.utn.frba.observability.Telemetry.count("donatrack.import.rows", "csv", "failed", errores.size());
+                log.info("operation=import.complete import_id={} outcome={} processed={} created={} updated={} failed={}", trabajo, outcome, procesadas, creados, actualizados, errores.size());
+            }
             log.info("importacion={} filas={} procesadas={} validacionMs={} perfilesMs={} cuentasMs={} totalMs={}",
                     trabajo, cantidad, procesadas, (validacion-inicio)/1_000_000, (perfiles-validacion)/1_000_000,
                     (cuentas-perfiles)/1_000_000, (System.nanoTime()-inicio)/1_000_000);
         } catch (RuntimeException e) {
             log.warn("importacion={} filas={} etapa={} resultado=pausa causa={} totalMs={}", trabajo, cantidad, etapa,
                     e.getClass().getSimpleName(), (System.nanoTime()-inicio)/1_000_000);
+            ar.edu.utn.frba.observability.Telemetry.duration("donatrack.import.batch.duration", etapa, "paused", (System.nanoTime()-inicio)/1e9);
             pausa = "No se pudo confirmar el lote completo. Reintentá para continuar con los mismos identificadores y credenciales, sin duplicar las cuentas.";
         }
         return estado();
@@ -167,7 +184,7 @@ public class ImportacionCsvService {
     }
     private void caducar() {
         if (ultimoUso != null && ultimoUso.plusSeconds(1800).isBefore(Instant.now())) {
-            filas = List.of(); credenciales.clear(); errores.clear(); trabajo = null; lote = List.of();
+            filas = List.of(); credenciales.clear(); errores.clear(); trabajo = null; lote = List.of(); traceParent = null;
         }
     }
 }

@@ -21,10 +21,15 @@ public class EstadosOutboxDispatcher {
         for (int i = 0; i < 25; i++) {
             var pendiente = store.tomar();
             if (pendiente == null) return;
-            try { publisher.publicar(pendiente.evento()); store.confirmar(pendiente); }
+            try (var observationScope = ar.edu.utn.frba.observability.TraceContext.restore(pendiente.traceParent())) {
+                publisher.publicar(pendiente.evento()); store.confirmar(pendiente);
+                ar.edu.utn.frba.observability.Telemetry.count("donatrack.outbox.deliveries", "estados", "success", 1);
+                log.info("operation=outbox.publish event_id={} outcome=success", pendiente.evento().eventoId());
+            }
             catch (RuntimeException e) {
                 store.reintentar(pendiente, e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
-                log.warn("Estado {} pendiente de publicación; intento {}", pendiente.evento().eventoId(), pendiente.intentos() + 1);
+                ar.edu.utn.frba.observability.Telemetry.count("donatrack.outbox.deliveries", "estados", "retry", 1);
+                log.warn("operation=outbox.publish event_id={} outcome=retry attempts={}", pendiente.evento().eventoId(), pendiente.intentos() + 1);
             }
         }
     }

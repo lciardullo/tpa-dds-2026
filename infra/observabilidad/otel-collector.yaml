@@ -5,12 +5,70 @@ receivers:
         endpoint: 0.0.0.0:4317
       http:
         endpoint: 0.0.0.0:4318
+  mysql/auth:
+    endpoint: mysql-auth:3306
+    username: root
+    password: ${env:AUTH_DB_PASSWORD}
+    collection_interval: 15s
+    tls:
+      insecure: true
+  mysql/donaciones:
+    endpoint: mysql-donaciones:3306
+    username: root
+    password: ${env:DONACIONES_DB_PASSWORD}
+    collection_interval: 15s
+    tls:
+      insecure: true
+  mysql/incentivos:
+    endpoint: mysql-incentivos:3306
+    username: root
+    password: ${env:INCENTIVOS_DB_PASSWORD}
+    collection_interval: 15s
+    tls:
+      insecure: true
+  mysql/notificaciones:
+    endpoint: mysql-notificaciones:3306
+    username: root
+    password: ${env:NOTIFICACIONES_DB_PASSWORD}
+    collection_interval: 15s
+    tls:
+      insecure: true
+  mysql/traccar:
+    endpoint: mysql-traccar:3306
+    username: traccar
+    password: ${env:TRACCAR_DB_PASSWORD}
+    collection_interval: 15s
+    tls:
+      insecure: true
+    metrics:
+      mysql.buffer_pool.limit:
+        enabled: false
+      mysql.table.io.wait.count:
+        enabled: false
+      mysql.table.io.wait.time:
+        enabled: false
+      mysql.index.io.wait.count:
+        enabled: false
+      mysql.index.io.wait.time:
+        enabled: false
+  mongodb:
+    hosts:
+      - endpoint: mongo-logistica:27017
+    username: ${env:MONGO_MONITOR_USERNAME}
+    password: ${env:MONGO_MONITOR_PASSWORD}
+    collection_interval: 30s
+    direct_connection: true
+    metrics:
+      mongodb.index.access.count:
+        enabled: false
+    tls:
+      insecure: true
 
 processors:
   memory_limiter:
     check_interval: 1s
-    limit_mib: 256
-    spike_limit_mib: 64
+    limit_mib: 384
+    spike_limit_mib: 96
   batch:
     timeout: 5s
     send_batch_size: 512
@@ -20,8 +78,18 @@ exporters:
     endpoint: tempo:4317
     tls:
       insecure: true
+    sending_queue:
+      storage: file_storage
+      queue_size: 5000
+    retry_on_failure:
+      max_elapsed_time: 0s
   otlphttp/loki:
     endpoint: http://loki:3100/otlp
+    sending_queue:
+      storage: file_storage
+      queue_size: 5000
+    retry_on_failure:
+      max_elapsed_time: 0s
   prometheus:
     endpoint: 0.0.0.0:8889
     enable_open_metrics: true
@@ -31,16 +99,27 @@ exporters:
 extensions:
   health_check:
     endpoint: 0.0.0.0:13133
+  file_storage:
+    directory: /var/lib/otelcol
+    create_directory: true
 
 service:
-  extensions: [health_check]
+  extensions: [health_check, file_storage]
+  telemetry:
+    metrics:
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 0.0.0.0
+                port: 8888
   pipelines:
     traces:
       receivers: [otlp]
       processors: [memory_limiter, batch]
       exporters: [otlp/tempo]
     metrics:
-      receivers: [otlp]
+      receivers: [otlp, mysql/auth, mysql/donaciones, mysql/incentivos, mysql/notificaciones, mysql/traccar, mongodb]
       processors: [memory_limiter, batch]
       exporters: [prometheus]
     logs:

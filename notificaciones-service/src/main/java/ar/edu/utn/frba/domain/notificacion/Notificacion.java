@@ -40,6 +40,9 @@ public class Notificacion {
 
     @Column(unique = true, length = 128)
     private String eventoId;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(length = 128)
+    private String traceParent;
     private String estadoEnvio;
     private int intentosEnvio;
     private java.time.Instant proximoIntento;

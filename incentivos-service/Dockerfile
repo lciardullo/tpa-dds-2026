@@ -1,11 +1,7 @@
 FROM maven:3.9.6-eclipse-temurin-21 AS builder
 WORKDIR /app
-
-ARG SERVICE_NAME=incentivos-service
-
 COPY . .
-
-RUN mvn clean package spring-boot:repackage -pl ${SERVICE_NAME} -am -Dmaven.test.skip=true
+RUN --mount=type=cache,id=donatrack-maven,target=/root/.m2,sharing=locked mvn -B --no-transfer-progress clean package spring-boot:repackage -Dmaven.test.skip=true
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app

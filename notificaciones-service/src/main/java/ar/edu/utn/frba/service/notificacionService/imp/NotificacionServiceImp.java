@@ -59,6 +59,7 @@ public class NotificacionServiceImp implements NotificacionService {
         if (request.medioContacto() != null && request.medioContacto().getTipo() == ar.edu.utn.frba.domain.enumeracion.TipoMedio.PORTAL)
             notificacion.setEstadoEnvio("DISPONIBLE_EN_PORTAL");
         if (request.tipo() == TipoNotificacion.DONANTE_BIENVENIDA) notificacion.setCredencialesCifradas(request.credencialesCifradas());
+        notificacion.setTraceParent(ar.edu.utn.frba.observability.TraceContext.capture());
         return notificacionRepository.save(notificacion);
     }
 

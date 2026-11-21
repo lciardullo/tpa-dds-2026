@@ -1,21 +1,52 @@
+name: ${COMPOSE_PROJECT_NAME:-2026-tpa-mi-no-grupo-23-1}
+
 x-otel-environment: &otel-environment
   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
   OTEL_RESOURCE_ATTRIBUTES: service.namespace=donatrack,deployment.environment.name=${DEPLOYMENT_ENVIRONMENT:-local}
   OTEL_TRACES_SAMPLER_ARG: ${OTEL_TRACES_SAMPLER_ARG:-1.0}
   OTEL_SDK_DISABLED: ${OTEL_SDK_DISABLED:-false}
-  LOGGING_PATTERN_LEVEL: "%5p [trace_id=%X{trace_id} span_id=%X{span_id}]"
+  OTEL_LOGS_EXPORTER: otlp
+  LOGGING_LEVEL_ROOT: INFO
+  LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
+
+x-default-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "5"
 
 services:
+  otel-storage-init:
+    image: alpine:3.22
+    command: ["chown", "-R", "10001:10001", "/data"]
+    read_only: true
+    network_mode: none
+    volumes:
+      - otel-collector-data:/data
   otel-collector:
+    logging: *default-logging
     image: otel/opentelemetry-collector-contrib:0.164.0
     restart: unless-stopped
     command: ["--config=/etc/otelcol/config.yaml"]
+    environment:
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:-donatrack}
+      DONACIONES_DB_PASSWORD: ${DONACIONES_DB_PASSWORD:-donatrack}
+      INCENTIVOS_DB_PASSWORD: ${INCENTIVOS_DB_PASSWORD:-donatrack}
+      NOTIFICACIONES_DB_PASSWORD: ${NOTIFICACIONES_DB_PASSWORD:-donatrack}
+      TRACCAR_DB_PASSWORD: ${TRACCAR_DB_PASSWORD:-traccar-local}
+      LOGISTICA_MONGO_USERNAME: ${LOGISTICA_MONGO_USERNAME:-logistica}
+      LOGISTICA_MONGO_PASSWORD: ${LOGISTICA_MONGO_PASSWORD:-logistica}
+      MONGO_MONITOR_USERNAME: ${MONGO_MONITOR_USERNAME:-donatrack_observability}
+      MONGO_MONITOR_PASSWORD: ${MONGO_MONITOR_PASSWORD:-${LOGISTICA_MONGO_PASSWORD:-logistica}}
     volumes:
       - ./infra/observabilidad/otel-collector.yaml:/etc/otelcol/config.yaml:ro
+      - otel-collector-data:/var/lib/otelcol
     ports:
       - "127.0.0.1:4317:4317"
       - "127.0.0.1:4318:4318"
     depends_on:
+      otel-storage-init:
+        condition: service_completed_successfully
       loki:
         condition: service_started
       tempo:
@@ -24,6 +55,7 @@ services:
       - donnatrack
 
   loki:
+    logging: *default-logging
     image: grafana/loki:3.4.2
     restart: unless-stopped
     command: ["-config.file=/etc/loki/config.yaml"]
@@ -34,6 +66,7 @@ services:
       - donnatrack
 
   tempo:
+    logging: *default-logging
     image: grafana/tempo:2.7.2
     restart: unless-stopped
     command: ["-config.file=/etc/tempo/config.yaml"]
@@ -44,6 +77,7 @@ services:
       - donnatrack
 
   prometheus:
+    logging: *default-logging
     image: prom/prometheus:v3.7.3
     restart: unless-stopped
     command:
@@ -52,6 +86,8 @@ services:
       - --storage.tsdb.retention.time=7d
     volumes:
       - ./infra/observabilidad/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - ./infra/observabilidad/alerts.yaml:/etc/prometheus/alerts.yaml:ro
+      - ./infra/observabilidad/prometheus-targets:/etc/prometheus/targets:ro
       - prometheus-data:/prometheus
     ports:
       - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
@@ -62,6 +98,7 @@ services:
       - donnatrack
 
   grafana:
+    logging: *default-logging
     image: grafana/grafana:12.1.1
     restart: unless-stopped
     environment:
@@ -71,6 +108,8 @@ services:
       GF_AUTH_ANONYMOUS_ENABLED: "false"
     volumes:
       - ./infra/observabilidad/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./infra/observabilidad/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./infra/observabilidad/grafana/dashboards:/var/lib/grafana/dashboards:ro
       - grafana-data:/var/lib/grafana
     ports:
       - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
@@ -85,6 +124,7 @@ services:
       - donnatrack
 
   n8n:
+    logging: *default-logging
     image: docker.n8n.io/n8nio/n8n:2.48.7
     container_name: donnatrack-n8n
     restart: unless-stopped
@@ -114,6 +154,7 @@ services:
       - donnatrack
 
   mysql-traccar:
+    logging: *default-logging
     image: mysql:8.4
     container_name: donnatrack-mysql-traccar
     restart: unless-stopped
@@ -135,6 +176,7 @@ services:
       - donnatrack
 
   traccar:
+    logging: *default-logging
     image: traccar/traccar:6.16.0-alpine
     container_name: donnatrack-traccar
     restart: unless-stopped
@@ -169,6 +211,7 @@ services:
       - donnatrack
 
   imagenes-service:
+    logging: *default-logging
     restart: unless-stopped
     image: nginx:stable-alpine
     container_name: donnatrack-imagenes-service
@@ -189,6 +232,7 @@ services:
       - donnatrack
 
   mysql-auth:
+    logging: *default-logging
     restart: unless-stopped
     image: mysql:8.4
     container_name: donnatrack-mysql-auth
@@ -209,6 +253,7 @@ services:
       - donnatrack
 
   auth-service:
+    logging: *default-logging
     restart: unless-stopped
     build:
       context: .
@@ -233,6 +278,7 @@ services:
       - donnatrack
 
   mysql-donaciones:
+    logging: *default-logging
     restart: unless-stopped
     image: mysql:8.4
     container_name: donnatrack-mysql-donaciones
@@ -253,6 +299,7 @@ services:
       - donnatrack
 
   mysql-notificaciones:
+    logging: *default-logging
     restart: unless-stopped
     image: mysql:8.4
     container_name: donnatrack-mysql-notificaciones
@@ -273,6 +320,7 @@ services:
       - donnatrack
 
   mysql-incentivos:
+    logging: *default-logging
     restart: unless-stopped
     image: mysql:8.4
     container_name: donnatrack-mysql-incentivos
@@ -293,6 +341,7 @@ services:
       - donnatrack
 
   rabbitmq:
+    logging: *default-logging
     restart: unless-stopped
     image: rabbitmq:3-management
     hostname: rabbitmq
@@ -305,6 +354,7 @@ services:
       RABBITMQ_DEFAULT_PASS: guest
     volumes:
       - rabbitmq-data:/var/lib/rabbitmq
+      - ./infra/observabilidad/rabbitmq-enabled-plugins:/etc/rabbitmq/enabled_plugins:ro
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "ping"]
       interval: 10s
@@ -315,6 +365,7 @@ services:
       - donnatrack
 
   mongo-logistica:
+    logging: *default-logging
     image: mongo:8.0
     container_name: donnatrack-mongo-logistica
     restart: unless-stopped
@@ -322,6 +373,8 @@ services:
       MONGO_INITDB_ROOT_USERNAME: ${LOGISTICA_MONGO_USERNAME:-logistica}
       MONGO_INITDB_ROOT_PASSWORD: ${LOGISTICA_MONGO_PASSWORD:-logistica}
       MONGO_INITDB_DATABASE: donatrack_logistica
+      MONGO_MONITOR_USERNAME: ${MONGO_MONITOR_USERNAME:-donatrack_observability}
+      MONGO_MONITOR_PASSWORD: ${MONGO_MONITOR_PASSWORD:-${LOGISTICA_MONGO_PASSWORD:-logistica}}
     ports:
       - "27017:27017"
     healthcheck:
@@ -332,10 +385,12 @@ services:
       start_period: 20s
     volumes:
       - mongo-logistica-data:/data/db
+      - ./infra/observabilidad/mongo-monitor.js:/docker-entrypoint-initdb.d/20-observability.js:ro
     networks:
       - donnatrack
 
   notificaciones-service:
+    logging: *default-logging
     restart: unless-stopped
     build:
       context: .
@@ -368,6 +423,7 @@ services:
       - donnatrack
 
   incentivos-service:
+    logging: *default-logging
     restart: unless-stopped
     build:
       context: .
@@ -410,6 +466,7 @@ services:
       - donnatrack
 
   logistica-service:
+    logging: *default-logging
     restart: unless-stopped
     build:
       context: .
@@ -443,6 +500,7 @@ services:
       - donnatrack
 
   donantes-service:
+    logging: *default-logging
     restart: unless-stopped
     build:
       context: .
@@ -483,6 +541,7 @@ services:
       - donnatrack
 
   frontend-service:
+    logging: *default-logging
     restart: unless-stopped
     build:
       context: .
@@ -530,6 +589,8 @@ networks:
     driver: bridge
 
 volumes:
+  otel-collector-data:
+  alloy-data:
   loki-data:
   tempo-data:
   prometheus-data:

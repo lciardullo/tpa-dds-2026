@@ -72,6 +72,7 @@ public class ProcesamientoResultadoPlanificacionService {
             ResultadoPlanificacion resultadoPlanificacion = new ResultadoPlanificacion();
             rutasPlanificadas.forEach(resultadoPlanificacion::agregarRutaPlanificada);
             ResultadoPlanificacion resultadoRegistrado = planificadorCallbackService.registrarResultado(resultadoPlanificacion);
+            registrarDuracion(requestId, "success");
             eliminarSolicitudPendiente(requestId);
             log.info("Resultado persistido requestId={}: resultadoId={} rutas={}",
                     requestId, resultadoRegistrado.getId(), rutasPlanificadas.size());
@@ -85,6 +86,7 @@ public class ProcesamientoResultadoPlanificacionService {
 
     public void procesarResultadoFallido(String requestId) {
         if (solicitudPlanificacionPendienteRepository.claimByRequestId(requestId)) {
+            registrarDuracion(requestId, "failed");
             eliminarSolicitudPendiente(requestId);
         }
     }
@@ -124,6 +126,15 @@ public class ProcesamientoResultadoPlanificacionService {
             return Optional.empty();
         }
         return entregaRepository.findById(entregaId);
+    }
+
+    private void registrarDuracion(String requestId, String outcome) {
+        try {
+            var observation = solicitudPlanificacionPendienteRepository.observationByRequestId(requestId);
+            if (observation != null && observation.createdAt() != null)
+                ar.edu.utn.frba.observability.Telemetry.duration("donatrack.planning.duration", "external", outcome,
+                    Math.max(0, java.time.Duration.between(observation.createdAt(), java.time.Instant.now()).toMillis()) / 1000.0);
+        } catch (RuntimeException ignored) { /* Observability must not change delivery guarantees. */ }
     }
 
     private void eliminarSolicitudPendiente(String requestId) {

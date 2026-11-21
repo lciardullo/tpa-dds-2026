@@ -1,0 +1,13 @@
+# Optional Linux host monitoring. Requires explicit authorization to read host /.
+services:
+  node-exporter:
+    image: prom/node-exporter:v1.10.2
+    restart: unless-stopped
+    command: ["--path.rootfs=/host"]
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+    networks: [donnatrack]
+  prometheus:
+    volumes:
+      - ./infra/observabilidad/host-targets.json:/etc/prometheus/targets/host.json:ro
