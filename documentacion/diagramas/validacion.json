@@ -1,0 +1,130 @@
+{
+  "reviewed_at": "2026-11-21",
+  "baseline_commit": "b6f0361",
+  "diagrams": [
+    {
+      "diagram_type": "architecture",
+      "output": "servicios.html",
+      "specification": {
+        "sha256": "25e25a091eecb62bb09adf7b9ffbe48b61109e989fe0c34cf23562263d79e1c8",
+        "bytes": 3222
+      },
+      "artifact": {
+        "sha256": "034093c41521193218d8aa7aa0326f5dc3632444bb3a48faf711a015c2d5ff67",
+        "bytes": 802802
+      },
+      "validation": {
+        "checksPassed": 9,
+        "checkCount": 9,
+        "compositionProfile": "showcase",
+        "compositionStatus": "pass",
+        "errors": 0,
+        "warnings": 0
+      },
+      "browser_evidence": "passed",
+      "browser_receipt": "servicios.visual-check.json",
+      "visual_review": "passed",
+      "visual_review_scope": [
+        "1440x900 dark",
+        "2048x1320 light"
+      ],
+      "correction_rounds": 1,
+      "viewport_checks": [
+        {
+          "width": 1440,
+          "height": 900,
+          "theme": "light",
+          "overflowX": false,
+          "overflowY": false,
+          "ok": true
+        },
+        {
+          "width": 1600,
+          "height": 1000,
+          "theme": "light",
+          "overflowX": false,
+          "overflowY": false,
+          "ok": true
+        },
+        {
+          "width": 1920,
+          "height": 1080,
+          "theme": "light",
+          "overflowX": false,
+          "overflowY": false,
+          "ok": true
+        },
+        {
+          "width": 2048,
+          "height": 1320,
+          "theme": "light",
+          "overflowX": false,
+          "overflowY": false,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "diagram_type": "sequence",
+      "output": "entrega.html",
+      "specification": {
+        "sha256": "8d335a73b45394cb230e63aabee1dfeeb39734721ec008938bb809724b629c59",
+        "bytes": 2463
+      },
+      "artifact": {
+        "sha256": "5f4638b123973ad8c4b57087f98f5c66b205ea0f5baeb2489128c04d4325a191",
+        "bytes": 803500
+      },
+      "validation": {
+        "checksPassed": 9,
+        "checkCount": 9,
+        "compositionProfile": "showcase",
+        "compositionStatus": "pass",
+        "errors": 0,
+        "warnings": 0
+      },
+      "browser_evidence": "passed",
+      "browser_receipt": "entrega.visual-check.json",
+      "visual_review": "passed",
+      "visual_review_scope": [
+        "1440x900 dark",
+        "2048x1320 light"
+      ],
+      "correction_rounds": 1,
+      "viewport_checks": [
+        {
+          "width": 1440,
+          "height": 900,
+          "theme": "light",
+          "overflowX": false,
+          "overflowY": false,
+          "ok": true
+        },
+        {
+          "width": 1600,
+          "height": 1000,
+          "theme": "light",
+          "overflowX": false,
+          "overflowY": false,
+          "ok": true
+        },
+        {
+          "width": 1920,
+          "height": 1080,
+          "theme": "light",
+          "overflowX": false,
+          "overflowY": false,
+          "ok": true
+        },
+        {
+          "width": 2048,
+          "height": 1320,
+          "theme": "light",
+          "overflowX": false,
+          "overflowY": false,
+          "ok": true
+        }
+      ]
+    }
+  ]
+}

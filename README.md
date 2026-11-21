@@ -1,4 +1,11 @@
-# java-base-project
+# DonaTrack
+
+## Documentación del proyecto
+
+La [guía del proyecto](documentacion/README.md) describe la estructura, los flujos,
+las decisiones de diseño, la seguridad, el despliegue, las pruebas y los límites
+actuales. Incluye [diagramas de arquitectura, secuencia, datos y estados](documentacion/diagramas/README.md)
+y dos vistas interactivas que se pueden abrir en el navegador.
 
 ## Observabilidad con OpenTelemetry
 

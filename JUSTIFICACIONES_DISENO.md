@@ -1,3 +1,10 @@
+# Referencia histórica de decisiones
+
+Las explicaciones siguientes se conservan como antecedentes. La justificación
+de la implementación actual, sus consecuencias y sus límites se encuentra en
+[Decisiones de diseño](documentacion/03-decisiones.md). El seguimiento GPS actual
+integra Traccar; no se limita a la simulación descrita en versiones anteriores.
+
 # Links de documentacion
 
 - [README del proyecto](C:\Users\Lucas\OneDrive\Escritorio\Repo\2026-tpa-mi-no-grupo-23-1\README.md)
@@ -52,4 +59,3 @@ No se implementa una integracion real con un dispositivo GPS fisico, ya que para
 Para el alcance actual de DonaTrack, no se justifica integrar dispositivos GPS dedicados. La aplicacion movil del chofer ofrece menor costo, menor complejidad operativa y suficiente precision para informar el avance de una entrega solidaria en tiempo real. Ademas, permite validar rapidamente el flujo funcional sin depender de hardware, instalaciones fisicas ni proveedores especificos.
 
 Los GPS dedicados podrian ser convenientes en un escenario de mayor escala, con flota numerosa, recorridos criticos, necesidad de trazabilidad continua independiente del chofer o mayores exigencias de auditoria. Sin embargo, para esta etapa conviene priorizar una integracion flexible basada en API, dejando el contrato preparado para que la fuente de ubicacion pueda cambiar en el futuro sin afectar el dominio principal.
-

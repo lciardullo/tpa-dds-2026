@@ -1,0 +1,177 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "DonaTrack · Servicios y eventos",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1380,
+      720
+    ]
+  },
+  "components": [
+    {
+      "id": "portal",
+      "type": "frontend",
+      "label": "Portal web",
+      "sublabel": "Thymeleaf · :8085",
+      "pos": [
+        50,
+        300
+      ],
+      "size": [
+        220,
+        80
+      ]
+    },
+    {
+      "id": "identidad",
+      "type": "security",
+      "label": "Autenticación",
+      "sublabel": "JWT · MySQL · :8084",
+      "pos": [
+        50,
+        60
+      ],
+      "size": [
+        220,
+        80
+      ]
+    },
+    {
+      "id": "donaciones",
+      "type": "backend",
+      "label": "Donantes y donaciones",
+      "sublabel": "MySQL · REST / GraphQL · :8083",
+      "pos": [
+        410,
+        300
+      ],
+      "size": [
+        260,
+        80
+      ]
+    },
+    {
+      "id": "logistica",
+      "type": "backend",
+      "label": "Logística y rutas",
+      "sublabel": "MongoDB · :8082",
+      "pos": [
+        410,
+        60
+      ],
+      "size": [
+        260,
+        80
+      ]
+    },
+    {
+      "id": "eventos",
+      "type": "messagebus",
+      "label": "RabbitMQ",
+      "sublabel": "Exchange eventos · AMQP",
+      "pos": [
+        800,
+        300
+      ],
+      "size": [
+        220,
+        80
+      ]
+    },
+    {
+      "id": "reconocimiento",
+      "type": "backend",
+      "label": "Incentivos",
+      "sublabel": "MySQL · :8081",
+      "pos": [
+        1130,
+        300
+      ],
+      "size": [
+        220,
+        80
+      ]
+    },
+    {
+      "id": "avisos",
+      "type": "backend",
+      "label": "Notificaciones",
+      "sublabel": "MySQL · envío diferido · :8080",
+      "pos": [
+        770,
+        590
+      ],
+      "size": [
+        280,
+        80
+      ]
+    },
+    {
+      "id": "difusion",
+      "type": "external",
+      "label": "n8n → Discord",
+      "sublabel": "Publicación explícita",
+      "pos": [
+        1130,
+        60
+      ],
+      "size": [
+        220,
+        80
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "portal-identidad",
+      "from": "portal",
+      "to": "identidad",
+      "label": "Login HTTP",
+      "variant": "security"
+    },
+    {
+      "id": "portal-donaciones",
+      "from": "portal",
+      "to": "donaciones",
+      "label": "REST / JWT",
+      "variant": "emphasis"
+    },
+    {
+      "id": "consulta-logistica",
+      "from": "logistica",
+      "to": "donaciones",
+      "label": "REST interno",
+      "labelDy": 80
+    },
+    {
+      "id": "donaciones-eventos",
+      "from": "donaciones",
+      "to": "eventos",
+      "label": "Outbox / AMQP",
+      "variant": "dashed"
+    },
+    {
+      "id": "eventos-incentivos",
+      "from": "eventos",
+      "to": "reconocimiento",
+      "label": "Consumo AMQP",
+      "variant": "dashed"
+    },
+    {
+      "id": "eventos-avisos",
+      "from": "eventos",
+      "to": "avisos",
+      "label": "Consumo AMQP",
+      "variant": "dashed",
+      "labelDy": 80
+    },
+    {
+      "id": "incentivos-difusion",
+      "from": "reconocimiento",
+      "to": "difusion",
+      "label": "Webhook HTTP"
+    }
+  ]
+}
