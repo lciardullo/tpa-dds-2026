@@ -27,4 +27,9 @@ public class DonacionesServiceAdapter implements DonacionesAdapter {
     public Donacion obtenerDonacion(Long donacionId) {
         return donacionesClient.obtenerDonacion(donacionId);
     }
+
+    @Override
+    public DonacionSegmentadaApiResponse obtenerDonacionSegmentada(Long id) {
+        return donacionesClient.obtenerDonacionSegmentada(id);
+    }
 }

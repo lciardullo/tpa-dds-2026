@@ -71,6 +71,21 @@ public class DonacionesClient {
         }
     }
 
+    public DonacionSegmentadaApiResponse obtenerDonacionSegmentada(Long id) {
+        try {
+            DonacionSegmentadaApiResponse segmento = restClient.get()
+                    .uri("/api/v1/donaciones/segmentadas/{id}", id)
+                    .retrieve()
+                    .body(DonacionSegmentadaApiResponse.class);
+            if (segmento == null) {
+                throw new BusinessException("No se encontro la donacion segmentada con id " + id);
+            }
+            return segmento;
+        } catch (RestClientException e) {
+            throw new BusinessException("No se pudo obtener la donacion segmentada con id " + id);
+        }
+    }
+
     public List<Donacion> obtenerDonacionesAsignadas() {
         try {
             DonacionAsignadaResponse[] donaciones = restClient.get()

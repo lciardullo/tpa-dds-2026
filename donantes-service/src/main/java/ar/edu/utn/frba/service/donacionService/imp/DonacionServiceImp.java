@@ -66,6 +66,11 @@ public class DonacionServiceImp implements DonacionService {
     }
 
     @Override
+    public DonacionSegmentadaResponse findSegmentadaById(Long id) {
+        return toDonacionSegmentadaResponse(getDonacionSegmentadaOrThrow(id));
+    }
+
+    @Override
     public DonacionResponse findById(Long id) {
         return toResponse(getDonacionOrThrow(id));
     }

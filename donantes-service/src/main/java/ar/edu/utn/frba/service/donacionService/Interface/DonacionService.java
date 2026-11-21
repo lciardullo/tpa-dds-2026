@@ -6,6 +6,7 @@ import java.util.List;
 
 public interface DonacionService {
     List<DonacionSegmentadaVistaResponse> findSegmentadas();
+    DonacionSegmentadaResponse findSegmentadaById(Long id);
     List<DonacionResponse> findAll();
 
     DonacionResponse findById(Long id);

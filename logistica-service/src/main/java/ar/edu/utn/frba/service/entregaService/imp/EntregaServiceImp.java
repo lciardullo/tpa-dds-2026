@@ -118,6 +118,14 @@ public class EntregaServiceImp implements EntregaService {
         DonacionResponse donacion = donacionesAdapterMapper.toDonacionResponse(
                 donacionesAdapter.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion"))
         );
+        if (entrega.getIdDonacionSegmentada() != null) {
+            var segmento = donacionesAdapter.obtenerDonacionSegmentada(
+                    parseId(entrega.getIdDonacionSegmentada(), "donacion segmentada")
+            );
+            if (segmento.bienDonado() != null && segmento.bienDonado().descripcion() != null) {
+                donacion = new DonacionResponse(donacion.id(), segmento.bienDonado().descripcion(), donacion.donante());
+            }
+        }
 
         return new EntregaResponse(
                 entrega.getId(),

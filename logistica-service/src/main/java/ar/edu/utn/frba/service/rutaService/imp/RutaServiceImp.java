@@ -482,6 +482,14 @@ public class RutaServiceImp implements RutaService {
             donacion = donacionesAdapterMapper.toDonacionResponse(
                     donacionesAdapter.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion"))
             );
+            if (entrega.getIdDonacionSegmentada() != null) {
+                var segmento = donacionesAdapter.obtenerDonacionSegmentada(
+                        parseId(entrega.getIdDonacionSegmentada(), "donacion segmentada")
+                );
+                if (segmento.bienDonado() != null && segmento.bienDonado().descripcion() != null) {
+                    donacion = new DonacionResponse(donacion.id(), segmento.bienDonado().descripcion(), donacion.donante());
+                }
+            }
         } catch (RuntimeException e) {
             log.error("No se pudieron completar los datos de Donaciones para la entrega {}", entrega.getId());
             entidadBeneficiaria = new EntidadBeneficiariaResponse(parseId(entrega.getIdEntidadBeneficiaria(), "entidad"), "Entidad", null, List.of(), null);

@@ -138,6 +138,12 @@ public class DonacionController {
     return donacionService.findSegmentadasAsignadas();
   }
 
+  @GetMapping("/segmentadas/{id}")
+  @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+  public DonacionSegmentadaResponse getSegmentadaById(@PathVariable Long id) {
+    return donacionService.findSegmentadaById(id);
+  }
+
   @GetMapping("/segmentadas")
   @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
   public List<DonacionSegmentadaVistaResponse> getSegmentadas() {
