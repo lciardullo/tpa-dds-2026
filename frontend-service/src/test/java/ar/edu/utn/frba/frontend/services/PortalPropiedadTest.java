@@ -97,11 +97,8 @@ class PortalPropiedadTest {
 
     @Test void notificacionesAjenasNoSeMarcan() {
         NotificacionesApiService api = mock(NotificacionesApiService.class);
-        when(api.obtenerDestinatarios()).thenReturn(List.of(new DestinatarioDTO("propio", "7", "Entidad"),
-                new DestinatarioDTO("ajeno", "8", "Otra entidad")));
-        when(api.obtenerPorDestinatario("propio")).thenReturn(List.of(new NotificacionDTO("n1", "Aviso", null, false)));
         new NotificacionesVistaService(api).marcarTodasComoLeidas("7");
-        verify(api).marcarComoLeida("n1");
-        verify(api, never()).obtenerPorDestinatario("ajeno");
+        verify(api).marcarLeidas("7");
+        verifyNoMoreInteractions(api);
     }
 }

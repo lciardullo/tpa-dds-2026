@@ -57,6 +57,8 @@ class AdminGestionControllerTest {
     }
 
     @Test void altaYEdicionDeChoferDesdeLaVista() throws Exception {
+        var pagina = ar.edu.utn.frba.frontend.dto.Pagina.deLista(logistica.obtenerChoferes(), 0);
+        when(logistica.choferes("", 0)).thenReturn(pagina);
         var s = sesion("ADMIN"); var html = pantalla("/admin/choferes", s);
         assertTrue(html.contains("12345678")); assertTrue(html.contains("/admin/choferes/2/baja"));
         mvc.perform(post("/admin/choferes").session(s).param("_csrf", csrf(html)).param("nombre", " Ana ")

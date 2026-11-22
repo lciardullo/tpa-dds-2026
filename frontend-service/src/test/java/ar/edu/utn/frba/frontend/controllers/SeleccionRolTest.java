@@ -34,6 +34,8 @@ class SeleccionRolTest {
 
     private MockHttpSession login(List<String> roles) throws Exception {
         var session = new MockHttpSession();
+        when(donante.notificaciones(0)).thenReturn(ar.edu.utn.frba.frontend.dto.Pagina.vacia(0));
+        when(entidad.notificaciones(0)).thenReturn(ar.edu.utn.frba.frontend.dto.Pagina.vacia(0));
         String csrf = csrf(mvc.perform(get("/login").session(session)).andReturn().getResponse().getContentAsString());
         String payload = "{\"sub\":\"cuenta@example.com\",\"roles\":[" + roles.stream().map(r -> "\"" + r + "\"").collect(java.util.stream.Collectors.joining(",")) + "],\"exp\":4102444800}";
         var enc = Base64.getUrlEncoder().withoutPadding();
@@ -46,8 +48,10 @@ class SeleccionRolTest {
 
     @Test void cambiaPerfilPermisosYMenuSinConservarElIdDelOtroRol() throws Exception {
         UUID id = UUID.randomUUID();
-        when(donantes.obtenerPersonas()).thenReturn(List.of(new DonantePersonaDTO(id, "PERSONA", "Ana", "Donante", null, "12345678", new MedioContactoDTO("EMAIL", "cuenta@example.com"), null)));
-        when(donantes.obtenerEntidadesBeneficiarias()).thenReturn(List.of(new EntidadBeneficiariaDTO(41L, "Entidad Compartida", null, List.of(new EntidadBeneficiariaCreateDTO.ValorDTO("cuenta@example.com")), null)));
+        when(donantes.perfilPortal("donante", "cuenta@example.com")).thenReturn(
+                new DonantesApiService.PerfilPortal(id.toString(), "Ana Donante", "cuenta@example.com", "12345678", null));
+        when(donantes.perfilPortal("entidad", "cuenta@example.com")).thenReturn(
+                new DonantesApiService.PerfilPortal("41", "Entidad Compartida", "cuenta@example.com", null, null));
         var session = login(List.of("ENTIDAD", "DONANTE"));
         var inicial = mvc.perform(get("/donante/notificaciones").session(session)).andExpect(status().isOk()).andReturn();
         assertEquals(id.toString(), ((UsuarioActualDTO) inicial.getModelAndView().getModel().get("usuario")).id());

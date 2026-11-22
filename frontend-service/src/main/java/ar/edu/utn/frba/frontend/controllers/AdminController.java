@@ -42,8 +42,8 @@ public class AdminController {
     }
 
     @GetMapping("/notificaciones")
-    public String notificaciones(Model model) {
-        model.addAttribute("notificaciones", notificaciones.deUsuario("ADMIN"));
+    public String notificaciones(Model model, @org.springframework.web.bind.annotation.RequestParam(defaultValue = "0") int pagina) {
+        notificaciones.deUsuario("ADMIN", pagina, ar.edu.utn.frba.frontend.dto.Pagina.TAMANIO).mostrar(model, "notificaciones");
         return "admin/notificaciones";
     }
 

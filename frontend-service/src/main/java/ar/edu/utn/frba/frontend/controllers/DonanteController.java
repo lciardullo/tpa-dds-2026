@@ -17,9 +17,13 @@ public class DonanteController {
     }
 
     @GetMapping
-    public String listar(Model model) {
-        model.addAttribute("personas", donantesApiService.obtenerPersonas());
-        model.addAttribute("personasJuridicas", donantesApiService.obtenerPersonasJuridicas());
+    public String listar(Model model,
+            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "0") int paginaPersonas,
+            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "0") int paginaJuridicas) {
+        ar.edu.utn.frba.frontend.dto.Pagina.deLista(donantesApiService.obtenerPersonas(), paginaPersonas)
+                .mostrar(model, "personas", "paginacionPersonas");
+        ar.edu.utn.frba.frontend.dto.Pagina.deLista(donantesApiService.obtenerPersonasJuridicas(), paginaJuridicas)
+                .mostrar(model, "personasJuridicas", "paginacionJuridicas");
         return "donantes/lista";
     }
 }

@@ -150,4 +150,16 @@ public class DonacionController {
     return donacionService.findSegmentadas();
   }
 
+  @GetMapping("/segmentadas/pagina")
+  @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+  public org.springframework.data.domain.Slice<DonacionSegmentadaVistaResponse> paginaPortal(
+      @RequestParam(required = false) java.util.UUID donanteId, @RequestParam(required = false) Long entidadId,
+      @RequestParam(required = false) String estado, @RequestParam(required = false) String categoria,
+      @RequestParam org.springframework.util.MultiValueMap<String, String> filtros,
+      @RequestParam(defaultValue = "") String buscar,
+      @RequestParam(defaultValue = "0") int pagina, @RequestParam(defaultValue = "20") int tamanio) {
+    return donacionService.paginaPortal(donanteId, entidadId, estado, categoria,
+        filtros.getOrDefault("subcategoria", List.of()), buscar, pagina, tamanio);
+  }
+
 }

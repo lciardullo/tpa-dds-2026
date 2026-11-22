@@ -10,6 +10,10 @@ public interface ChoferService {
 
     List<ChoferResponse> findAll();
 
+    record PaginaChoferes(List<ChoferResponse> content, int number, boolean last) {}
+
+    PaginaChoferes buscar(String buscar, int pagina, int tamanio);
+
     ChoferResponse findById(Long id);
 
     ChoferResponse create(ChoferCreateRequest request);

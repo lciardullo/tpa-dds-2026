@@ -40,6 +40,13 @@ public class EntregaServiceImp implements EntregaService {
     }
 
     @Override
+    public List<ResumenSegmento> porSegmentos(List<Long> segmentos) {
+        return entregaRepository.findPorSegmentos(segmentos.stream().distinct().limit(100).map(String::valueOf).toList())
+                .stream().map(e -> new ResumenSegmento(e.getId(), Long.valueOf(e.getIdDonacionSegmentada()),
+                        e.getEstado().name(), e.getFechaEntrega(), e.getFotos(), e.isFotosPublicas())).toList();
+    }
+
+    @Override
     public EntregaResponse findById(Long id) {
         return toResponse(getEntregaOrThrow(id));
     }

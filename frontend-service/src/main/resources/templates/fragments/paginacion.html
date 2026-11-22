@@ -1,0 +1,12 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:fragment="enlaces(pagina,ruta)">
+  <nav th:replace="~{fragments/paginacion :: controles(${pagina}, ${ruta}, 'pagina')}"></nav>
+</th:block>
+<nav xmlns:th="http://www.thymeleaf.org" th:fragment="controles(pagina,ruta,parametro)"
+     th:if="${pagina != null and (pagina.number() > 0 or !pagina.last())}"
+     class="paginacion" aria-label="Paginación">
+  <a class="btn btn-secondary" th:if="${pagina.number() > 0}" rel="prev"
+     th:href="@{${pagina.enlace(ruta, parametro, pagina.number() - 1L, parametrosPaginacion)}}">Anterior</a>
+  <span th:text="|Página ${pagina.number() + 1L}|">Página 1</span>
+  <a class="btn btn-secondary" th:if="${!pagina.last()}" rel="next"
+     th:href="@{${pagina.enlace(ruta, parametro, pagina.number() + 1L, parametrosPaginacion)}}">Siguiente</a>
+</nav>

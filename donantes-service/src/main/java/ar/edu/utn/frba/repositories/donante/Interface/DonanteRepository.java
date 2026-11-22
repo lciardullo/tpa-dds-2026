@@ -15,6 +15,10 @@ public interface DonanteRepository {
     List<Donante> findByEmail(String email);
     List<Donante> findByEmails(java.util.Collection<String> emails);
 
+    record NombrePersona(UUID id, String nombre) {}
+
+    List<NombrePersona> nombresPersonas(List<UUID> ids);
+
     Donante save(Donante donante);
 
     void delete(Donante donante);

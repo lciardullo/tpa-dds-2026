@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
@@ -22,10 +23,13 @@ public class DonantePortalController {
 
     private final DonantePortalService portal;
     private final LandingApiService json;
+    private final ar.edu.utn.frba.frontend.services.imagenes.FotosEntregasService fotosEntregas;
 
-    public DonantePortalController(DonantePortalService portal, LandingApiService json) {
+    public DonantePortalController(DonantePortalService portal, LandingApiService json,
+            ar.edu.utn.frba.frontend.services.imagenes.FotosEntregasService fotosEntregas) {
         this.portal = portal;
         this.json = json;
+        this.fotosEntregas = fotosEntregas;
     }
 
     @GetMapping
@@ -37,26 +41,54 @@ public class DonantePortalController {
     }
 
     @GetMapping("/donaciones")
-    public String donaciones(Model model) {
-        List<DonacionFila> filas = portal.misDonaciones();
-        model.addAttribute("filas", filas);
-        // Opciones de los filtros: solo lo que realmente aparece en la tabla.
-        model.addAttribute("estados", new TreeSet<>(filas.stream().map(DonacionFila::estado).toList()));
-        model.addAttribute("categorias", new TreeSet<>(filas.stream().map(DonacionFila::categoria).toList()));
-        model.addAttribute("subcategorias", new TreeSet<>(filas.stream().map(DonacionFila::subcategoria).toList()));
+    public String donaciones(Model model,
+            @RequestParam(defaultValue = "") String estado, @RequestParam(defaultValue = "") String categoria,
+            @RequestParam org.springframework.util.MultiValueMap<String, String> filtros,
+            @RequestParam(defaultValue = "0") int pagina) {
+        var elegidas = filtros.getOrDefault("subcategoria", List.of());
+        model.addAttribute("fotosEntregas", java.util.Map.of());
+        try {
+            var resultado = portal.misDonaciones(estado, categoria, elegidas, pagina);
+            resultado.mostrar(model, "filas");
+            model.addAttribute("fotosEntregas", fotosEntregas.paraSegmentos(resultado.content().stream()
+                    .map(DonacionFila::idSegmentada).toList()));
+        } catch (RuntimeException e) {
+            ar.edu.utn.frba.frontend.dto.Pagina.vacia(pagina).mostrar(model, "filas");
+            model.addAttribute("error", ErroresApi.mensaje(e, "el servicio de donantes"));
+        }
+        var catalogo = portal.catalogoDonaciones();
+        model.addAttribute("estados", ar.edu.utn.frba.frontend.services.admin.AdminDonacionesService.ESTADOS);
+        model.addAttribute("categorias", new TreeSet<>(catalogo.stream().map(c -> c.nombre()).toList()));
+        model.addAttribute("subcategorias", new TreeSet<>(catalogo.stream().filter(c -> c.subCategorias() != null)
+                .flatMap(c -> c.subCategorias().stream()).map(s -> s.nombre()).toList()));
+        model.addAttribute("subcategoriasElegidas", elegidas);
         return "donante/donaciones";
     }
 
     @GetMapping("/entidades")
-    public String entidades(Model model) {
-        model.addAttribute("entidades", portal.entidades());
-        model.addAttribute("necesidades", portal.necesidades());
+    public String entidades(Model model,
+            @RequestParam(defaultValue = "") String buscar, @RequestParam(defaultValue = "0") int paginaEntidades,
+            @RequestParam(defaultValue = "0") int paginaNecesidades) {
+        String texto = buscar.strip().toLowerCase(java.util.Locale.ROOT);
+        var entidades = portal.entidades().stream()
+                .filter(e -> (e.nombre() + " " + e.detalle()).toLowerCase(java.util.Locale.ROOT).contains(texto))
+                .toList();
+        ar.edu.utn.frba.frontend.dto.Pagina.deLista(entidades, paginaEntidades)
+                .mostrar(model, "entidades", "paginacionEntidades");
+        ar.edu.utn.frba.frontend.dto.Pagina.deLista(portal.necesidades(), paginaNecesidades)
+                .mostrar(model, "necesidades", "paginacionNecesidades");
         return "donante/entidades";
     }
 
     @GetMapping("/incentivos")
-    public String incentivos(Model model) {
-        model.addAttribute("vista", portal.incentivos());
+    public String incentivos(Model model,
+            @RequestParam(defaultValue = "0") int paginaMisiones, @RequestParam(defaultValue = "0") int paginaInsignias) {
+        var vista = portal.incentivos();
+        model.addAttribute("vista", vista);
+        ar.edu.utn.frba.frontend.dto.Pagina.deLista(vista.misiones(), paginaMisiones)
+                .mostrar(model, "misiones", "paginacionMisiones");
+        ar.edu.utn.frba.frontend.dto.Pagina.deLista(vista.insignias(), paginaInsignias)
+                .mostrar(model, "insignias", "paginacionInsignias");
         return "donante/incentivos";
     }
 
@@ -69,8 +101,8 @@ public class DonantePortalController {
     }
 
     @GetMapping("/notificaciones")
-    public String notificaciones(Model model) {
-        model.addAttribute("notificaciones", portal.notificaciones());
+    public String notificaciones(Model model, @RequestParam(defaultValue = "0") int pagina) {
+        portal.notificaciones(pagina).mostrar(model, "notificaciones");
         return "donante/notificaciones";
     }
 

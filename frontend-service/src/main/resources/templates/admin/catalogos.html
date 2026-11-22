@@ -32,6 +32,7 @@
       <section class="card">
         <h2>Rubros registrados</h2><ul class="catalog-tags"><li th:each="r : ${rubros}" th:text="${r.nombreRubro()}"></li></ul>
         <p class="hint" th:if="${#lists.isEmpty(rubros)}">No hay rubros para mostrar.</p>
+        <nav th:replace="~{fragments/paginacion :: controles(${paginacionRubros}, '/admin/catalogos', 'paginaRubros')}"></nav>
       </section>
       <h2>Categorías y subcategorías</h2>
       <div class="grid-2 catalog-list-grid">
@@ -49,6 +50,7 @@
         </section>
       </div>
       <p class="empty-state" th:if="${#lists.isEmpty(categorias)}">No hay categorías para mostrar.</p>
+      <nav th:replace="~{fragments/paginacion :: controles(${paginacionCategorias}, '/admin/catalogos', 'paginaCategorias')}"></nav>
     </main>
   </div>
 </div>

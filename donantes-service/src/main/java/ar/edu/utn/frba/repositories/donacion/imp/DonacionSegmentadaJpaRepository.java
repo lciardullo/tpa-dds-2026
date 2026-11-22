@@ -36,4 +36,33 @@ interface DonacionSegmentadaJpaRepository extends JpaRepository<DonacionSegmenta
     void deleteByDonacion_Id(Long donacionId);
 
     List<DonacionSegmentada> findByDonacion_Id(Long donacionId);
+
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {
+            "donacion.donante", "subCategoria.categoria", "entidadBeneficiaria"})
+    @org.springframework.data.jpa.repository.Query("""
+        select d from DonacionSegmentada d
+        join d.donacion.donante donante
+        left join DonantePersona persona on persona.donante = donante
+        left join d.entidadBeneficiaria entidad
+        where (:donanteId is null or donante.id = :donanteId)
+          and (:entidadId is null or entidad.id = :entidadId)
+          and (:categoria is null or d.subCategoria.categoria.nombre = :categoria)
+          and (:sinSubcategorias = true or d.subCategoria.nombre in :subcategorias)
+          and (:buscar = '%%' or lower(coalesce(concat(persona.nombre, ' ', persona.apellido), donante.nombre)) like :buscar escape '!'
+               or lower(entidad.razonSocial) like :buscar escape '!'
+               or lower(d.subCategoria.nombre) like :buscar escape '!'
+               or exists (select bien.id from BienDonado bien where bien.donacionSegmentada = d
+                          and lower(bien.descripcion) like :buscar escape '!'))
+          and (:estado is null or exists (
+               select h.id from HistorialDeEstado h where h.donacionSegmentada = d
+                 and h.estadoDonacionNombre = :estado
+                 and not exists (select siguiente.id from HistorialDeEstado siguiente
+                     where siguiente.donacionSegmentada = d
+                       and (siguiente.fechaHora > h.fechaHora
+                         or (siguiente.fechaHora = h.fechaHora and siguiente.id > h.id)))))
+        order by d.id desc
+        """)
+    org.springframework.data.domain.Slice<DonacionSegmentada> paginaPortal(java.util.UUID donanteId,
+            Long entidadId, String estado, String categoria, boolean sinSubcategorias,
+            List<String> subcategorias, String buscar, org.springframework.data.domain.Pageable pagina);
 }

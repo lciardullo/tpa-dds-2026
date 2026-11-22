@@ -11,7 +11,12 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "notificacion", indexes = @Index(name = "idx_notificacion_envio", columnList = "estado_envio,proximo_intento"))
+@org.hibernate.annotations.DynamicUpdate
+@Table(name = "notificacion", indexes = {
+        @Index(name = "idx_notificacion_envio", columnList = "estado_envio,proximo_intento"),
+        @Index(name = "idx_notificacion_historial", columnList = "destinatario_id,fecha_creacion,id"),
+        @Index(name = "idx_notificacion_sin_leer", columnList = "destinatario_id,leida")
+})
 @NoArgsConstructor
 public class Notificacion {
 

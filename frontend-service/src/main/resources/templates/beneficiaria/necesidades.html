@@ -43,6 +43,7 @@
         </div>
         <p class="text-mist" th:if="${#lists.isEmpty(necesidades)}">Todavía no hay necesidades registradas.</p>
       </div>
+      <nav th:replace="~{fragments/paginacion :: enlaces(${pagina}, '/beneficiaria/necesidades')}"></nav>
     </main>
   </div>
 </div>

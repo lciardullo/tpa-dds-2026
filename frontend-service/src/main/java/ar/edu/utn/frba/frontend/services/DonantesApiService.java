@@ -24,6 +24,18 @@ import java.util.List;
 
 @Service
 public class DonantesApiService {
+    public record PerfilPortal(String id, String nombre, String email, String documento, String telefono) {}
+
+    public PerfilPortal perfilPortal(String recurso, String email) {
+        return apiCaller.postInterno(donantesServiceUrl + "/api/v1/perfiles-portal/" + recurso,
+                java.util.Map.of("email", email), PerfilPortal.class);
+    }
+
+    public <T> ar.edu.utn.frba.frontend.dto.Pagina<T> directorio(String recurso, String buscar, int pagina, Class<T> tipo) {
+        return apiCaller.getPagina(WebApiCallerService.pagina(donantesServiceUrl + "/api/v1/directorios/" + recurso,
+                pagina, ar.edu.utn.frba.frontend.dto.Pagina.TAMANIO).queryParam("buscar", "{buscar}")
+                .encode().buildAndExpand(buscar).toUri(), tipo);
+    }
 
     public ImportacionResultado importarDonante(ImportacionFila fila) {
         var respuesta = apiCaller.post(donantesServiceUrl + "/api/v1/donantes/importacion", fila, ImportacionResultado.class);
@@ -53,6 +65,34 @@ public class DonantesApiService {
         var response = apiCaller.getList(donantesServiceUrl + "/api/v1/donaciones/segmentadas",
                 DonacionSegmentadaDTO.class);
         return response == null ? List.of() : response;
+    }
+
+    public ar.edu.utn.frba.frontend.dto.Pagina<DonacionSegmentadaDTO> donacionesPagina(
+            java.util.UUID donante, Long entidad, String buscar, String estado, String categoria,
+            List<String> subcategorias, int pagina) {
+        var url = WebApiCallerService.pagina(donantesServiceUrl + "/api/v1/donaciones/segmentadas/pagina",
+                pagina, ar.edu.utn.frba.frontend.dto.Pagina.TAMANIO);
+        var parametros = new java.util.LinkedHashMap<String, Object>();
+        if (donante != null) url.queryParam("donanteId", donante);
+        if (entidad != null) url.queryParam("entidadId", entidad);
+        if (buscar != null && !buscar.isBlank()) {
+            url.queryParam("buscar", "{buscar}");
+            parametros.put("buscar", buscar);
+        }
+        if (estado != null && !estado.isBlank()) {
+            url.queryParam("estado", "{estado}");
+            parametros.put("estado", estado);
+        }
+        if (categoria != null && !categoria.isBlank()) {
+            url.queryParam("categoria", "{categoria}");
+            parametros.put("categoria", categoria);
+        }
+        for (String subcategoria : subcategorias) {
+            String clave = "subcategoria" + parametros.size();
+            url.queryParam("subcategoria", "{" + clave + "}");
+            parametros.put(clave, subcategoria);
+        }
+        return apiCaller.getPagina(url.encode().buildAndExpand(parametros).toUri(), DonacionSegmentadaDTO.class);
     }
 
     public RankingAsignacionDTO rankingAsignacion(Long id) {

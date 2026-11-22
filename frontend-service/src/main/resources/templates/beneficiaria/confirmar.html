@@ -90,6 +90,7 @@
         <h2>No tenés entregas por confirmar</h2>
         <p class="text-mist u-m-0">Cuando un camión salga hacia tu entidad con una donación, vas a poder confirmarla acá.</p>
       </div>
+      <nav th:replace="~{fragments/paginacion :: enlaces(${pagina}, '/beneficiaria/confirmar')}"></nav>
     </main>
   </div>
 </div>

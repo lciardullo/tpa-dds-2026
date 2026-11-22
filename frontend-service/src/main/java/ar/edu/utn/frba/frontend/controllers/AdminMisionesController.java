@@ -17,8 +17,8 @@ public class AdminMisionesController {
     public AdminMisionesController(AdminMisionesService misiones) { this.misiones = misiones; }
 
     @GetMapping
-    public String listar(Model model) {
-        try { model.addAttribute("misiones", misiones.listar()); }
+    public String listar(Model model, @RequestParam(defaultValue = "0") int pagina) {
+        try { ar.edu.utn.frba.frontend.dto.Pagina.deLista(misiones.listar(), pagina).mostrar(model, "misiones"); }
         catch (RuntimeException e) { model.addAttribute("misiones", java.util.List.of()); model.addAttribute("error", error(e)); }
         return "admin/misiones";
     }

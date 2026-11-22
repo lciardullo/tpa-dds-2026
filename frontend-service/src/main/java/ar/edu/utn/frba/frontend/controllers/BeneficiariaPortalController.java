@@ -42,8 +42,8 @@ public class BeneficiariaPortalController {
     }
 
     @GetMapping("/necesidades")
-    public String necesidades(Model model) {
-        model.addAttribute("necesidades", portal.necesidades());
+    public String necesidades(Model model, @RequestParam(defaultValue = "0") int pagina) {
+        ar.edu.utn.frba.frontend.dto.Pagina.deLista(portal.necesidades(), pagina).mostrar(model, "necesidades");
         model.addAttribute("categorias", portal.categorias());
         return "beneficiaria/necesidades";
     }
@@ -65,14 +65,25 @@ public class BeneficiariaPortalController {
     }
 
     @GetMapping("/donaciones")
-    public String donaciones(Model model) {
-        model.addAttribute("filas", portal.donacionesAsignadas());
+    public String donaciones(Model model, @RequestParam(defaultValue = "") String estado,
+                             @RequestParam(defaultValue = "0") int pagina) {
+        model.addAttribute("estados", ar.edu.utn.frba.frontend.services.admin.AdminDonacionesService.ESTADOS);
+        model.addAttribute("fotosEntregas", java.util.Map.of());
+        try {
+            var resultado = portal.donacionesAsignadas(estado, pagina);
+            resultado.mostrar(model, "filas");
+            model.addAttribute("fotosEntregas", fotosEntregas.paraSegmentos(resultado.content().stream()
+                    .map(ar.edu.utn.frba.frontend.dto.PortalVistas.DonacionAsignadaFila::idSegmentada).toList()));
+        } catch (RuntimeException e) {
+            ar.edu.utn.frba.frontend.dto.Pagina.vacia(pagina).mostrar(model, "filas");
+            model.addAttribute("error", ErroresApi.mensaje(e, "el servicio de donantes"));
+        }
         return "beneficiaria/donaciones";
     }
 
     @GetMapping("/confirmar")
-    public String confirmar(Model model) {
-        model.addAttribute("pendientes", portal.pendientesRecepcion());
+    public String confirmar(Model model, @RequestParam(defaultValue = "0") int pagina) {
+        ar.edu.utn.frba.frontend.dto.Pagina.deLista(portal.pendientesRecepcion(), pagina).mostrar(model, "pendientes");
         return "beneficiaria/confirmar";
     }
 
@@ -111,8 +122,8 @@ public class BeneficiariaPortalController {
     }
 
     @GetMapping("/notificaciones")
-    public String notificaciones(Model model) {
-        model.addAttribute("notificaciones", portal.notificaciones());
+    public String notificaciones(Model model, @org.springframework.web.bind.annotation.RequestParam(defaultValue = "0") int pagina) {
+        portal.notificaciones(pagina).mostrar(model, "notificaciones");
         return "beneficiaria/notificaciones";
     }
 

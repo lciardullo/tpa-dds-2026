@@ -24,6 +24,22 @@ public class ChoferRepositoryImp implements ChoferRepository {
     }
 
     @Override
+    public List<Chofer> buscar(String buscar, int inicio, int limite) {
+        var consulta = datastore.find(Chofer.class);
+        if (!buscar.isBlank()) {
+            var condiciones = java.util.Arrays.stream(buscar.strip().split("\\s+"))
+                    .map(palabra -> java.util.regex.Pattern.compile(java.util.regex.Pattern.quote(palabra),
+                            java.util.regex.Pattern.CASE_INSENSITIVE | java.util.regex.Pattern.UNICODE_CASE))
+                    .map(patron -> Filters.or(Filters.regex("nombre", patron),
+                            Filters.regex("apellido", patron), Filters.regex("dni", patron)))
+                    .toArray(dev.morphia.query.filters.Filter[]::new);
+            consulta.filter(Filters.and(condiciones));
+        }
+        return consulta.iterator(new dev.morphia.query.FindOptions()
+                .skip(inicio).limit(limite).sort(dev.morphia.query.Sort.descending("_id"))).toList();
+    }
+
+    @Override
     public Optional<Chofer> findById(Long id) {
         return Optional.ofNullable(datastore.find(Chofer.class).filter(Filters.eq("_id", id)).first());
     }

@@ -26,6 +26,7 @@
               <button type="submit" class="btn btn-secondary">Marcar todas como leídas</button>
             </form>
             <div th:replace="~{fragments/notificaciones :: lista(${notificaciones})}"></div>
+            <nav th:replace="~{fragments/paginacion :: enlaces(${pagina}, '/admin/notificaciones')}"></nav>
           </main>
   </div>
 </div>

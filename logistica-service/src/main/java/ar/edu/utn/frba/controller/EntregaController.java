@@ -43,6 +43,13 @@ public class EntregaController {
         return entregaService.findAll();
     }
 
+    @GetMapping("/por-segmentos")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+    public List<EntregaService.ResumenSegmento> porSegmentos(
+            @org.springframework.web.bind.annotation.RequestParam List<Long> segmento) {
+        return entregaService.porSegmentos(segmento);
+    }
+
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
     public EntregaResponse getById(@PathVariable Long id) {

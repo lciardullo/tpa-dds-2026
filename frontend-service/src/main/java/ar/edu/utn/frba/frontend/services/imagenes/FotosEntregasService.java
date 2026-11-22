@@ -18,14 +18,18 @@ public class FotosEntregasService {
         this.logistica = logistica; this.usuarios = usuarios; this.imagenes = imagenes; this.sesion = sesion;
     }
     public record Galeria(Long entregaId, List<String> fotos, boolean publicas) {}
-    public Map<Long, Galeria> paraUsuario() {
-        if (!sesion.autenticada()) return Map.of();
-        var usuario = usuarios.actual(); if (usuario == null) return Map.of();
+    // Los controladores pasan únicamente segmentos de una página ya autorizada para la sesión.
+    public Map<Long, Galeria> paraSegmentos(List<Long> ids) {
+        if (!sesion.autenticada() || ids.isEmpty()) return Map.of();
         Map<Long, Galeria> resultado = new HashMap<>();
-        for (var e : logistica.obtenerEntregas()) {
-            if (!"ENTREGADA".equals(e.estado()) || e.idDonacionSegmentada() == null) continue;
-            boolean propia = "ADMIN".equals(usuario.rol()) || usuario.id() != null && lectores(e).contains(usuario.rol() + ":" + usuario.id());
-            if (propia) resultado.put(e.idDonacionSegmentada(), new Galeria(e.id(), e.fotos() == null ? List.of() : e.fotos(), e.fotosPublicas()));
+        try {
+            for (var e : logistica.entregasPorSegmentos(ids)) {
+                if ("ENTREGADA".equals(e.estado())) {
+                    resultado.putIfAbsent(e.segmento(), new Galeria(e.id(), e.fotos() == null ? List.of() : e.fotos(), e.fotosPublicas()));
+                }
+            }
+        } catch (RuntimeException e) {
+            return Map.of();
         }
         return resultado;
     }

@@ -41,6 +41,7 @@
         </article>
       </div>
       <div class="card" th:if="${error == null and #lists.isEmpty(misiones)}"><h2>Todavía no hay misiones</h2><p>Agregá una misión para definir su objetivo y la insignia que se obtiene al completarla.</p></div>
+      <nav th:replace="~{fragments/paginacion :: enlaces(${pagina}, '/admin/misiones')}"></nav>
     </main>
   </div>
 </div>

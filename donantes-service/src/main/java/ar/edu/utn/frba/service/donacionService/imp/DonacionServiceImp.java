@@ -66,6 +66,29 @@ public class DonacionServiceImp implements DonacionService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public org.springframework.data.domain.Slice<DonacionSegmentadaVistaResponse> paginaPortal(java.util.UUID donanteId,
+            Long entidadId, String estado, String categoria, List<String> subcategorias, String buscar,
+            int pagina, int tamanio) {
+        String texto = buscar.strip().toLowerCase(java.util.Locale.ROOT)
+                .replace("!", "!!").replace("%", "!%").replace("_", "!_");
+        var paginaSolicitada = org.springframework.data.domain.PageRequest.of(Math.max(0, pagina), Math.clamp(tamanio, 1, 100));
+        var resultado = donacionRepository.paginaPortal(donanteId, entidadId, estado, categoria, subcategorias,
+                "%" + texto + "%", paginaSolicitada);
+        var nombres = new java.util.HashMap<java.util.UUID, String>();
+        var ids = resultado.getContent().stream().map(DonacionSegmentada::getIdDonante).distinct().toList();
+        for (var persona : donanteRepository.nombresPersonas(ids)) nombres.put(persona.id(), persona.nombre());
+        return resultado.map(d -> {
+                    var entidad = d.getEntidadBeneficiaria();
+                    var donante = d.getDonacion().getDonante();
+                    return new DonacionSegmentadaVistaResponse(d.getId(), d.getIdDonacion(), d.getIdDonante(),
+                            toBienDonadoResponse(d), d.getEstadoActual() == null ? null : d.getEstadoActual().getNombre(),
+                            entidad == null ? null : entidad.getId(), nombres.getOrDefault(donante.getId(), donante.getNombre()),
+                            entidad == null ? null : entidad.getRazonSocial());
+                });
+    }
+
+    @Override
     public DonacionSegmentadaResponse findSegmentadaById(Long id) {
         return toDonacionSegmentadaResponse(getDonacionSegmentadaOrThrow(id));
     }

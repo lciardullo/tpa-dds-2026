@@ -20,13 +20,14 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop", showSql = false)
-@Import({RecepcionNotificacionService.class, NotificacionServiceImp.class})
+@Import({RecepcionNotificacionService.class, NotificacionServiceImp.class, HistorialNotificacionesService.class})
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class NotificacionesConfiablesIntegrationTest {
     @Autowired RecepcionNotificacionService recepcion;
     @Autowired NotificacionRepository repository;
     @Autowired PlatformTransactionManager manager;
     @Autowired NotificacionServiceImp service;
+    @Autowired HistorialNotificacionesService historial;
     NotiSender sender;
     EnvioNotificacionesDispatcher dispatcher;
     @BeforeEach void iniciar() {
@@ -44,6 +45,25 @@ class NotificacionesConfiablesIntegrationTest {
         assertEquals(1, repository.count());
         assertEquals("PENDIENTE", repository.findByEventoId(id).orElseThrow().getEstadoEnvio());
         verifyNoInteractions(sender);
+    }
+
+    @Test void paginaYMarcaLeidasUnicamenteParaElDestinatarioIndicado() {
+        var propio = request();
+        var ajeno = request();
+        recepcion.recibir(UUID.randomUUID().toString(), propio);
+        recepcion.recibir(UUID.randomUUID().toString(), propio);
+        recepcion.recibir(UUID.randomUUID().toString(), ajeno);
+
+        var primera = historial.pagina(propio.idExterno(), 0, 1);
+        var segunda = historial.pagina(propio.idExterno(), 1, 1);
+        assertTrue(primera.hasNext());
+        assertFalse(segunda.hasNext());
+        assertNotEquals(primera.getContent().getFirst().id(), segunda.getContent().getFirst().id());
+        assertEquals(2, historial.sinLeer(propio.idExterno()));
+
+        historial.marcarLeidas(propio.idExterno());
+        assertEquals(0, historial.sinLeer(propio.idExterno()));
+        assertEquals(1, historial.sinLeer(ajeno.idExterno()));
     }
 
     @Test void avisoAdministrativoDisponibleEnPortalNoIntentaEnviarCorreoNiSeDuplica() {

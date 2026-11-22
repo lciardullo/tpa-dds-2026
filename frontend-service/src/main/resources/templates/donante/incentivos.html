@@ -45,7 +45,7 @@
         <div class="card">
           <h2>Tus misiones</h2>
           <div class="stack">
-            <div class="mission-card" th:each="m : ${vista.misiones()}"
+            <div class="mission-card" th:each="m : ${misiones}"
                  th:classappend="${m.estado() == 'completa' ? 'is-done' : (m.estado() == 'progreso' ? '' : 'is-locked')}">
               <div class="mission-icon">
                 <svg th:if="${m.estado() == 'completa'}" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
@@ -66,18 +66,20 @@
             </div>
             <p class="text-mist" th:if="${#lists.isEmpty(vista.misiones())}">Todavía no tenés misiones asignadas.</p>
           </div>
+          <nav th:replace="~{fragments/paginacion :: controles(${paginacionMisiones}, '/donante/incentivos', 'paginaMisiones')}"></nav>
         </div>
 
         <!-- Insignias -->
         <div class="card">
           <h2>Insignias obtenidas</h2>
           <div class="badge-grid">
-            <div class="badge-item" th:each="i : ${vista.insignias()}">
+            <div class="badge-item" th:each="i : ${insignias}">
               <div class="badge-icon"><img th:if="${i.imagenBaseUrl() != null}" class="foto-mini" th:src="${i.imagenBaseUrl()}" th:alt="${i.nombre()}"><svg th:unless="${i.imagenBaseUrl() != null}" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.6 6.6L22 9l-5.4 4.6L18 21l-6-3.8L6 21l1.4-7.4L2 9l7.4-.4L12 2Z"/></svg></div>
               <span class="label" th:text="${i.nombre()}">Racha</span>
             </div>
           </div>
           <p class="text-mist" th:if="${#lists.isEmpty(vista.insignias())}">Todavía no obtuviste insignias.</p>
+          <nav th:replace="~{fragments/paginacion :: controles(${paginacionInsignias}, '/donante/incentivos', 'paginaInsignias')}"></nav>
           <p class="hint mt-6">Configurá cuáles insignias se muestran públicamente junto a tu nombre desde tu perfil.</p>
         </div>
       </div>

@@ -30,6 +30,16 @@ public class ChoferServiceImp implements ChoferService {
     }
 
     @Override
+    public PaginaChoferes buscar(String buscar, int pagina, int tamanio) {
+        int numero = Math.max(0, pagina);
+        int limite = Math.clamp(tamanio, 1, 100);
+        int inicio = (int) Math.min(Integer.MAX_VALUE, (long) numero * limite);
+        var filas = choferRepository.buscar(buscar, inicio, limite + 1);
+        return new PaginaChoferes(filas.stream().limit(limite).map(this::toResponse).toList(),
+                numero, filas.size() <= limite);
+    }
+
+    @Override
     public ChoferResponse findById(Long id) {
         return toResponse(getChoferOrThrow(id));
     }

@@ -29,8 +29,8 @@ public class AdminRutasController {
     }
 
     @GetMapping
-    public String rutas(Model model) {
-        model.addAttribute("rutas", vistas.rutasDeHoy());
+    public String rutas(Model model, @RequestParam(defaultValue = "0") int pagina) {
+        ar.edu.utn.frba.frontend.dto.Pagina.deLista(vistas.rutasDeHoy(), pagina).mostrar(model, "rutas");
         model.addAttribute("planificacion", vistas.planificacion());
         model.addAttribute("choferes", ar.edu.utn.frba.frontend.services.internal.Intento.de("choferes",
                 () -> logistica.obtenerChoferes().stream().filter(c -> c.activo()).toList(), java.util.List.of()));

@@ -1,9 +1,5 @@
 package ar.edu.utn.frba.frontend.services;
 
-import ar.edu.utn.frba.frontend.dto.DonantePersonaDTO;
-import ar.edu.utn.frba.frontend.dto.DonantePersonaJuridicaDTO;
-import ar.edu.utn.frba.frontend.dto.EntidadBeneficiariaDTO;
-import ar.edu.utn.frba.frontend.dto.MedioContactoDTO;
 import ar.edu.utn.frba.frontend.dto.MetricasDTO;
 import ar.edu.utn.frba.frontend.dto.UsuarioActualDTO;
 import ar.edu.utn.frba.frontend.security.PerfilSesion;
@@ -17,7 +13,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -93,52 +88,27 @@ public class UsuarioSesionService {
     }
 
     private UsuarioActualDTO donante(String username) {
-        List<DonantePersonaDTO> personas = Intento.de("personas", donantes::obtenerPersonas, List.<DonantePersonaDTO>of());
-        DonantePersonaDTO persona = personas.stream().filter(p -> coincide(p.email(), username)).findFirst().orElse(null);
-        DonantePersonaJuridicaDTO juridica = null;
-        if (persona == null) {
-            List<DonantePersonaJuridicaDTO> juridicas = Intento.de("personas jurídicas", donantes::obtenerPersonasJuridicas,
-                    List.<DonantePersonaJuridicaDTO>of());
-            juridica = juridicas.stream().filter(j -> coincide(j.email(), username)).findFirst().orElse(null);
-        }
-
-        UUID id;
-        String nombre;
+        var perfil = Intento.de("perfil del donante", () -> donantes.perfilPortal("donante", username), null);
+        if (perfil == null) return sinPerfil(username, "DONANTE", "Persona donante", "/donante");
         Map<String, String> datos = new LinkedHashMap<>();
-        if (persona != null) {
-            id = persona.id();
-            nombre = persona.nombre() + " " + persona.apellido();
-            datos.put("Email", persona.email().valor());
-            datos.put("Documento", "DNI " + persona.dni());
-        } else if (juridica != null) {
-            id = juridica.id();
-            nombre = juridica.razonSocial();
-            datos.put("Email", juridica.email().valor());
-        } else {
-            return sinPerfil(username, "DONANTE", "Persona donante", "/donante");
-        }
-
-        String idTexto = id != null ? id.toString() : null;
-        String insignia = id == null ? null : Intento.de("métricas", () -> etiquetaCategoria(incentivos.obtenerMetricas(id)), null);
-        return new UsuarioActualDTO(nombre, iniciales(nombre), "DONANTE", "Persona donante", "/donante",
-                datos, insignia, notificaciones.sinLeer(idTexto), idTexto);
+        datos.put("Email", perfil.email());
+        if (perfil.documento() != null) datos.put("Documento", "DNI " + perfil.documento());
+        String insignia = Intento.de("métricas",
+                () -> etiquetaCategoria(incentivos.obtenerMetricas(UUID.fromString(perfil.id()))), null);
+        return new UsuarioActualDTO(perfil.nombre(), iniciales(perfil.nombre()), "DONANTE", "Persona donante", "/donante",
+                datos, insignia, notificaciones.sinLeer(perfil.id()), perfil.id());
     }
 
     private UsuarioActualDTO entidad(String username) {
-        List<EntidadBeneficiariaDTO> entidades = Intento.de("entidades", donantes::obtenerEntidadesBeneficiarias,
-                List.<EntidadBeneficiariaDTO>of());
-        EntidadBeneficiariaDTO entidad = entidades.stream()
-                .filter(e -> e.mails() != null && e.mails().stream().anyMatch(m -> m != null && coincide(m.valor(), username)))
-                .findFirst().orElse(null);
-        if (entidad == null) {
+        var perfil = Intento.de("perfil de la entidad", () -> donantes.perfilPortal("entidad", username), null);
+        if (perfil == null) {
             return sinPerfil(username, "BENEFICIARIA", "Entidad beneficiaria", "/beneficiaria");
         }
         Map<String, String> datos = new LinkedHashMap<>();
-        datos.put("Email", entidad.mails().get(0).valor());
-        if (entidad.telefono() != null) datos.put("Teléfono", entidad.telefono().valor());
-        String idTexto = String.valueOf(entidad.id());
-        return new UsuarioActualDTO(entidad.razonSocial(), iniciales(entidad.razonSocial()), "BENEFICIARIA",
-                "Entidad beneficiaria", "/beneficiaria", datos, null, notificaciones.sinLeer(idTexto), idTexto);
+        datos.put("Email", perfil.email());
+        if (perfil.telefono() != null) datos.put("Teléfono", perfil.telefono());
+        return new UsuarioActualDTO(perfil.nombre(), iniciales(perfil.nombre()), "BENEFICIARIA",
+                "Entidad beneficiaria", "/beneficiaria", datos, null, notificaciones.sinLeer(perfil.id()), perfil.id());
     }
 
     private UsuarioActualDTO sinPerfil(String username, String rol, String etiqueta, String rutaBase) {
@@ -148,14 +118,6 @@ public class UsuarioSesionService {
         datos.put("Usuario", username);
         datos.put("Aviso", "Tu cuenta no está asociada a un perfil. Contactá a administración.");
         return new UsuarioActualDTO(username, iniciales(username), rol, etiqueta, rutaBase, datos, null, 0, null);
-    }
-
-    private static boolean coincide(MedioContactoDTO medio, String username) {
-        return medio != null && coincide(medio.valor(), username);
-    }
-
-    private static boolean coincide(String email, String username) {
-        return email != null && username != null && email.trim().equalsIgnoreCase(username.trim());
     }
 
     public static String etiquetaCategoria(MetricasDTO metricas) {

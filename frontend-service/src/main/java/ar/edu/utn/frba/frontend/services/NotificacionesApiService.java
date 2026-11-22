@@ -1,12 +1,10 @@
 package ar.edu.utn.frba.frontend.services;
 
-import ar.edu.utn.frba.frontend.dto.DestinatarioDTO;
 import ar.edu.utn.frba.frontend.dto.NotificacionDTO;
+import ar.edu.utn.frba.frontend.dto.Pagina;
 import ar.edu.utn.frba.frontend.services.internal.WebApiCallerService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 public class NotificacionesApiService {
@@ -21,22 +19,24 @@ public class NotificacionesApiService {
         this.notificacionesServiceUrl = notificacionesServiceUrl;
     }
 
-    public List<DestinatarioDTO> obtenerDestinatarios() {
-        List<DestinatarioDTO> response = apiCaller.getList(
-                notificacionesServiceUrl + "/api/destinatarios", DestinatarioDTO.class);
-        return response != null ? response : List.of();
+    public Pagina<NotificacionDTO> historial(String idExterno, int pagina, int tamanio) {
+        return apiCaller.getPagina(WebApiCallerService.pagina(historialUrl(idExterno), pagina, tamanio)
+                .build().toUri(), NotificacionDTO.class);
     }
 
-    // destinatarioId es el id propio de notificaciones-service (no el del donante o la entidad).
-    public List<NotificacionDTO> obtenerPorDestinatario(String destinatarioId) {
-        List<NotificacionDTO> response = apiCaller.getList(
-                notificacionesServiceUrl + "/api/v1/notificaciones/destinatario/" + destinatarioId, NotificacionDTO.class);
-        return response != null ? response : List.of();
+    public int sinLeer(String idExterno) {
+        Integer cantidad = apiCaller.get(historialUrl(idExterno) + "/sin-leer", Integer.class);
+        return cantidad == null ? 0 : cantidad;
     }
 
-    public void marcarComoLeida(String notificacionId) {
-        // NotificacionesVistaService solo pasa IDs obtenidos del destinatario de la sesión.
-        apiCaller.patchDelPortal(
-                notificacionesServiceUrl + "/api/v1/notificaciones/" + notificacionId + "/leida", null, Void.class);
+    public void marcarLeidas(String idExterno) {
+        String url = historialUrl(idExterno) + "/leidas";
+        if ("ADMIN".equals(idExterno)) apiCaller.patchSinBody(url, Void.class);
+        else apiCaller.patchDelPortal(url, null, Void.class);
+    }
+
+    private String historialUrl(String idExterno) {
+        return org.springframework.web.util.UriComponentsBuilder.fromUriString(notificacionesServiceUrl)
+                .pathSegment("api", "v1", "notificaciones", "historial", idExterno).build().encode().toUriString();
     }
 }

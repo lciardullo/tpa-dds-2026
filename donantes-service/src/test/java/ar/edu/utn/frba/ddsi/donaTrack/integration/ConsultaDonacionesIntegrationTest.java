@@ -16,6 +16,8 @@ import ar.edu.utn.frba.repositories.donacion.imp.DonacionRepositoryImp;
 import ar.edu.utn.frba.repositories.donante.Interface.DonanteRepository;
 import ar.edu.utn.frba.repositories.donante.imp.DonanteRepositoryImp;
 import ar.edu.utn.frba.service.donacionService.imp.ConsultaDonacionesService;
+import ar.edu.utn.frba.service.DirectoriosAdminService;
+import ar.edu.utn.frba.service.PerfilesPortalService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,12 +36,15 @@ import static org.assertj.core.api.Assertions.*;
 @DataJpaTest(properties = {"spring.jpa.hibernate.ddl-auto=create-drop",
     "spring.jpa.properties.hibernate.query.fail_on_pagination_over_collection_fetch=true"})
 @Import({DonanteRepositoryImp.class, CategoriaRepositoryImp.class,
-    DonacionRepositoryImp.class, ConsultaDonacionesService.class})
+    DonacionRepositoryImp.class, ConsultaDonacionesService.class, DirectoriosAdminService.class,
+    PerfilesPortalService.class})
 class ConsultaDonacionesIntegrationTest {
   @Autowired DonanteRepository donantes;
   @Autowired CategoriaRepositoryImp categorias;
   @Autowired DonacionRepository donaciones;
   @Autowired ConsultaDonacionesService consultas;
+  @Autowired DirectoriosAdminService directorios;
+  @Autowired PerfilesPortalService perfiles;
   @Autowired EntityManager em;
   Donante propio;
   Donante otro;
@@ -95,6 +100,28 @@ class ConsultaDonacionesIntegrationTest {
     assertThat(segunda).extracting(r -> r.id()).containsExactly(idAjeno);
     assertThat(consultas.listar(null, null, null, null, null, propio.getId().toString(),
         null, null, "servicio", false)).extracting(r -> r.id()).containsExactly(idPropio);
+  }
+
+  @Test void paginaDelPortalFiltraAntesDePaginarYRespetaElPropietario() {
+    var primera = donaciones.paginaPortal(null, null, "En Depósito", "Alimentos", List.of("Conservas"),
+        "%conserva%", org.springframework.data.domain.PageRequest.of(0, 1));
+    assertThat(primera.getContent()).extracting(DonacionSegmentada::getId).containsExactly(idAjeno);
+    assertThat(primera.hasNext()).isTrue();
+    var propia = donaciones.paginaPortal(propio.getId(), null, null, null, List.of(),
+        "%%", org.springframework.data.domain.PageRequest.of(0, 1));
+    assertThat(propia.getContent()).extracting(DonacionSegmentada::getId).containsExactly(idPropio);
+    assertThat(propia.hasNext()).isFalse();
+  }
+
+  @Test void directoriosPermitenPaginacionYBusquedaPorContacto() {
+    var primera = directorios.donantes("", 0, 1);
+    assertThat(primera.getContent()).extracting(DirectoriosAdminService.DonanteFila::nombre).containsExactly("Otro");
+    assertThat(primera.hasNext()).isTrue();
+    assertThat(directorios.donantes("propio@example", 0, 1).getContent())
+        .extracting(DirectoriosAdminService.DonanteFila::id).containsExactly(propio.getId());
+    assertThat(directorios.entidades("", 0, 1).getContent()).isEmpty();
+    assertThat(perfiles.donante("PROPIO@example.invalid").id()).isEqualTo(propio.getId().toString());
+    assertThat(perfiles.entidad("sin-entidad@example.invalid")).isNull();
   }
 
   @Test void filtraPorEstadoActualCategoriaSubcategoriaYFechaDeCreacion() {

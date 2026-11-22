@@ -46,7 +46,9 @@ public class AdminLogisticaService {
 
     public List<CamionFila> camiones() {
         List<CamionDTO> camiones = Intento.de("camiones", logistica::obtenerCamiones, List.<CamionDTO>of());
-        List<RutaDTO> rutas = Intento.de("rutas", logistica::obtenerRutas, List.<RutaDTO>of());
+        var rutasEnCurso = Intento.de("rutas", logistica::obtenerRutas, List.<RutaDTO>of()).stream()
+                .filter(r -> r.camion() != null && r.camion().id() != null && "EN_CURSO".equals(r.estado()))
+                .collect(Collectors.toMap(r -> r.camion().id(), Function.identity(), (primera, otra) -> primera));
         Map<Long, UbicacionCamionDTO> ubicaciones = Intento.de("ubicaciones",
                 () -> logistica.obtenerUltimasUbicaciones().stream()
                         .filter(u -> u.camionId() != null)
@@ -54,9 +56,7 @@ public class AdminLogisticaService {
                 Map.<Long, UbicacionCamionDTO>of());
 
         return camiones.stream().map(c -> {
-            RutaDTO rutaEnCurso = rutas.stream()
-                    .filter(r -> r.camion() != null && c.id().equals(r.camion().id()) && "EN_CURSO".equals(r.estado()))
-                    .findFirst().orElse(null);
+            RutaDTO rutaEnCurso = rutasEnCurso.get(c.id());
             String chofer = rutaEnCurso != null && rutaEnCurso.chofer() != null
                     ? nombre(rutaEnCurso) : "Sin asignar";
             String estado = !c.activo() ? "Inactivo" : rutaEnCurso != null ? "En ruta" : "Disponible";

@@ -123,6 +123,7 @@
           <h2>No hay rutas para hoy</h2>
           <p class="text-mist u-m-0">Cuando se planifique un reparto, las rutas van a aparecer acá.</p>
         </div>
+        <nav th:replace="~{fragments/paginacion :: enlaces(${pagina}, '/admin/rutas')}"></nav>
       </section>
 
       <!-- ================= PANEL: PLANIFICAR MAÑANA ================= -->

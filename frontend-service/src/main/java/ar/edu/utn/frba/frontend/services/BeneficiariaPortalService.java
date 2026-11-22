@@ -70,7 +70,7 @@ public class BeneficiariaPortalService {
     }
 
     public List<NotifFila> actividadReciente() {
-        return notificaciones.deUsuario(idTexto()).stream().limit(3).toList();
+        return notificaciones.deUsuario(idTexto(), 0, 3).content();
     }
 
     // ------------------------------------------------------------ necesidades
@@ -156,6 +156,37 @@ public class BeneficiariaPortalService {
         return filas;
     }
 
+    public ar.edu.utn.frba.frontend.dto.Pagina<DonacionAsignadaFila> donacionesAsignadas(String estado, int pagina) {
+        Long entidad = id();
+        if (entidad == null) return ar.edu.utn.frba.frontend.dto.Pagina.vacia(pagina);
+        var resultado = donantes.donacionesPagina(null, entidad, "", AdminDonacionesService.estadoPersistido(estado),
+                null, List.of(), pagina);
+        var ids = resultado.content().stream().map(ar.edu.utn.frba.frontend.dto.DonacionSegmentadaDTO::id).toList();
+        var porId = new HashMap<Long, LogisticaApiService.EntregaSegmento>();
+        for (var entrega : Intento.de("entregas de la página", () -> logistica.entregasPorSegmentos(ids),
+                List.<LogisticaApiService.EntregaSegmento>of())) {
+            porId.putIfAbsent(entrega.segmento(), entrega);
+        }
+        return resultado.map(d -> {
+            var bien = d.bienDonado();
+            var entrega = porId.get(d.id());
+            String estadoFila = AdminDonacionesService.estadoVisible(d.estado());
+            String etiqueta = "Entregada".equals(estadoFila) && entrega != null && entrega.fechaEntrega() != null
+                    ? estadoFila + " · " + entrega.fechaEntrega().format(DIA_MES) : estadoFila;
+            String chip = switch (estadoFila) {
+                case "Entregada" -> "chip-neutral";
+                case "En traslado" -> "chip-cargo";
+                case "Entrega fallida", "En revisión", "Vencida" -> "chip-alert";
+                default -> "chip-route";
+            };
+            String nombre = d.nombreDonante() == null ? "Donante anónimo" : d.nombreDonante();
+            String categoria = bien.subCategoria() == null || bien.subCategoria().categoria() == null
+                    ? "—" : bien.subCategoria().categoria().nombre();
+            return new DonacionAsignadaFila(bien.descripcion(), nombre, categoria, donaciones.cantidad(bien),
+                    etiqueta, estadoFila, chip, "", bien.fotoUrl(), d.id());
+        });
+    }
+
     // ------------------------------------------------------------ confirmar recepción / mapa
 
     public List<EnCamino> enCamino() {
@@ -206,8 +237,8 @@ public class BeneficiariaPortalService {
 
     // ------------------------------------------------------------ notificaciones
 
-    public List<NotifFila> notificaciones() {
-        return notificaciones.deUsuario(idTexto());
+    public ar.edu.utn.frba.frontend.dto.Pagina<NotifFila> notificaciones(int pagina) {
+        return notificaciones.deUsuario(idTexto(), pagina, ar.edu.utn.frba.frontend.dto.Pagina.TAMANIO);
     }
 
     public void marcarNotificacionesLeidas() {

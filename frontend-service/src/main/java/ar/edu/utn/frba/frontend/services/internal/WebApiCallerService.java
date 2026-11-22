@@ -109,6 +109,20 @@ public class WebApiCallerService {
                 .retrieve().bodyToFlux(responseType).collectList().block(TIMEOUT);
     }
 
+    public <T> ar.edu.utn.frba.frontend.dto.Pagina<T> getPagina(java.net.URI uri, Class<T> itemType) {
+        var tipo = org.springframework.core.ResolvableType.forClassWithGenerics(
+                ar.edu.utn.frba.frontend.dto.Pagina.class, itemType);
+        org.springframework.core.ParameterizedTypeReference<ar.edu.utn.frba.frontend.dto.Pagina<T>> referencia =
+                org.springframework.core.ParameterizedTypeReference.forType(tipo.getType());
+        return webClient.get().uri(uri).headers(this::autenticarLectura)
+                .retrieve().bodyToMono(referencia).block(TIMEOUT);
+    }
+
+    public static org.springframework.web.util.UriComponentsBuilder pagina(String url, int numero, int tamanio) {
+        return org.springframework.web.util.UriComponentsBuilder.fromUriString(url)
+                .queryParam("pagina", Math.max(0, numero)).queryParam("tamanio", tamanio);
+    }
+
     public <T> T post(String url, Object body, Class<T> responseType) {
         return post(url, body, responseType, TIMEOUT);
     }

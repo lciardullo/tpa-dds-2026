@@ -24,6 +24,13 @@ public class EntregaRepositoryImp implements EntregaRepository {
     }
 
     @Override
+    public List<Entrega> findPorSegmentos(List<String> segmentos) {
+        if (segmentos.isEmpty()) return List.of();
+        return datastore.find(Entrega.class).filter(Filters.in("idDonacionSegmentada", segmentos))
+                .iterator(new dev.morphia.query.FindOptions().sort(dev.morphia.query.Sort.descending("_id"))).toList();
+    }
+
+    @Override
     public Optional<Entrega> findById(Long id) {
         return Optional.ofNullable(datastore.find(Entrega.class).filter(Filters.eq("_id", id)).first());
     }

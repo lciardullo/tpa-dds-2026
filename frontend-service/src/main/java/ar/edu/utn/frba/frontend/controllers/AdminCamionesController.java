@@ -27,8 +27,13 @@ public class AdminCamionesController {
     }
 
     @GetMapping
-    public String listar(Model model) {
-        model.addAttribute("camiones", vistas.camiones());
+    public String listar(Model model, @RequestParam(defaultValue = "") String buscar,
+            @RequestParam(defaultValue = "") String estado, @RequestParam(defaultValue = "0") int pagina) {
+        String texto = buscar.strip().toLowerCase(java.util.Locale.ROOT);
+        var camiones = vistas.camiones().stream().filter(c ->
+                c.searchText().toLowerCase(java.util.Locale.ROOT).contains(texto)
+                        && (estado.isBlank() || estado.equals(c.estado()))).toList();
+        ar.edu.utn.frba.frontend.dto.Pagina.deLista(camiones, pagina).mostrar(model, "camiones");
         return "admin/camiones";
     }
 

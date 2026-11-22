@@ -26,6 +26,7 @@
         </form>
       </div>
       <div th:replace="~{fragments/notificaciones :: lista(${notificaciones})}"></div>
+      <nav th:replace="~{fragments/paginacion :: enlaces(${pagina}, '/donante/notificaciones')}"></nav>
     </main>
   </div>
 </div>

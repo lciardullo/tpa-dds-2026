@@ -9,6 +9,8 @@ public interface ChoferRepository {
 
     List<Chofer> findAll();
 
+    List<Chofer> buscar(String buscar, int inicio, int limite);
+
     Optional<Chofer> findById(Long id);
 
     Chofer save(Chofer chofer);

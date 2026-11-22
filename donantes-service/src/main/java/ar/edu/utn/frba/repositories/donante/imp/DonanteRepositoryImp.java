@@ -43,6 +43,11 @@ public class DonanteRepositoryImp implements DonanteRepository {
     @Override public List<Donante> findByEmails(java.util.Collection<String> emails) { return donanteJpaRepository.findByEmails(emails); }
 
     @Override
+    public List<NombrePersona> nombresPersonas(List<UUID> ids) {
+        return ids.isEmpty() ? List.of() : donanteJpaRepository.nombresPersonas(ids);
+    }
+
+    @Override
     public void delete(Donante donante) {
         donanteJpaRepository.delete(donante);
     }

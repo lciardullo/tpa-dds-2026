@@ -1,6 +1,6 @@
 package ar.edu.utn.frba.frontend.services;
 
-import ar.edu.utn.frba.frontend.dto.DestinatarioDTO;
+import ar.edu.utn.frba.frontend.dto.Pagina;
 import ar.edu.utn.frba.frontend.dto.NotificacionDTO;
 import ar.edu.utn.frba.frontend.services.internal.Intento;
 import org.springframework.stereotype.Service;
@@ -11,8 +11,6 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.Comparator;
-import java.util.List;
 
 // Notificaciones de un donante o una entidad. notificaciones-service las guarda por "destinatario", y cada
 // destinatario tiene un idExterno que es el id del donante / la entidad en su servicio de origen.
@@ -32,38 +30,22 @@ public class NotificacionesVistaService {
     public record NotifFila(String id, String mensaje, String tiempo, boolean noLeida) {
     }
 
-    // Más recientes primero. Lista vacía si el usuario no tiene destinatario o el servicio no responde.
-    public List<NotifFila> deUsuario(String idExterno) {
-        return notificaciones(idExterno).stream()
-                .sorted(Comparator.comparing((NotificacionDTO n) -> instante(n.fechaCreacion()),
-                        Comparator.nullsLast(Comparator.reverseOrder())))
-                .map(n -> new NotifFila(n.id(), n.mensaje(), tiempo(instante(n.fechaCreacion())),
-                        !Boolean.TRUE.equals(n.leida())))
-                .toList();
+    public Pagina<NotifFila> deUsuario(String idExterno, int pagina, int tamanio) {
+        if (idExterno == null) return Pagina.vacia(pagina);
+        return Intento.de("notificaciones", () -> api.historial(idExterno, pagina, tamanio).map(this::fila),
+                Pagina.vacia(pagina));
     }
 
     public int sinLeer(String idExterno) {
-        return (int) notificaciones(idExterno).stream().filter(n -> !Boolean.TRUE.equals(n.leida())).count();
+        return idExterno == null ? 0 : Intento.de("notificaciones sin leer", () -> api.sinLeer(idExterno), 0);
     }
 
-    // Marca una por una (notificaciones-service no tiene "marcar todas").
     public void marcarTodasComoLeidas(String idExterno) {
-        for (NotificacionDTO n : notificaciones(idExterno)) {
-            if (!Boolean.TRUE.equals(n.leida())) {
-                api.marcarComoLeida(n.id());
-            }
-        }
+        if (idExterno != null) api.marcarLeidas(idExterno);
     }
 
-    private List<NotificacionDTO> notificaciones(String idExterno) {
-        if (idExterno == null) return List.of();
-        return Intento.de("notificaciones", () -> api.obtenerDestinatarios().stream()
-                        .filter(d -> idExterno.equals(d.idExterno()))
-                        .map(DestinatarioDTO::id)
-                        .findFirst()
-                        .map(api::obtenerPorDestinatario)
-                        .orElse(List.of()),
-                List.<NotificacionDTO>of());
+    private NotifFila fila(NotificacionDTO n) {
+        return new NotifFila(n.id(), n.mensaje(), tiempo(instante(n.fechaCreacion())), !Boolean.TRUE.equals(n.leida()));
     }
 
     // java.util.Date llega como texto ISO ("2026-10-04T21:00:00.000+00:00") o como millis, según la configuración.

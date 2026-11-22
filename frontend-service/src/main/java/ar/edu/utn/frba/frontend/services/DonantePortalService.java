@@ -81,7 +81,7 @@ public class DonantePortalService {
     }
 
     public List<NotifFila> actividadReciente() {
-        return notificaciones.deUsuario(idTexto()).stream().limit(3).toList();
+        return notificaciones.deUsuario(idTexto(), 0, 3).content();
     }
 
     // ------------------------------------------------------------ donaciones
@@ -89,6 +89,17 @@ public class DonantePortalService {
     public List<DonacionFila> misDonaciones() {
         UUID id = id();
         return id == null ? List.of() : donaciones.filas(id);
+    }
+
+    public ar.edu.utn.frba.frontend.dto.Pagina<DonacionFila> misDonaciones(String estado, String categoria,
+            List<String> subcategorias, int pagina) {
+        UUID donante = id();
+        return donante == null ? ar.edu.utn.frba.frontend.dto.Pagina.vacia(pagina)
+                : donaciones.pagina(donante, "", estado, categoria, subcategorias, pagina);
+    }
+
+    public List<ar.edu.utn.frba.frontend.dto.CategoriaDTO> catalogoDonaciones() {
+        return donaciones.categorias();
     }
 
     // ------------------------------------------------------------ entidades y necesidades
@@ -166,8 +177,8 @@ public class DonantePortalService {
 
     // ------------------------------------------------------------ notificaciones
 
-    public List<NotifFila> notificaciones() {
-        return notificaciones.deUsuario(idTexto());
+    public ar.edu.utn.frba.frontend.dto.Pagina<NotifFila> notificaciones(int pagina) {
+        return notificaciones.deUsuario(idTexto(), pagina, ar.edu.utn.frba.frontend.dto.Pagina.TAMANIO);
     }
 
     public void marcarNotificacionesLeidas() {
