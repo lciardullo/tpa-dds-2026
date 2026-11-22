@@ -499,6 +499,7 @@ services:
     environment:
       <<: [*otel-environment, *jdbc-environment]
       OTEL_SERVICE_NAME: notificaciones-service
+      DONATRACK_PUBLIC_URL: ${DONATRACK_PUBLIC_URL:-https://donatrackutng23.com}
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672
       SPRING_RABBITMQ_USERNAME: guest
