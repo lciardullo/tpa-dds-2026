@@ -83,7 +83,7 @@ RabbitMQ desacopla la sincronización de perfiles/incentivos, estados de entrega
 |---|---|
 | Planificador externo | Solicitud HTTP, `requestId`, consulta de estado y callback hacia Logística. |
 | Traccar | Recibe ubicaciones del celular/GPS y reenvía posiciones a Logística. |
-| n8n y Discord | Publicación explícita de una insignia mediante webhook. |
+| n8n y Discord | Publicación de insignias mediante webhook, automática al obtenerlas y también por solicitud manual. |
 | SMTP y Twilio | Envío de email, SMS y WhatsApp según el canal. |
 | Geocodificación | El frontend dispone de un proveedor configurable para el mapa público. |
 | `imagenes-service` | Nginx sirve archivos permitidos desde un volumen compartido. |

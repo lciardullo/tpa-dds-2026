@@ -90,7 +90,7 @@ Montar el socket con `:ro` no convierte la API Docker en una API de solo lectura
 
 El workflow versionado permite reproducir la publicación sin pasos manuales en el editor. La URL de Discord se inserta al iniciar dentro del contenedor y no se guarda en el JSON del repositorio.
 
-El costo actual es un acoplamiento de arranque: un webhook ausente/incorrecto hace fallar n8n y bloquea dependencias de Compose. La publicación sigue siendo explícita y síncrona hasta la confirmación del proveedor; no existe un mecanismo durable de publicación social automática al obtener una insignia.
+Un webhook ausente o con formato incorrecto hace fallar n8n y bloquea dependencias de Compose. La publicación automática queda pendiente en la base de Incentivos al otorgar la insignia. Un proceso programado la envía a n8n y la marca como publicada cuando recibe confirmación. El endpoint de publicación manual sigue siendo síncrono.
 
 ## D15. 404 para navegación administrativa no autorizada
 

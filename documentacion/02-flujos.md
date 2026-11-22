@@ -92,9 +92,9 @@ Fuente: [guía de Traccar](../README.md#seguimiento-gps-con-traccar-en-docker) y
 
 Incentivos consume eventos de perfiles y donaciones, actualiza sus datos y evalúa misiones, insignias y categorías. El ranking mensual tiene ejecución programada y las operaciones disponibles en su API permiten preparar la demostración.
 
-Los avisos por misión/categoría se publican mediante su outbox de notificaciones. La difusión a Discord es otra integración: `POST /publicaciones/insignia` llama a n8n y espera confirmación del proveedor. **La obtención de una insignia no llama automáticamente a ese endpoint.** El servicio automático existente solo registra un log y no sustituye la integración real.
+Los avisos por misión/categoría se publican mediante su outbox de notificaciones. Incentivos guarda una publicación pendiente para Discord al otorgar una insignia y la envía mediante n8n después de confirmar el logro en la base. El endpoint `POST /publicaciones/insignia` también permite iniciar una publicación manual y espera confirmación del proveedor.
 
-El workflow actual publica un mensaje de texto. No debe afirmarse que ya publica automáticamente la imagen de la insignia. Una respuesta perdida tras aceptar Discord el mensaje puede provocar duplicación si se reintenta manualmente.
+El workflow publica un mensaje de texto con el nombre del donante y de la insignia. Una respuesta perdida después de que Discord acepta el mensaje puede provocar un duplicado al reintentar.
 
 ## 11. Recepción y envío de notificaciones
 

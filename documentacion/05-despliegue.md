@@ -16,6 +16,7 @@ El `.env` pertenece al entorno y no se versiona. No copiar secretos a capturas, 
 | `GRAFANA_ADMIN_USER`, `GRAFANA_ADMIN_PASSWORD` | Credenciales iniciales; defaults locales `admin`/`admin`. No restablecen una cuenta ya inicializada. |
 | `COOKIE_SECURE`, `REQUIRE_HTTPS` | Ajustes de cookies/HTTPS cuando se publica detrás del proxy correspondiente. |
 | `LOGISTICA_TRACKING_BASE_URL` | URL del portal seguida de `/rutas`, usada en enlaces de seguimiento. |
+| `DONATRACK_PUBLIC_URL` | URL base del portal, sin barra final. El correo de bienvenida agrega `/donante/mapa`. Compose usa `https://donatrackutng23.com` por defecto. Para desarrollo se puede configurar `http://localhost:8085`. |
 | `LOGISTICA_PUBLIC_BASE_URL` | Base pública de Logística para la integración de callback, según la configuración elegida. |
 | `PLANIFICADOR_RUTAS_URL`, `ROUTE_GENERATOR_API_KEY`, `ROUTE_GENERATOR_CLIENT_SECRET` | Acceso al proveedor de planificación. |
 | `TRACCAR_WEB_PORT`, `TRACCAR_CLIENT_PORT` | Puertos de Traccar; defaults 8086 y 5055. |

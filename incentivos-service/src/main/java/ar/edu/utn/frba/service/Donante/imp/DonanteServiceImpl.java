@@ -9,6 +9,7 @@ import ar.edu.utn.frba.domain.Periodo;
 import ar.edu.utn.frba.domain.enumeracion.CategoriaDonante;
 import ar.edu.utn.frba.domain.enumeracion.EstadoProgresoMision;
 import ar.edu.utn.frba.domain.enumeracion.TipoDonante;
+import ar.edu.utn.frba.domain.insignia.InsigniaObtenida;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.domain.mision.Mision;
 import ar.edu.utn.frba.domain.mision.ProgresoMision;
@@ -21,6 +22,7 @@ import ar.edu.utn.frba.repository.MisionRepository;
 import ar.edu.utn.frba.repository.imp.DonanteJpaRepository;
 import ar.edu.utn.frba.repository.imp.MisionJpaRepository;
 import ar.edu.utn.frba.service.Donante.DonanteService;
+import ar.edu.utn.frba.service.publicacion.PublicacionAutomaticaService;
 import jakarta.transaction.Transactional;
 import java.time.LocalDate;
 import org.slf4j.Logger;
@@ -29,7 +31,9 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class DonanteServiceImpl implements DonanteService {
@@ -39,17 +43,20 @@ public class DonanteServiceImpl implements DonanteService {
     private final MisionJpaRepository misionRepository;
     private final MetricaPeriodoDonanteRepository metricaPeriodoRepository;
     private final IncentivoPublisher incentivoPublisher;
+    private final PublicacionAutomaticaService publicaciones;
 
     public DonanteServiceImpl(
         DonanteJpaRepository repository,
             MisionJpaRepository misionRepository,
             IncentivoPublisher incentivoPublisher,
-           MetricaPeriodoDonanteRepository metricaPeriodoRepository
+           MetricaPeriodoDonanteRepository metricaPeriodoRepository,
+           PublicacionAutomaticaService publicaciones
     ) {
         this.repository = repository;
         this.misionRepository = misionRepository;
         this.incentivoPublisher = incentivoPublisher;
         this.metricaPeriodoRepository= metricaPeriodoRepository;
+        this.publicaciones = publicaciones;
     }
 
     @Transactional
@@ -69,12 +76,12 @@ public class DonanteServiceImpl implements DonanteService {
         asignarMisionesActivasFaltantes(perfil);
         perfil.recalcularCategoria();
         var misionActual = perfil.obtenerMisionActual();
-        perfil.actualizarAnalitica(donacion);
+        var insigniasNuevas = perfil.actualizarAnalitica(donacion);
 
         perfil.recalcularCategoria();
         boolean categoriaActualizada = categoriaAnterior != perfil.getCategoriaActual();
 
-        repository.save(perfil);
+        guardarConPublicaciones(perfil, insigniasNuevas);
         registrarMetricaPeriodo(perfil, donacion);
 
         if (misionActual != null && misionActual.getEstado() == EstadoProgresoMision.COMPLETADA)
@@ -106,9 +113,20 @@ public class DonanteServiceImpl implements DonanteService {
     @Transactional
     @Override
     public void verificarMisionesCompletadas(Donante donante){
-        donante.verificarMisionesCompletadas();
-//        repository.delete(donante);
-        repository.save(donante);
+        guardarConPublicaciones(donante, donante.verificarMisionesCompletadas());
+    }
+
+    private void guardarConPublicaciones(Donante donante, List<InsigniaObtenida> insigniasNuevas) {
+        var insigniasNuevasIds = insigniasNuevas.stream()
+                .map(obtenida -> obtenida.getInsignia().getId())
+                .collect(Collectors.toSet());
+        var perfilGuardado = repository.save(donante);
+        if (!insigniasNuevas.isEmpty()) {
+            repository.flush();
+            publicaciones.encolar(perfilGuardado.getInsigniasObtenidas().stream()
+                    .filter(obtenida -> insigniasNuevasIds.contains(obtenida.getInsignia().getId()))
+                    .toList());
+        }
     }
 
     @Transactional

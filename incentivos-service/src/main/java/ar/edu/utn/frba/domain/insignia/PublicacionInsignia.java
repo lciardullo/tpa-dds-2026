@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 @Getter
@@ -36,6 +37,9 @@ public class PublicacionInsignia {
 
     @Column(name = "fecha_publicacion")
     private LocalDateTime publicadaEn;
+
+    @Column(name = "proximo_intento")
+    private Instant proximoIntento;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "insignia_obtenida_id", nullable = false)

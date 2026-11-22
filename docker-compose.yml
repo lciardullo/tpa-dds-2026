@@ -614,6 +614,7 @@ services:
     environment:
       <<: [*otel-environment, *jdbc-environment]
       OTEL_SERVICE_NAME: donantes-service
+      DONATRACK_PUBLIC_URL: ${DONATRACK_PUBLIC_URL:-https://donatrackutng23.com}
       ADMIN_NOTIFICACIONES_EMAIL: ${ADMIN_NOTIFICACIONES_EMAIL:-}
       NOTIFICACIONES_SERVICE_URL: http://notificaciones-service:8080
       SPRING_RABBITMQ_HOST: rabbitmq

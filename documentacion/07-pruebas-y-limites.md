@@ -73,7 +73,7 @@ Los casos anteriores incluyen funciones que necesitan completar los puntos de la
 | Punto | Estado observado |
 |---|---|
 | Panel propio de chofer | Hay CRUD y operación administrativa de rutas; no se encontró un portal de chofer equivalente. |
-| Publicación automática del logro | n8n/Discord funciona mediante endpoint explícito. Ganar una insignia no lo invoca automáticamente. |
+| Publicación automática del logro | Incentivos encola la publicación al otorgar una insignia. Si Discord acepta el mensaje y se pierde la confirmación, un reintento puede duplicarlo. |
 | Imagen de insignia en publicación social | El workflow actual prepara texto; falta completar/verificar la imagen requerida por ese flujo. |
 | Importación de más de 10.000 | La evidencia guardada es de exactamente 10.000 y no cubre todo el sistema activo. |
 | Rate limiting general | El control existente limita autenticación, no todo el tráfico de entrada. |

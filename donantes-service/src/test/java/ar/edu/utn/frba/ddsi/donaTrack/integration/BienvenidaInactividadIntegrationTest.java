@@ -23,7 +23,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import static org.junit.jupiter.api.Assertions.*;
 
-@DataJpaTest(properties = {"spring.jpa.hibernate.ddl-auto=create-drop", "API_TOKEN=secreto-prueba"}, showSql = false)
+@DataJpaTest(properties = {"spring.jpa.hibernate.ddl-auto=create-drop", "API_TOKEN=secreto-prueba",
+        "DONATRACK_PUBLIC_URL=https://donatrackutng23.com"}, showSql = false)
 @Import({BienvenidaDonanteService.class, DonanteServiceImp.class, DonanteRepositoryImp.class, DonanteInactivoPublisher.class,
         NotificacionOutbox.class, BienvenidaInactividadIntegrationTest.JsonConfig.class})
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
@@ -54,6 +55,7 @@ class BienvenidaInactividadIntegrationTest {
         String texto = CifradoCredenciales.descifrar(json.get("credencialesCifradas").asString(), "secreto-prueba");
         assertTrue(texto.contains("Usuario: " + solicitud().email()));
         assertTrue(texto.contains("Contraseña: " + solicitud().password()));
+        assertTrue(texto.endsWith("Ingresá en: https://donatrackutng23.com/donante/mapa"));
         assertTrue(donantes.findById(donante.getId()).orElseThrow().isBienvenidaNotificada());
         assertThrows(IllegalStateException.class, () -> CifradoCredenciales.descifrar(json.get("credencialesCifradas").asString(), "otra-clave"));
     }

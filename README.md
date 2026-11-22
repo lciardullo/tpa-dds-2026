@@ -66,15 +66,18 @@ para cambios permanentes, modificar ese archivo. No editar en el editor esperand
 que los cambios sobrevivan al siguiente arranque. `docker compose down` conserva
 los datos; `down -v` y el script de reinicio de datos también borran n8n.
 
-Para publicar, enviar `POST /publicaciones/insignia` a incentivos (puerto 8081),
+Al completar una misión y obtener su insignia, Incentivos registra una publicación
+pendiente junto con el logro y la envía a Discord mediante n8n. Si el envío falla,
+se reintenta después de un minuto. Si se pierde la confirmación después de que
+Discord acepta el mensaje, un reintento puede duplicarlo.
+
+Para publicar manualmente, enviar `POST /publicaciones/insignia` a incentivos (puerto 8081),
 con autenticación ADMIN o token interno SERVICE y JSON
 `{"usuario":"Ana","insignia":"Solidario"}`. El endpoint confirma éxito después
 de que Discord acepta el mensaje (`wait=true`); devuelve 502 si n8n/Discord
 fallan y 400 si faltan datos. Los textos se serializan como JSON, se limitan a
-2000 caracteres y no generan menciones automáticas. No hay reintentos automáticos:
-si se pierde la respuesta tras aceptar Discord el mensaje, un reintento manual
-puede duplicarlo. La publicación es explícita mediante este endpoint; completar
-una misión no invoca automáticamente esta integración.
+2000 caracteres y no generan menciones automáticas. El endpoint manual devuelve
+el resultado de cada solicitud sin programar reintentos.
 
 ### Despliegue en la nube
 
