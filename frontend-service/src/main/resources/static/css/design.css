@@ -136,6 +136,35 @@ tbody tr:hover { background: #f4f9f6; }
 .table-wrap td > .chip, .chip { white-space: normal; max-width: 100%; font-size: .69rem; font-weight: 600; padding: 5px 10px; }
 .chip::before { width: 5px; height: 5px; flex-shrink: 0; }
 .table-wrap:focus-visible { outline: 3px solid var(--route); outline-offset: 3px; }
+
+.card.donation-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 220px) auto;
+  align-items: stretch;
+  gap: var(--sp-3);
+  padding: 16px;
+}
+.donation-filters input { height: 100%; }
+.donations-table .donation-quantity { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.donations-table .donation-actions-heading { width: 1%; }
+.donation-actions {
+  display: grid;
+  grid-template-columns: 7.25rem 7.25rem 8rem;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.donation-reception { grid-column: 1; }
+.donation-photo { grid-column: 2; }
+.donation-commands {
+  grid-column: 3;
+  display: grid;
+  justify-items: start;
+  gap: var(--sp-2);
+}
+.donation-actions > .table-action-menu { min-width: 0; }
+.donation-actions > .table-action-menu > summary { padding-inline: 0; }
+.donation-actions:has(> details[open]) > * { grid-column: 1 / -1; }
+
 .field label { font-size: .79rem; font-weight: 600; }
 .field, form, fieldset { min-width: 0; }
 .field:last-child { margin-bottom: 0; }
@@ -311,6 +340,8 @@ body > .public-nav + .main { margin: 0 auto; padding-top: 48px; }
   .impact-stats > div:nth-child(2) { border-right: 0; }
 }
 @media (max-width: 600px) {
+  .card.donation-filters { grid-template-columns: minmax(0, 1fr) auto; }
+  .donation-filters .input-with-icon { grid-column: 1 / -1; }
   .public-nav { padding: 16px; gap: 16px; }
   .public-nav .brand-mark { font-size: 1.1rem; }
   .public-nav > .u-flex { gap: 8px; }
@@ -348,7 +379,9 @@ body > .public-nav + .main { margin: 0 auto; padding-top: 48px; }
   .form-footer .btn { width: 100%; }
   .donante-selected { flex-wrap: wrap; }
 }
-@media (max-width: 400px) { .toggle-stack { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 400px) {
+  .card.donation-filters, .toggle-stack { grid-template-columns: minmax(0, 1fr); }
+}
 @media (prefers-reduced-motion: reduce) { .cta-tile:hover { transform: none; } }
 @media print {
   .sidebar, .topbar, .public-nav, .overlay-scrim, .row-actions { display: none; }
