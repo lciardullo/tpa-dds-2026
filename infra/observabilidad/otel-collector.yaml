@@ -10,6 +10,9 @@ receivers:
     username: root
     password: ${env:AUTH_DB_PASSWORD}
     collection_interval: 30s
+    metrics: &mysql-dashboard-metrics
+      mysql.query.client.count:
+        enabled: true
     tls:
       insecure: true
   mysql/donaciones:
@@ -17,6 +20,7 @@ receivers:
     username: root
     password: ${env:DONACIONES_DB_PASSWORD}
     collection_interval: 30s
+    metrics: *mysql-dashboard-metrics
     tls:
       insecure: true
   mysql/incentivos:
@@ -24,6 +28,7 @@ receivers:
     username: root
     password: ${env:INCENTIVOS_DB_PASSWORD}
     collection_interval: 30s
+    metrics: *mysql-dashboard-metrics
     tls:
       insecure: true
   mysql/notificaciones:
@@ -31,6 +36,7 @@ receivers:
     username: root
     password: ${env:NOTIFICACIONES_DB_PASSWORD}
     collection_interval: 30s
+    metrics: *mysql-dashboard-metrics
     tls:
       insecure: true
   mysql/traccar:
@@ -41,6 +47,7 @@ receivers:
     tls:
       insecure: true
     metrics:
+      <<: *mysql-dashboard-metrics
       mysql.buffer_pool.limit:
         enabled: false
       mysql.table.io.wait.count:

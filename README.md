@@ -23,7 +23,8 @@ El puerto se puede cambiar con `DOCS_PORT` en `.env`.
 
 Los seis servicios Java envían logs INFO/WARN/ERROR, métricas y trazas mediante
 OpenTelemetry. El Collector integra Loki, Tempo y Prometheus; Grafana incluye
-cuatro dashboards para infraestructura, servicios, negocio/login y planificación.
+tableros para infraestructura, contenedores, bases de datos, servicios, negocio/login
+y planificación.
 Las outboxes y solicitudes diferidas conservan el contexto de las trazas.
 
 ```powershell

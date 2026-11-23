@@ -20,9 +20,18 @@ docker compose up -d --build
 
 Grafana: <http://localhost:3000>. Credenciales iniciales configurables con
 `GRAFANA_ADMIN_USER` y `GRAFANA_ADMIN_PASSWORD` antes del primer arranque.
-Prometheus: <http://localhost:9090>. Las fuentes y cuatro dashboards de la carpeta
+Prometheus: <http://localhost:9090>. Las fuentes y seis tableros de la carpeta
 **DonaTrack** se aprovisionan desde archivos. Las alertas se evalúan en Prometheus;
 no se envían correos ni mensajes externos sin configurar un canal de notificación.
+
+Desde **DonaTrack · Infraestructura** se puede abrir **Contenedores** o **Bases de datos** conservando el rango de tiempo.
+
+- **Contenedores** permite seleccionar uno o varios contenedores y ver estado, healthcheck, CPU, memoria, red y reinicios. Requiere el overlay de observabilidad Docker.
+- **Bases de datos** permite seleccionar instancias por nombre de servicio, por ejemplo `mysql-auth`, `mysql-traccar` o `mongo-logistica`. Muestra consultas y conexiones de MySQL, y operaciones y almacenamiento de MongoDB.
+
+Si el stack ya estaba levantado, ejecutar `docker compose restart prometheus otel-collector`
+para cargar la etiqueta de instancia y la métrica de consultas MySQL. Los filtros
+de bases de datos se llenan con las muestras recolectadas desde ese reinicio.
 
 El Compose base no monta el socket ni el filesystem raíz del host. Para habilitar la recolección Docker después de autorizar ese acceso:
 

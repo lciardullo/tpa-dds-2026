@@ -16,6 +16,18 @@
   },
   "links": [
     {
+      "title": "Contenedores",
+      "url": "/d/donatrack-containers",
+      "type": "link",
+      "keepTime": true
+    },
+    {
+      "title": "Bases de datos",
+      "url": "/d/donatrack-databases",
+      "type": "link",
+      "keepTime": true
+    },
+    {
       "title": "DonaTrack · Servicios",
       "url": "/d/donatrack-services",
       "type": "link",
@@ -36,8 +48,8 @@
   ],
   "panels": [
     {
-      "id": 1,
-      "title": "Estado de los contenedores",
+      "id": 16,
+      "title": "Alertas activas",
       "type": "table",
       "gridPos": {
         "x": 0,
@@ -52,7 +64,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "donatrack_container_state == 1",
+          "expr": "ALERTS{alertstate=\"firing\"}",
           "legendFormat": "{{service_name}} {{operation}} {{outcome}} {{outbox}}",
           "instant": true,
           "format": "table"
@@ -61,273 +73,6 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        },
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        }
-      }
-    },
-    {
-      "id": 2,
-      "title": "Healthchecks de Docker",
-      "type": "table",
-      "gridPos": {
-        "x": 12,
-        "y": 0,
-        "w": 12,
-        "h": 9
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "donatrack_container_health == 1",
-          "legendFormat": "{{service_name}} {{operation}} {{outcome}} {{outbox}}",
-          "instant": true,
-          "format": "table"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        },
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        }
-      }
-    },
-    {
-      "id": 3,
-      "title": "Reinicios de contenedores",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 0,
-        "y": 9,
-        "w": 12,
-        "h": 9
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "donatrack_container_restarts_total",
-          "legendFormat": "{{service_name}} {{operation}} {{outcome}} {{outbox}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        },
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        }
-      }
-    },
-    {
-      "id": 4,
-      "title": "CPU por contenedor",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 12,
-        "y": 9,
-        "w": 12,
-        "h": 9
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "{__name__=~\"container_cpu_(utilization.*|percent)\"}",
-          "legendFormat": "{{service_name}} {{operation}} {{outcome}} {{outbox}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percent",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        },
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        }
-      }
-    },
-    {
-      "id": 5,
-      "title": "Memoria por contenedor",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 0,
-        "y": 18,
-        "w": 12,
-        "h": 9
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "{__name__=~\"container_memory_usage_total.*\"}",
-          "legendFormat": "{{service_name}} {{operation}} {{outcome}} {{outbox}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        },
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        }
-      }
-    },
-    {
-      "id": 6,
-      "title": "Red por contenedor",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 12,
-        "y": 18,
-        "w": 12,
-        "h": 9
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "rate({__name__=~\"container_network_io_usage_(rx|tx)_bytes_total\"}[5m])",
-          "legendFormat": "{{service_name}} {{operation}} {{outcome}} {{outbox}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Bps",
           "color": {
             "mode": "palette-classic"
           },
@@ -362,8 +107,8 @@
       "title": "Disponibilidad de recolección",
       "type": "stat",
       "gridPos": {
-        "x": 0,
-        "y": 27,
+        "x": 12,
+        "y": 0,
         "w": 12,
         "h": 9
       },
@@ -411,171 +156,12 @@
       }
     },
     {
-      "id": 8,
-      "title": "Consultas MySQL",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 12,
-        "y": 27,
-        "w": 12,
-        "h": 9
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "rate({__name__=~\"mysql_(commands|queries|operations)(_total)?\"}[5m])",
-          "legendFormat": "{{service_name}} {{operation}} {{outcome}} {{outbox}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ops",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        },
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        }
-      }
-    },
-    {
-      "id": 9,
-      "title": "Conexiones MySQL",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 0,
-        "y": 36,
-        "w": 12,
-        "h": 9
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "{__name__=~\"mysql_(threads|connections).*\"}",
-          "legendFormat": "{{service_name}} {{operation}} {{outcome}} {{outbox}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        },
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        }
-      }
-    },
-    {
-      "id": 10,
-      "title": "Operaciones MongoDB",
-      "type": "timeseries",
-      "gridPos": {
-        "x": 12,
-        "y": 36,
-        "w": 12,
-        "h": 9
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "rate({__name__=~\"mongodb_operation_count(_total)?\"}[5m])",
-          "legendFormat": "{{service_name}} {{operation}} {{outcome}} {{outbox}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ops",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        },
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        }
-      }
-    },
-    {
       "id": 11,
       "title": "Mensajes en RabbitMQ",
       "type": "timeseries",
       "gridPos": {
         "x": 0,
-        "y": 45,
+        "y": 9,
         "w": 12,
         "h": 9
       },
@@ -628,7 +214,7 @@
       "type": "timeseries",
       "gridPos": {
         "x": 12,
-        "y": 45,
+        "y": 9,
         "w": 12,
         "h": 9
       },
@@ -681,7 +267,7 @@
       "type": "timeseries",
       "gridPos": {
         "x": 0,
-        "y": 54,
+        "y": 18,
         "w": 12,
         "h": 9
       },
@@ -734,7 +320,7 @@
       "type": "timeseries",
       "gridPos": {
         "x": 12,
-        "y": 54,
+        "y": 18,
         "w": 12,
         "h": 9
       },
@@ -787,7 +373,7 @@
       "type": "timeseries",
       "gridPos": {
         "x": 0,
-        "y": 63,
+        "y": 27,
         "w": 12,
         "h": 9
       },
@@ -835,67 +421,12 @@
       }
     },
     {
-      "id": 16,
-      "title": "Alertas activas",
-      "type": "table",
-      "gridPos": {
-        "x": 12,
-        "y": 63,
-        "w": 12,
-        "h": 9
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "ALERTS{alertstate=\"firing\"}",
-          "legendFormat": "{{service_name}} {{operation}} {{outcome}} {{outbox}}",
-          "instant": true,
-          "format": "table"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "tooltip": {
-          "mode": "multi"
-        },
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom"
-        }
-      }
-    },
-    {
       "id": 17,
       "title": "CPU del host Linux (opcional)",
       "type": "timeseries",
       "gridPos": {
-        "y": 72.0,
-        "x": 0,
+        "x": 12,
+        "y": 27,
         "w": 12,
         "h": 9
       },
@@ -928,8 +459,8 @@
       "title": "Memoria disponible del host Linux (opcional)",
       "type": "timeseries",
       "gridPos": {
-        "y": 72.0,
-        "x": 12,
+        "x": 0,
+        "y": 36,
         "w": 12,
         "h": 9
       },
@@ -962,8 +493,8 @@
       "title": "Disco libre del host Linux (opcional)",
       "type": "timeseries",
       "gridPos": {
-        "y": 81.0,
-        "x": 0,
+        "x": 12,
+        "y": 36,
         "w": 12,
         "h": 9
       },
@@ -991,5 +522,6 @@
         }
       }
     }
-  ]
+  ],
+  "description": "Alertas, recolección, RabbitMQ, outboxes, Collector y recursos del host. Abrí Contenedores o Bases de datos para filtrar los recursos por nombre."
 }

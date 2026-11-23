@@ -15,7 +15,7 @@ try {
     foreach ($uid in @('loki','prometheus','tempo')) {
         if (!($sources | Where-Object uid -eq $uid)) { throw "Falta la fuente $uid." }
     }
-    foreach ($uid in @('donatrack-infra','donatrack-services','donatrack-business','donatrack-planning')) {
+    foreach ($uid in @('donatrack-infra','donatrack-containers','donatrack-databases','donatrack-services','donatrack-business','donatrack-planning')) {
         $dashboard = Invoke-RestMethod "$base/api/dashboards/uid/$uid" -Headers $headers
         Write-Output "Dashboard OK: $($dashboard.dashboard.title)"
     }
@@ -31,12 +31,12 @@ try {
         jvm = 'count(jvm_memory_used_bytes)'
         operations = 'count(donatrack_operation_duration_seconds_count)'
         outboxes = 'count(donatrack_outbox_pending)'
-        mysql = 'count({__name__=~"mysql_.*"})'
-        mongodb = 'count({__name__=~"mongodb_.*"})'
+        mysql = 'count(count by (db_instance) ({__name__=~"mysql_query_client_count(_total)?",db_instance!=""})) == 5'
+        mongodb = 'count({__name__=~"mongodb_operation_count(_total)?",db_instance="mongo-logistica"})'
     }
     if ($RequireDockerMetrics) {
         $queries['docker'] = 'sum(donatrack_docker_scrape_success)'
-        $queries['container_resources'] = 'count({__name__=~"container_cpu_.*"})'
+        $queries['container_resources'] = 'count({__name__=~"container_cpu_utilization(_ratio)?",container_name!=""})'
     }
     foreach ($entry in $queries.GetEnumerator()) {
         $query = [Uri]::EscapeDataString($entry.Value)
