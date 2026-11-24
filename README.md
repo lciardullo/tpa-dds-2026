@@ -212,13 +212,14 @@ actualizados. Las importaciones CSV conservan su flujo exclusivo de donantes.
 
 ## Seguimiento GPS con Traccar en Docker
 
-Los avisos de una donación en traslado enlazan al mapa del portal en
-`http://localhost:8085/rutas/{id}/seguimiento`. El enlace pide iniciar sesión y
-abre el mapa correspondiente al rol activo, con las entregas autorizadas para
-esa cuenta. Para abrirlo desde otra computadora o un celular, configurar
-`LOGISTICA_TRACKING_BASE_URL` con la dirección accesible del frontend seguida de
-`/rutas` (por ejemplo, `https://donatrack.example/rutas`). Reiniciar Logística
-después de cambiar esa variable; los mails ya enviados conservan su enlace original.
+Los avisos de una donación en traslado enlazan a
+`https://donatrackutng23.com/rutas/{id}/seguimiento` por defecto. El enlace pide
+iniciar sesión y abre el mapa del rol activo con las entregas autorizadas para
+esa cuenta. Para otro entorno, configurar `DONATRACK_PUBLIC_URL` con la URL del
+portal sin barra final, por ejemplo `http://localhost:8085` en desarrollo.
+`LOGISTICA_TRACKING_BASE_URL` permite reemplazar esa base solo para seguimiento
+y debe incluir `/rutas`. Recrear el servicio de Logística después de cambiar la
+configuración de Compose. Los correos ya enviados conservan su enlace original.
 
 Traccar forma parte del `docker-compose.yml`, con una base MySQL independiente y
 volúmenes persistentes. Para iniciar solamente el servidor GPS y su base:

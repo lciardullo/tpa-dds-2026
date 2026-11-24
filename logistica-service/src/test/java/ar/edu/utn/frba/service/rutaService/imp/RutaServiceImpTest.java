@@ -25,7 +25,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.env.YamlPropertySourceLoader;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.mock.env.MockEnvironment;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -52,6 +56,28 @@ class RutaServiceImpTest {
     void deberiaRechazarFallarSinCampoReplanificable() {
         assertThrows(BusinessException.class, () -> service().actualizarEntrega(10L, 20L,
                 new ActualizarEntregaRequest(AccionEntrega.FALLAR, null, "No se pudo entregar", null)));
+    }
+
+    @Test
+    void alIniciarLaRutaElAvisoEnlazaAlPortalPublico() throws IOException {
+        var entorno = new MockEnvironment();
+        for (var fuente : new YamlPropertySourceLoader().load("logistica", new ClassPathResource("application.yaml"))) {
+            entorno.getPropertySources().addLast(fuente);
+        }
+        String propiedad = "services.logistica.tracking-base-url";
+        assertEquals("https://donatrackutng23.com/rutas", entorno.getRequiredProperty(propiedad));
+        entorno.setProperty("DONATRACK_PUBLIC_URL", "https://portal.example");
+
+        RutaPlanificada ruta = rutaPendienteConEntrega();
+        when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
+        when(camionRepository.findById(1L)).thenReturn(Optional.of(ruta.getCamion()));
+        when(choferRepository.findById(2L)).thenReturn(Optional.of(ruta.getChofer()));
+
+        service(entorno.getRequiredProperty(propiedad)).iniciarRuta(10L);
+
+        var aviso = ruta.getEntregas().getFirst().getEstadosPendientes().getLast();
+        assertEquals("En Traslado", aviso.getEstado());
+        assertEquals("Seguimiento en tiempo real: https://portal.example/rutas/10/seguimiento", aviso.getDetalleNotificacion());
     }
 
     @Test
@@ -227,6 +253,10 @@ class RutaServiceImpTest {
     }
 
     private RutaServiceImp service() {
+        return service("http://localhost:8082/api/v1/rutas");
+    }
+
+    private RutaServiceImp service(String trackingBaseUrl) {
         return new RutaServiceImp(
                 rutaRepository,
                 camionRepository,
@@ -234,7 +264,7 @@ class RutaServiceImpTest {
                 entregaRepository,
                 donacionesAdapter,
                 donacionesAdapterMapper,
-                "http://localhost:8082/api/v1/rutas"
+                trackingBaseUrl
         );
     }
 
