@@ -14,7 +14,7 @@
   <div class="shell-content">
     <header th:replace="~{fragments/app-shell :: topbar('Confirmar recepción')}"></header>
 
-    <main class="main u-max-w-xl" id="main-content">
+    <main class="main recepcion-main" id="main-content">
       <div class="main-header">
         <div class="title-card">
           <p class="eyebrow">Entidad beneficiaria</p>
@@ -30,13 +30,20 @@
             <h2 class="u-m-0" th:text="${p.entregada() ? 'Donación entregada por el chofer' : 'Donación en camino'}">Donación en camino</h2>
             <span class="chip chip-cargo" th:text="${p.entregada() ? 'Recepción pendiente de confirmar' : 'En traslado'}">En traslado</span>
           </div>
-          <div class="route-stepper" aria-hidden="true">
+          <div class="route-stepper">
             <div class="stop is-done">
-              <div class="stop-body"><h4>Donación asignada</h4><p class="stop-meta"><span th:text="${p.detalle()}">30 prendas de abrigo</span> · donante: <span th:text="${p.donante()}">Ana Pérez</span></p></div>
+              <div class="stop-track" aria-hidden="true"><div class="stop-node">1</div><div class="stop-line"></div></div>
+              <div class="stop-body">
+                <h3>Donación asignada</h3>
+                <p class="stop-meta"><span th:text="${p.detalle()}">30 prendas de abrigo</span> · donante: <span th:text="${p.donante()}">Ana Pérez</span></p>
+              </div>
             </div>
             <div class="stop is-current">
-              <div class="stop-track"><div class="stop-node">2</div></div>
-              <div class="stop-body"><h4 th:text="${p.entregada() ? 'El chofer registró la entrega' : 'Camión en camino'}">Camión en camino</h4><p class="stop-meta"><span class="mono" th:text="${p.patente()}">AB 123 CD</span> · chofer <span th:text="${p.chofer()}">Rubén Ibáñez</span></p></div>
+              <div class="stop-track" aria-hidden="true"><div class="stop-node">2</div></div>
+              <div class="stop-body">
+                <h3 th:text="${p.entregada() ? 'El chofer registró la entrega' : 'Camión en camino'}">Camión en camino</h3>
+                <p class="stop-meta"><span class="mono" th:text="${p.patente()}">AB 123 CD</span> · chofer <span th:text="${p.chofer()}">Rubén Ibáñez</span></p>
+              </div>
             </div>
           </div>
           <a th:if="${!p.entregada()}" th:href="@{/beneficiaria/mapa}" class="btn btn-ghost btn-sm">Seguir el camión en el mapa →</a>
