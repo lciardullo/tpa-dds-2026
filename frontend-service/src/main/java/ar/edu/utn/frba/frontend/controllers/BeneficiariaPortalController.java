@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
@@ -58,6 +59,19 @@ public class BeneficiariaPortalController {
         try {
             portal.registrarNecesidad(tipo, subCategoriaId, descripcion, cantidad, frecuencia);
             flash.addFlashAttribute("mensaje", "Necesidad registrada correctamente.");
+        } catch (RuntimeException e) {
+            flash.addFlashAttribute("error", ErroresApi.mensaje(e, "el servicio de donantes"));
+        }
+        return "redirect:/beneficiaria/necesidades";
+    }
+
+    @PostMapping("/necesidades/{id}/eliminar")
+    public String eliminarNecesidad(@PathVariable Long id, RedirectAttributes flash) {
+        try {
+            portal.eliminarNecesidad(id);
+            flash.addFlashAttribute("mensaje", "Necesidad eliminada correctamente.");
+        } catch (WebClientResponseException.NotFound e) {
+            flash.addFlashAttribute("error", "No encontramos esa necesidad entre las de tu entidad.");
         } catch (RuntimeException e) {
             flash.addFlashAttribute("error", ErroresApi.mensaje(e, "el servicio de donantes"));
         }

@@ -122,6 +122,11 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
     }
 
     @Override
+    public boolean eliminarNecesidad(Long entidadId, Long necesidadId) {
+        return cobertura.darDeBaja(entidadId, necesidadId);
+    }
+
+    @Override
     public EntidadBeneficiariaResponse asignarDonacion(Long entidadBeneficiariaId, Long donacionSegmentadaId) {
         return asignarDonacion(entidadBeneficiariaId, donacionSegmentadaId, null);
     }
@@ -135,7 +140,7 @@ public class EntidadBeneficiariaServiceImp implements EntidadBeneficiariaService
         validarAsignacionFinal(entidadBeneficiaria, donacionSegmentada);
 
         if (necesidadId == null) {
-            var compatibles = entidadBeneficiaria.getNecesidades().stream()
+            var compatibles = entidadBeneficiaria.getNecesidadesActivas().stream()
                     .filter(n -> !n.estaSatisfecha() && java.util.Objects.equals(n.getSubCategoria().getId(), donacionSegmentada.getSubCategoria().getId()))
                     .toList();
             if (compatibles.size() != 1) throw new BusinessException("Elegí la necesidad que cubrirá la donación");

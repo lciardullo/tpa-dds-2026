@@ -112,6 +112,14 @@ public class BeneficiariaPortalService {
         }
     }
 
+    public void eliminarNecesidad(Long necesidadId) {
+        Long entidadId = id();
+        if (entidadId == null) {
+            throw new IllegalArgumentException("No pudimos identificar a la entidad. Intentá de nuevo en unos minutos.");
+        }
+        donantes.eliminarNecesidad(entidadId, necesidadId);
+    }
+
     // ------------------------------------------------------------ donaciones asignadas
 
     // Las donaciones asignadas a la entidad (donantes-service), con el estado de la entrega si ya está en logística.

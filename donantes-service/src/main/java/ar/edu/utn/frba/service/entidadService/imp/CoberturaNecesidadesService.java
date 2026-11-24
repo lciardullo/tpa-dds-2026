@@ -21,6 +21,7 @@ public class CoberturaNecesidadesService {
     public Necesidad seleccionar(Long id, Long entidadId, Long subcategoriaId) {
         if (id == null) throw new BusinessException("Elegí la necesidad que cubrirá la donación");
         Necesidad necesidad = necesidades.buscarParaActualizar(id)
+                .filter(Necesidad::estaActiva)
                 .orElseThrow(() -> new BusinessException("La necesidad elegida no existe"));
         if (necesidad.getEntidadBeneficiaria() == null
                 || !entidadId.equals(necesidad.getEntidadBeneficiaria().getId())
@@ -49,6 +50,13 @@ public class CoberturaNecesidadesService {
     }
 
     public void renovar(Long id, LocalDate hoy) {
-        necesidades.buscarParaActualizar(id).ifPresent(n -> n.renovarPeriodo(hoy));
+        necesidades.buscarParaActualizar(id).filter(Necesidad::estaActiva).ifPresent(n -> n.renovarPeriodo(hoy));
+    }
+
+    public boolean darDeBaja(Long entidadId, Long necesidadId) {
+        var necesidad = necesidades.buscarParaActualizar(necesidadId)
+                .filter(n -> n.getEntidadBeneficiaria() != null && entidadId.equals(n.getEntidadBeneficiaria().getId()));
+        necesidad.ifPresent(Necesidad::darDeBaja);
+        return necesidad.isPresent();
     }
 }

@@ -7,6 +7,7 @@ import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
 import ar.edu.utn.frba.service.entidadService.Interface.EntidadBeneficiariaService;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -65,6 +66,15 @@ public class EntidadBeneficiariaController {
         log.info("Segmento de donación {} asignado a la entidad {} para la necesidad {}",
                 donacionSegmentadaId, entidadId, necesidadId);
         return resultado;
+    }
+
+    @DeleteMapping("/{entidadId}/necesidades/{necesidadId}")
+    @PreAuthorize("hasRole('SERVICE')")
+    @FlowLog(event = "beneficiary.need.removed", value = "Baja de necesidad de una entidad beneficiaria")
+    public ResponseEntity<Void> eliminarNecesidad(@PathVariable Long entidadId, @PathVariable Long necesidadId) {
+        return entidadBeneficiariaService.eliminarNecesidad(entidadId, necesidadId)
+                ? ResponseEntity.noContent().build()
+                : ResponseEntity.notFound().build();
     }
 
     @DeleteMapping({"/{id}"})

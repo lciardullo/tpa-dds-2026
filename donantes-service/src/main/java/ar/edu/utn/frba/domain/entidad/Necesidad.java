@@ -51,6 +51,15 @@ public class Necesidad {
     private LocalDate inicioPeriodo;
     @Column(name = "proxima_renovacion")
     private LocalDate proximaRenovacion;
+    private LocalDate fechaBaja;
+
+    public boolean estaActiva() {
+        return fechaBaja == null;
+    }
+
+    public void darDeBaja() {
+        if (estaActiva()) fechaBaja = hoy();
+    }
 
     public static final ZoneId ZONA = ZoneId.of("America/Argentina/Buenos_Aires");
 

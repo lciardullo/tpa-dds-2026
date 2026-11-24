@@ -17,9 +17,9 @@ public interface NecesidadJpaRepository extends JpaRepository<Necesidad, Long> {
     Optional<Necesidad> buscarParaActualizar(Long id);
 
     @EntityGraph(attributePaths = {"subCategoria", "subCategoria.categoria"})
-    List<Necesidad> findByTipoNecesidad(String tipoNecesidad);
+    List<Necesidad> findByTipoNecesidadAndFechaBajaIsNull(String tipoNecesidad);
 
-    @Query("select n.id from Necesidad n where n.tipoNecesidad = 'RECURRENTE' "
+    @Query("select n.id from Necesidad n where n.tipoNecesidad = 'RECURRENTE' and n.fechaBaja is null "
             + "and (n.proximaRenovacion is null or n.proximaRenovacion <= :hoy) order by n.id")
     List<Long> buscarVencidas(LocalDate hoy, Pageable pagina);
 }

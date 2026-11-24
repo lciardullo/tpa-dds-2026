@@ -23,7 +23,7 @@ public class AlgoritmoPrioridadSubAtendidos implements AlgoritmoDeAsignacion{
         List<ResultadoAsignacion> resultados = new ArrayList<>();
 
         for (EntidadBeneficiaria entidad : entidades) {
-            if (entidad.getNecesidades().stream().noneMatch(n -> !n.estaSatisfecha()
+            if (entidad.getNecesidadesActivas().stream().noneMatch(n -> !n.estaSatisfecha()
                     && java.util.Objects.equals(n.getSubCategoria().getId(), donacion.getSubCategoria().getId()))) continue;
             long donacionesRecibidasEnElTrimestre = entidad.contarDonacionesDelUltimoTrimestre();
 

@@ -120,7 +120,7 @@ public class AsignacionDeDonacionesServiceImp implements AsignacionDeDonacionesS
 
     private CandidatoResponse toCandidatoResponse(ResultadoAsignacion res, Long subcategoriaId) {
         EntidadBeneficiariaResponse entidadDto = this.toEntidadResponse(res.getEntidad());
-        return new CandidatoResponse(entidadDto, res.getPuntuacion(), res.getEntidad().getNecesidades().stream()
+        return new CandidatoResponse(entidadDto, res.getPuntuacion(), res.getEntidad().getNecesidadesActivas().stream()
                 .filter(n -> !n.estaSatisfecha() && java.util.Objects.equals(n.getSubCategoria().getId(), subcategoriaId))
                 .map(n -> new CandidatoResponse.NecesidadCandidataResponse(n.getId(), n.getDescripcion(), n.getCantPendiente()))
                 .toList());

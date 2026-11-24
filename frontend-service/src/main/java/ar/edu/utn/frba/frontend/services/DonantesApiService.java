@@ -215,6 +215,11 @@ public class DonantesApiService {
         apiCaller.postDelPortal(donantesServiceUrl + "/api/v1/necesidades/recurrentes", request, Void.class);
     }
 
+    public void eliminarNecesidad(Long entidadId, Long necesidadId) {
+        apiCaller.deleteDeEntidad(donantesServiceUrl + "/api/v1/entidades-beneficiarias/"
+                + entidadId + "/necesidades/" + necesidadId);
+    }
+
     public List<RubroDTO> obtenerRubros() {
         List<RubroDTO> response = apiCaller.getList(
                 donantesServiceUrl + "/api/v1/rubros",

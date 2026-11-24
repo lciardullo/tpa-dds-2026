@@ -28,4 +28,5 @@ public interface EntidadBeneficiariaService {
     EntidadBeneficiariaResponse save(EntidadBeneficiaria entidadBeneficiaria);
 
     void deleteById(Long id);
+    boolean eliminarNecesidad(Long entidadId, Long necesidadId);
 }

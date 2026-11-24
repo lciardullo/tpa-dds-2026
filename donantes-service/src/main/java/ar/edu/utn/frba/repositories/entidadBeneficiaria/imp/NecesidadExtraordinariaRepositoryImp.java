@@ -18,12 +18,13 @@ public class NecesidadExtraordinariaRepositoryImp implements NecesidadExtraoridi
 
     @Override
     public List<Necesidad> findAll() {
-        return necesidadJpaRepository.findByTipoNecesidad("EXTRAORDINARIA");
+        return necesidadJpaRepository.findByTipoNecesidadAndFechaBajaIsNull("EXTRAORDINARIA");
     }
 
     @Override
     public Optional<Necesidad> findById(Long id) {
-        return necesidadJpaRepository.buscarParaActualizar(id).filter(n -> n.getTipoNecesidad() == TipoNecesidad.EXTRAORDINARIA);
+        return necesidadJpaRepository.buscarParaActualizar(id)
+                .filter(n -> n.estaActiva() && n.getTipoNecesidad() == TipoNecesidad.EXTRAORDINARIA);
     }
 
     @Override

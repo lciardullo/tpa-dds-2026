@@ -20,6 +20,7 @@ import ar.edu.utn.frba.repositories.donante.Interface.DonanteRepository;
 import ar.edu.utn.frba.repositories.donante.imp.DonanteRepositoryImp;
 import ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.EntidadBeneficiariaRepository;
 import ar.edu.utn.frba.repositories.entidadBeneficiaria.imp.EntidadBeneficiariaRepositoryImp;
+import ar.edu.utn.frba.repositories.entidadBeneficiaria.imp.NecesidadJpaRepository;
 import ar.edu.utn.frba.dtos.donacion.BienDonadoRequest;
 import ar.edu.utn.frba.dtos.donacion.DonacionCreateRequest;
 import ar.edu.utn.frba.service.categoria.CategoriaService;
@@ -33,6 +34,7 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
 @Import({ar.edu.utn.frba.service.eventos.IncentivosEntregaService.class, ar.edu.utn.frba.service.entidadService.imp.CoberturaNecesidadesService.class,
@@ -60,6 +62,43 @@ class PersistenciaDonacionesIntegrationTest {
 
     @Autowired
     private jakarta.persistence.EntityManager entityManager;
+
+    @Autowired
+    private NecesidadJpaRepository necesidades;
+
+    @Test
+    void bajaSoloLaNecesidadPropiaYConservaLaDonacionVinculada() {
+        var categoria = new Categoria("Alimentos", false, false);
+        var subcategoria = categoria.agregarSubCategoria("Arroz");
+        categoriaRepository.save(categoria);
+        var entidad = new EntidadBeneficiaria("Comedor", new Direccion("Prueba", "1", "CABA", "Buenos Aires"),
+                new MedioContacto(TipoMedio.TELEFONO, "1100000000"));
+        var necesidad = new Necesidad(TipoNecesidad.EXTRAORDINARIA, subcategoria, "Arroz para el comedor", 5.0, null);
+        entidad.agregarNecesidadesExtraordinarias(necesidad);
+        entidadBeneficiariaRepository.save(entidad);
+        var donante = donanteRepository.save(new Donante("Donante", new MedioContacto(TipoMedio.EMAIL, "baja@example.invalid")));
+        var donacion = new Donacion(donante, "Donación para el comedor");
+        donacion.agregarBien(new BienDonado("Arroz", BigDecimal.ONE, null, null, null, UnidadMedida.KG, subcategoria));
+        donacion = donacionRepository.save(donacion);
+        var segmento = donacionRepository.saveSegmentadas(donacion, Segmentador.segmentarDonacion(donacion)).getFirst();
+        segmento.setNecesidad(necesidad);
+        donacionRepository.saveSegmentadaIndividual(segmento);
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(cobertura.darDeBaja(entidad.getId() + 1, necesidad.getId())).isFalse();
+        assertThat(cobertura.darDeBaja(entidad.getId(), necesidad.getId())).isTrue();
+        assertThat(cobertura.darDeBaja(entidad.getId(), necesidad.getId())).isTrue();
+        entityManager.flush();
+        entityManager.clear();
+
+        assertThat(necesidades.findByTipoNecesidadAndFechaBajaIsNull("EXTRAORDINARIA")).isEmpty();
+        assertThat(entidadBeneficiariaRepository.findById(entidad.getId()).orElseThrow().getNecesidadesActivas()).isEmpty();
+        assertThatThrownBy(() -> cobertura.seleccionar(necesidad.getId(), entidad.getId(), subcategoria.getId()))
+                .isInstanceOf(ar.edu.utn.frba.exceptions.BusinessException.class);
+        var recargado = donacionRepository.findSegmentadaById(segmento.getId()).orElseThrow();
+        assertThat(recargado.getNecesidad().getId()).isEqualTo(necesidad.getId());
+    }
 
     @Test
     void rechazaUnLoteConUnBienVencidoSinGuardarDonacionNiSegmentosParciales() {

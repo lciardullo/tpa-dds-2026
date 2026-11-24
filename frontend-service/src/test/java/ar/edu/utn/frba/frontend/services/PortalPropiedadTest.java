@@ -49,6 +49,12 @@ class PortalPropiedadTest {
         verify(donantes).crearNecesidadExtraordinaria(new NecesidadExtraordinariaCreateDTO(7L, 3L, "Abrigos", 5.0));
     }
 
+    @Test void bajaDeNecesidadUsaLaEntidadDeLaSesion() {
+        sesionEntidad();
+        portal.eliminarNecesidad(3L);
+        verify(donantes).eliminarNecesidad(7L, 3L);
+    }
+
     @Test void listaSoloNecesidadesPropiasDeAmbosTipos() {
         sesionEntidad();
         when(donantes.obtenerNecesidadesExtraordinarias()).thenReturn(List.of(
@@ -64,6 +70,7 @@ class PortalPropiedadTest {
 
         assertEquals(List.of("Abrigos propios", "Leche propia"),
                 necesidades.stream().map(n -> n.descripcion()).toList());
+        assertEquals(3L, necesidades.get(0).id());
         assertEquals("6", necesidades.get(0).recibida());
         assertEquals("24", necesidades.get(0).pendiente());
         assertEquals(20.0, necesidades.get(0).cobertura());

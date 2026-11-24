@@ -64,6 +64,12 @@ public class WebApiCallerService {
                 .retrieve().bodyToMono(responseType).block(TIMEOUT);
     }
 
+    public void deleteDeEntidad(String url) {
+        exigirRolPortal(false);
+        webClient.delete().uri(url).headers(this::autenticarServicio)
+                .retrieve().toBodilessEntity().block(TIMEOUT);
+    }
+
     private void exigirRolPortal(boolean admiteDonante) {
         var auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated() || auth.getAuthorities().stream().noneMatch(a ->

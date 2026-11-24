@@ -18,12 +18,13 @@ public class NecesidadRecurrenteRepositoryImp implements NecesidadRecurrenteRepo
 
     @Override
     public List<Necesidad> findAll() {
-        return necesidadJpaRepository.findByTipoNecesidad("RECURRENTE");
+        return necesidadJpaRepository.findByTipoNecesidadAndFechaBajaIsNull("RECURRENTE");
     }
 
     @Override
     public Optional<Necesidad> findById(Long id) {
-        return necesidadJpaRepository.buscarParaActualizar(id).filter(n -> n.getTipoNecesidad() == TipoNecesidad.RECURRENTE);
+        return necesidadJpaRepository.buscarParaActualizar(id)
+                .filter(n -> n.estaActiva() && n.getTipoNecesidad() == TipoNecesidad.RECURRENTE);
     }
 
     @Override

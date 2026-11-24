@@ -118,12 +118,16 @@ public class EntidadBeneficiaria {
         }
     }
 
+    public List<Necesidad> getNecesidadesActivas() {
+        return necesidades.stream().filter(Necesidad::estaActiva).toList();
+    }
+
     public List<Necesidad> getNecesidadesRecurrentes() {
-        return necesidades.stream().filter(n -> n.getTipoNecesidad() == TipoNecesidad.RECURRENTE).toList();
+        return getNecesidadesActivas().stream().filter(n -> n.getTipoNecesidad() == TipoNecesidad.RECURRENTE).toList();
     }
 
     public List<Necesidad> getNecesidadesExtraordinarias() {
-        return necesidades.stream().filter(n -> n.getTipoNecesidad() == TipoNecesidad.EXTRAORDINARIA).toList();
+        return getNecesidadesActivas().stream().filter(n -> n.getTipoNecesidad() == TipoNecesidad.EXTRAORDINARIA).toList();
     }
 
     public void confirmarRecepcion(BienDonado donacion, List<String> fotos) {

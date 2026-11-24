@@ -40,6 +40,13 @@
             </div>
           </div>
           <div th:replace="~{fragments/necesidades :: cobertura(${n})}"></div>
+          <form th:if="${n.id() != null}" method="post"
+                th:action="@{/beneficiaria/necesidades/{id}/eliminar(id=${n.id()})}">
+            <button type="submit" class="btn btn-danger"
+                    th:attr="data-confirm-delete=${n.descripcion()},aria-label=${'Eliminar ' + n.descripcion()}">
+              Eliminar
+            </button>
+          </form>
         </div>
         <p class="text-mist" th:if="${#lists.isEmpty(necesidades)}">Todavía no hay necesidades registradas.</p>
       </div>
