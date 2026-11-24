@@ -34,9 +34,10 @@ public class ChoferServiceImp implements ChoferService {
         int numero = Math.max(0, pagina);
         int limite = Math.clamp(tamanio, 1, 100);
         int inicio = (int) Math.min(Integer.MAX_VALUE, (long) numero * limite);
-        var filas = choferRepository.buscar(buscar, inicio, limite + 1);
-        return new PaginaChoferes(filas.stream().limit(limite).map(this::toResponse).toList(),
-                numero, filas.size() <= limite);
+        var filas = choferRepository.buscar(buscar, inicio, limite);
+        int totalPaginas = (int) Math.min(Integer.MAX_VALUE, Math.ceilDiv(choferRepository.contar(buscar), limite));
+        return new PaginaChoferes(filas.stream().map(this::toResponse).toList(),
+                numero, (long) numero + 1 >= totalPaginas, totalPaginas);
     }
 
     @Override

@@ -107,17 +107,22 @@ class ConsultaDonacionesIntegrationTest {
         "%conserva%", org.springframework.data.domain.PageRequest.of(0, 1));
     assertThat(primera.getContent()).extracting(DonacionSegmentada::getId).containsExactly(idAjeno);
     assertThat(primera.hasNext()).isTrue();
+    assertThat(primera.getTotalPages()).isEqualTo(2);
     var propia = donaciones.paginaPortal(propio.getId(), null, null, null, List.of(),
         "%%", org.springframework.data.domain.PageRequest.of(0, 1));
     assertThat(propia.getContent()).extracting(DonacionSegmentada::getId).containsExactly(idPropio);
     assertThat(propia.hasNext()).isFalse();
+    assertThat(propia.getTotalElements()).isEqualTo(1);
   }
 
   @Test void directoriosPermitenPaginacionYBusquedaPorContacto() {
     var primera = directorios.donantes("", 0, 1);
     assertThat(primera.getContent()).extracting(DirectoriosAdminService.DonanteFila::nombre).containsExactly("Otro");
     assertThat(primera.hasNext()).isTrue();
-    assertThat(directorios.donantes("propio@example", 0, 1).getContent())
+    assertThat(primera.getTotalPages()).isEqualTo(2);
+    var porEmail = directorios.donantes("propio@example", 0, 1);
+    assertThat(porEmail.getTotalPages()).isEqualTo(1);
+    assertThat(porEmail.getContent())
         .extracting(DirectoriosAdminService.DonanteFila::id).containsExactly(propio.getId());
     assertThat(directorios.entidades("", 0, 1).getContent()).isEmpty();
     assertThat(perfiles.donante("PROPIO@example.invalid").id()).isEqualTo(propio.getId().toString());

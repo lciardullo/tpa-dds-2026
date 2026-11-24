@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface NotificacionRepository extends JpaRepository<Notificacion, String> {
   List<Notificacion> findByDestinatarioId(String destinatarioId);
-  org.springframework.data.domain.Slice<Notificacion> findByDestinatario_IdExternoOrderByFechaCreacionDescIdDesc(
+  org.springframework.data.domain.Page<Notificacion> findByDestinatario_IdExternoOrderByFechaCreacionDescIdDesc(
       String idExterno, org.springframework.data.domain.Pageable pagina);
   int countByDestinatario_IdExternoAndLeidaFalse(String idExterno);
   @org.springframework.data.jpa.repository.Modifying

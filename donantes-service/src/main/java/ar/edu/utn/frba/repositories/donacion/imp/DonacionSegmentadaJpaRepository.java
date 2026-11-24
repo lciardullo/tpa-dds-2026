@@ -37,10 +37,8 @@ interface DonacionSegmentadaJpaRepository extends JpaRepository<DonacionSegmenta
 
     List<DonacionSegmentada> findByDonacion_Id(Long donacionId);
 
-    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {
-            "donacion.donante", "subCategoria.categoria", "entidadBeneficiaria"})
-    @org.springframework.data.jpa.repository.Query("""
-        select d from DonacionSegmentada d
+    String FILTROS_PAGINA = """
+        from DonacionSegmentada d
         join d.donacion.donante donante
         left join DonantePersona persona on persona.donante = donante
         left join d.entidadBeneficiaria entidad
@@ -60,9 +58,14 @@ interface DonacionSegmentadaJpaRepository extends JpaRepository<DonacionSegmenta
                      where siguiente.donacionSegmentada = d
                        and (siguiente.fechaHora > h.fechaHora
                          or (siguiente.fechaHora = h.fechaHora and siguiente.id > h.id)))))
-        order by d.id desc
-        """)
-    org.springframework.data.domain.Slice<DonacionSegmentada> paginaPortal(java.util.UUID donanteId,
+        """;
+
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {
+            "donacion.donante", "subCategoria.categoria", "entidadBeneficiaria"})
+    @org.springframework.data.jpa.repository.Query(
+            value = "select d " + FILTROS_PAGINA + " order by d.id desc",
+            countQuery = "select count(d) " + FILTROS_PAGINA)
+    org.springframework.data.domain.Page<DonacionSegmentada> paginaPortal(java.util.UUID donanteId,
             Long entidadId, String estado, String categoria, boolean sinSubcategorias,
             List<String> subcategorias, String buscar, org.springframework.data.domain.Pageable pagina);
 }

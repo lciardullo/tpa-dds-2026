@@ -152,7 +152,7 @@ public class DonacionController {
 
   @GetMapping("/segmentadas/pagina")
   @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
-  public org.springframework.data.domain.Slice<DonacionSegmentadaVistaResponse> paginaPortal(
+  public org.springframework.data.domain.Page<DonacionSegmentadaVistaResponse> paginaPortal(
       @RequestParam(required = false) java.util.UUID donanteId, @RequestParam(required = false) Long entidadId,
       @RequestParam(required = false) String estado, @RequestParam(required = false) String categoria,
       @RequestParam org.springframework.util.MultiValueMap<String, String> filtros,

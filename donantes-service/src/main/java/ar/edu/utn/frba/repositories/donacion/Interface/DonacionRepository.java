@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface DonacionRepository {
-    org.springframework.data.domain.Slice<DonacionSegmentada> paginaPortal(java.util.UUID donanteId,
+    org.springframework.data.domain.Page<DonacionSegmentada> paginaPortal(java.util.UUID donanteId,
             Long entidadId, String estado, String categoria, List<String> subcategorias, String buscar,
             org.springframework.data.domain.Pageable pagina);
 

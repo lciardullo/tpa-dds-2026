@@ -10,7 +10,7 @@ public interface ChoferService {
 
     List<ChoferResponse> findAll();
 
-    record PaginaChoferes(List<ChoferResponse> content, int number, boolean last) {}
+    record PaginaChoferes(List<ChoferResponse> content, int number, boolean last, int totalPages) {}
 
     PaginaChoferes buscar(String buscar, int pagina, int tamanio);
 

@@ -5,7 +5,7 @@ import ar.edu.utn.frba.dtos.donacion.*;
 import java.util.List;
 
 public interface DonacionService {
-    org.springframework.data.domain.Slice<DonacionSegmentadaVistaResponse> paginaPortal(java.util.UUID donanteId,
+    org.springframework.data.domain.Page<DonacionSegmentadaVistaResponse> paginaPortal(java.util.UUID donanteId,
             Long entidadId, String estado, String categoria, List<String> subcategorias, String buscar,
             int pagina, int tamanio);
     List<DonacionSegmentadaVistaResponse> findSegmentadas();

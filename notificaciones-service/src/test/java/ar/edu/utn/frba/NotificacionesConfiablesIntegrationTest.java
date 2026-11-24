@@ -58,6 +58,7 @@ class NotificacionesConfiablesIntegrationTest {
         var segunda = historial.pagina(propio.idExterno(), 1, 1);
         assertTrue(primera.hasNext());
         assertFalse(segunda.hasNext());
+        assertEquals(2, primera.getTotalPages());
         assertNotEquals(primera.getContent().getFirst().id(), segunda.getContent().getFirst().id());
         assertEquals(2, historial.sinLeer(propio.idExterno()));
 

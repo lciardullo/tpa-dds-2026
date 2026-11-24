@@ -114,15 +114,18 @@ class AdminAsignacionControllerTest {
                 .thenReturn(new ar.edu.utn.frba.frontend.dto.Pagina<>(List.of(fila), 0, true));
     }
 
-    @Test void directorioAdminConservaLaBusquedaAlAvanzar() throws Exception {
+    @Test void directorioAdminConservaLaBusquedaAlSaltarDePagina() throws Exception {
         var fila = new ar.edu.utn.frba.frontend.dto.DirectorioAdmin.Donante(
                 java.util.UUID.randomUUID(), "Donante de prueba", "PERSONA", "correo@example.invalid", null);
         when(directorios.directorio("donantes", "A+B", 0, ar.edu.utn.frba.frontend.dto.DirectorioAdmin.Donante.class))
-                .thenReturn(new ar.edu.utn.frba.frontend.dto.Pagina<>(List.of(fila), 0, false));
+                .thenReturn(new ar.edu.utn.frba.frontend.dto.Pagina<>(List.of(fila), 0, false, 11));
         mvc.perform(get("/admin/donantes").param("buscar", "A+B").session(session("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Donante de prueba")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("pagina=1&amp;buscar=A%2BB")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("pagina=1&amp;buscar=A%2BB")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("pagina=10&amp;buscar=A%2BB")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("aria-current=\"page\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("…")));
         mvc.perform(get("/admin/donantes").session(session("DONANTE"))).andExpect(status().isNotFound());
     }
 

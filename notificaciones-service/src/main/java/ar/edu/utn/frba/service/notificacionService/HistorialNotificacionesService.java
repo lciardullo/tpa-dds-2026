@@ -3,7 +3,7 @@ package ar.edu.utn.frba.service.notificacionService;
 import ar.edu.utn.frba.dtos.notificacion.NotificationDTO;
 import ar.edu.utn.frba.repositories.notificacion.Interface.NotificacionRepository;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,7 +18,7 @@ public class HistorialNotificacionesService {
         this.repository = repository;
     }
 
-    public Slice<NotificationDTO> pagina(String idExterno, int pagina, int tamanio) {
+    public Page<NotificationDTO> pagina(String idExterno, int pagina, int tamanio) {
         return repository.findByDestinatario_IdExternoOrderByFechaCreacionDescIdDesc(idExterno,
                 PageRequest.of(Math.max(0, pagina), Math.clamp(tamanio, 1, 100))).map(NotificationDTO::from);
     }

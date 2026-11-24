@@ -10,6 +10,7 @@ public interface ChoferRepository {
     List<Chofer> findAll();
 
     List<Chofer> buscar(String buscar, int inicio, int limite);
+    long contar(String buscar);
 
     Optional<Chofer> findById(Long id);
 

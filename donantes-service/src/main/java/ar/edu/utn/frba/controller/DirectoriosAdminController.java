@@ -1,7 +1,7 @@
 package ar.edu.utn.frba.controller;
 
 import ar.edu.utn.frba.service.DirectoriosAdminService;
-import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.Page;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,13 +16,13 @@ public class DirectoriosAdminController {
     }
 
     @GetMapping("/donantes")
-    public Slice<DirectoriosAdminService.DonanteFila> donantes(@RequestParam(defaultValue = "") String buscar,
+    public Page<DirectoriosAdminService.DonanteFila> donantes(@RequestParam(defaultValue = "") String buscar,
             @RequestParam(defaultValue = "0") int pagina, @RequestParam(defaultValue = "20") int tamanio) {
         return directorios.donantes(buscar, pagina, tamanio);
     }
 
     @GetMapping("/entidades")
-    public Slice<DirectoriosAdminService.EntidadFila> entidades(@RequestParam(defaultValue = "") String buscar,
+    public Page<DirectoriosAdminService.EntidadFila> entidades(@RequestParam(defaultValue = "") String buscar,
             @RequestParam(defaultValue = "0") int pagina, @RequestParam(defaultValue = "20") int tamanio) {
         return directorios.entidades(buscar, pagina, tamanio);
     }

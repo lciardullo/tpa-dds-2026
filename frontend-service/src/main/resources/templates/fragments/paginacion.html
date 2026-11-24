@@ -4,9 +4,20 @@
 <nav xmlns:th="http://www.thymeleaf.org" th:fragment="controles(pagina,ruta,parametro)"
      th:if="${pagina != null and (pagina.number() > 0 or !pagina.last())}"
      class="paginacion" aria-label="Paginación">
-  <a class="btn btn-secondary" th:if="${pagina.number() > 0}" rel="prev"
-     th:href="@{${pagina.enlace(ruta, parametro, pagina.number() - 1L, parametrosPaginacion)}}">Anterior</a>
-  <span th:text="|Página ${pagina.number() + 1L}|">Página 1</span>
-  <a class="btn btn-secondary" th:if="${!pagina.last()}" rel="next"
-     th:href="@{${pagina.enlace(ruta, parametro, pagina.number() + 1L, parametrosPaginacion)}}">Siguiente</a>
+  <a class="btn btn-secondary" th:if="${pagina.number() > 0}" rel="prev" aria-label="Página anterior"
+     th:href="@{${pagina.enlace(ruta, parametro, pagina.destinoAnterior(), parametrosPaginacion)}}">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+  </a>
+  <th:block th:each="destino : ${pagina.destinosVisibles()}">
+    <span th:if="${destino == null}" class="paginacion-omision" aria-hidden="true">…</span>
+    <span th:if="${destino != null and destino == pagina.number()}" class="btn btn-primary paginacion-numero"
+          aria-current="page" th:aria-label="|Página ${destino + 1L}|" th:text="${destino + 1L}">1</span>
+    <a th:if="${destino != null and destino != pagina.number()}" class="btn btn-secondary paginacion-numero"
+       th:href="@{${pagina.enlace(ruta, parametro, destino, parametrosPaginacion)}}"
+       th:aria-label="|Página ${destino + 1L}|" th:text="${destino + 1L}">2</a>
+  </th:block>
+  <a class="btn btn-secondary" th:if="${!pagina.last()}" rel="next" aria-label="Página siguiente"
+     th:href="@{${pagina.enlace(ruta, parametro, pagina.number() + 1L, parametrosPaginacion)}}">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+  </a>
 </nav>

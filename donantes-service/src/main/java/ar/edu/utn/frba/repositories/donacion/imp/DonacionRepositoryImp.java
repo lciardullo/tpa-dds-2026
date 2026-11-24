@@ -15,7 +15,7 @@ import java.util.Set;
 public class DonacionRepositoryImp implements DonacionRepository {
 
     @Override
-    public org.springframework.data.domain.Slice<DonacionSegmentada> paginaPortal(java.util.UUID donanteId, Long entidadId,
+    public org.springframework.data.domain.Page<DonacionSegmentada> paginaPortal(java.util.UUID donanteId, Long entidadId,
             String estado, String categoria, List<String> subcategorias, String buscar,
             org.springframework.data.domain.Pageable pagina) {
         return donacionSegmentadaJpaRepository.paginaPortal(donanteId, entidadId, estado, categoria,

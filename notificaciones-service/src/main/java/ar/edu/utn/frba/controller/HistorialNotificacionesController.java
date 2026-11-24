@@ -2,7 +2,7 @@ package ar.edu.utn.frba.controller;
 
 import ar.edu.utn.frba.dtos.notificacion.NotificationDTO;
 import ar.edu.utn.frba.service.notificacionService.HistorialNotificacionesService;
-import org.springframework.data.domain.Slice;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -18,7 +18,7 @@ public class HistorialNotificacionesController {
     }
 
     @GetMapping
-    public Slice<NotificationDTO> pagina(@PathVariable String idExterno,
+    public Page<NotificationDTO> pagina(@PathVariable String idExterno,
             @RequestParam(defaultValue = "0") int pagina, @RequestParam(defaultValue = "20") int tamanio) {
         return historial.pagina(idExterno, pagina, tamanio);
     }

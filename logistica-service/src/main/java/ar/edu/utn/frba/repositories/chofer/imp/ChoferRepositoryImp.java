@@ -4,6 +4,7 @@ import ar.edu.utn.frba.domain.chofer.Chofer;
 import ar.edu.utn.frba.config.MongoSequenceService;
 import ar.edu.utn.frba.repositories.chofer.Interface.ChoferRepository;
 import dev.morphia.Datastore;
+import dev.morphia.query.Query;
 import dev.morphia.query.filters.Filters;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
@@ -25,6 +26,16 @@ public class ChoferRepositoryImp implements ChoferRepository {
 
     @Override
     public List<Chofer> buscar(String buscar, int inicio, int limite) {
+        return consulta(buscar).iterator(new dev.morphia.query.FindOptions()
+                .skip(inicio).limit(limite).sort(dev.morphia.query.Sort.descending("_id"))).toList();
+    }
+
+    @Override
+    public long contar(String buscar) {
+        return consulta(buscar).count();
+    }
+
+    private Query<Chofer> consulta(String buscar) {
         var consulta = datastore.find(Chofer.class);
         if (!buscar.isBlank()) {
             var condiciones = java.util.Arrays.stream(buscar.strip().split("\\s+"))
@@ -35,8 +46,7 @@ public class ChoferRepositoryImp implements ChoferRepository {
                     .toArray(dev.morphia.query.filters.Filter[]::new);
             consulta.filter(Filters.and(condiciones));
         }
-        return consulta.iterator(new dev.morphia.query.FindOptions()
-                .skip(inicio).limit(limite).sort(dev.morphia.query.Sort.descending("_id"))).toList();
+        return consulta;
     }
 
     @Override

@@ -67,7 +67,7 @@ public class DonacionServiceImp implements DonacionService {
 
     @Override
     @Transactional(readOnly = true)
-    public org.springframework.data.domain.Slice<DonacionSegmentadaVistaResponse> paginaPortal(java.util.UUID donanteId,
+    public org.springframework.data.domain.Page<DonacionSegmentadaVistaResponse> paginaPortal(java.util.UUID donanteId,
             Long entidadId, String estado, String categoria, List<String> subcategorias, String buscar,
             int pagina, int tamanio) {
         String texto = buscar.strip().toLowerCase(java.util.Locale.ROOT)
