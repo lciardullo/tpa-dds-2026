@@ -76,29 +76,21 @@ processors:
     check_interval: 1s
     limit_mib: 384
     spike_limit_mib: 96
-  tail_sampling/outbox:
+  tail_sampling:
     decision_wait: 30s
     num_traces: 5000
     decision_cache:
       sampled_cache_size: 25000
       non_sampled_cache_size: 25000
     policies:
-      - name: descartar-sondeos-de-outbox
-        type: drop
-        drop:
-          drop_sub_policy:
-            - name: raiz-del-despachador
-              type: ottl_condition
-              ottl_condition:
-                error_mode: ignore
-                span:
-                  - >-
-                    scope.name == "io.opentelemetry.spring-scheduling-3.1"
-                    and span.parent_span_id == SpanID(0x0000000000000000)
-                    and (IsMatch(span.name, "^(EstadosOutboxDispatcher|NotificacionOutboxDispatcher|EnvioNotificacionesDispatcher|PublicacionInsigniaDispatcher)[.]despachar$")
-                    or span.name == "IncentivosOutboxScheduler.enviarPendientes")
-      - name: conservar-resto-de-trazas-recibidas
-        type: always_sample
+      - name: conservar-trazas-con-errores
+        type: status_code
+        status_code:
+          status_codes: [ERROR]
+      - name: conservar-trazas-lentas
+        type: latency
+        latency:
+          threshold_ms: 300
   batch:
     timeout: 5s
     send_batch_size: 512
@@ -146,7 +138,7 @@ service:
   pipelines:
     traces:
       receivers: [otlp]
-      processors: [memory_limiter, tail_sampling/outbox, batch]
+      processors: [memory_limiter, tail_sampling, batch]
       exporters: [otlp/tempo]
     metrics:
       receivers: [otlp, mysql/auth, mysql/donaciones, mysql/incentivos, mysql/notificaciones, mysql/traccar, mongodb]
