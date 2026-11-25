@@ -537,6 +537,7 @@ services:
       <<: [*otel-environment, *jdbc-environment]
       OTEL_SERVICE_NAME: incentivos-service
       N8N_WEBHOOK_URL: http://n8n:5678/webhook/publicar-insignia
+      DONATRACK_PUBLIC_URL: ${DONATRACK_PUBLIC_URL:-https://donatrackutng23.com}
       NOTIFICACIONES_SERVICE_URL: http://notificaciones-service:8080
       SPRING_RABBITMQ_HOST: rabbitmq
       SPRING_RABBITMQ_PORT: 5672

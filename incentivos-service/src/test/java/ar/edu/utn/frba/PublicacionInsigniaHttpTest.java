@@ -46,7 +46,8 @@ class PublicacionInsigniaHttpTest {
     context = new AnnotationConfigApplicationContext();
     context.getEnvironment().getPropertySources().addFirst(new MapPropertySource("test",
         Map.of("services.n8n.webhook-url",
-            "http://127.0.0.1:" + n8n.getAddress().getPort() + "/webhook/publicar-insignia")));
+            "http://127.0.0.1:" + n8n.getAddress().getPort() + "/webhook/publicar-insignia",
+            "DONATRACK_PUBLIC_URL", "https://portal.example/")));
     context.register(PublicacionInsigniaConfig.class, PublicacionInsigniaService.class);
     context.refresh();
     var service = context.getBean(PublicacionInsigniaService.class);
@@ -67,6 +68,14 @@ class PublicacionInsigniaHttpTest {
         .andExpect(content().string("Publicacion enviada correctamente"));
     assertTrue(payload.get().contains("Ana \\\"A\\\""));
     assertTrue(payload.get().contains("Solidario"));
+    assertFalse(payload.get().contains("imagenUrl"));
+  }
+
+  @Test
+  void enviaLaUrlPublicaDeLaImagen() {
+    String ruta = "/imagenes/01234567-89ab-cdef-0123-456789abcdef.png";
+    context.getBean(PublicacionInsigniaService.class).publicarInsignia("Ana", "Solidario", ruta);
+    assertTrue(payload.get().contains("\"imagenUrl\":\"https://portal.example" + ruta + "\""));
   }
 
   @Test

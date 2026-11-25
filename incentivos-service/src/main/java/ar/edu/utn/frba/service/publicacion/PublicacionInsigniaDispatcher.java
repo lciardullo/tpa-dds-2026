@@ -38,7 +38,8 @@ public class PublicacionInsigniaDispatcher {
         try {
             publicador.publicarInsignia(
                     nombre == null || nombre.isBlank() ? "Donante" : nombre,
-                    insignia == null || insignia.isBlank() ? "Misión completada" : insignia);
+                    insignia == null || insignia.isBlank() ? "Misión completada" : insignia,
+                    logro.getInsignia().getImagenBaseUrl());
             publicacion.marcarPublicada();
             log.info("Publicación automática {} confirmada en Discord", publicacion.getId());
         } catch (RestClientException error) {

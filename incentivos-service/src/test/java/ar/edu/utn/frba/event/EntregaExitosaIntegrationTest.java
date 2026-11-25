@@ -88,13 +88,15 @@ class EntregaExitosaIntegrationTest {
 
     @Test void completarManualmenteEncolaLaInsigniaYLaPublicacionSeReintenta() {
         var mision = crearMision();
+        String rutaImagen = "/imagenes/01234567-89ab-cdef-0123-456789abcdef.png";
+        mision.getInsignia().setImagenBaseUrl(rutaImagen);
         UUID id = UUID.randomUUID();
         processor.procesar(evento(id, 72, "REGISTRADA", LocalDateTime.now()));
         servicioMisiones.completarMisionDeUnDonante(id, mision.getId());
 
         var publicador = mock(PublicacionInsigniaService.class);
         doThrow(new RestClientException("n8n temporalmente no disponible")).doNothing()
-                .when(publicador).publicarInsignia("Donante de prueba", "Primera entrega");
+                .when(publicador).publicarInsignia("Donante de prueba", "Primera entrega", rutaImagen);
         var dispatcher = new PublicacionInsigniaDispatcher(publicaciones, publicador);
         dispatcher.despachar();
 
@@ -102,12 +104,12 @@ class EntregaExitosaIntegrationTest {
         assertEquals(EstadoPublicacion.PENDIENTE, publicacion.getEstado());
         assertTrue(publicacion.getProximoIntento().isAfter(Instant.now()));
         dispatcher.despachar();
-        verify(publicador).publicarInsignia("Donante de prueba", "Primera entrega");
+        verify(publicador).publicarInsignia("Donante de prueba", "Primera entrega", rutaImagen);
 
         publicacion.setProximoIntento(Instant.now().minusSeconds(1));
         dispatcher.despachar();
         dispatcher.despachar();
         assertEquals(EstadoPublicacion.PUBLICADA, publicacion.getEstado());
-        verify(publicador, times(2)).publicarInsignia("Donante de prueba", "Primera entrega");
+        verify(publicador, times(2)).publicarInsignia("Donante de prueba", "Primera entrega", rutaImagen);
     }
 }
