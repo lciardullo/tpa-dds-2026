@@ -153,8 +153,10 @@ logs en 5 archivos de 50 MB por contenedor. Ningún buffer es ilimitado: caídas
 rotación, discos llenos o una caída de Java antes de exportar pueden perder registros.
 No es un sistema de auditoría con garantía de entrega exactamente una vez.
 
-Por defecto los servicios muestrean en origen el 25% de las trazas que inician.
-El porcentaje se configura con `OTEL_TRACES_SAMPLER_ARG`. De las trazas recibidas,
+Los agentes Java muestrean en origen el 5 % de las trazas iniciadas por sondeos
+de outbox y, por defecto, el 100 % de las demás trazas nuevas. El porcentaje de
+esas otras trazas se configura con `OTEL_TRACES_SAMPLER_ARG`. Los spans que
+continúan una traza respetan la decisión de su padre. De las trazas recibidas,
 el Collector exporta a Tempo solo las que tienen algún span con estado `ERROR`
 o cuya duración total supera los 300 ms.
 Los receptores MySQL usan las credenciales privadas ya presentes en Compose. MongoDB usa una cuenta dedicada clusterMonitor, más indexStats en dos colecciones internas; no puede leer ni escribir documentos. El init mongo-monitor.js configura esa cuenta en volúmenes nuevos. Para un volumen Mongo existente, ejecutar el mismo archivo autenticado como administrador después de montar el archivo. MONGO_MONITOR_USERNAME y MONGO_MONITOR_PASSWORD permiten cambiar sus credenciales; en local la contraseña usa como fallback la existente de MongoDB.

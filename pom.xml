@@ -17,6 +17,7 @@
         <module>auth-service</module>
         <module>security-commons</module>
         <module>observability-commons</module>
+        <module>infra/observabilidad/otel-sampling</module>
         <module>frontend-service</module>
     </modules>
 

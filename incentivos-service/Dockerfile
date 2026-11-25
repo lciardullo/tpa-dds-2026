@@ -12,6 +12,7 @@ COPY --from=builder /app/${SERVICE_NAME}/target/${SERVICE_NAME}-0.0.1-SNAPSHOT.j
 
 COPY --from=builder /app/${SERVICE_NAME}/target/otel/opentelemetry-javaagent.jar /otel/opentelemetry-javaagent.jar
 COPY infra/observabilidad/otel-javaagent.properties /otel/otel-javaagent.properties
+COPY --from=builder /app/infra/observabilidad/otel-sampling/target/otel-sampling.jar /otel/otel-sampling.jar
 
 EXPOSE 8081
 
