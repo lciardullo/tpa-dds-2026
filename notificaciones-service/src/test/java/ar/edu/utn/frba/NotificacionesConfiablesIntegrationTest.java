@@ -134,6 +134,24 @@ class NotificacionesConfiablesIntegrationTest {
         envio.despachar(); verifyNoMoreInteractions(sender);
     }
 
+    @Test void bienvenidaDeEntidadEnviaElEnlaceAlCorreoRegistrado() {
+        var id = UUID.randomUUID().toString();
+        var request = new NotificationCreateRequest("entidad:42", "Comedor",
+                new MedioContacto(TipoMedio.EMAIL, "entidad@example.invalid"), TipoNotificacion.ENTIDAD_BIENVENIDA,
+                "Usuario: entidad@example.invalid\nIngresá en: https://donatrackutng23.com/login", null);
+        recepcion.recibir(id, request);
+        recepcion.recibir(id, request);
+
+        dispatcher.despachar();
+
+        var mensaje = org.mockito.ArgumentCaptor.forClass(ar.edu.utn.frba.domain.notificacion.Notificacion.class);
+        verify(sender).enviarNotificacion(mensaje.capture());
+        assertEquals("entidad@example.invalid", mensaje.getValue().getMedio().getValor());
+        assertTrue(mensaje.getValue().getMensaje().contains("Comedor"));
+        assertTrue(mensaje.getValue().getMensaje().contains("https://donatrackutng23.com/login"));
+        assertNull(mensaje.getValue().getCredencialesCifradas());
+    }
+
     @Test void marcarComoLeidaDuranteElEnvioNoResucitaElPendiente() throws Exception {
         var id = UUID.randomUUID().toString(); recepcion.recibir(id, request());
         var notificacionId = repository.findByEventoId(id).orElseThrow().getId();

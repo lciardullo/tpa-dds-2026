@@ -37,6 +37,7 @@ public class EntidadBeneficiaria {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String razonSocial;
+    private Boolean bienvenidaNotificada;
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "direccion_id")
     private Direccion direccion;

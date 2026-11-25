@@ -21,6 +21,7 @@ public class NotificacionServiceImp implements NotificacionService {
 
     private final Map<TipoNotificacion, String> clavesMensajes = Map.ofEntries(
             Map.entry(TipoNotificacion.DONANTE_BIENVENIDA, "notificacion.mensaje.donante.bienvenida"),
+            Map.entry(TipoNotificacion.ENTIDAD_BIENVENIDA, "notificacion.mensaje.entidadBeneficiaria.bienvenida"),
             Map.entry(TipoNotificacion.DONANTE_SIN_INTERACCION, "notificacion.mensaje.donante.veinteDiasSinInteraccion"),
             Map.entry(TipoNotificacion.ENTIDAD_DONACION_ASIGNADA, "notificacion.mensaje.entidadBeneficiaria.asignoDonacion"),
             Map.entry(TipoNotificacion.DONANTE_DONACION_ASIGNADA, "notificacion.mensaje.donante.asignoDonacion"),

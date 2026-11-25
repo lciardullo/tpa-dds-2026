@@ -54,6 +54,7 @@ donnatrack:
       inactividad-prolongada: donante.inactivo
       donacion-asignada: donacion.asignada
       aviso-donante: donante.aviso
+      bienvenida-entidad: entidad.bienvenida
       incentivos-perfil: incentivos.perfil
       incentivos-donacion: incentivos.donacion
 

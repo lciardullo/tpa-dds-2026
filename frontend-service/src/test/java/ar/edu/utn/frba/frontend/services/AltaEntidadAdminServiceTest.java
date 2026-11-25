@@ -1,6 +1,7 @@
 package ar.edu.utn.frba.frontend.services;
 
 import ar.edu.utn.frba.frontend.dto.*;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.UUID;
@@ -16,6 +17,11 @@ class AltaEntidadAdminServiceTest {
             "Prueba", "1", "CABA", "Buenos Aires", "ClavePrueba2026!", "ClavePrueba2026!");
 
     private void disponible() { when(auth.disponible(anyString())).thenReturn(true); }
+
+    @BeforeEach void prepararRespuestaDeAlta() {
+        lenient().when(donantes.crearEntidadBeneficiaria(any()))
+                .thenReturn(new EntidadBeneficiariaDTO(12L, "Entidad", null, List.of(), null));
+    }
 
     @Test void creaPerfilYCuentaConElMismoEmailNormalizado() {
         disponible();
@@ -37,6 +43,7 @@ class AltaEntidadAdminServiceTest {
         orden.verify(auth).validarVinculo("entidad@example.com", "ClavePrueba2026!", true);
         orden.verify(donantes).crearEntidadBeneficiaria(any());
         orden.verify(auth).crearEntidad(any(), anyString(), eq("entidad@example.com"), eq("ClavePrueba2026!"));
+        orden.verify(donantes).enviarBienvenidaEntidad(12L, "entidad@example.com");
     }
     @Test void passwordInvalidaNoEscribeYNoSeConservaEnElFormulario() {
         var invalido = new AltaEntidadForm("Entidad", "entidad@example.com", "11", "Prueba", "1", "CABA", "BA", "corta", "corta");
@@ -50,15 +57,27 @@ class AltaEntidadAdminServiceTest {
         disponible();
         doThrow(new IllegalStateException("timeout")).doNothing().when(auth).crearEntidad(any(), anyString(), anyString(), anyString());
         assertThrows(IllegalArgumentException.class, () -> altas.registrar(form));
+        verify(donantes, never()).enviarBienvenidaEntidad(anyLong(), anyString());
         altas.registrar(form);
         verify(donantes, times(1)).crearEntidadBeneficiaria(any());
         var ids = org.mockito.ArgumentCaptor.forClass(UUID.class);
         verify(auth, times(2)).crearEntidad(ids.capture(), anyString(), anyString(), anyString());
         assertEquals(ids.getAllValues().getFirst(), ids.getAllValues().getLast());
     }
+    @Test void reintentoDeBienvenidaNoRepiteElAltaDeLaCuenta() {
+        disponible();
+        doThrow(new IllegalStateException("timeout")).doNothing().when(donantes).enviarBienvenidaEntidad(12L, "entidad@example.com");
+
+        assertThrows(IllegalArgumentException.class, () -> altas.registrar(form));
+        altas.registrar(form);
+
+        verify(donantes).crearEntidadBeneficiaria(any());
+        verify(auth).crearEntidad(any(), anyString(), anyString(), anyString());
+        verify(donantes, times(2)).enviarBienvenidaEntidad(12L, "entidad@example.com");
+    }
     @Test void respuestaDePerfilInciertaNoSeRepite() {
         disponible();
-        doThrow(new IllegalStateException("timeout")).when(donantes).crearEntidadBeneficiaria(any());
+        when(donantes.crearEntidadBeneficiaria(any())).thenThrow(new IllegalStateException("timeout"));
         assertThrows(IllegalArgumentException.class, () -> altas.registrar(form));
         assertThrows(IllegalArgumentException.class, () -> altas.registrar(form));
         verify(donantes, times(1)).crearEntidadBeneficiaria(any());

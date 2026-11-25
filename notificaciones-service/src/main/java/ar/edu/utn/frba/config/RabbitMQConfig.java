@@ -43,7 +43,7 @@ public class RabbitMQConfig {
         elementos.add(errores);
         elementos.add(BindingBuilder.bind(errores).to(eventosExchange).with("notificacion.error"));
         for (String key : java.util.List.of(routingKeyInactividad, routingKeyDonacionAsignada, routingKeyAvisoDonante,
-                routingKeyMisionCumplida, routingKeyCambioCategoria, routingKeyNotificacionLogistica)) {
+                routingKeyBienvenidaEntidad, routingKeyMisionCumplida, routingKeyCambioCategoria, routingKeyNotificacionLogistica)) {
             var cola = QueueBuilder.durable("q.notificaciones.reintentos." + key).quorum()
                     .overflow(QueueBuilder.Overflow.rejectPublish).withArgument("x-dead-letter-strategy", "at-least-once")
                     .ttl(5000).deadLetterExchange(eventosExchange.getName()).deadLetterRoutingKey(key).build();
@@ -65,6 +65,9 @@ public class RabbitMQConfig {
     @Value("${donnatrack.events.queues.aviso-donante}")
     private String queueAvisoDonanteName;
 
+    @Value("${donnatrack.events.queues.bienvenida-entidad}")
+    private String queueBienvenidaEntidadName;
+
     @Value("${donnatrack.events.queues.mision-cumplida}")
     private String queueMisionCumplidaName;
 
@@ -82,6 +85,9 @@ public class RabbitMQConfig {
 
     @Value("${donnatrack.events.routing-keys.aviso-donante}")
     private String routingKeyAvisoDonante;
+
+    @Value("${donnatrack.events.routing-keys.bienvenida-entidad}")
+    private String routingKeyBienvenidaEntidad;
 
     @Value("${donnatrack.events.routing-keys.mision-cumplida}")
     private String routingKeyMisionCumplida;
@@ -118,6 +124,11 @@ public class RabbitMQConfig {
     }
 
     @Bean
+    public Queue queueBienvenidaEntidad() {
+        return QueueBuilder.durable(queueBienvenidaEntidadName).build();
+    }
+
+    @Bean
     public Queue queueMisionCumplida() {
         return QueueBuilder.durable(queueMisionCumplidaName).build();
     }
@@ -145,6 +156,11 @@ public class RabbitMQConfig {
     @Bean
     public Binding bindingAvisoDonante(Queue queueAvisoDonante, DirectExchange eventosExchange) {
         return BindingBuilder.bind(queueAvisoDonante).to(eventosExchange).with(routingKeyAvisoDonante);
+    }
+
+    @Bean
+    public Binding bindingBienvenidaEntidad(Queue queueBienvenidaEntidad, DirectExchange eventosExchange) {
+        return BindingBuilder.bind(queueBienvenidaEntidad).to(eventosExchange).with(routingKeyBienvenidaEntidad);
     }
 
     @Bean

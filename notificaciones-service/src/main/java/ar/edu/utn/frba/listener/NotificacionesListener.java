@@ -31,6 +31,7 @@ public class NotificacionesListener {
 
     @RabbitListener(queues = {"${donnatrack.events.queues.inactividad-prolongada}", "${donnatrack.events.queues.donacion-asignada}",
             "${donnatrack.events.queues.aviso-donante}", "${donnatrack.events.queues.mision-cumplida}",
+            "${donnatrack.events.queues.bienvenida-entidad}",
             "${donnatrack.events.queues.cambio-categoria}", "${donnatrack.events.queues.notificacion-logistica}"},
             containerFactory = "notificacionesContainerFactory")
     public void recibir(Message mensaje) {

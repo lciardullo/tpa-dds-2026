@@ -26,6 +26,11 @@ public class EntidadBeneficiariaRepositoryImp implements EntidadBeneficiariaRepo
     }
 
     @Override
+    public Optional<EntidadBeneficiaria> bloquearPorId(Long id) {
+        return entidadBeneficiariaJpaRepository.bloquearPorId(id);
+    }
+
+    @Override
     public EntidadBeneficiaria save(EntidadBeneficiaria entidadBeneficiaria) {
         return entidadBeneficiariaJpaRepository.save(entidadBeneficiaria);
     }

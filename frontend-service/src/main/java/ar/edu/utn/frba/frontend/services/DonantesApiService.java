@@ -236,8 +236,13 @@ public class DonantesApiService {
         apiCaller.post(donantesServiceUrl + "/api/v1/donantes/personas-juridicas", request, Void.class);
     }
 
-    public void crearEntidadBeneficiaria(EntidadBeneficiariaCreateDTO request) {
-        apiCaller.post(donantesServiceUrl + "/api/v1/entidades-beneficiarias", request, Void.class);
+    public EntidadBeneficiariaDTO crearEntidadBeneficiaria(EntidadBeneficiariaCreateDTO request) {
+        return apiCaller.post(donantesServiceUrl + "/api/v1/entidades-beneficiarias", request, EntidadBeneficiariaDTO.class);
+    }
+
+    public void enviarBienvenidaEntidad(Long entidadId, String email) {
+        apiCaller.post(donantesServiceUrl + "/api/v1/entidades-beneficiarias/" + entidadId + "/bienvenida",
+                java.util.Map.of("email", email), Void.class);
     }
 
     public List<DonantePersonaJuridicaDTO> obtenerPersonasJuridicas() {

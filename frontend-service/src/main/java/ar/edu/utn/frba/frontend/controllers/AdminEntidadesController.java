@@ -28,7 +28,7 @@ public class AdminEntidadesController {
         }
         if (error == null) {
             flash.addFlashAttribute("mensajeTitulo", "Entidad registrada y acceso habilitado");
-            flash.addFlashAttribute("mensaje", "Entidad registrada y acceso habilitado. Podrá iniciar sesión con su email; si ya tenía cuenta donante, conserva su contraseña y puede cambiar de perfil desde el menú.");
+            flash.addFlashAttribute("mensaje", "Programamos el correo de bienvenida. La entidad podrá iniciar sesión con su email. Si ya tenía cuenta donante, conserva su contraseña y puede cambiar de perfil desde el menú.");
             return "redirect:/admin/entidades/registrar";
         }
         model.addAttribute("form", form.sinCredenciales());

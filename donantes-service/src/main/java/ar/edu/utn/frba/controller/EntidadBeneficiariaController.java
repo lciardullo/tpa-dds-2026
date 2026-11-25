@@ -6,6 +6,7 @@ import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaCreateRequest
 import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaResponse;
 import ar.edu.utn.frba.dtos.entidadBeneficiaria.EntidadBeneficiariaUpdateRequest;
 import ar.edu.utn.frba.service.entidadService.Interface.EntidadBeneficiariaService;
+import ar.edu.utn.frba.service.entidadService.imp.BienvenidaEntidadService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -19,9 +20,12 @@ public class EntidadBeneficiariaController {
 
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(EntidadBeneficiariaController.class);
     private final EntidadBeneficiariaService entidadBeneficiariaService;
+    private final BienvenidaEntidadService bienvenida;
 
-    public EntidadBeneficiariaController(EntidadBeneficiariaService entidadBeneficiariaService) {
+    public EntidadBeneficiariaController(EntidadBeneficiariaService entidadBeneficiariaService,
+                                          BienvenidaEntidadService bienvenida) {
         this.entidadBeneficiariaService = entidadBeneficiariaService;
+        this.bienvenida = bienvenida;
     }
 
     @GetMapping
@@ -45,10 +49,20 @@ public class EntidadBeneficiariaController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('ADMIN')")
-    public void create(@RequestBody EntidadBeneficiariaCreateRequest entidadBeneficiaria) {
+    public EntidadBeneficiariaResponse create(@RequestBody EntidadBeneficiariaCreateRequest entidadBeneficiaria) {
         var creada = entidadBeneficiariaService.crearEntidad(entidadBeneficiaria);
         log.info("Entidad beneficiaria {} creada", creada.id());
+        return creada;
     }
+
+    @PostMapping("/{id}/bienvenida")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('ADMIN')")
+    public void enviarBienvenida(@PathVariable Long id, @RequestBody BienvenidaRequest request) {
+        bienvenida.notificar(id, request.email());
+    }
+
+    public record BienvenidaRequest(String email) {}
 
     @PutMapping
     @PreAuthorize("hasRole('ADMIN')")

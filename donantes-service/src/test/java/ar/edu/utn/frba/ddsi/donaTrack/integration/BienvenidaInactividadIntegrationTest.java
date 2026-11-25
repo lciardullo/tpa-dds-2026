@@ -1,13 +1,18 @@
 package ar.edu.utn.frba.ddsi.donaTrack.integration;
 
 import ar.edu.utn.frba.domain.donante.Donante;
+import ar.edu.utn.frba.domain.direccion.Direccion;
+import ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria;
 import ar.edu.utn.frba.domain.enumeracion.TipoMedio;
 import ar.edu.utn.frba.domain.medioContacto.MedioContacto;
 import ar.edu.utn.frba.event.DonanteInactivoPublisher;
 import ar.edu.utn.frba.event.notificaciones.*;
 import ar.edu.utn.frba.repositories.donante.Interface.DonanteRepository;
 import ar.edu.utn.frba.repositories.donante.imp.DonanteRepositoryImp;
+import ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.EntidadBeneficiariaRepository;
+import ar.edu.utn.frba.repositories.entidadBeneficiaria.imp.EntidadBeneficiariaRepositoryImp;
 import ar.edu.utn.frba.service.donanteService.imp.*;
+import ar.edu.utn.frba.service.entidadService.imp.BienvenidaEntidadService;
 import ar.edu.utn.frba.security.CifradoCredenciales;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +31,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @DataJpaTest(properties = {"spring.jpa.hibernate.ddl-auto=create-drop", "API_TOKEN=secreto-prueba",
         "DONATRACK_PUBLIC_URL=https://donatrackutng23.com"}, showSql = false)
 @Import({BienvenidaDonanteService.class, DonanteServiceImp.class, DonanteRepositoryImp.class, DonanteInactivoPublisher.class,
+        BienvenidaEntidadService.class, EntidadBeneficiariaRepositoryImp.class,
         NotificacionOutbox.class, BienvenidaInactividadIntegrationTest.JsonConfig.class})
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class BienvenidaInactividadIntegrationTest {
@@ -33,8 +39,10 @@ class BienvenidaInactividadIntegrationTest {
         @Bean ObjectMapper objectMapper() { return JsonMapper.builder().findAndAddModules().build(); }
     }
     @Autowired BienvenidaDonanteService bienvenida;
+    @Autowired BienvenidaEntidadService bienvenidaEntidad;
     @Autowired DonanteServiceImp actividad;
     @Autowired DonanteRepository donantes;
+    @Autowired EntidadBeneficiariaRepository entidades;
     @Autowired NotificacionOutboxRepository eventos;
     @Autowired PlatformTransactionManager manager;
     Donante donante;
@@ -67,6 +75,27 @@ class BienvenidaInactividadIntegrationTest {
         assertEquals(0, eventos.count());
         assertFalse(donantes.findById(donante.getId()).orElseThrow().isBienvenidaNotificada());
         bienvenida.notificar(solicitud()); assertEquals(1, eventos.count());
+    }
+
+    @Test void bienvenidaDeEntidadGuardaUnSoloCorreoSinCredenciales() {
+        var entidad = new EntidadBeneficiaria("Comedor", new Direccion("Belgrano", "123", "CABA", "Buenos Aires"),
+                new MedioContacto(TipoMedio.TELEFONO, "1122334455"));
+        String email = "comedor@example.invalid";
+        entidad.agregarEmails(new MedioContacto(TipoMedio.EMAIL, email));
+        Long id = entidades.save(entidad).getId();
+
+        bienvenidaEntidad.notificar(id, email);
+        bienvenidaEntidad.notificar(id, email);
+
+        assertEquals(1, eventos.count());
+        var evento = eventos.findAll().getFirst();
+        assertEquals("entidad.bienvenida", evento.getRoutingKey());
+        var json = JsonMapper.builder().build().readTree(evento.getPayload());
+        assertEquals("ENTIDAD_BIENVENIDA", json.get("tipo").asString());
+        assertEquals("entidad:" + id, json.get("idExterno").asString());
+        assertEquals(email, json.get("medioContacto").get("valor").asString());
+        assertEquals("Usuario: " + email + "\nIngresá en: https://donatrackutng23.com/login", json.get("detalle").asString());
+        assertFalse(json.has("credencialesCifradas"));
     }
 
     @Test void avisoDeInactividadPersisteSuMarcaYNoSeRepiteAlReiniciarElServicio() {

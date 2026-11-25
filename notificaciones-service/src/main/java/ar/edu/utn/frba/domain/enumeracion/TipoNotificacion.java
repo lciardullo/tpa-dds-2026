@@ -2,6 +2,7 @@ package ar.edu.utn.frba.domain.enumeracion;
 
 public enum TipoNotificacion {
     DONANTE_BIENVENIDA,
+    ENTIDAD_BIENVENIDA,
     DONANTE_SIN_INTERACCION,
     ENTIDAD_DONACION_ASIGNADA,
     DONANTE_DONACION_ASIGNADA,
