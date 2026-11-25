@@ -110,7 +110,7 @@
               </div>
               <div class="grid-2">
                 <div class="field">
-                  <label th:for="${'bien-peso-' + i}">Peso total (kg)</label>
+                  <label th:for="${'bien-peso-' + i}">Peso total</label>
                   <input type="number" th:id="${'bien-peso-' + i}" name="pesoKg" min="0" step="any" placeholder="25" required
                          th:value="${form != null and form.pesoKg().size() > i ? form.pesoKg().get(i) : null}">
                 </div>
