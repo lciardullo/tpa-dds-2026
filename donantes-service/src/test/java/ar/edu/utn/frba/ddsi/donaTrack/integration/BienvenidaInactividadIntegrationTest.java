@@ -55,7 +55,7 @@ class BienvenidaInactividadIntegrationTest {
         String texto = CifradoCredenciales.descifrar(json.get("credencialesCifradas").asString(), "secreto-prueba");
         assertTrue(texto.contains("Usuario: " + solicitud().email()));
         assertTrue(texto.contains("Contraseña: " + solicitud().password()));
-        assertTrue(texto.endsWith("Ingresá en: https://donatrackutng23.com/donante/mapa"));
+        assertTrue(texto.endsWith("Ingresá en: https://donatrackutng23.com/login"));
         assertTrue(donantes.findById(donante.getId()).orElseThrow().isBienvenidaNotificada());
         assertThrows(IllegalStateException.class, () -> CifradoCredenciales.descifrar(json.get("credencialesCifradas").asString(), "otra-clave"));
     }

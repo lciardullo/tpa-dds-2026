@@ -35,7 +35,7 @@ public class BienvenidaDonanteService {
         if (donante.isBienvenidaNotificada()) return;
         var medio = donante.getMediosContacto().stream().filter(m -> m.getTipo() == ar.edu.utn.frba.domain.enumeracion.TipoMedio.EMAIL
                 && email.equalsIgnoreCase(m.getValor())).findFirst().orElseThrow();
-        String datos = "Usuario: " + email + "\nContraseña: " + solicitud.password() + "\nIngresá en: " + ingreso + "/donante/mapa";
+        String datos = "Usuario: " + email + "\nContraseña: " + solicitud.password() + "\nIngresá en: " + ingreso + "/login";
         outbox.guardar("donante.aviso", Map.of("idExterno", donante.getId().toString(), "nombre", donante.getNombre(),
                 "medioContacto", medio, "tipo", "DONANTE_BIENVENIDA", "detalle", "",
                 "credencialesCifradas", CifradoCredenciales.cifrar(datos, secreto)));
