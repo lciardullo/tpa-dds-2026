@@ -59,6 +59,21 @@ class RutaServiceImpTest {
     }
 
     @Test
+    void alFallarUnaEntregaElAvisoIncluyeElMotivoSinElIndicadorDeReplanificacion() {
+        var ruta = rutaEnCursoConEntrega(EstadoEntrega.EN_RUTA);
+        when(rutaRepository.findRutaById(10L)).thenReturn(Optional.of(ruta));
+
+        service().actualizarEntrega(10L, 20L,
+                new ActualizarEntregaRequest(AccionEntrega.FALLAR, null, "Entidad cerrada", true));
+
+        var entrega = ruta.getEntregas().getFirst();
+        assertEquals(EstadoEntrega.REPLANIFICABLE, entrega.getEstado());
+        var aviso = entrega.getEstadosPendientes().getLast();
+        assertEquals("Entrega Fallida", aviso.getEstado());
+        assertEquals("Motivo: Entidad cerrada.", aviso.getDetalleNotificacion());
+    }
+
+    @Test
     void alIniciarLaRutaElAvisoEnlazaAlPortalPublico() throws IOException {
         var entorno = new MockEnvironment();
         for (var fuente : new YamlPropertySourceLoader().load("logistica", new ClassPathResource("application.yaml"))) {

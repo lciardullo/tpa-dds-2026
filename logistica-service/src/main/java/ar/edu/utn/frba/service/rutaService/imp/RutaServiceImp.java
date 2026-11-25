@@ -297,7 +297,7 @@ public class RutaServiceImp implements RutaService {
         entrega.setFechaEntrega(null);
         entrega.setMotivoFallida(request.motivo());
         entrega.setReplanificable(request.replanificable());
-        entrega.registrarEstadoDonacion("Entrega Fallida", "Motivo: " + request.motivo() + ". Replanificable: " + request.replanificable());
+        entrega.registrarEstadoDonacion("Entrega Fallida", "Motivo: " + request.motivo() + ".");
         rutaRepository.saveRuta(rutaPlanificada);
         return toRutaResponse(rutaPlanificada);
     }
