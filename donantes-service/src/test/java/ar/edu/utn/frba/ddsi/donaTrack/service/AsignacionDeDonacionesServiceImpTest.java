@@ -64,7 +64,7 @@ class AsignacionDeDonacionesServiceImpTest {
 
         assertEquals(TipoAlgoritmoAsignacion.TODOS, response.algoritmoSolicitado());
         assertEquals(1, response.compatibilidadSemantica().size());
-        assertEquals(2, response.prioridadSubAtendidos().size());
+        assertEquals(1, response.prioridadSubAtendidos().size());
         assertEquals(1, response.coincidencias().size());
         assertEquals(1, response.candidatosParaSeleccionFinal().size());
         assertEquals(1L, response.candidatosParaSeleccionFinal().getFirst().entidad().id());

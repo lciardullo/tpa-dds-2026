@@ -1,0 +1,33 @@
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+rule_files:
+  - /etc/prometheus/alerts.yaml
+
+scrape_configs:
+  - job_name: discovered-infrastructure
+    file_sd_configs:
+      - files: [/etc/prometheus/targets/*.json]
+  - job_name: otel-collector
+    static_configs:
+      - targets: [otel-collector:8889]
+    metric_relabel_configs:
+      # Keep the Compose service name as the filter value for each MySQL instance.
+      - source_labels: [__name__, mysql_instance_endpoint]
+        regex: 'mysql_.*;([^:]+):[0-9]+'
+        target_label: db_instance
+        replacement: '$1'
+      # The single MongoDB receiver targets mongo-logistica. Its reported host can change.
+      - source_labels: [__name__]
+        regex: 'mongodb_.*'
+        target_label: db_instance
+        replacement: mongo-logistica
+  - job_name: prometheus
+    static_configs:
+      - targets: [localhost:9090]
+  - job_name: otel-collector-internal
+    static_configs:
+      - targets: [otel-collector:8888]
+  - job_name: rabbitmq
+    static_configs:
+      - targets: [rabbitmq:15692]

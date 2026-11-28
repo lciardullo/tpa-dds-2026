@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.entities.Usuario;
 import ar.edu.utn.frba.service.UsuarioService;
 import org.springframework.http.HttpStatus;
@@ -24,6 +25,7 @@ public class UsuarioController {
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
+    @FlowLog(event = "account.created", value = "Cuenta de usuario creada")
     public ResponseEntity<UsuarioResponse> crear(@RequestBody CrearUsuarioRequest request) {
         try {
             Usuario usuario = usuarioService.crearUsuario(

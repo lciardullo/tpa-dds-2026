@@ -11,7 +11,12 @@ import lombok.Setter;
 @Getter
 @Setter
 @Entity
-@Table(name = "notificacion", indexes = @Index(name = "idx_notificacion_envio", columnList = "estado_envio,proximo_intento"))
+@org.hibernate.annotations.DynamicUpdate
+@Table(name = "notificacion", indexes = {
+        @Index(name = "idx_notificacion_envio", columnList = "estado_envio,proximo_intento"),
+        @Index(name = "idx_notificacion_historial", columnList = "destinatario_id,fecha_creacion,id"),
+        @Index(name = "idx_notificacion_sin_leer", columnList = "destinatario_id,leida")
+})
 @NoArgsConstructor
 public class Notificacion {
 
@@ -40,6 +45,9 @@ public class Notificacion {
 
     @Column(unique = true, length = 128)
     private String eventoId;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @Column(length = 128)
+    private String traceParent;
     private String estadoEnvio;
     private int intentosEnvio;
     private java.time.Instant proximoIntento;

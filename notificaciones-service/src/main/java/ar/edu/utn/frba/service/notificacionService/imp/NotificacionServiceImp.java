@@ -21,6 +21,7 @@ public class NotificacionServiceImp implements NotificacionService {
 
     private final Map<TipoNotificacion, String> clavesMensajes = Map.ofEntries(
             Map.entry(TipoNotificacion.DONANTE_BIENVENIDA, "notificacion.mensaje.donante.bienvenida"),
+            Map.entry(TipoNotificacion.ENTIDAD_BIENVENIDA, "notificacion.mensaje.entidadBeneficiaria.bienvenida"),
             Map.entry(TipoNotificacion.DONANTE_SIN_INTERACCION, "notificacion.mensaje.donante.veinteDiasSinInteraccion"),
             Map.entry(TipoNotificacion.ENTIDAD_DONACION_ASIGNADA, "notificacion.mensaje.entidadBeneficiaria.asignoDonacion"),
             Map.entry(TipoNotificacion.DONANTE_DONACION_ASIGNADA, "notificacion.mensaje.donante.asignoDonacion"),
@@ -30,6 +31,7 @@ public class NotificacionServiceImp implements NotificacionService {
             Map.entry(TipoNotificacion.DONANTE_ENTREGA_EXITOSA, "notificacion.mensaje.donante.entregaExitosa"),
             Map.entry(TipoNotificacion.ENTIDAD_ENTREGA_FALLIDA, "notificacion.mensaje.entidadBeneficiaria.entregaFallida"),
             Map.entry(TipoNotificacion.DONANTE_ENTREGA_FALLIDA, "notificacion.mensaje.donante.entregaFallida"),
+            Map.entry(TipoNotificacion.ADMIN_ENTREGA_FALLIDA, "notificacion.mensaje.admin.entregaFallida"),
             Map.entry(TipoNotificacion.DONANTE_MISION_CUMPLIDA, "notificacion.mensaje.donante.cumplioMision"),
             Map.entry(TipoNotificacion.DONANTE_CAMBIO_CATEGORIA, "notificacion.mensaje.donante.cambioCategoria")
     );
@@ -55,7 +57,10 @@ public class NotificacionServiceImp implements NotificacionService {
         String mensaje = obtenerMensajeSegunTipo(request.tipo(), request.nombre(), request.detalle());
 
         Notificacion notificacion = new Notificacion(destinatario, mensaje, request.medioContacto());
+        if (request.medioContacto() != null && request.medioContacto().getTipo() == ar.edu.utn.frba.domain.enumeracion.TipoMedio.PORTAL)
+            notificacion.setEstadoEnvio("DISPONIBLE_EN_PORTAL");
         if (request.tipo() == TipoNotificacion.DONANTE_BIENVENIDA) notificacion.setCredencialesCifradas(request.credencialesCifradas());
+        notificacion.setTraceParent(ar.edu.utn.frba.observability.TraceContext.capture());
         return notificacionRepository.save(notificacion);
     }
 

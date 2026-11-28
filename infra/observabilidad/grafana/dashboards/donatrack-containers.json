@@ -1,0 +1,361 @@
+{
+  "uid": "donatrack-containers",
+  "title": "DonaTrack · Contenedores",
+  "description": "Estado y recursos de Docker. Requiere el overlay docker-compose.docker-observability.yml.",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "tags": [
+    "donatrack",
+    "observability"
+  ],
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "links": [
+    {
+      "title": "DonaTrack · Infraestructura",
+      "url": "/d/donatrack-infra",
+      "type": "link",
+      "keepTime": true
+    },
+    {
+      "title": "Bases de datos",
+      "url": "/d/donatrack-databases",
+      "type": "link",
+      "keepTime": true
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "container",
+        "label": "Contenedor",
+        "description": "Elegí uno o varios contenedores de Docker.",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "label_values(donatrack_container_state, container_name)",
+        "query": {
+          "query": "label_values(donatrack_container_state, container_name)",
+          "refId": "PrometheusVariableQueryEditor-VariableQuery"
+        },
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "includeAll": true,
+        "allValue": ".+",
+        "multi": true,
+        "options": [],
+        "refresh": 2,
+        "sort": 1
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Estado de los contenedores",
+      "description": "Estado de ejecución actual, incluidos los contenedores detenidos.",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "donatrack_container_state{container_name=~\"$container\"} == 1",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "includeByName": {
+              "container_name": true,
+              "service_name": true,
+              "state": true
+            },
+            "indexByName": {
+              "container_name": 0,
+              "service_name": 1,
+              "state": 2
+            },
+            "renameByName": {
+              "container_name": "Contenedor",
+              "service_name": "Servicio",
+              "state": "Estado"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Contenedor",
+            "desc": false
+          }
+        ]
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "id": 2,
+      "title": "Healthchecks de Docker",
+      "description": "Resultado del healthcheck. none indica que el contenedor no tiene uno configurado.",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "donatrack_container_health{container_name=~\"$container\"} == 1",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "includeByName": {
+              "container_name": true,
+              "service_name": true,
+              "health": true
+            },
+            "indexByName": {
+              "container_name": 0,
+              "service_name": 1,
+              "health": 2
+            },
+            "renameByName": {
+              "container_name": "Contenedor",
+              "service_name": "Servicio",
+              "health": "Healthcheck"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Contenedor",
+            "desc": false
+          }
+        ]
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "id": 4,
+      "title": "CPU por contenedor",
+      "description": "100 % equivale al uso de un núcleo. El uso puede superar 100 %.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{__name__=~\"container_cpu_utilization(_ratio)?\",container_name=~\"/?($container)\"}",
+          "legendFormat": "{{container_name}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "id": 5,
+      "title": "Memoria por contenedor",
+      "description": "Memoria en uso descontando la caché de archivos.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{__name__=~\"container_memory_usage_total(_bytes)?\",container_name=~\"/?($container)\"}",
+          "legendFormat": "{{container_name}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 9,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "id": 6,
+      "title": "Red por contenedor",
+      "description": "Tráfico recibido y enviado por segundo, sumado entre las interfaces de cada contenedor.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (container_name) (rate({__name__=~\"container_network_io_usage_rx_bytes(_total)?\",container_name=~\"/?($container)\"}[$__rate_interval]))",
+          "legendFormat": "{{container_name}} · recibidos",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "expr": "sum by (container_name) (rate({__name__=~\"container_network_io_usage_tx_bytes(_total)?\",container_name=~\"/?($container)\"}[$__rate_interval]))",
+          "legendFormat": "{{container_name}} · enviados",
+          "range": true
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 12,
+        "h": 9
+      }
+    },
+    {
+      "id": 3,
+      "title": "Reinicios por contenedor",
+      "description": "Reinicios acumulados desde la creación del contenedor.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "donatrack_container_restarts_total{container_name=~\"$container\"}",
+          "legendFormat": "{{container_name}}",
+          "range": true
+        }
+      ],
+      "options": {
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        },
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        }
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 18,
+        "w": 12,
+        "h": 9
+      }
+    }
+  ]
+}

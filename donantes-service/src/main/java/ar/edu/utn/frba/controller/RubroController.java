@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.dtos.donante.RubroRequest;
 import ar.edu.utn.frba.dtos.donante.RubroResponse;
 import ar.edu.utn.frba.service.rubro.RubroService;
@@ -39,6 +40,7 @@ public class RubroController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('ADMIN')")
+    @FlowLog(event = "sector.created", value = "Rubro creado")
     public RubroResponse create(@RequestBody RubroRequest request) {
         return rubroService.create(request);
     }

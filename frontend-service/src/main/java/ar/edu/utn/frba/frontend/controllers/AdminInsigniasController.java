@@ -16,8 +16,8 @@ public class AdminInsigniasController {
     private final IncentivosApiService incentivos;
     private final ImagenesService imagenes;
     public AdminInsigniasController(IncentivosApiService incentivos, ImagenesService imagenes) { this.incentivos = incentivos; this.imagenes = imagenes; }
-    @GetMapping public String listar(Model model) {
-        try { model.addAttribute("insignias", incentivos.catalogoInsignias()); }
+    @GetMapping public String listar(Model model, @RequestParam(defaultValue = "0") int pagina) {
+        try { ar.edu.utn.frba.frontend.dto.Pagina.deLista(incentivos.catalogoInsignias(), pagina).mostrar(model, "insignias"); }
         catch (RuntimeException e) { model.addAttribute("insignias", java.util.List.of()); model.addAttribute("error", ErroresApi.mensaje(e, "el servicio de incentivos")); }
         return "admin/insignias";
     }

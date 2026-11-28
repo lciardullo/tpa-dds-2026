@@ -26,7 +26,8 @@ public class DonacionesClient {
 
     public DonacionesClient(@Value("${services.donaciones.base-url}") String baseUrl,
                             @Value("${services.donaciones.api-token:}") String apiToken) {
-        RestClient.Builder builder = RestClient.builder().baseUrl(baseUrl);
+        RestClient.Builder builder = RestClient.builder().baseUrl(baseUrl)
+                .requestInterceptor(new ar.edu.utn.frba.observability.ServiceCallLog("donantes-service"));
         if (apiToken != null && !apiToken.isBlank()) {
             builder.defaultHeader("X-API-Token", apiToken);
         }
@@ -67,6 +68,21 @@ public class DonacionesClient {
             );
         } catch (RestClientException e) {
             throw new BusinessException("No se pudo obtener la donacion con id " + donacionId);
+        }
+    }
+
+    public DonacionSegmentadaApiResponse obtenerDonacionSegmentada(Long id) {
+        try {
+            DonacionSegmentadaApiResponse segmento = restClient.get()
+                    .uri("/api/v1/donaciones/segmentadas/{id}", id)
+                    .retrieve()
+                    .body(DonacionSegmentadaApiResponse.class);
+            if (segmento == null) {
+                throw new BusinessException("No se encontro la donacion segmentada con id " + id);
+            }
+            return segmento;
+        } catch (RestClientException e) {
+            throw new BusinessException("No se pudo obtener la donacion segmentada con id " + id);
         }
     }
 

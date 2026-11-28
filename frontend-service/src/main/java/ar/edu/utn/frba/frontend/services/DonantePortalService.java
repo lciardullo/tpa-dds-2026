@@ -1,5 +1,8 @@
 package ar.edu.utn.frba.frontend.services;
 
+import ar.edu.utn.frba.frontend.dto.DonacionesMensualesDTO;
+import ar.edu.utn.frba.frontend.dto.PortalVistas.MesDonaciones;
+
 import ar.edu.utn.frba.frontend.dto.AdminDonacionesVistas.DonacionFila;
 import ar.edu.utn.frba.frontend.dto.EntidadBeneficiariaDTO;
 import ar.edu.utn.frba.frontend.dto.EntregaDTO;
@@ -78,7 +81,7 @@ public class DonantePortalService {
     }
 
     public List<NotifFila> actividadReciente() {
-        return notificaciones.deUsuario(idTexto()).stream().limit(3).toList();
+        return notificaciones.deUsuario(idTexto(), 0, 3).content();
     }
 
     // ------------------------------------------------------------ donaciones
@@ -86,6 +89,17 @@ public class DonantePortalService {
     public List<DonacionFila> misDonaciones() {
         UUID id = id();
         return id == null ? List.of() : donaciones.filas(id);
+    }
+
+    public ar.edu.utn.frba.frontend.dto.Pagina<DonacionFila> misDonaciones(String estado, String categoria,
+            List<String> subcategorias, int pagina) {
+        UUID donante = id();
+        return donante == null ? ar.edu.utn.frba.frontend.dto.Pagina.vacia(pagina)
+                : donaciones.pagina(donante, "", estado, categoria, subcategorias, pagina);
+    }
+
+    public List<ar.edu.utn.frba.frontend.dto.CategoriaDTO> catalogoDonaciones() {
+        return donaciones.categorias();
     }
 
     // ------------------------------------------------------------ entidades y necesidades
@@ -96,15 +110,16 @@ public class DonantePortalService {
                 .toList();
     }
 
-    // TODO: donantes-service no devuelve a qué entidad pertenece cada necesidad ni cuánto se cubrió,
-    //  por eso se muestran todas juntas y sin barra de progreso.
     public List<NecesidadVista> necesidades() {
+        var entidades = new java.util.HashMap<Long, String>();
+        for (var e : Intento.de("entidades", donantes::obtenerEntidadesBeneficiarias, List.<EntidadBeneficiariaDTO>of()))
+            entidades.put(e.id(), e.razonSocial());
         List<NecesidadVista> necesidades = new ArrayList<>();
         for (NecesidadDTO n : Intento.de("necesidades extraordinarias", donantes::obtenerNecesidadesExtraordinarias, List.<NecesidadDTO>of())) {
-            necesidades.add(aNecesidad(n, false));
+            necesidades.add(NecesidadVista.de(n, false, entidades.getOrDefault(n.idEntidadBeneficiaria(), "Entidad beneficiaria")));
         }
         for (NecesidadDTO n : Intento.de("necesidades recurrentes", donantes::obtenerNecesidadesRecurrentes, List.<NecesidadDTO>of())) {
-            necesidades.add(aNecesidad(n, true));
+            necesidades.add(NecesidadVista.de(n, true, entidades.getOrDefault(n.idEntidadBeneficiaria(), "Entidad beneficiaria")));
         }
         return necesidades;
     }
@@ -131,8 +146,14 @@ public class DonantePortalService {
                         id != null && id.equals(p.donanteId())))
                 .toList();
 
+        var historial = id == null ? null : Intento.de("historial de donaciones", () -> incentivos.historial(id), null);
+        long maximo = historial == null ? 0 : historial.stream().mapToLong(DonacionesMensualesDTO::cantidad).max().orElse(0);
+        var meses = historial == null ? List.<MesDonaciones>of() : historial.stream()
+                .map(m -> new MesDonaciones(
+                        YearMonth.of(m.anio(), m.mes()).format(java.time.format.DateTimeFormatter.ofPattern("MMM yy", java.util.Locale.forLanguageTag("es-AR"))),
+                        m.cantidad(), maximo == 0 ? 0 : m.cantidad() * 100.0 / maximo)).toList();
         return new IncentivosVista(UsuarioSesionService.etiquetaCategoria(metricas), pasos, misionesActuales, insignias,
-                ranking.etiqueta(ahora), puestos);
+                ranking.etiqueta(ahora), puestos, meses, historial != null);
     }
 
     // ------------------------------------------------------------ mapa
@@ -156,8 +177,8 @@ public class DonantePortalService {
 
     // ------------------------------------------------------------ notificaciones
 
-    public List<NotifFila> notificaciones() {
-        return notificaciones.deUsuario(idTexto());
+    public ar.edu.utn.frba.frontend.dto.Pagina<NotifFila> notificaciones(int pagina) {
+        return notificaciones.deUsuario(idTexto(), pagina, ar.edu.utn.frba.frontend.dto.Pagina.TAMANIO);
     }
 
     public void marcarNotificacionesLeidas() {
@@ -220,11 +241,4 @@ public class DonantePortalService {
         return direccion.isBlank() ? (mail != null ? mail : "") : direccion;
     }
 
-    private NecesidadVista aNecesidad(NecesidadDTO n, boolean recurrente) {
-        String cantidad = n.cantRequerida() == null ? "?"
-                : java.math.BigDecimal.valueOf(n.cantRequerida()).stripTrailingZeros().toPlainString();
-        String tipo = recurrente ? "Recurrente · " + (n.frecuencia() == null ? "" : n.frecuencia().toLowerCase()) : "Extraordinaria";
-        return new NecesidadVista(n.descripcion(), n.subCategoria() != null ? n.subCategoria().nombre() : "—",
-                cantidad, tipo.trim(), recurrente);
-    }
 }

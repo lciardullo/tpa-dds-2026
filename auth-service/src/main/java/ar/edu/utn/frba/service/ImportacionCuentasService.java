@@ -88,7 +88,7 @@ public class ImportacionCuentasService {
             usuarios.saveAll(nuevas); usuarios.flush();
             return resultado;
         });
-        log.info("importacionCuentas filas={} hashesNuevos={} consultaYHashesMs={} persistenciaMs={} totalMs={}",
+        log.debug("Importación de cuentas: {} filas procesadas y {} contraseñas nuevas preparadas (preparación {} ms, guardado {} ms, total {} ms)",
                 solicitudes.size(), calculados.size(), (finHashes-inicio)/1_000_000,
                 (System.nanoTime()-finHashes)/1_000_000, (System.nanoTime()-inicio)/1_000_000);
         return respuesta;

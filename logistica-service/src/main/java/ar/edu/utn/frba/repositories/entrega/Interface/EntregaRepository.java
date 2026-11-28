@@ -9,6 +9,8 @@ public interface EntregaRepository {
 
     List<Entrega> findAll();
 
+    List<Entrega> findPorSegmentos(List<String> segmentos);
+
     Optional<Entrega> findById(Long id);
 
     Optional<Entrega> findByIdDonacionSegmentada(String idDonacionSegmentada);

@@ -26,6 +26,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AdminAsignacionControllerTest {
     @Autowired MockMvc mvc;
     @MockitoBean AdminDonacionesService donaciones;
+    @MockitoBean ar.edu.utn.frba.frontend.services.DonantesApiService directorios;
     @MockitoBean ar.edu.utn.frba.frontend.services.imagenes.ImagenesService imagenes;
     @MockitoBean ar.edu.utn.frba.frontend.services.imagenes.FotosEntregasService fotosEntregas;
 
@@ -40,10 +41,10 @@ class AdminAsignacionControllerTest {
     }
 
     @Test void renderizaGaleriaConFotosRealesDeLaEntregaDelSegmento() throws Exception {
-        when(donaciones.filasAdmin()).thenReturn(List.of(new DonacionFila("QA", "Abrigo", "Camperas", "5 u.",
-                "No aplica", "Entidad", "Entregada", "chip-route", "qa", false, "Camperas", "Camperas", 71L)));
+        filas(new DonacionFila("QA", "Abrigo", "Camperas", "5 u.",
+                "No aplica", "Entidad", "Entregada", "chip-route", "qa", false, "Camperas", "Camperas", 71L));
         String foto = "/imagenes/" + java.util.UUID.randomUUID() + ".jpg";
-        when(fotosEntregas.paraUsuario()).thenReturn(java.util.Map.of(71L,
+        when(fotosEntregas.paraSegmentos(List.of(71L))).thenReturn(java.util.Map.of(71L,
                 new ar.edu.utn.frba.frontend.services.imagenes.FotosEntregasService.Galeria(15L, List.of(foto), false)));
         mvc.perform(get("/admin/donaciones").session(session("ADMIN")))
                 .andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("src=\"" + foto + "\"")))
@@ -67,21 +68,21 @@ class AdminAsignacionControllerTest {
     }
 
     @Test void adminConsultaRankingYConfirmaConSesionYCsrf() throws Exception {
-        when(donaciones.filasAdmin()).thenReturn(List.of(new DonacionFila("QA", "Abrigo", "Camperas", "5 u.",
-                "No aplica", "—", "En depósito", "chip-route", "qa", true, "Camperas", "Camperas", 71L)));
+        filas(new DonacionFila("QA", "Abrigo", "Camperas", "5 u.",
+                "No aplica", "—", "En depósito", "chip-route", "qa", true, "Camperas", "Camperas", 71L));
         when(donaciones.ranking(71L)).thenReturn(new RankingAsignacionDTO("TODOS", List.of(), List.of(), List.of(), List.of()));
         var session = session("ADMIN");
         String token = csrf(session, "/admin/donaciones");
         mvc.perform(get("/admin/donaciones").session(session)).andExpect(content().string(org.hamcrest.Matchers.containsString("data-segmentada-id=\"71\"")));
         mvc.perform(post("/admin/donaciones/segmentadas/71/ranking").session(session).header("X-CSRF-TOKEN", token))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.algoritmoSolicitado").value("TODOS"));
-        mvc.perform(post("/admin/donaciones/segmentadas/71/asignar").session(session).param("_csrf", token).param("entidadId", "9"))
+        mvc.perform(post("/admin/donaciones/segmentadas/71/asignar").session(session).param("_csrf", token).param("entidadId", "9").param("necesidadId", "12"))
                 .andExpect(redirectedUrl("/admin/donaciones")).andExpect(flash().attribute("mensaje", "Donación asignada correctamente."));
-        verify(donaciones).asignar(71L, 9L);
+        verify(donaciones).asignar(71L, 9L, 12L);
     }
 
     @Test void noPermiteAsignarSinCsrfNiConRolDonante() throws Exception {
-        mvc.perform(post("/admin/donaciones/segmentadas/71/asignar").session(session("ADMIN")).param("entidadId", "9"))
+        mvc.perform(post("/admin/donaciones/segmentadas/71/asignar").session(session("ADMIN")).param("entidadId", "9").param("necesidadId", "12"))
                 .andExpect(redirectedUrl("/403?csrf"));
         var session = new MockHttpSession();
         String token = csrf(session, "/login");
@@ -89,14 +90,14 @@ class AdminAsignacionControllerTest {
                 session("DONANTE").getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY));
         mvc.perform(post("/admin/donaciones/segmentadas/71/ranking").session(session).header("X-CSRF-TOKEN", token))
                 .andExpect(status().isForbidden());
-        mvc.perform(post("/admin/donaciones/segmentadas/71/asignar").session(session).param("_csrf", token).param("entidadId", "9"))
+        mvc.perform(post("/admin/donaciones/segmentadas/71/asignar").session(session).param("_csrf", token).param("entidadId", "9").param("necesidadId", "12"))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(donaciones);
     }
 
     @Test void adminMarcaVencimientoConFormularioYCsrf() throws Exception {
-        when(donaciones.filasAdmin()).thenReturn(List.of(new DonacionFila("QA", "Alimentos", "Conservas", "5 u.",
-                "01/01/2020", "—", "En depósito", "chip-route", "qa", false, "Conservas", "Conservas", 71L, true)));
+        filas(new DonacionFila("QA", "Alimentos", "Conservas", "5 u.",
+                "01/01/2020", "—", "En depósito", "chip-route", "qa", false, "Conservas", "Conservas", 71L, true));
         var session = session("ADMIN");
         String token = csrf(session, "/admin/donaciones");
         mvc.perform(get("/admin/donaciones").session(session))
@@ -106,6 +107,26 @@ class AdminAsignacionControllerTest {
                 .andExpect(redirectedUrl("/admin/donaciones"))
                 .andExpect(flash().attribute("mensaje", "Donación marcada como vencida correctamente."));
         verify(donaciones).marcarVencida(71L);
+    }
+
+    private void filas(DonacionFila fila) {
+        when(donaciones.pagina(null, "", "", null, List.of(), 0))
+                .thenReturn(new ar.edu.utn.frba.frontend.dto.Pagina<>(List.of(fila), 0, true));
+    }
+
+    @Test void directorioAdminConservaLaBusquedaAlSaltarDePagina() throws Exception {
+        var fila = new ar.edu.utn.frba.frontend.dto.DirectorioAdmin.Donante(
+                java.util.UUID.randomUUID(), "Donante de prueba", "PERSONA", "correo@example.invalid", null);
+        when(directorios.directorio("donantes", "A+B", 0, ar.edu.utn.frba.frontend.dto.DirectorioAdmin.Donante.class))
+                .thenReturn(new ar.edu.utn.frba.frontend.dto.Pagina<>(List.of(fila), 0, false, 11));
+        mvc.perform(get("/admin/donantes").param("buscar", "A+B").session(session("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Donante de prueba")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("pagina=1&amp;buscar=A%2BB")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("pagina=10&amp;buscar=A%2BB")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("aria-current=\"page\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("…")));
+        mvc.perform(get("/admin/donantes").session(session("DONANTE"))).andExpect(status().isNotFound());
     }
 
     @Test void marcarVencidaNoAceptaOtroRolNiOmiteCsrf() throws Exception {

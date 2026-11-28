@@ -22,10 +22,11 @@
                 <p>Avisos sobre donaciones, camiones y rutas.</p>
               </div>
             </div>
-            <div class="card" role="status">
-              <h2>No tenés notificaciones</h2>
-              <p>Cuando recibas un aviso, aparecerá acá.</p>
-            </div>
+            <form method="post" th:action="@{/admin/notificaciones/leer-todas}" th:if="${!#lists.isEmpty(notificaciones)}">
+              <button type="submit" class="btn btn-secondary">Marcar todas como leídas</button>
+            </form>
+            <div th:replace="~{fragments/notificaciones :: lista(${notificaciones})}"></div>
+            <nav th:replace="~{fragments/paginacion :: enlaces(${pagina}, '/admin/notificaciones')}"></nav>
           </main>
   </div>
 </div>

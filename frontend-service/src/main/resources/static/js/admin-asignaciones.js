@@ -37,6 +37,7 @@
     rankings.hidden = true;
     candidates.hidden = true;
     options.replaceChildren();
+    form.querySelector('input[name="entidadId"]')?.remove();
     form.action = '/admin/donaciones/segmentadas/' + id + '/asignar';
     status.textContent = 'Consultando los algoritmos de selección…';
     try {
@@ -57,22 +58,29 @@
       rankings.hidden = false;
       const final = result.candidatosParaSeleccionFinal || [];
       for (const candidate of final) {
-        const label = document.createElement('label');
-        label.className = 'candidate-row';
-        const radio = document.createElement('input');
-        radio.type = 'radio';
-        radio.name = 'entidadId';
-        radio.value = candidate.entidad.id;
-        radio.required = true;
-        radio.addEventListener('change', () => { confirm.disabled = false; });
-        const name = document.createElement('span');
-        name.className = 'candidate-name';
-        name.textContent = candidate.entidad.razonSocial;
-        label.append(radio, name);
-        options.append(label);
+        for (const need of candidate.necesidades || []) {
+          const label = document.createElement('label');
+          label.className = 'candidate-row';
+          const radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = 'necesidadId';
+          radio.value = need.id;
+          radio.required = true;
+          radio.addEventListener('change', () => {
+            let entity = form.querySelector('input[name="entidadId"]');
+            if (!entity) { entity = document.createElement('input'); entity.type = 'hidden'; entity.name = 'entidadId'; form.append(entity); }
+            entity.value = candidate.entidad.id;
+            confirm.disabled = false;
+          });
+          const name = document.createElement('span');
+          name.className = 'candidate-name';
+          name.textContent = candidate.entidad.razonSocial + " · " + need.descripcion + " · Pendientes: " + need.pendiente;
+          label.append(radio, name);
+          options.append(label);
+        }
       }
-      candidates.hidden = !final.length;
-      status.textContent = final.length ? 'Elegí la entidad beneficiaria para confirmar la asignación.'
+      candidates.hidden = !options.children.length;
+      status.textContent = options.children.length ? 'Elegí la necesidad que cubrirá la donación.'
         : 'No hay entidades candidatas para esta donación. Revisá las necesidades registradas.';
       retry.hidden = false;
     } catch (error) {

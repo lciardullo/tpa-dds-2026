@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="cobertura(n)">
+  <div class="progress-row">
+    <span>Solicitadas: <strong th:text="${n.cantidad()}">30</strong></span>
+    <span>Recibidas: <strong th:text="${n.recibida()}">6</strong></span>
+    <span>Pendientes: <strong th:text="${n.pendiente()}">24</strong></span>
+  </div>
+  <label>Cubierto: <strong th:text="${#numbers.formatDecimal(n.cobertura(), 1, 1) + '%'}">20%</strong>
+    <progress max="100" th:value="${n.cobertura()}" th:attr="aria-label=${'Cobertura de ' + n.descripcion()}">20%</progress>
+  </label>
+  <p class="hint">
+    <span th:text="${n.estado()}">Abierta</span>
+    <span th:if="${!#strings.isEmpty(n.periodo())}" th:text="${' · ' + n.periodo()}"></span>
+  </p>
+</div>
+</body>
+</html>

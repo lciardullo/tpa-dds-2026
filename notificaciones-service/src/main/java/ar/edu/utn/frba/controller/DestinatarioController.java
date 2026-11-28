@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.domain.notificacion.Destinatario;
 import ar.edu.utn.frba.dtos.notificacion.DestinatarioCreateRequest;
 import ar.edu.utn.frba.service.destinatario.DestinatarioService;
@@ -21,6 +22,7 @@ public class DestinatarioController {
 
   @PostMapping
   @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+  @FlowLog(event = "recipient.created", value = "Destinatario creado")
   public ResponseEntity<Destinatario> crear(@RequestBody DestinatarioCreateRequest request) {
     Destinatario creado = destinatarioService.crear(request);
     return ResponseEntity.status(HttpStatus.CREATED).body(creado);
@@ -34,12 +36,14 @@ public class DestinatarioController {
 
   @DeleteMapping("/{id}")
   @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+  @FlowLog(event = "recipient.deleted", value = "Destinatario eliminado")
   public ResponseEntity<Void> eliminar(@PathVariable String id) {
     destinatarioService.eliminar(id);
     return ResponseEntity.noContent().build();
   }
   @PutMapping("/{id}")
   @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+  @FlowLog(event = "recipient.updated", value = "Destinatario actualizado")
   public ResponseEntity<Destinatario> actualizar(@PathVariable String id,
                                                  @RequestBody DestinatarioCreateRequest request) {
     Destinatario actualizado = destinatarioService.actualizar(id, request);

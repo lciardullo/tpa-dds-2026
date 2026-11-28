@@ -1,5 +1,5 @@
 {
-  "name": "My workflow",
+  "name": "DonaTrack - publicar insignia en Discord",
   "nodes": [
     {
       "parameters": {
@@ -36,11 +36,13 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://discord.com/api/webhooks/1509356146778177616/-GiLcecw1MuvIXEfqbBZKqCWAEvjeZvN412drEfYOpAznEN8LcvPu42WxPv_zE8h9o6x",
+        "url": "__DISCORD_WEBHOOK_URL__",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"content\": \"🏅 {{$json.body.usuario}} obtuvo la insignia: {{$json.body.insignia}}\"\n}",
-        "options": {}
+        "jsonBody": "={{ { content: (\"🏅 \" + $json.body.usuario + \" obtuvo la insignia: \" + $json.body.insignia).slice(0, 2000), allowed_mentions: { parse: [] }, embeds: $json.body.imagenUrl ? [{ image: { url: $json.body.imagenUrl } }] : [] } }}",
+        "options": {
+          "timeout": 15000
+        }
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
@@ -77,15 +79,12 @@
       ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
   "versionId": "0c13ba64-965f-4c27-9ab9-5a75da86f32a",
-  "meta": {
-    "instanceId": "47bf154a619a07d40950c2da6a85b8592c77790421c49c530934055e61a4dbbe"
-  },
   "id": "PlmmfGxlBSwpQJ6x",
   "tags": []
 }

@@ -36,9 +36,6 @@ class UsuarioSesionServiceTest {
     @BeforeEach
     void setUp() {
         donantes = mock(DonantesApiService.class);
-        when(donantes.obtenerPersonas()).thenReturn(List.of());
-        when(donantes.obtenerPersonasJuridicas()).thenReturn(List.of());
-        when(donantes.obtenerEntidadesBeneficiarias()).thenReturn(List.of());
         servicio = new UsuarioSesionService(donantes, mock(IncentivosApiService.class), mock(NotificacionesVistaService.class),
                 new PerfilSesion(), new RolesProperties("ENTIDAD"));
     }
@@ -64,9 +61,8 @@ class UsuarioSesionServiceTest {
     @Test
     void donanteSeVinculaPorEmailSinImportarMayusculas() {
         UUID id = UUID.randomUUID();
-        when(donantes.obtenerPersonas()).thenReturn(List.of(
-                new DonantePersonaDTO(UUID.randomUUID(), "PERSONA", "Otra", "Persona", new Date(), "111", new MedioContactoDTO("EMAIL", "otra@correo.com"), null),
-                new DonantePersonaDTO(id, "PERSONA", "Ana", "Pérez", new Date(), "123", new MedioContactoDTO("EMAIL", "Ana@Correo.com"), null)));
+        when(donantes.perfilPortal("donante", "ana@correo.com")).thenReturn(
+                new DonantesApiService.PerfilPortal(id.toString(), "Ana Pérez", "Ana@Correo.com", "123", null));
         loguear("ana@correo.com", "DONANTE");
 
         UsuarioActualDTO u = servicio.actual();
@@ -80,10 +76,8 @@ class UsuarioSesionServiceTest {
 
     @Test
     void entidadSeVinculaPorUnoDeSusMails() {
-        when(donantes.obtenerEntidadesBeneficiarias()).thenReturn(List.of(
-                new EntidadBeneficiariaDTO(7L, "Hogar Esperanza", new EntidadBeneficiariaCreateDTO.ValorDTO("1155"),
-                        List.of(new EntidadBeneficiariaCreateDTO.ValorDTO("info@hogar.org"),
-                                new EntidadBeneficiariaCreateDTO.ValorDTO("contacto@hogar.org")), null)));
+        when(donantes.perfilPortal("entidad", "contacto@hogar.org")).thenReturn(
+                new DonantesApiService.PerfilPortal("7", "Hogar Esperanza", "contacto@hogar.org", null, "1155"));
         loguear("contacto@hogar.org", "ENTIDAD");
 
         UsuarioActualDTO u = servicio.actual();

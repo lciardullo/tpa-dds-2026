@@ -16,6 +16,8 @@
         <module>logistica-service</module>
         <module>auth-service</module>
         <module>security-commons</module>
+        <module>observability-commons</module>
+        <module>infra/observabilidad/otel-sampling</module>
         <module>frontend-service</module>
     </modules>
 
@@ -23,13 +25,39 @@
         <java.version>21</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <spring.boot.version>4.0.5</spring.boot.version>
+        <opentelemetry.javaagent.version>2.26.0</opentelemetry.javaagent.version>
+        <opentelemetry.version>1.60.1</opentelemetry.version>
         <lombok.version>1.18.42</lombok.version>
         <mockito.version>5.20.0</mockito.version>
+        <jjwt.version>0.11.5</jjwt.version>
         <argLine></argLine>
     </properties>
 
     <dependencyManagement>
         <dependencies>
+            <!-- Keep consumers (including Twilio's transitive dependencies) compatible with JwtTokenValidator. -->
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-api</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-impl</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.jsonwebtoken</groupId>
+                <artifactId>jjwt-jackson</artifactId>
+                <version>${jjwt.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.opentelemetry</groupId>
+                <artifactId>opentelemetry-bom</artifactId>
+                <version>${opentelemetry.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-dependencies</artifactId>
@@ -52,6 +80,32 @@
     <build>
         <pluginManagement>
             <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-dependency-plugin</artifactId>
+                    <version>3.8.1</version>
+                    <executions>
+                        <execution>
+                            <id>copy-opentelemetry-javaagent</id>
+                            <phase>prepare-package</phase>
+                            <goals>
+                                <goal>copy</goal>
+                            </goals>
+                            <configuration>
+                                <artifactItems>
+                                    <artifactItem>
+                                        <groupId>io.opentelemetry.javaagent</groupId>
+                                        <artifactId>opentelemetry-javaagent</artifactId>
+                                        <version>${opentelemetry.javaagent.version}</version>
+                                        <type>jar</type>
+                                        <outputDirectory>${project.build.directory}/otel</outputDirectory>
+                                        <destFileName>opentelemetry-javaagent.jar</destFileName>
+                                    </artifactItem>
+                                </artifactItems>
+                            </configuration>
+                        </execution>
+                    </executions>
+                </plugin>
                 <plugin>
                     <groupId>org.springframework.boot</groupId>
                     <artifactId>spring-boot-maven-plugin</artifactId>

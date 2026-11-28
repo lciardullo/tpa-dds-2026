@@ -13,6 +13,7 @@ public class NotificacionClient {
 
     public NotificacionClient(@Value("${services.notificaciones.base-url}") String baseUrl) {
         this.restClient = RestClient.builder()
+                .requestInterceptor(new ar.edu.utn.frba.observability.ServiceCallLog("notificaciones-service"))
                 .baseUrl(baseUrl)
                 .build();
     }

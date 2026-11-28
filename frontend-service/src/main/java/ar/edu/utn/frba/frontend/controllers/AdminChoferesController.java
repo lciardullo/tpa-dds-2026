@@ -16,11 +16,12 @@ public class AdminChoferesController {
     public AdminChoferesController(LogisticaApiService logistica) { this.logistica = logistica; }
 
     @GetMapping
-    public String listar(Model model) {
+    public String listar(Model model, @RequestParam(defaultValue = "") String buscar,
+                         @RequestParam(defaultValue = "0") int pagina) {
         try {
-            model.addAttribute("choferes", logistica.obtenerChoferes());
+            logistica.choferes(buscar, pagina).mostrar(model, "choferes");
         } catch (RuntimeException e) {
-            model.addAttribute("choferes", java.util.List.of());
+            ar.edu.utn.frba.frontend.dto.Pagina.vacia(pagina).mostrar(model, "choferes");
             model.addAttribute("error", ErroresApi.mensaje(e, "el servicio de logística"));
         }
         return "admin/choferes";

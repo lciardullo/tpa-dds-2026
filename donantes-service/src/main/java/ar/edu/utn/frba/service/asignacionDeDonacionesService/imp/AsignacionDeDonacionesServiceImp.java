@@ -64,10 +64,10 @@ public class AsignacionDeDonacionesServiceImp implements AsignacionDeDonacionesS
 
         return new RankingAsignacionResponse(
                 resultado.getAlgoritmoSolicitado(),
-                toCandidatoResponses(resultado.getCandidatosPorAlgoritmo().get(TipoAlgoritmoAsignacion.COMPATIBILIDAD_SEMANTICA)),
-                toCandidatoResponses(resultado.getCandidatosPorAlgoritmo().get(TipoAlgoritmoAsignacion.PRIORIDAD_SUB_ATENDIDOS)),
-                toCandidatoResponses(resultado.getCoincidencias()),
-                toCandidatoResponses(resultado.getCandidatosParaSeleccionFinal())
+                toCandidatoResponses(resultado.getCandidatosPorAlgoritmo().get(TipoAlgoritmoAsignacion.COMPATIBILIDAD_SEMANTICA), donacion.getSubCategoria().getId()),
+                toCandidatoResponses(resultado.getCandidatosPorAlgoritmo().get(TipoAlgoritmoAsignacion.PRIORIDAD_SUB_ATENDIDOS), donacion.getSubCategoria().getId()),
+                toCandidatoResponses(resultado.getCoincidencias(), donacion.getSubCategoria().getId()),
+                toCandidatoResponses(resultado.getCandidatosParaSeleccionFinal(), donacion.getSubCategoria().getId())
         );
     }
 
@@ -118,15 +118,18 @@ public class AsignacionDeDonacionesServiceImp implements AsignacionDeDonacionesS
         );
     }
 
-    private CandidatoResponse toCandidatoResponse(ResultadoAsignacion res) {
+    private CandidatoResponse toCandidatoResponse(ResultadoAsignacion res, Long subcategoriaId) {
         EntidadBeneficiariaResponse entidadDto = this.toEntidadResponse(res.getEntidad());
-        return new CandidatoResponse(entidadDto, res.getPuntuacion());
+        return new CandidatoResponse(entidadDto, res.getPuntuacion(), res.getEntidad().getNecesidadesActivas().stream()
+                .filter(n -> !n.estaSatisfecha() && java.util.Objects.equals(n.getSubCategoria().getId(), subcategoriaId))
+                .map(n -> new CandidatoResponse.NecesidadCandidataResponse(n.getId(), n.getDescripcion(), n.getCantPendiente()))
+                .toList());
     }
 
-    private List<CandidatoResponse> toCandidatoResponses(List<ResultadoAsignacion> resultados) {
+    private List<CandidatoResponse> toCandidatoResponses(List<ResultadoAsignacion> resultados, Long subcategoriaId) {
         if (resultados == null) {
             return List.of();
         }
-        return resultados.stream().map(this::toCandidatoResponse).toList();
+        return resultados.stream().map(r -> toCandidatoResponse(r, subcategoriaId)).toList();
     }
 }

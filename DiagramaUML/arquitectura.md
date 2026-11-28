@@ -1,3 +1,10 @@
+# Documento histórico
+
+Este documento corresponde a una versión anterior. Para la arquitectura actual,
+incluidos MongoDB, autenticación, RabbitMQ y observabilidad, consultar la
+[guía de arquitectura](../documentacion/01-arquitectura.md) y los
+[diagramas actualizados](../documentacion/diagramas/README.md).
+
 # Diagrama de arquitectura
 
 Este diagrama describe una arquitectura separa en microservicios.
@@ -36,4 +43,3 @@ Este servicio va a ser el encargado de validar el inicio de sesion, registro del
 ### Dominio
 
 La capa de dominio agrupa los servicios principales del sistema. Cada servidor representa un area funcional distinta.
-

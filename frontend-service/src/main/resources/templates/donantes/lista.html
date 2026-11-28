@@ -28,6 +28,7 @@
                 </tbody>
             </table>
         </div>
+        <nav th:replace="~{fragments/paginacion :: controles(${paginacionPersonas}, '/donantes', 'paginaPersonas')}"></nav>
     </section>
 
     <section class="card">
@@ -48,6 +49,7 @@
                 </tbody>
             </table>
         </div>
+        <nav th:replace="~{fragments/paginacion :: controles(${paginacionJuridicas}, '/donantes', 'paginaJuridicas')}"></nav>
     </section>
 </main>
 </body>

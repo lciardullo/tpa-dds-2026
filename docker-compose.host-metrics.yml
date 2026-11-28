@@ -1,0 +1,19 @@
+# Optional Linux host monitoring. Requires explicit authorization to read host /.
+services:
+  node-exporter:
+    mem_limit: ${NODE_EXPORTER_MEMORY_LIMIT:-64m}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    image: prom/node-exporter:v1.10.2
+    restart: unless-stopped
+    command: ["--path.rootfs=/host"]
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+    networks: [donnatrack]
+  prometheus:
+    volumes:
+      - ./infra/observabilidad/host-targets.json:/etc/prometheus/targets/host.json:ro

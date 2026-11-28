@@ -49,9 +49,8 @@ class EntidadBeneficiariaServiceImpTest {
         DonacionRepository donacionRepository = mock(DonacionRepository.class);
         DonanteRepository donanteRepository = mock(DonanteRepository.class);
         DonacionAsignadaPublisher publisher = mock(DonacionAsignadaPublisher.class);
-        IncentivosAdapter incentivosAdapter = mock(IncentivosAdapter.class);
         EntidadBeneficiariaServiceImp service = new EntidadBeneficiariaServiceImp(
-                entidadRepository, donacionRepository, donanteRepository, publisher, incentivosAdapter
+                entidadRepository, donacionRepository, donanteRepository, publisher, mock(ar.edu.utn.frba.service.entidadService.imp.CoberturaNecesidadesService.class)
         );
 
         EntidadBeneficiaria entidad = crearEntidad(10L, "Fundacion Abrigo");
@@ -62,11 +61,11 @@ class EntidadBeneficiariaServiceImpTest {
         donante.setId(donanteId);
 
         when(entidadRepository.findById(10L)).thenReturn(Optional.of(entidad));
-        when(donacionRepository.findSegmentadaById(30L)).thenReturn(Optional.of(donacion));
+        when(donacionRepository.findSegmentadaParaActualizar(30L)).thenReturn(Optional.of(donacion));
         when(donanteRepository.findById(donanteId)).thenReturn(Optional.of(donante));
         when(entidadRepository.save(any())).thenReturn(entidad);
 
-        service.asignarDonacion(10L, 30L);
+        service.asignarDonacion(10L, 30L, 40L);
 
         assertInstanceOf(Asignada.class, donacion.getEstadoActual());
         assertNotNull(donacion.getFechaAsignacion());
@@ -76,7 +75,6 @@ class EntidadBeneficiariaServiceImpTest {
         verify(entidadRepository).save(entidad);
         verify(publisher).publicarAsignacionAEntidad(any(EntidadDonacionAsignadaEvent.class));
         verify(publisher).publicarAvisoADonante(any(DonanteDonacionAsignadaEvent.class));
-        verify(incentivosAdapter).procesarDonacion(any(), any(), any(), eq("Vestimenta"), anyInt(), any(), any(), any());
     }
 
     @Test
@@ -85,9 +83,8 @@ class EntidadBeneficiariaServiceImpTest {
         DonacionRepository donacionRepository = mock(DonacionRepository.class);
         DonanteRepository donanteRepository = mock(DonanteRepository.class);
         DonacionAsignadaPublisher publisher = mock(DonacionAsignadaPublisher.class);
-        IncentivosAdapter incentivosAdapter = mock(IncentivosAdapter.class);
         EntidadBeneficiariaServiceImp service = new EntidadBeneficiariaServiceImp(
-                entidadRepository, donacionRepository, donanteRepository, publisher, incentivosAdapter
+                entidadRepository, donacionRepository, donanteRepository, publisher, mock(ar.edu.utn.frba.service.entidadService.imp.CoberturaNecesidadesService.class)
         );
 
         EntidadBeneficiaria entidadSeleccionada = crearEntidad(10L, "Fundacion Abrigo");
@@ -99,16 +96,15 @@ class EntidadBeneficiariaServiceImpTest {
         donante.setId(donanteId);
 
         when(entidadRepository.findById(10L)).thenReturn(Optional.of(entidadSeleccionada));
-        when(donacionRepository.findSegmentadaById(30L)).thenReturn(Optional.of(donacion));
+        when(donacionRepository.findSegmentadaParaActualizar(30L)).thenReturn(Optional.of(donacion));
         when(donanteRepository.findById(donanteId)).thenReturn(Optional.of(donante));
 
-        assertThrows(BusinessException.class, () -> service.asignarDonacion(10L, 30L));
+        assertThrows(BusinessException.class, () -> service.asignarDonacion(10L, 30L, 40L));
         assertInstanceOf(EnDeposito.class, donacion.getEstadoActual());
         verify(donacionRepository, never()).saveSegmentadaIndividual(any());
         verify(entidadRepository, never()).save(any());
         verify(publisher, never()).publicarAsignacionAEntidad(any());
         verify(publisher, never()).publicarAvisoADonante(any());
-        verify(incentivosAdapter, never()).procesarDonacion(any(), any(), any(), any(), anyInt(), any(), any(), any());
     }
 
     private EntidadBeneficiaria crearEntidad(Long id, String razonSocial) {

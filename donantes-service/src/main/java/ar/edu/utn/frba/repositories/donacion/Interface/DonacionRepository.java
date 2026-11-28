@@ -8,6 +8,9 @@ import java.util.List;
 import java.util.Optional;
 
 public interface DonacionRepository {
+    org.springframework.data.domain.Page<DonacionSegmentada> paginaPortal(java.util.UUID donanteId,
+            Long entidadId, String estado, String categoria, List<String> subcategorias, String buscar,
+            org.springframework.data.domain.Pageable pagina);
 
     List<Donacion> findAll();
 
@@ -27,6 +30,10 @@ public interface DonacionRepository {
     void saveSegmentadaIndividual(DonacionSegmentada donacionSegmentada);
 
     List<DonacionSegmentada>  obtenerDonacionesSegmentadas();
+
+    List<DonacionSegmentada> buscarSegmentadas(java.util.UUID donanteId, String estado,
+            String categoria, String subcategoria, java.time.LocalDateTime desde,
+            java.time.LocalDateTime hastaExclusivo, int pagina, int tamanio);
 
     List<DonacionSegmentada> buscarPorEstado(EstadoDonacion estado);
 }

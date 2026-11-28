@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteCreateRequest;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteResponse;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadRecurrenteUpdateRequest;
@@ -35,12 +36,14 @@ public class NecesidadRecurrenteController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('CREAR_NECESIDADES') or hasRole('SERVICE')")
+    @FlowLog(event = "need.recurring.created", value = "Necesidad recurrente creada")
     public void create(@RequestBody NecesidadRecurrenteCreateRequest necesidadRecurrente) {
         necesidadRecurrenteService.crearNecesidadRecurrente(necesidadRecurrente);
     }
 
     @PutMapping
     @PreAuthorize("hasAuthority('EDITAR_NECESIDADES')")
+    @FlowLog(event = "need.recurring.updated", value = "Necesidad recurrente actualizada")
     public NecesidadRecurrenteResponse update(@RequestBody NecesidadRecurrenteUpdateRequest request) {
         return necesidadRecurrenteService.update(request);
     }
@@ -48,6 +51,7 @@ public class NecesidadRecurrenteController {
     @DeleteMapping({"/{id}"})
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAuthority('ELIMINAR_NECESIDADES')")
+    @FlowLog(event = "need.recurring.deleted", value = "Necesidad recurrente eliminada")
     public void delete(@PathVariable long id) {
         necesidadRecurrenteService.deleteById(id);
     }

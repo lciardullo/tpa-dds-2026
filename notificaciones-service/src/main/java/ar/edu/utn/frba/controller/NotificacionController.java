@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.domain.notificacion.Notificacion;
 import ar.edu.utn.frba.dtos.notificacion.NotificationCreateRequest;
 import ar.edu.utn.frba.dtos.notificacion.NotificationDTO;
@@ -34,6 +35,7 @@ public class NotificacionController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+    @FlowLog(event = "notification.created", value = "Notificación creada")
     public NotificationDTO crear(@RequestBody NotificationCreateRequest request) {
         Notificacion notificacion = notificacionService.crearNotificacion(request);
 
@@ -54,6 +56,7 @@ public class NotificacionController {
     }
     @PatchMapping("/{id}/leida")
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE')")
+    @FlowLog(event = "notification.read", value = "Notificación marcada como leída")
     public ResponseEntity<NotificationDTO> marcarComoLeida(@PathVariable String id) {
         Notificacion notificacion = notificacionService.marcarComoLeida(id);
         return ResponseEntity.ok(NotificationDTO.from(notificacion));

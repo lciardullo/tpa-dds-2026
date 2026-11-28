@@ -70,7 +70,7 @@ class ImportacionCsvControllerTest {
     }
     @Test void exigeRolAdminYCsrfParaLaImportacion() throws Exception {
         mvc.perform(get("/admin/importar-csv")).andExpect(redirectedUrl("/login"));
-        mvc.perform(get("/admin/importar-csv").session(sesion("DONANTE"))).andExpect(status().isForbidden());
+        mvc.perform(get("/admin/importar-csv").session(sesion("DONANTE"))).andExpect(status().isNotFound());
         mvc.perform(multipart("/admin/importar-csv").file(archivo()).session(sesion("ADMIN")))
                 .andExpect(redirectedUrl("/403?csrf"));
         verifyNoInteractions(donantes, auth);

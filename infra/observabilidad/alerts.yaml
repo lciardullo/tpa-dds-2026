@@ -1,0 +1,67 @@
+groups:
+  - name: donatrack
+    rules:
+      - alert: ObservabilityTargetDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "No se puede recolectar {{ $labels.job }} / {{ $labels.instance }}"
+      - alert: ApplicationContainerStopped
+        expr: donatrack_container_state{state=~"exited|dead|restarting"} == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Contenedor {{ $labels.service_name }} fuera de servicio"
+      - alert: ApplicationContainerUnhealthy
+        expr: donatrack_container_health{health="unhealthy"} == 1
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Healthcheck fallando en {{ $labels.service_name }}"
+      - alert: DockerInventoryUnavailable
+        expr: donatrack_docker_scrape_success == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No se puede consultar el inventario de Docker"
+      - alert: BusinessErrorRate
+        expr: sum by (service_name) (rate(donatrack_operation_duration_seconds_count{outcome="error"}[5m])) / clamp_min(sum by (service_name) (rate(donatrack_operation_duration_seconds_count[5m])), 0.001) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Más del 5% de operaciones fallan en {{ $labels.service_name }}"
+      - alert: LoginSlow
+        expr: histogram_quantile(0.95, sum by (le) (rate(donatrack_operation_duration_seconds_bucket{operation="AuthServiceAuthenticationProvider.authenticate"}[5m]))) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "El p95 del login supera 2 segundos"
+      - alert: OutboxBacklog
+        expr: donatrack_outbox_pending > 0 and donatrack_outbox_oldest_age_seconds > 300
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Outbox {{ $labels.outbox }} con trabajo pendiente hace más de 5 minutos"
+      - alert: CollectorQueueFilling
+        expr: otelcol_exporter_queue_size / clamp_min(otelcol_exporter_queue_capacity, 1) > 0.8
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "La cola persistente del Collector supera el 80%"
+      - alert: OutboxMetricsUnavailable
+        expr: donatrack_outbox_scrape_success == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "No se puede medir la outbox {{ $labels.outbox }} de {{ $labels.service_name }}"
+

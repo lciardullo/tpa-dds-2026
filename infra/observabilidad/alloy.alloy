@@ -1,0 +1,79 @@
+logging {
+  level = "info"
+  format = "json"
+}
+
+discovery.docker "donatrack" {
+  host = "http://docker-state:2375"
+  refresh_interval = "5s"
+  filter {
+    name = "label"
+    values = ["com.docker.compose.project=" + sys.env("COMPOSE_PROJECT_NAME")]
+  }
+}
+
+discovery.relabel "logs" {
+  targets = discovery.docker.donatrack.targets
+  // Java applications already send correlated Logback records over OTLP.
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    regex = "(auth|donantes|frontend|incentivos|logistica|notificaciones)-service"
+    action = "drop"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_com_docker_compose_service"]
+    target_label = "service_name"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex = "/(.*)"
+    target_label = "container_name"
+  }
+  rule {
+    target_label = "service_namespace"
+    replacement = "donatrack"
+  }
+}
+
+loki.source.docker "containers" {
+  host = "http://docker-state:2375"
+  targets = discovery.relabel.logs.output
+  forward_to = [loki.process.structured.receiver]
+}
+
+loki.process "structured" {
+  stage.json {
+    expressions = {
+      level = "level",
+      trace_id = "trace_id",
+      span_id = "span_id",
+      operation = "operation",
+      import_id = "import_id",
+      planning_request_id = "requestId",
+      event_id = "event_id",
+    }
+  }
+  stage.labels {
+    values = { level = "" }
+  }
+  stage.structured_metadata {
+    values = {
+      trace_id = "",
+      span_id = "",
+      operation = "",
+      import_id = "",
+      planning_request_id = "",
+      event_id = "",
+    }
+  }
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+    max_backoff_period = "30s"
+    max_backoff_retries = 100
+  }
+}
+

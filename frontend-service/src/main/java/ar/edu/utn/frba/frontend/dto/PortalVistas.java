@@ -55,7 +55,19 @@ public final class PortalVistas {
     public record EntidadVista(String nombre, String detalle) {
     }
 
-    public record NecesidadVista(String descripcion, String subcategoria, String cantidad, String tipo, boolean recurrente) {
+    public record NecesidadVista(Long id, String descripcion, String subcategoria, String cantidad, String tipo, boolean recurrente,
+            String recibida, String pendiente, double cobertura, String estado, String periodo, String entidad) {
+        public static NecesidadVista de(NecesidadDTO n, boolean recurrente, String entidad) {
+            String tipo = recurrente ? "Recurrente · " + n.frecuencia().toLowerCase(java.util.Locale.ROOT) : "Extraordinaria";
+            String periodo = n.inicioPeriodo() == null ? "" : "Desde " + n.inicioPeriodo() + " · Renueva " + n.proximaRenovacion();
+            return new NecesidadVista(n.id(), n.descripcion(), n.subCategoria() == null ? "—" : n.subCategoria().nombre(),
+                    numero(n.cantRequerida()), tipo, recurrente, numero(n.cantRecibida()), numero(n.cantPendiente()),
+                    n.porcentajeCubierto() == null ? 0 : n.porcentajeCubierto(),
+                    Boolean.TRUE.equals(n.satisfecha()) ? "Satisfecha" : "Abierta", periodo, entidad);
+        }
+        private static String numero(Double valor) {
+            return valor == null ? "—" : java.math.BigDecimal.valueOf(valor).stripTrailingZeros().toPlainString();
+        }
     }
 
     public record DonacionAsignadaFila(
@@ -81,6 +93,8 @@ public final class PortalVistas {
             List<MisionVista> misiones,
             List<InsigniaDTO> insignias,
             String tituloRanking,
-            List<PuestoVista> ranking) {
+            List<PuestoVista> ranking, List<MesDonaciones> historial, boolean historialDisponible) {
     }
+
+    public record MesDonaciones(String mes, long cantidad, double altura) {}
 }

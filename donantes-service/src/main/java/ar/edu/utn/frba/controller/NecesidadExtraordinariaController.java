@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadExtraordinariaCreateRequest;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadExtraordinariaResponse;
 import ar.edu.utn.frba.dtos.Necesidad.NecesidadExtraordinariaUpdateRequest;
@@ -35,12 +36,14 @@ public class NecesidadExtraordinariaController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAuthority('CREAR_NECESIDADES') or hasRole('SERVICE')")
+    @FlowLog(event = "need.extraordinary.created", value = "Necesidad extraordinaria creada")
     public void create(@RequestBody NecesidadExtraordinariaCreateRequest necesidadExtraordinaria) {
         necesidadExtraordinariaService.crearNecesidadExtraordinaria(necesidadExtraordinaria);
     }
 
     @PutMapping
     @PreAuthorize("hasAuthority('EDITAR_NECESIDADES')")
+    @FlowLog(event = "need.extraordinary.updated", value = "Necesidad extraordinaria actualizada")
     public NecesidadExtraordinariaResponse update(@RequestBody NecesidadExtraordinariaUpdateRequest request) {
         return necesidadExtraordinariaService.update(request);
     }
@@ -48,6 +51,7 @@ public class NecesidadExtraordinariaController {
     @DeleteMapping({"/{id}"})
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAuthority('ELIMINAR_NECESIDADES')")
+    @FlowLog(event = "need.extraordinary.deleted", value = "Necesidad extraordinaria eliminada")
     public void delete(@PathVariable long id) {
         necesidadExtraordinariaService.deleteById(id);
     }

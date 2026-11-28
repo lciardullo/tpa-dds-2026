@@ -15,7 +15,9 @@ public class AltaEntidadAdminService {
     private final DonantesApiService donantes;
     private final AuthDonantesApiService auth;
     private AltaEntidadForm pendiente;
+    private Long entidadId;
     private UUID solicitudId;
+    private boolean cuentaConfirmada;
     private boolean resultadoIncierto;
 
     public AltaEntidadAdminService(DonantesApiService donantes, AuthDonantesApiService auth) {
@@ -37,10 +39,12 @@ public class AltaEntidadAdminService {
                 catch (RuntimeException e) { throw new IllegalArgumentException("No se pudo vincular la cuenta. Usá la contraseña actual de una cuenta donante que todavía no tenga perfil de entidad."); }
             }
             try {
-                donantes.crearEntidadBeneficiaria(new EntidadBeneficiariaCreateDTO(f.razonSocial().trim(),
+                var creada = donantes.crearEntidadBeneficiaria(new EntidadBeneficiariaCreateDTO(f.razonSocial().trim(),
                         new DireccionDTO(f.calle().trim(), f.numero().trim(), f.ciudad().trim(), f.provincia().trim()),
                         new EntidadBeneficiariaCreateDTO.ValorDTO(f.telefono().trim()),
                         List.of(new EntidadBeneficiariaCreateDTO.ValorDTO(email))));
+                if (creada == null || creada.id() == null) throw new IllegalStateException("El alta no devolvió el ID de la entidad");
+                entidadId = creada.id();
             } catch (WebClientResponseException e) {
                 if (e.getStatusCode().is5xxServerError()) resultadoIncierto = true;
                 throw e;
@@ -51,15 +55,25 @@ public class AltaEntidadAdminService {
             pendiente = f.sinCredenciales();
             solicitudId = UUID.randomUUID();
         } else if (!pendiente.equals(f.sinCredenciales())) {
-            throw new IllegalArgumentException("La entidad ya se guardó y su cuenta está pendiente. Reintentá con los mismos datos y contraseña.");
+            throw new IllegalArgumentException("El alta anterior está pendiente. Reintentá con los mismos datos y contraseña.");
+        }
+        if (!cuentaConfirmada) {
+            try {
+                auth.crearEntidad(solicitudId, f.razonSocial().trim(), email, f.password());
+                cuentaConfirmada = true;
+            } catch (RuntimeException e) {
+                throw new IllegalArgumentException("La entidad se guardó, pero no pudimos confirmar su cuenta. Mantené esta sesión y reintentá con los mismos datos y la misma contraseña.");
+            }
         }
         try {
-            auth.crearEntidad(solicitudId, f.razonSocial().trim(), email, f.password());
+            donantes.enviarBienvenidaEntidad(entidadId, email);
         } catch (RuntimeException e) {
-            throw new IllegalArgumentException("La entidad se guardó, pero no pudimos confirmar su cuenta. Mantené esta sesión y reintentá con los mismos datos y la misma contraseña.");
+            throw new IllegalArgumentException("La cuenta está lista, pero no pudimos confirmar que se programó el correo de bienvenida. Mantené esta sesión y reintentá el alta con los mismos datos.");
         }
         pendiente = null;
+        entidadId = null;
         solicitudId = null;
+        cuentaConfirmada = false;
     }
 
     private void validar(AltaEntidadForm f) {

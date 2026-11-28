@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.frontend.services;
 
+import ar.edu.utn.frba.frontend.dto.DonacionesMensualesDTO;
+
 import ar.edu.utn.frba.frontend.dto.InsigniaDTO;
 import ar.edu.utn.frba.frontend.dto.MetricasDTO;
 import ar.edu.utn.frba.frontend.dto.MisionDTO;
@@ -15,6 +17,10 @@ import java.util.UUID;
 
 @Service
 public class IncentivosApiService {
+    public List<DonacionesMensualesDTO> historial(UUID donanteId) {
+        return apiCaller.getListInterno(incentivosServiceUrl + "/metricas/" + donanteId + "/historial",
+                DonacionesMensualesDTO.class);
+    }
     public List<InsigniaDTO> catalogoInsignias() {
         var resultado = apiCaller.getList(incentivosServiceUrl + "/insignias", InsigniaDTO.class);
         return resultado == null ? List.of() : resultado;

@@ -39,6 +39,7 @@ public class NominatimGeocodificador implements GeocodificadorDireccion {
         var factory = new JdkClientHttpRequestFactory(http);
         factory.setReadTimeout(Duration.ofSeconds(5));
         return RestClient.builder().baseUrl(url).requestFactory(factory)
+                .requestInterceptor(new ar.edu.utn.frba.observability.ServiceCallLog("geocodificacion"))
                 .defaultHeader("User-Agent", "DonaTrack/1.0 (mapa de entregas)")
                 .build();
     }
@@ -73,7 +74,7 @@ public class NominatimGeocodificador implements GeocodificadorDireccion {
             Thread.currentThread().interrupt();
             return Optional.empty();
         } catch (RuntimeException e) {
-            log.warn("No se pudo geocodificar una dirección del mapa público: {}", e.getClass().getSimpleName());
+            log.error("No se pudo geocodificar una dirección del mapa público: {}", e.getClass().getSimpleName());
             resultado = Optional.empty();
         }
         if (cache.size() >= MAX_DIRECCIONES) cache.remove(cache.keySet().iterator().next());

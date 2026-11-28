@@ -27,6 +27,13 @@ public class AccesoController {
         return "acceso/login";
     }
 
+    @GetMapping("/404")
+    public String paginaNoEncontrada(Authentication auth, Model model, HttpServletResponse response) {
+        response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+        model.addAttribute("panel", panelPorRol.destino(auth));
+        return "acceso/404";
+    }
+
     // Destino del accessDeniedPage: el usuario está logueado pero su rol no alcanza para esa ruta.
     @GetMapping("/403")
     public String accesoDenegado(Authentication auth, Model model, HttpServletResponse response) {

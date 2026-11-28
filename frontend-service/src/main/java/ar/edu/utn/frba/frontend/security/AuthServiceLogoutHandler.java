@@ -36,7 +36,7 @@ public class AuthServiceLogoutHandler implements LogoutHandler {
             try {
                 authApi.logout(refreshToken);
             } catch (RuntimeException e) {
-                log.warn("No se pudo revocar el refresh token en el auth-service: {}", e.getMessage());
+                log.error("No se pudo revocar el refresh token en el auth-service: {}", e.getMessage());
             }
         }
         sesion.limpiar();

@@ -24,7 +24,7 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
         try {
             filterChain.doFilter(request, response);
         } finally {
-            log.info("HTTP {} {} -> {} ({} ms)",
+            log.debug("Petición {} {}: respuesta HTTP {} en {} ms",
                     request.getMethod(),
                     request.getRequestURI(),
                     response.getStatus(),

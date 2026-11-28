@@ -1,0 +1,13 @@
+receivers:
+  docker_stats:
+    endpoint: http://docker-state:2375
+    collection_interval: 30s
+    metrics:
+      container.cpu.utilization:
+        enabled: true
+      container.memory.percent:
+        enabled: true
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp, docker_stats, mysql/auth, mysql/donaciones, mysql/incentivos, mysql/notificaciones, mysql/traccar, mongodb]

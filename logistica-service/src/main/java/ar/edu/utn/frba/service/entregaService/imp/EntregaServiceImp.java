@@ -40,6 +40,13 @@ public class EntregaServiceImp implements EntregaService {
     }
 
     @Override
+    public List<ResumenSegmento> porSegmentos(List<Long> segmentos) {
+        return entregaRepository.findPorSegmentos(segmentos.stream().distinct().limit(100).map(String::valueOf).toList())
+                .stream().map(e -> new ResumenSegmento(e.getId(), Long.valueOf(e.getIdDonacionSegmentada()),
+                        e.getEstado().name(), e.getFechaEntrega(), e.getFotos(), e.isFotosPublicas())).toList();
+    }
+
+    @Override
     public EntregaResponse findById(Long id) {
         return toResponse(getEntregaOrThrow(id));
     }
@@ -118,6 +125,14 @@ public class EntregaServiceImp implements EntregaService {
         DonacionResponse donacion = donacionesAdapterMapper.toDonacionResponse(
                 donacionesAdapter.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion"))
         );
+        if (entrega.getIdDonacionSegmentada() != null) {
+            var segmento = donacionesAdapter.obtenerDonacionSegmentada(
+                    parseId(entrega.getIdDonacionSegmentada(), "donacion segmentada")
+            );
+            if (segmento.bienDonado() != null && segmento.bienDonado().descripcion() != null) {
+                donacion = new DonacionResponse(donacion.id(), segmento.bienDonado().descripcion(), donacion.donante());
+            }
+        }
 
         return new EntregaResponse(
                 entrega.getId(),

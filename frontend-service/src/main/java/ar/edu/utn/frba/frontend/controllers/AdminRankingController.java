@@ -24,13 +24,18 @@ public class AdminRankingController {
     }
 
     @GetMapping
-    public String ranking(@RequestParam(required = false) String mes, Model model) {
+    public String ranking(@RequestParam(required = false) String mes, Model model,
+            @RequestParam(defaultValue = "0") int paginaMensual, @RequestParam(defaultValue = "0") int paginaHistorica) {
         YearMonth seleccionado = parsear(mes);
         model.addAttribute("meses", ranking.meses());
         model.addAttribute("mesSeleccionado", seleccionado.toString());
         model.addAttribute("tituloMes", ranking.etiqueta(seleccionado));
-        model.addAttribute("posiciones", ranking.posiciones(seleccionado));
-        model.addAttribute("posicionesHistoricas", ranking.posicionesHistoricas());
+        var mensual = ranking.posiciones(seleccionado);
+        if (mensual != null) ar.edu.utn.frba.frontend.dto.Pagina.deLista(mensual, paginaMensual)
+                .mostrar(model, "posiciones", "paginacionMensual");
+        var historico = ranking.posicionesHistoricas();
+        if (historico != null) ar.edu.utn.frba.frontend.dto.Pagina.deLista(historico, paginaHistorica)
+                .mostrar(model, "posicionesHistoricas", "paginacionHistorica");
         model.addAttribute("historial", ranking.historial());
         return "admin/ranking";
     }

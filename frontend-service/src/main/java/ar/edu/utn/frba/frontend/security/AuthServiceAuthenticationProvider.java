@@ -57,7 +57,7 @@ public class AuthServiceAuthenticationProvider implements AuthenticationProvider
         try {
             info = parser.parsear(tokens.accessToken());
         } catch (IllegalArgumentException e) {
-            log.warn("El auth-service devolvió un token ilegible: {}", e.getMessage());
+            log.error("El auth-service devolvió un token ilegible: {}", e.getMessage());
             throw new AuthenticationServiceException("Token inválido", e);
         }
 
@@ -92,12 +92,12 @@ public class AuthServiceAuthenticationProvider implements AuthenticationProvider
             if (status == 400 || status == 401) {
                 throw new BadCredentialsException("Credenciales inválidas", e);
             }
-            log.warn("auth-service respondió {} al iniciar sesión", status);
+            log.error("auth-service respondió {} al iniciar sesión", status);
             throw new AuthenticationServiceException("auth-service respondió " + status, e);
         } catch (AuthenticationException e) {
             throw e;
         } catch (RuntimeException e) {
-            log.warn("No se pudo contactar al auth-service: {}", e.getMessage());
+            log.error("No se pudo contactar al auth-service: {}", e.getMessage());
             throw new AuthenticationServiceException("auth-service no disponible", e);
         }
     }

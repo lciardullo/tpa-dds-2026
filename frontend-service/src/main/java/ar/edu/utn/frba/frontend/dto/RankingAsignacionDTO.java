@@ -9,5 +9,7 @@ public record RankingAsignacionDTO(String algoritmoSolicitado, List<CandidatoDTO
         List<CandidatoDTO> prioridadSubAtendidos, List<CandidatoDTO> coincidencias,
         List<CandidatoDTO> candidatosParaSeleccionFinal) {
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record CandidatoDTO(EntidadBeneficiariaDTO entidad, BigDecimal puntuacion) {}
+    public record CandidatoDTO(EntidadBeneficiariaDTO entidad, BigDecimal puntuacion, List<NecesidadCandidataDTO> necesidades) {
+    }
+    public record NecesidadCandidataDTO(Long id, String descripcion, double pendiente) {}
 }

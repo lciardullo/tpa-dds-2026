@@ -19,7 +19,7 @@ public final class Intento {
             T resultado = llamada.get();
             return resultado != null ? resultado : porDefecto;
         } catch (RuntimeException e) {
-            log.warn("No se pudo obtener '{}': {}", recurso, e.getMessage());
+            log.error("No se pudo obtener '{}': {}", recurso, e.getMessage());
             return porDefecto;
         }
     }

@@ -24,7 +24,9 @@ public class MongoConfig {
             MongoClient mongoClient,
             @Value("${mongodb.database}") String database) {
         MorphiaConfig config = MorphiaConfig.load().database(database);
-        mongoClient.getDatabase(database).getCollection("entregas").updateMany(
+        var entregas = mongoClient.getDatabase(database).getCollection("entregas");
+        entregas.createIndex(com.mongodb.client.model.Indexes.ascending("idDonacionSegmentada"));
+        entregas.updateMany(
                 com.mongodb.client.model.Filters.exists("revision", false), com.mongodb.client.model.Updates.set("revision", 1L));
         return Morphia.createDatastore(mongoClient, config);
     }

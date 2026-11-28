@@ -19,7 +19,11 @@ public class EstadosOutboxStore {
     public EstadosOutboxStore(MongoClient client, @Value("${mongodb.database}") String database) {
         entregas = client.getDatabase(database).getCollection("entregas");
     }
-    public record Pendiente(Long entregaId, String lease, int intentos, EstadoDonacionEvent evento) {}
+    public record Pendiente(Long entregaId, String lease, int intentos, EstadoDonacionEvent evento, String traceParent) {
+        public Pendiente(Long entregaId, String lease, int intentos, EstadoDonacionEvent evento) {
+            this(entregaId, lease, intentos, evento, null);
+        }
+    }
 
     public Pendiente tomar() {
         String lease = UUID.randomUUID().toString();
@@ -31,7 +35,7 @@ public class EstadosOutboxStore {
         var e = doc.getList("estadosPendientes", Document.class).getFirst();
         return new Pendiente(((Number) doc.get("_id")).longValue(), lease, doc.getInteger("outboxIntentos", 0),
                 new EstadoDonacionEvent(e.getString("eventoId"), ((Number) e.get("segmentoId")).longValue(),
-                        ((Number) e.get("version")).longValue(), e.getString("estado"), e.getDate("ocurridoEn").toInstant(), e.getString("detalleNotificacion")));
+                        ((Number) e.get("version")).longValue(), e.getString("estado"), e.getDate("ocurridoEn").toInstant(), e.getString("detalleNotificacion")), e.getString("traceParent"));
     }
 
     public void confirmar(Pendiente p) {

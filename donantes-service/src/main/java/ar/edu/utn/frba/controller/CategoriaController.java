@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.dtos.categoria.*;
 import ar.edu.utn.frba.dtos.donacion.SubCategoriaResponse;
 import ar.edu.utn.frba.service.categoria.CategoriaService;
@@ -26,6 +27,7 @@ public class CategoriaController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE') or hasAuthority('CREAR_CATEGORIA')")
+    @FlowLog(event = "category.created", value = "Categoría creada")
     public CategoriaResponse create(@RequestBody CategoriaCreateRequest request) {
         return service.create(request);
     }
@@ -33,6 +35,7 @@ public class CategoriaController {
     @PostMapping("/{id}/subcategorias")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAnyRole('ADMIN', 'SERVICE') or hasAuthority('CREAR_SUBCATEGORIA')")
+    @FlowLog(event = "subcategory.created", value = "Subcategoría creada")
     public SubCategoriaResponse addSubCategoria(@PathVariable Long id,
                                                  @RequestBody SubCategoriaCreateRequest request) {
         return service.addSubCategoria(id, request);

@@ -10,4 +10,6 @@ public interface DonacionesAdapter {
 
     Donacion obtenerDonacion(Long donacionId);
 
+    DonacionSegmentadaApiResponse obtenerDonacionSegmentada(Long id);
+
 }

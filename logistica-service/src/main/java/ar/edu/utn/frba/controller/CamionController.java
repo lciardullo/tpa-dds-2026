@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.dtos.camion.CamionCreateRequest;
 import ar.edu.utn.frba.dtos.camion.CamionResponse;
 import ar.edu.utn.frba.dtos.camion.CamionUpdateRequest;
@@ -44,18 +45,21 @@ public class CamionController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_CAMIONES')")
+    @FlowLog(event = "truck.created", value = "Camión creado")
     public CamionResponse create(@RequestBody CamionCreateRequest request) {
         return camionService.create(request);
     }
 
     @PutMapping
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_CAMIONES')")
+    @FlowLog(event = "truck.updated", value = "Camión actualizado")
     public CamionResponse update(@RequestBody CamionUpdateRequest request) {
         return camionService.update(request);
     }
 
     @PatchMapping("/{id}/baja")
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_CAMIONES')")
+    @FlowLog(event = "truck.deactivated", value = "Camión dado de baja")
     public CamionResponse darDeBaja(@PathVariable Long id) {
         return camionService.darDeBaja(id);
     }
@@ -64,6 +68,7 @@ public class CamionController {
 
     @PutMapping("/{id}/gps")
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_CAMIONES')")
+    @FlowLog(event = "truck.gps.linked", value = "GPS vinculado al camión")
     public CamionResponse vincularGps(@PathVariable Long id, @RequestBody VinculoGpsRequest request) {
         return camionService.vincularGps(id, request.identificadorGps());
     }
@@ -71,6 +76,7 @@ public class CamionController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('GESTIONAR_CAMIONES')")
+    @FlowLog(event = "truck.deleted", value = "Camión eliminado")
     public void delete(@PathVariable Long id) {
         camionService.deleteById(id);
     }

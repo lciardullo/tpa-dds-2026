@@ -41,7 +41,7 @@ class DonacionServiceImpTest {
     void listadoSegmentadoConservaIdEstadoYEntidadDuranteTraslado() {
         var repository = mock(DonacionRepository.class);
         var service = new DonacionServiceImp(repository, mock(EntidadBeneficiariaRepository.class),
-                mock(CategoriaService.class), mock(DonanteRepository.class));
+                mock(CategoriaService.class), mock(DonanteRepository.class), org.mockito.Mockito.mock(ar.edu.utn.frba.service.entidadService.imp.CoberturaNecesidadesService.class), org.mockito.Mockito.mock(ar.edu.utn.frba.service.eventos.IncentivosEntregaService.class));
         var segmentada = crearDonacionSegmentada(73L);
         var entidad = mock(ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria.class);
         when(entidad.getId()).thenReturn(9L);
@@ -73,7 +73,7 @@ class DonacionServiceImpTest {
         DonacionRepository donacionRepository = mock(DonacionRepository.class);
         EntidadBeneficiariaRepository entidadBeneficiariaRepository = mock(EntidadBeneficiariaRepository.class);
         DonacionServiceImp service = new DonacionServiceImp(donacionRepository,
-                entidadBeneficiariaRepository, mock(CategoriaService.class), mock(DonanteRepository.class));
+                entidadBeneficiariaRepository, mock(CategoriaService.class), mock(DonanteRepository.class), org.mockito.Mockito.mock(ar.edu.utn.frba.service.entidadService.imp.CoberturaNecesidadesService.class), org.mockito.Mockito.mock(ar.edu.utn.frba.service.eventos.IncentivosEntregaService.class));
 
         DonacionSegmentada donacion = crearDonacionSegmentada(20L);
         var entidad = mock(ar.edu.utn.frba.domain.entidad.EntidadBeneficiaria.class);
@@ -85,7 +85,7 @@ class DonacionServiceImpTest {
         donacion.transicionarA(new EnTraslado(), null);
         donacion.transicionarA(new EntregaFallida(), null);
 
-        when(donacionRepository.findSegmentadaById(20L)).thenReturn(Optional.of(donacion));
+        when(donacionRepository.findSegmentadaParaActualizar(20L)).thenReturn(Optional.of(donacion));
 
         service.marcarEnDeposito(20L);
 
@@ -102,14 +102,14 @@ class DonacionServiceImpTest {
         DonacionRepository donacionRepository = mock(DonacionRepository.class);
         EntidadBeneficiariaRepository entidadBeneficiariaRepository = mock(EntidadBeneficiariaRepository.class);
         DonacionServiceImp service = new DonacionServiceImp(donacionRepository,
-                entidadBeneficiariaRepository, mock(CategoriaService.class), mock(DonanteRepository.class));
+                entidadBeneficiariaRepository, mock(CategoriaService.class), mock(DonanteRepository.class), org.mockito.Mockito.mock(ar.edu.utn.frba.service.entidadService.imp.CoberturaNecesidadesService.class), org.mockito.Mockito.mock(ar.edu.utn.frba.service.eventos.IncentivosEntregaService.class));
 
         DonacionSegmentada donacion = crearDonacionSegmentada(21L);
         donacion.transicionarA(new Asignada(), null);
         donacion.transicionarA(new ListaParaEntregar(), null);
         donacion.transicionarA(new EnTraslado(), null);
         donacion.transicionarA(new EntregaFallida(), null);
-        when(donacionRepository.findSegmentadaById(21L)).thenReturn(Optional.of(donacion));
+        when(donacionRepository.findSegmentadaParaActualizar(21L)).thenReturn(Optional.of(donacion));
 
         service.replanificar(21L);
 
@@ -122,13 +122,13 @@ class DonacionServiceImpTest {
         DonacionRepository donacionRepository = mock(DonacionRepository.class);
         EntidadBeneficiariaRepository entidadBeneficiariaRepository = mock(EntidadBeneficiariaRepository.class);
         DonacionServiceImp service = new DonacionServiceImp(donacionRepository,
-                entidadBeneficiariaRepository, mock(CategoriaService.class), mock(DonanteRepository.class));
+                entidadBeneficiariaRepository, mock(CategoriaService.class), mock(DonanteRepository.class), org.mockito.Mockito.mock(ar.edu.utn.frba.service.entidadService.imp.CoberturaNecesidadesService.class), org.mockito.Mockito.mock(ar.edu.utn.frba.service.eventos.IncentivosEntregaService.class));
 
         DonacionSegmentada donacion = crearDonacionSegmentada(22L);
         donacion.transicionarA(new Asignada(), null);
         donacion.transicionarA(new ListaParaEntregar(), null);
         donacion.transicionarA(new EnTraslado(), null);
-        when(donacionRepository.findSegmentadaById(22L)).thenReturn(Optional.of(donacion));
+        when(donacionRepository.findSegmentadaParaActualizar(22L)).thenReturn(Optional.of(donacion));
 
         service.marcarEntregada(22L);
 
@@ -141,7 +141,7 @@ class DonacionServiceImpTest {
     void unaDonacionEntregadaOVencidaRechazaCambiosSinAlterarSuHistorial(String estado) {
         DonacionRepository repository = mock(DonacionRepository.class);
         DonacionServiceImp service = new DonacionServiceImp(repository, mock(EntidadBeneficiariaRepository.class),
-                mock(CategoriaService.class), mock(DonanteRepository.class));
+                mock(CategoriaService.class), mock(DonanteRepository.class), org.mockito.Mockito.mock(ar.edu.utn.frba.service.entidadService.imp.CoberturaNecesidadesService.class), org.mockito.Mockito.mock(ar.edu.utn.frba.service.eventos.IncentivosEntregaService.class));
         DonacionSegmentada donacion = crearDonacionSegmentada(23L);
         if (estado.equals("Vencida")) {
             donacion.transicionarA(new ar.edu.utn.frba.domain.estadoDonaciones.Vencida(), null);
@@ -152,7 +152,7 @@ class DonacionServiceImpTest {
             donacion.transicionarA(new Entregada(), null);
         }
         int historialAntes = donacion.getHistorialDeEstados().size();
-        when(repository.findSegmentadaById(23L)).thenReturn(Optional.of(donacion));
+        when(repository.findSegmentadaParaActualizar(23L)).thenReturn(Optional.of(donacion));
 
         List<java.util.function.Consumer<Long>> cambios = List.of(service::marcarListaParaEntregar,
                 service::marcarEnTraslado, service::marcarEnDeposito, service::marcarEntregaFallida,

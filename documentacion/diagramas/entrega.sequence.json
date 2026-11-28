@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Confirmación de entrega y sincronización",
+    "quality_profile": "showcase",
+    "column_fit": "spread",
+    "viewBox": [
+      1180,
+      740
+    ]
+  },
+  "participants": [
+    {
+      "id": "portal",
+      "type": "frontend",
+      "label": "Portal"
+    },
+    {
+      "id": "rutas",
+      "type": "backend",
+      "label": "Logística"
+    },
+    {
+      "id": "mongo",
+      "type": "database",
+      "label": "MongoDB"
+    },
+    {
+      "id": "broker",
+      "type": "messagebus",
+      "label": "RabbitMQ"
+    },
+    {
+      "id": "donaciones",
+      "type": "backend",
+      "label": "Donantes"
+    },
+    {
+      "id": "sql",
+      "type": "database",
+      "label": "MySQL"
+    }
+  ],
+  "messages": [
+    {
+      "id": "confirmar",
+      "from": "portal",
+      "to": "rutas",
+      "y": 180,
+      "label": "Confirmar recepción HTTP",
+      "variant": "emphasis"
+    },
+    {
+      "id": "guardar",
+      "from": "rutas",
+      "to": "mongo",
+      "y": 224,
+      "label": "Entrega + estado pendiente",
+      "variant": "emphasis"
+    },
+    {
+      "id": "respuesta",
+      "from": "rutas",
+      "to": "portal",
+      "y": 268,
+      "label": "Respuesta al portal",
+      "variant": "return"
+    },
+    {
+      "id": "emitir",
+      "from": "rutas",
+      "to": "broker",
+      "y": 330,
+      "label": "Publicar estado / traceparent",
+      "variant": "dashed"
+    },
+    {
+      "id": "confirmacion",
+      "from": "broker",
+      "to": "rutas",
+      "y": 374,
+      "label": "Publisher confirm",
+      "variant": "return"
+    },
+    {
+      "id": "marcar",
+      "from": "rutas",
+      "to": "mongo",
+      "y": 418,
+      "label": "Confirmar pendiente enviado"
+    },
+    {
+      "id": "consumir",
+      "from": "broker",
+      "to": "donaciones",
+      "y": 480,
+      "label": "Consumir estado versionado",
+      "variant": "dashed"
+    },
+    {
+      "id": "transaccion",
+      "from": "donaciones",
+      "to": "sql",
+      "y": 524,
+      "label": "Estado + cobertura + outboxes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "commit",
+      "from": "sql",
+      "to": "donaciones",
+      "y": 568,
+      "label": "Commit local",
+      "variant": "return"
+    },
+    {
+      "id": "efectos",
+      "from": "donaciones",
+      "to": "broker",
+      "y": 630,
+      "label": "Eventos de avisos e incentivos",
+      "variant": "dashed"
+    }
+  ]
+}

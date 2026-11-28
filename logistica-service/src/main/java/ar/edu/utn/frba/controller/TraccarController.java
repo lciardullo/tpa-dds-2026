@@ -22,6 +22,7 @@ public class TraccarController {
     @PostMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasRole('SERVICE')")
+    @ar.edu.utn.frba.observability.FlowLog(event = "tracking.position.received", value = "Posición GPS recibida de Traccar")
     public void recibir(@RequestBody PosicionTraccarRequest request) {
         recepcion.recibir(request);
     }

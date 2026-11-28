@@ -20,13 +20,14 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop", showSql = false)
-@Import({RecepcionNotificacionService.class, NotificacionServiceImp.class})
+@Import({RecepcionNotificacionService.class, NotificacionServiceImp.class, HistorialNotificacionesService.class})
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class NotificacionesConfiablesIntegrationTest {
     @Autowired RecepcionNotificacionService recepcion;
     @Autowired NotificacionRepository repository;
     @Autowired PlatformTransactionManager manager;
     @Autowired NotificacionServiceImp service;
+    @Autowired HistorialNotificacionesService historial;
     NotiSender sender;
     EnvioNotificacionesDispatcher dispatcher;
     @BeforeEach void iniciar() {
@@ -44,6 +45,40 @@ class NotificacionesConfiablesIntegrationTest {
         assertEquals(1, repository.count());
         assertEquals("PENDIENTE", repository.findByEventoId(id).orElseThrow().getEstadoEnvio());
         verifyNoInteractions(sender);
+    }
+
+    @Test void paginaYMarcaLeidasUnicamenteParaElDestinatarioIndicado() {
+        var propio = request();
+        var ajeno = request();
+        recepcion.recibir(UUID.randomUUID().toString(), propio);
+        recepcion.recibir(UUID.randomUUID().toString(), propio);
+        recepcion.recibir(UUID.randomUUID().toString(), ajeno);
+
+        var primera = historial.pagina(propio.idExterno(), 0, 1);
+        var segunda = historial.pagina(propio.idExterno(), 1, 1);
+        assertTrue(primera.hasNext());
+        assertFalse(segunda.hasNext());
+        assertEquals(2, primera.getTotalPages());
+        assertNotEquals(primera.getContent().getFirst().id(), segunda.getContent().getFirst().id());
+        assertEquals(2, historial.sinLeer(propio.idExterno()));
+
+        historial.marcarLeidas(propio.idExterno());
+        assertEquals(0, historial.sinLeer(propio.idExterno()));
+        assertEquals(1, historial.sinLeer(ajeno.idExterno()));
+    }
+
+    @Test void avisoAdministrativoDisponibleEnPortalNoIntentaEnviarCorreoNiSeDuplica() {
+        var id = UUID.randomUUID().toString();
+        var request = new NotificationCreateRequest("ADMIN", "Administración", new MedioContacto(TipoMedio.PORTAL, "ADMIN"),
+                TipoNotificacion.ADMIN_ENTREGA_FALLIDA, "Donación #12: sede cerrada");
+        recepcion.recibir(id, request); recepcion.recibir(id, request);
+        var aviso = repository.findByEventoId(id).orElseThrow();
+        assertEquals("DISPONIBLE_EN_PORTAL", aviso.getEstadoEnvio());
+        assertTrue(aviso.getMensaje().contains("sede cerrada"));
+        assertFalse(aviso.getLeida());
+        dispatcher.despachar();
+        verifyNoInteractions(sender);
+        assertEquals(1, repository.count());
     }
     @Test void falloDeProveedorQuedaPendienteYSeReintentaTrasReiniciar() {
         var id = UUID.randomUUID().toString(); recepcion.recibir(id, request());
@@ -97,6 +132,24 @@ class NotificacionesConfiablesIntegrationTest {
         verify(sender, times(2)).enviarNotificacion(mensajes.capture());
         assertTrue(mensajes.getAllValues().stream().allMatch(n -> n.getMensaje().contains(datos)));
         envio.despachar(); verifyNoMoreInteractions(sender);
+    }
+
+    @Test void bienvenidaDeEntidadEnviaElEnlaceAlCorreoRegistrado() {
+        var id = UUID.randomUUID().toString();
+        var request = new NotificationCreateRequest("entidad:42", "Comedor",
+                new MedioContacto(TipoMedio.EMAIL, "entidad@example.invalid"), TipoNotificacion.ENTIDAD_BIENVENIDA,
+                "Usuario: entidad@example.invalid\nIngresá en: https://donatrackutng23.com/login", null);
+        recepcion.recibir(id, request);
+        recepcion.recibir(id, request);
+
+        dispatcher.despachar();
+
+        var mensaje = org.mockito.ArgumentCaptor.forClass(ar.edu.utn.frba.domain.notificacion.Notificacion.class);
+        verify(sender).enviarNotificacion(mensaje.capture());
+        assertEquals("entidad@example.invalid", mensaje.getValue().getMedio().getValor());
+        assertTrue(mensaje.getValue().getMensaje().contains("Comedor"));
+        assertTrue(mensaje.getValue().getMensaje().contains("https://donatrackutng23.com/login"));
+        assertNull(mensaje.getValue().getCredencialesCifradas());
     }
 
     @Test void marcarComoLeidaDuranteElEnvioNoResucitaElPendiente() throws Exception {

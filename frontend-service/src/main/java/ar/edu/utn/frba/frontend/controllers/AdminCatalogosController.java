@@ -14,13 +14,16 @@ public class AdminCatalogosController {
     public AdminCatalogosController(DonantesApiService donantes) { this.donantes = donantes; }
 
     @GetMapping
-    public String listar(Model model) {
-        try { model.addAttribute("categorias", donantes.obtenerCategorias()); }
+    public String listar(Model model, @RequestParam(defaultValue = "0") int paginaCategorias,
+                         @RequestParam(defaultValue = "0") int paginaRubros) {
+        try { ar.edu.utn.frba.frontend.dto.Pagina.deLista(donantes.obtenerCategorias(), paginaCategorias)
+                .mostrar(model, "categorias", "paginacionCategorias"); }
         catch (RuntimeException e) {
             model.addAttribute("categorias", java.util.List.of());
             model.addAttribute("errorCategorias", ErroresApi.mensaje(e, "el catálogo de categorías"));
         }
-        try { model.addAttribute("rubros", donantes.obtenerRubros()); }
+        try { ar.edu.utn.frba.frontend.dto.Pagina.deLista(donantes.obtenerRubros(), paginaRubros)
+                .mostrar(model, "rubros", "paginacionRubros"); }
         catch (RuntimeException e) {
             model.addAttribute("rubros", java.util.List.of());
             model.addAttribute("errorRubros", ErroresApi.mensaje(e, "el catálogo de rubros"));

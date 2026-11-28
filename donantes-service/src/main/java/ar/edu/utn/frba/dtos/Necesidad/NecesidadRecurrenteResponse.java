@@ -8,6 +8,8 @@ public record NecesidadRecurrenteResponse(
         SubCategoriaResponse subCategoria,
         Double cantRequerida,
         Frecuencia frecuencia,
-        Long idEntidadBeneficiaria
+        Long idEntidadBeneficiaria,
+        Long id, Double cantRecibida, double cantPendiente, double porcentajeCubierto,
+        boolean satisfecha, java.time.LocalDate inicioPeriodo, java.time.LocalDate proximaRenovacion
 ) {
 }

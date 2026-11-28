@@ -98,7 +98,8 @@ class MisionesCatalogoIntegrationTest {
                 new InsigniaCreateRequest("Futura", "", null)));
         em.flush(); em.clear();
         var publisher = org.mockito.Mockito.mock(ar.edu.utn.frba.event.IncentivoPublisher.class);
-        var donanteService = new ar.edu.utn.frba.service.Donante.imp.DonanteServiceImpl(donantes, misiones, publisher, metricas);
+        var publicaciones = org.mockito.Mockito.mock(ar.edu.utn.frba.service.publicacion.PublicacionAutomaticaService.class);
+        var donanteService = new ar.edu.utn.frba.service.Donante.imp.DonanteServiceImpl(donantes, misiones, publisher, metricas, publicaciones);
         var consulta = new ar.edu.utn.frba.service.mision.imp.MisionServiceImp(donantes, donanteService, publisher);
         var estados = consulta.findMisionesByDonanteId(perfil.getDonanteId());
         assertEquals("EN_PROGRESO", estados.getFirst().estado()); assertEquals("BLOQUEADA", estados.get(1).estado());

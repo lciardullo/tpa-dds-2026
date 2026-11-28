@@ -21,10 +21,16 @@ public class EstadosOutboxDispatcher {
         for (int i = 0; i < 25; i++) {
             var pendiente = store.tomar();
             if (pendiente == null) return;
-            try { publisher.publicar(pendiente.evento()); store.confirmar(pendiente); }
+            try (var observationScope = ar.edu.utn.frba.observability.TraceContext.restore(pendiente.traceParent())) {
+                publisher.publicar(pendiente.evento()); store.confirmar(pendiente);
+                ar.edu.utn.frba.observability.Telemetry.count("donatrack.outbox.deliveries", "estados", "success", 1);
+                log.info("Evento {} enviado a Donantes: el segmento de donación {} pasó al estado {}",
+                        pendiente.evento().eventoId(), pendiente.evento().segmentoId(), pendiente.evento().estado());
+            }
             catch (RuntimeException e) {
                 store.reintentar(pendiente, e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
-                log.warn("Estado {} pendiente de publicación; intento {}", pendiente.evento().eventoId(), pendiente.intentos() + 1);
+                ar.edu.utn.frba.observability.Telemetry.count("donatrack.outbox.deliveries", "estados", "retry", 1);
+                log.error("No se pudo enviar el evento {} de cambio de estado a Donantes (intento {}, causa {}). Se reintentará", pendiente.evento().eventoId(), pendiente.intentos() + 1, e.getClass().getSimpleName());
             }
         }
     }

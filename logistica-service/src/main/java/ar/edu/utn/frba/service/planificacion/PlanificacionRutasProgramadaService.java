@@ -51,12 +51,12 @@ public class PlanificacionRutasProgramadaService {
 
         if (entregas.isEmpty()) {
             String motivo = "No hay entregas asignadas para planificar.";
-            log.warn("Planificación no iniciada: {}", motivo);
+            log.error("Planificación no iniciada: {}", motivo);
             return ResultadoSolicitudPlanificacion.sinSolicitudes(motivo);
         }
         if (camiones.isEmpty()) {
             String motivo = "No hay camiones disponibles: no hay camiones activos o todos tienen una ruta en curso.";
-            log.warn("Planificación no iniciada: {}", motivo);
+            log.error("Planificación no iniciada: {}", motivo);
             return ResultadoSolicitudPlanificacion.sinSolicitudes(motivo);
         }
 

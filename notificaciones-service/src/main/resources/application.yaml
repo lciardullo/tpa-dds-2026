@@ -15,7 +15,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
         format_sql: true
@@ -41,6 +41,7 @@ donnatrack:
       inactividad-prolongada: q.notificaciones.inactividad
       donacion-asignada: q.notificaciones.donacion-asignada
       aviso-donante: q.notificaciones.aviso-donante
+      bienvenida-entidad: q.notificaciones.bienvenida-entidad
       mision-cumplida: notificaciones.donante.mision-cumplida
       cambio-categoria: notificaciones.donante.cambio-categoria
       notificacion-logistica: q.notificaciones.logistica
@@ -48,6 +49,7 @@ donnatrack:
       inactividad-prolongada: donante.inactivo
       donacion-asignada: donacion.asignada
       aviso-donante: donante.aviso
+      bienvenida-entidad: entidad.bienvenida
       mision-cumplida: donante.mision-cumplida
       cambio-categoria: donante.cambio-categoria
       notificacion-logistica: notificacion.logistica

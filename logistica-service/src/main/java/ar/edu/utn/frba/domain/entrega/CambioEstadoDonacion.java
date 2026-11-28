@@ -10,6 +10,7 @@ import java.util.UUID;
 @Entity(useDiscriminator = false)
 @Getter @Setter @NoArgsConstructor
 public class CambioEstadoDonacion {
+    private String traceParent;
     private String eventoId;
     private Long segmentoId;
     private long version;

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.service.AltaDonanteService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -18,6 +19,7 @@ public class AltaDonanteController {
     }
 
     @PostMapping
+    @FlowLog(event = "account.donor.linked", value = "Perfil donante habilitado en la cuenta")
     public UsuarioController.UsuarioResponse crear(@RequestBody Solicitud solicitud) {
         return UsuarioController.UsuarioResponse.from(altas.crear(solicitud));
     }
@@ -33,6 +35,7 @@ public class AltaDonanteController {
     public void validarImportacion(@RequestParam String username) { altas.validarImportacion(username); }
 
     @PostMapping("/importacion")
+    @FlowLog(event = "account.donor.imported", value = "Cuenta de donante importada")
     public ImportacionRespuesta importar(@RequestBody Solicitud solicitud) {
         return new ImportacionRespuesta(altas.importar(solicitud));
     }

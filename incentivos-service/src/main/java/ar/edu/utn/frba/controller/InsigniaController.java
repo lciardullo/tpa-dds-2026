@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.dto.response.InsigniaResponse;
 import ar.edu.utn.frba.service.insignia.Interface.InsigniaService;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -26,6 +27,7 @@ public class InsigniaController {
     @GetMapping @PreAuthorize("hasRole('ADMIN')")
     public List<InsigniaResponse> catalogo() { return imagenes.catalogo(); }
     @PatchMapping("/{id}/imagen") @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT) @PreAuthorize("hasRole('ADMIN')")
+    @FlowLog(event = "badge.image.updated", value = "Imagen de insignia actualizada")
     public void imagen(@PathVariable Long id, @RequestBody ImagenRequest request) { imagenes.actualizar(id, request.imagenBaseUrl()); }
 
     @GetMapping("/{donanteId}")

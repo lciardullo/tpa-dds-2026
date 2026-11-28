@@ -6,6 +6,8 @@ public record NecesidadExtraordinariaResponse(
         String descripcion,
         SubCategoriaResponse subCategoria,
         Double cantRequerida,
-        Long idEntidadBeneficiaria
+        Long idEntidadBeneficiaria,
+        Long id, Double cantRecibida, double cantPendiente, double porcentajeCubierto,
+        boolean satisfecha, java.time.LocalDate inicioPeriodo, java.time.LocalDate proximaRenovacion
 ) {
 }

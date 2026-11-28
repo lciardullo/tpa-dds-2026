@@ -12,7 +12,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
         format_sql: true
@@ -40,6 +40,8 @@ server:
   port: 8081
 
 services:
+  n8n:
+    webhook-url: ${N8N_WEBHOOK_URL:http://localhost:5678/webhook/publicar-insignia}
   notificaciones:
     base-url: ${NOTIFICACIONES_SERVICE_URL:http://localhost:8080}
 

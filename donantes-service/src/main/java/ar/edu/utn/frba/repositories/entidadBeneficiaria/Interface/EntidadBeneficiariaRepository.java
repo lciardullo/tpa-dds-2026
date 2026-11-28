@@ -10,6 +10,8 @@ public interface EntidadBeneficiariaRepository {
 
     Optional<EntidadBeneficiaria> findById(Long id);
 
+    Optional<EntidadBeneficiaria> bloquearPorId(Long id);
+
     EntidadBeneficiaria save(EntidadBeneficiaria entidadBeneficiaria);
 
     void delete(EntidadBeneficiaria entidadBeneficiaria);

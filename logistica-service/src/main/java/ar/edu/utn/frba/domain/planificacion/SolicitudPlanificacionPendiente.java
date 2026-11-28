@@ -14,11 +14,17 @@ public class SolicitudPlanificacionPendiente {
 
     @Id
     private String requestId;
+    private String traceParent;
     private String estado;
     private LocalDateTime creadaEn;
     private LocalDateTime actualizadaEn;
 
     public SolicitudPlanificacionPendiente(String requestId) {
+        this(requestId, null);
+    }
+
+    public SolicitudPlanificacionPendiente(String requestId, String traceParent) {
+        this.traceParent = traceParent;
         this.requestId = requestId;
         this.estado = "PENDIENTE";
         this.creadaEn = LocalDateTime.now();

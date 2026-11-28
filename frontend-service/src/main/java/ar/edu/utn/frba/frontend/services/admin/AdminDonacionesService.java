@@ -27,6 +27,8 @@ import java.util.UUID;
 public class AdminDonacionesService {
 
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    public static final List<String> ESTADOS = List.of("En depósito", "Asignación realizada", "Lista para entregar",
+            "En traslado", "Entregada", "Entrega fallida", "En revisión", "Vencida");
 
     private final DonantesApiService donantes;
 
@@ -40,27 +42,41 @@ public class AdminDonacionesService {
         return filasSegmentadas(null);
     }
 
+    public ar.edu.utn.frba.frontend.dto.Pagina<DonacionFila> pagina(UUID donante, String buscar, String estado,
+            String categoria, List<String> subcategorias, int pagina) {
+        return donantes.donacionesPagina(donante, null, buscar, estadoPersistido(estado), categoria, subcategorias, pagina)
+                .map(d -> fila(d, d.nombreDonante(), d.nombreEntidad()));
+    }
+
+    public static String estadoPersistido(String estado) {
+        return switch (estado == null ? "" : estado) {
+            case "En depósito" -> "En Depósito";
+            case "Asignación realizada" -> "Asignada";
+            case "Lista para entregar" -> "Lista Para Entregar";
+            case "En traslado" -> "En Traslado";
+            case "Entrega fallida" -> "Entrega Fallida";
+            case "En revisión" -> "En Revisión";
+            default -> estado;
+        };
+    }
+
     private List<DonacionFila> filasSegmentadas(UUID idDonante) {
         var segmentos = donantes.obtenerDonacionesSegmentadas();
         Map<UUID, String> nombres = nombresDeDonantes();
         Map<Long, String> entidades = new HashMap<>();
         for (var entidad : donantes.obtenerEntidadesBeneficiarias()) entidades.put(entidad.id(), entidad.razonSocial());
-        return segmentos.stream().filter(d -> idDonante == null || idDonante.equals(d.idDonante())).map(d -> {
+        return segmentos.stream().filter(d -> idDonante == null || idDonante.equals(d.idDonante()))
+                .map(d -> fila(d, nombres.get(d.idDonante()), entidades.get(d.idEntidadBeneficiaria()))).toList();
+    }
+
+    private DonacionFila fila(ar.edu.utn.frba.frontend.dto.DonacionSegmentadaDTO d, String nombreDonante, String nombreEntidad) {
             var bien = d.bienDonado();
             boolean vencida = bien.fechaVencimiento() != null && bien.fechaVencimiento().isBefore(LocalDate.now());
             boolean enDeposito = "En Depósito".equals(d.estado());
-            String estado = switch (d.estado() == null ? "" : d.estado()) {
-                case "En Depósito" -> "En depósito";
-                case "Asignada" -> "Asignación realizada";
-                case "Lista Para Entregar" -> "Lista para entregar";
-                case "En Traslado" -> "En traslado";
-                case "Entrega Fallida" -> "Entrega fallida";
-                case "En Revisión" -> "En revisión";
-                default -> d.estado() == null ? "Sin estado" : d.estado();
-            };
-            String donante = nombres.getOrDefault(d.idDonante(), "Donante sin identificar");
+            String estado = estadoVisible(d.estado());
+            String donante = nombreDonante == null ? "Donante sin identificar" : nombreDonante;
             String entidad = d.idEntidadBeneficiaria() == null ? "—"
-                    : entidades.getOrDefault(d.idEntidadBeneficiaria(), "Entidad #" + d.idEntidadBeneficiaria());
+                    : nombreEntidad == null ? "Entidad #" + d.idEntidadBeneficiaria() : nombreEntidad;
             String categoria = bien.subCategoria() != null && bien.subCategoria().categoria() != null
                     ? bien.subCategoria().categoria().nombre() : "—";
             String subcategoria = bien.subCategoria() == null ? "—" : bien.subCategoria().nombre();
@@ -71,7 +87,18 @@ public class AdminDonacionesService {
                     enDeposito && !vencida && d.idEntidadBeneficiaria() == null,
                     bien.descripcion() + " · " + cantidad(bien), bien.descripcion(), d.id(),
                     enDeposito && vencida && d.idEntidadBeneficiaria() == null, bien.fotoUrl());
-        }).toList();
+    }
+
+    public static String estadoVisible(String estado) {
+        return switch (estado == null ? "" : estado) {
+                case "En Depósito" -> "En depósito";
+                case "Asignada" -> "Asignación realizada";
+                case "Lista Para Entregar" -> "Lista para entregar";
+                case "En Traslado" -> "En traslado";
+                case "Entrega Fallida" -> "Entrega fallida";
+                case "En Revisión" -> "En revisión";
+                default -> estado == null ? "Sin estado" : estado;
+            };
     }
 
     public RankingAsignacionDTO ranking(Long id) {
@@ -89,11 +116,12 @@ public class AdminDonacionesService {
         donantes.actualizarFotoDonacion(id, fotoUrl);
     }
 
-    public void asignar(Long id, Long entidadId) {
+    public void asignar(Long id, Long entidadId, Long necesidadId) {
         if (id == null || id <= 0 || entidadId == null || entidadId <= 0)
             throw new IllegalArgumentException("Elegí una donación y una entidad válidas.");
         // El backend verifica el estado y que la entidad pertenezca al ranking persistido.
-        donantes.asignarDonacion(id, entidadId);
+        if (necesidadId == null || necesidadId <= 0) throw new IllegalArgumentException("Elegí una necesidad válida.");
+        donantes.asignarDonacion(id, entidadId, necesidadId);
     }
 
     public List<DonacionFila> filas() {
@@ -255,7 +283,10 @@ public class AdminDonacionesService {
     private LocalDate fecha(String texto, int indice) {
         if (texto == null || texto.isBlank()) return null;
         try {
-            return LocalDate.parse(texto.trim());
+            LocalDate fecha = LocalDate.parse(texto.trim());
+            if (fecha.isBefore(LocalDate.now(java.time.ZoneId.of("America/Argentina/Buenos_Aires"))))
+                throw new IllegalArgumentException("La fecha de vencimiento del bien #" + (indice + 1) + " no puede ser anterior a hoy.");
+            return fecha;
         } catch (java.time.format.DateTimeParseException e) {
             throw new IllegalArgumentException("La fecha de vencimiento del bien #" + (indice + 1) + " no es válida.");
         }

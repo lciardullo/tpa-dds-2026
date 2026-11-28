@@ -19,6 +19,7 @@
         </form>
       </div>
       <p class="empty-state" th:if="${#lists.isEmpty(insignias)}">Todavía no hay insignias configuradas en las misiones.</p>
+      <nav th:replace="~{fragments/paginacion :: enlaces(${pagina}, '/admin/insignias')}"></nav>
     </main>
   </div>
 </div>

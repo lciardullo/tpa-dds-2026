@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.domain.entidad;
 
+import org.hibernate.annotations.BatchSize;
+
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.direccion.Direccion;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
@@ -35,6 +37,7 @@ public class EntidadBeneficiaria {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String razonSocial;
+    private Boolean bienvenidaNotificada;
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "direccion_id")
     private Direccion direccion;
@@ -42,6 +45,7 @@ public class EntidadBeneficiaria {
     @JoinColumn(name = "entidad_beneficiaria_id")
     private List<MedioContacto> mediosContacto;
     @OneToMany(mappedBy = "entidadBeneficiaria", cascade = CascadeType.ALL, orphanRemoval = true)
+    @BatchSize(size = 100)
     private List<Necesidad> necesidades;
     @OneToMany(mappedBy = "entidadBeneficiaria", fetch = FetchType.LAZY)
     private List<DonacionSegmentada> donacionesAsignadas;
@@ -115,12 +119,16 @@ public class EntidadBeneficiaria {
         }
     }
 
+    public List<Necesidad> getNecesidadesActivas() {
+        return necesidades.stream().filter(Necesidad::estaActiva).toList();
+    }
+
     public List<Necesidad> getNecesidadesRecurrentes() {
-        return necesidades.stream().filter(n -> n.getTipoNecesidad() == TipoNecesidad.RECURRENTE).toList();
+        return getNecesidadesActivas().stream().filter(n -> n.getTipoNecesidad() == TipoNecesidad.RECURRENTE).toList();
     }
 
     public List<Necesidad> getNecesidadesExtraordinarias() {
-        return necesidades.stream().filter(n -> n.getTipoNecesidad() == TipoNecesidad.EXTRAORDINARIA).toList();
+        return getNecesidadesActivas().stream().filter(n -> n.getTipoNecesidad() == TipoNecesidad.EXTRAORDINARIA).toList();
     }
 
     public void confirmarRecepcion(BienDonado donacion, List<String> fotos) {

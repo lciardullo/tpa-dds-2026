@@ -20,6 +20,7 @@ public class RecepcionNotificacionService {
         if (repository.findByEventoId(eventoId).isPresent()) return;
         var notificacion = service.crearNotificacion(request);
         notificacion.setEventoId(eventoId);
+        notificacion.setTraceParent(ar.edu.utn.frba.observability.TraceContext.capture());
         repository.saveAndFlush(notificacion);
     }
 }

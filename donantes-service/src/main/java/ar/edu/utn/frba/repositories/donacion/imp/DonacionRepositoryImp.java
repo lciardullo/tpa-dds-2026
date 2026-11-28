@@ -14,6 +14,14 @@ import java.util.Set;
 @Repository
 public class DonacionRepositoryImp implements DonacionRepository {
 
+    @Override
+    public org.springframework.data.domain.Page<DonacionSegmentada> paginaPortal(java.util.UUID donanteId, Long entidadId,
+            String estado, String categoria, List<String> subcategorias, String buscar,
+            org.springframework.data.domain.Pageable pagina) {
+        return donacionSegmentadaJpaRepository.paginaPortal(donanteId, entidadId, estado, categoria,
+                subcategorias.isEmpty(), subcategorias.isEmpty() ? List.of("") : subcategorias, buscar, pagina);
+    }
+
     private final DonacionJpaRepository donacionJpaRepository;
     private final DonacionSegmentadaJpaRepository donacionSegmentadaJpaRepository;
     private final BienDonadoJpaRepository bienDonadoJpaRepository;
@@ -87,6 +95,15 @@ public class DonacionRepositoryImp implements DonacionRepository {
         return donacionSegmentadaJpaRepository.findAll();
     }
 
+
+    @Override
+    public List<DonacionSegmentada> buscarSegmentadas(java.util.UUID donanteId, String estado,
+            String categoria, String subcategoria, java.time.LocalDateTime desde,
+            java.time.LocalDateTime hastaExclusivo, int pagina, int tamanio) {
+        return donacionSegmentadaJpaRepository.buscarFiltradas(donanteId, estado, categoria,
+                subcategoria, desde, hastaExclusivo,
+                org.springframework.data.domain.PageRequest.of(pagina, tamanio));
+    }
 
     @Override
     public List<DonacionSegmentada>  buscarPorEstado(EstadoDonacion estado){

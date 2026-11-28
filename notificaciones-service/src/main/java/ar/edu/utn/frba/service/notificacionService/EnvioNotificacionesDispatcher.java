@@ -35,7 +35,7 @@ public class EnvioNotificacionesDispatcher {
                 if (pendientes.isEmpty()) return false;
                 var n = pendientes.getFirst();
                 n.setIntentosEnvio(n.getIntentosEnvio() + 1);
-                try {
+                try (var scope = ar.edu.utn.frba.observability.TraceContext.restore(n.getTraceParent())) {
                     var envio = n;
                     if (n.getCredencialesCifradas() != null) {
                         String credenciales = ar.edu.utn.frba.security.CifradoCredenciales.descifrar(n.getCredencialesCifradas(), secreto);
@@ -43,11 +43,18 @@ public class EnvioNotificacionesDispatcher {
                     }
                     sender.enviarNotificacion(envio);
                     n.setCredencialesCifradas(null);
+                    ar.edu.utn.frba.observability.Telemetry.count("donatrack.notification.deliveries", "send", "success", 1);
+                    log.info("Notificación {} enviada por {} en el intento {}",
+                            n.getEventoId(), n.getMedio().getTipo(), n.getIntentosEnvio());
                     n.setEstadoEnvio("ENVIADA"); n.setEnviadaEn(Instant.now()); n.setUltimoErrorEnvio(null);
                 } catch (Exception e) {
                     n.setProximoIntento(Instant.now().plusSeconds(Math.min(3600, 5L << Math.min(n.getIntentosEnvio(), 10))));
                     n.setUltimoErrorEnvio(e.getClass().getSimpleName());
-                    log.warn("Notificación {} pendiente de envío; intento {}", n.getId(), n.getIntentosEnvio());
+                    ar.edu.utn.frba.observability.Telemetry.count("donatrack.notification.deliveries", "send", "retry", 1);
+                    var failure = NotificationFailure.describe(e);
+                    log.error("No se pudo enviar la notificación {} por {} (intento {}): {}. Se reintentará",
+                            n.getEventoId(), n.getMedio().getTipo(), n.getIntentosEnvio(),
+                            failure.description());
                 }
                 return true;
             });

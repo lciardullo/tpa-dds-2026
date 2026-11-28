@@ -57,6 +57,8 @@ class AdminGestionControllerTest {
     }
 
     @Test void altaYEdicionDeChoferDesdeLaVista() throws Exception {
+        var pagina = ar.edu.utn.frba.frontend.dto.Pagina.deLista(logistica.obtenerChoferes(), 0);
+        when(logistica.choferes("", 0)).thenReturn(pagina);
         var s = sesion("ADMIN"); var html = pantalla("/admin/choferes", s);
         assertTrue(html.contains("12345678")); assertTrue(html.contains("/admin/choferes/2/baja"));
         mvc.perform(post("/admin/choferes").session(s).param("_csrf", csrf(html)).param("nombre", " Ana ")
@@ -147,7 +149,7 @@ class AdminGestionControllerTest {
         verify(logistica).asignarChofer(7L, 2L);
         mvc.perform(post("/admin/choferes/2/baja").session(s)).andExpect(redirectedUrl("/403?csrf"));
         verify(logistica, never()).darDeBajaChofer(any());
-        mvc.perform(get("/admin/choferes").session(sesion("DONANTE"))).andExpect(status().isForbidden());
-        mvc.perform(get("/admin/catalogos").session(sesion("ENTIDAD"))).andExpect(status().isForbidden());
+        mvc.perform(get("/admin/choferes").session(sesion("DONANTE"))).andExpect(status().isNotFound());
+        mvc.perform(get("/admin/catalogos").session(sesion("ENTIDAD"))).andExpect(status().isNotFound());
     }
 }

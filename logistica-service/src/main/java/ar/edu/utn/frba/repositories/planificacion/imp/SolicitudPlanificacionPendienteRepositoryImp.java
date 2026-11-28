@@ -33,8 +33,16 @@ public class SolicitudPlanificacionPendienteRepositoryImp implements SolicitudPl
     @Override
     public void save(String requestId) {
         if (requestId != null && !requestId.isBlank()) {
-            datastore.save(new SolicitudPlanificacionPendiente(requestId));
+            datastore.save(new SolicitudPlanificacionPendiente(requestId, ar.edu.utn.frba.observability.TraceContext.capture()));
         }
+    }
+
+    @Override
+    public Observation observationByRequestId(String requestId) {
+        var doc = solicitudes.find(com.mongodb.client.model.Filters.eq("_id", requestId)).first();
+        if (doc == null) return null;
+        var created = doc.getDate("creadaEn");
+        return new Observation(doc.getString("traceParent"), created == null ? null : created.toInstant());
     }
 
     @Override

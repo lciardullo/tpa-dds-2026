@@ -17,6 +17,7 @@ import java.util.concurrent.TimeUnit;
 
 @Component
 public class NotificacionesListener {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(NotificacionesListener.class);
     private final RecepcionNotificacionService recepcion;
     private final ObjectMapper mapper;
     private final RabbitTemplate rabbit;
@@ -30,6 +31,7 @@ public class NotificacionesListener {
 
     @RabbitListener(queues = {"${donnatrack.events.queues.inactividad-prolongada}", "${donnatrack.events.queues.donacion-asignada}",
             "${donnatrack.events.queues.aviso-donante}", "${donnatrack.events.queues.mision-cumplida}",
+            "${donnatrack.events.queues.bienvenida-entidad}",
             "${donnatrack.events.queues.cambio-categoria}", "${donnatrack.events.queues.notificacion-logistica}"},
             containerFactory = "notificacionesContainerFactory")
     public void recibir(Message mensaje) {
@@ -45,6 +47,8 @@ public class NotificacionesListener {
         } catch (RuntimeException e) { trasladar(mensaje, "notificacion.error"); return; }
         try {
             recepcion.recibir(mensaje.getMessageProperties().getMessageId(), request);
+            log.info("Aviso {} de tipo {} recibido y guardado para enviar por {}",
+                    mensaje.getMessageProperties().getMessageId(), request.tipo(), request.medioContacto().getTipo());
         } catch (IllegalArgumentException e) { trasladar(mensaje, "notificacion.error"); }
         catch (RuntimeException e) {
             trasladar(mensaje, "notificacion.retry." + mensaje.getMessageProperties().getReceivedRoutingKey());
@@ -58,6 +62,8 @@ public class NotificacionesListener {
         try {
             if (!confirmacion.getFuture().get(5, TimeUnit.SECONDS).isAck() || confirmacion.getReturned() != null)
                 throw new IllegalStateException("No se confirmó la conservación de la notificación");
+            log.error("No se pudo procesar el aviso {}. Se trasladó a la cola {} para revisión o reintento",
+                    mensaje.getMessageProperties().getMessageId(), routingKey);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt(); throw new IllegalStateException("Publicación interrumpida", e);
         } catch (java.util.concurrent.ExecutionException | java.util.concurrent.TimeoutException e) {

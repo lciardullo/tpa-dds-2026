@@ -83,7 +83,7 @@ public class Donante {
             insigniasObtenidas
             = new ArrayList<>();
 
-    public void actualizarAnalitica(
+    public List<InsigniaObtenida> actualizarAnalitica(
             DonacionProcesada donacion
     ) {
 
@@ -113,19 +113,21 @@ public class Donante {
             if (actual != null) actual.getMision().actualizarProgreso(actual, donacion);
         }
 
-        this.verificarMisionesCompletadas();
+        var nuevas = this.verificarMisionesCompletadas();
 
         this.ultimaActualizacion =
                 LocalDateTime.now();
+        return nuevas;
     }
 
-    public void verificarMisionesCompletadas() {
+    public List<InsigniaObtenida> verificarMisionesCompletadas() {
 
         if (this.progresosMisiones == null
                 || this.insigniasObtenidas == null) {
-            return;
+            return List.of();
         }
 
+        List<InsigniaObtenida> nuevas = new ArrayList<>();
         this.progresosMisiones.forEach(
                 progreso -> {
 
@@ -164,10 +166,12 @@ public class Donante {
                             nueva.setVisible(true);
 
                             agregarInsigniaObtenida(nueva);
+                            nuevas.add(nueva);
                         }
                     }
                 }
         );
+        return nuevas;
     }
 
     public void agregarDonacion(DonacionProcesada donacion) {

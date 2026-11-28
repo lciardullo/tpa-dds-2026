@@ -56,14 +56,13 @@
             <h2>Necesidades registradas</h2>
             <a th:href="@{/beneficiaria/necesidades}" class="btn btn-ghost btn-sm">Ver todas</a>
           </div>
-          <!-- TODO: donantes-service no separa las necesidades por entidad ni informa el progreso. -->
           <div class="stack">
-            <div th:each="n : ${necesidades}">
+            <div th:each="n : ${necesidades}" class="necesidad-card">
               <div class="progress-row">
                 <span><span th:text="${n.descripcion()}">Sillas</span>
                   <span class="chip u-ml-6px" th:classappend="${n.recurrente() ? 'chip-route' : 'chip-alert'}" th:text="${n.tipo()}">Extraordinaria</span></span>
-                <span class="value" th:text="${n.cantidad()}">30</span>
               </div>
+              <div th:replace="~{fragments/necesidades :: cobertura(${n})}"></div>
             </div>
             <p class="text-mist" th:if="${#lists.isEmpty(necesidades)}">No hay necesidades registradas por ahora.</p>
           </div>

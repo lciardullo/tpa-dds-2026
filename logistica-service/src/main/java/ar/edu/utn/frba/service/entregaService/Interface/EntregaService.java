@@ -9,6 +9,11 @@ public interface EntregaService {
 
     List<EntregaResponse> findAll();
 
+    record ResumenSegmento(Long id, Long segmento, String estado, java.time.LocalDateTime fechaEntrega,
+                           List<String> fotos, boolean fotosPublicas) {}
+
+    List<ResumenSegmento> porSegmentos(List<Long> segmentos);
+
     EntregaResponse findById(Long id);
 
     EntregaResponse create(EntregaRequest request);

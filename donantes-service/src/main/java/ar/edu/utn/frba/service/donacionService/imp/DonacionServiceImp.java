@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.service.donacionService.imp;
 
+import ar.edu.utn.frba.service.eventos.IncentivosEntregaService;
+
 import ar.edu.utn.frba.domain.bien.BienDonado;
 import ar.edu.utn.frba.domain.donacion.Donacion;
 import ar.edu.utn.frba.domain.donacion.DonacionSegmentada;
@@ -21,6 +23,8 @@ import ar.edu.utn.frba.repositories.entidadBeneficiaria.Interface.EntidadBenefic
 import ar.edu.utn.frba.service.donacionService.Interface.DonacionService;
 import ar.edu.utn.frba.service.categoria.CategoriaService;
 import ar.edu.utn.frba.mappers.CategoriaDtoMapper;
+import ar.edu.utn.frba.service.entidadService.imp.CoberturaNecesidadesService;
+import ar.edu.utn.frba.domain.entidad.Necesidad;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,13 +38,18 @@ public class DonacionServiceImp implements DonacionService {
     private final EntidadBeneficiariaRepository entidadBeneficiariaRepository;
     private final CategoriaService categoriaService;
     private final DonanteRepository donanteRepository;
+    private final CoberturaNecesidadesService cobertura;
+    private final IncentivosEntregaService incentivos;
 
     public DonacionServiceImp(DonacionRepository donacionRepository, EntidadBeneficiariaRepository entidadBeneficiariaRepository,
-                              CategoriaService categoriaService, DonanteRepository donanteRepository) {
+                              CategoriaService categoriaService, DonanteRepository donanteRepository, CoberturaNecesidadesService cobertura,
+                              IncentivosEntregaService incentivos) {
         this.donacionRepository = donacionRepository;
         this.entidadBeneficiariaRepository = entidadBeneficiariaRepository;
         this.categoriaService = categoriaService;
         this.donanteRepository = donanteRepository;
+        this.cobertura = cobertura;
+        this.incentivos = incentivos;
     }
 
     @Override
@@ -54,6 +63,34 @@ public class DonacionServiceImp implements DonacionService {
                 new DonacionSegmentadaVistaResponse(d.getId(), d.getIdDonacion(), d.getIdDonante(),
                         toBienDonadoResponse(d), d.getEstadoActual() == null ? null : d.getEstadoActual().getNombre(),
                         d.getEntidadBeneficiaria() == null ? null : d.getEntidadBeneficiaria().getId())).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public org.springframework.data.domain.Page<DonacionSegmentadaVistaResponse> paginaPortal(java.util.UUID donanteId,
+            Long entidadId, String estado, String categoria, List<String> subcategorias, String buscar,
+            int pagina, int tamanio) {
+        String texto = buscar.strip().toLowerCase(java.util.Locale.ROOT)
+                .replace("!", "!!").replace("%", "!%").replace("_", "!_");
+        var paginaSolicitada = org.springframework.data.domain.PageRequest.of(Math.max(0, pagina), Math.clamp(tamanio, 1, 100));
+        var resultado = donacionRepository.paginaPortal(donanteId, entidadId, estado, categoria, subcategorias,
+                "%" + texto + "%", paginaSolicitada);
+        var nombres = new java.util.HashMap<java.util.UUID, String>();
+        var ids = resultado.getContent().stream().map(DonacionSegmentada::getIdDonante).distinct().toList();
+        for (var persona : donanteRepository.nombresPersonas(ids)) nombres.put(persona.id(), persona.nombre());
+        return resultado.map(d -> {
+                    var entidad = d.getEntidadBeneficiaria();
+                    var donante = d.getDonacion().getDonante();
+                    return new DonacionSegmentadaVistaResponse(d.getId(), d.getIdDonacion(), d.getIdDonante(),
+                            toBienDonadoResponse(d), d.getEstadoActual() == null ? null : d.getEstadoActual().getNombre(),
+                            entidad == null ? null : entidad.getId(), nombres.getOrDefault(donante.getId(), donante.getNombre()),
+                            entidad == null ? null : entidad.getRazonSocial());
+                });
+    }
+
+    @Override
+    public DonacionSegmentadaResponse findSegmentadaById(Long id) {
+        return toDonacionSegmentadaResponse(getDonacionSegmentadaOrThrow(id));
     }
 
     @Override
@@ -102,7 +139,7 @@ public class DonacionServiceImp implements DonacionService {
     }
 
     private DonacionSegmentada getDonacionSegmentadaOrThrow(Long id) {
-        return donacionRepository.findSegmentadaById(id)
+        return donacionRepository.findSegmentadaParaActualizar(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro donacion con id " + id));
     }
 
@@ -125,6 +162,8 @@ public class DonacionServiceImp implements DonacionService {
 
     private BienDonado toBienDonado(BienDonadoRequest request) {
         validarMedidasLogistica(request);
+        if (request.fechaVencimiento() != null && request.fechaVencimiento().isBefore(Necesidad.hoy()))
+            throw new BusinessException("El bien '" + request.descripcion() + "' tiene una fecha de vencimiento pasada");
         return new BienDonado(
                 request.descripcion(),
                 request.cantidad(),
@@ -209,7 +248,7 @@ public class DonacionServiceImp implements DonacionService {
     }
     @Override
     public void marcarListaParaEntregar (Long id){
-        DonacionSegmentada donacion = donacionRepository.findSegmentadaById(id)
+        DonacionSegmentada donacion = donacionRepository.findSegmentadaParaActualizar(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación segmentada con ID: " + id));
         donacion.transicionarA(new ListaParaEntregar(),null);
         donacionRepository.saveSegmentadaIndividual(donacion);
@@ -234,7 +273,7 @@ public class DonacionServiceImp implements DonacionService {
 
     @Override
     public void marcarEnTraslado(Long id){
-        DonacionSegmentada donacion = donacionRepository.findSegmentadaById(id)
+        DonacionSegmentada donacion = donacionRepository.findSegmentadaParaActualizar(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación segmentada con ID: " + id));
         donacion.transicionarA(new EnTraslado(),null);
         donacionRepository.saveSegmentadaIndividual(donacion);
@@ -243,24 +282,27 @@ public class DonacionServiceImp implements DonacionService {
 
     @Override
     public void marcarEntregada(Long id) {
-        DonacionSegmentada donacion = donacionRepository.findSegmentadaById(id)
+        DonacionSegmentada donacion = donacionRepository.findSegmentadaParaActualizar(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación segmentada con ID: " + id));
         donacion.transicionarA(new Entregada(), null);
+        cobertura.actualizarRecepcion(donacion, "Entregada", Necesidad.hoy());
+        incentivos.registrar(donacion, java.time.LocalDateTime.now(Necesidad.ZONA));
         donacionRepository.saveSegmentadaIndividual(donacion);
     }
 
     @Override
     public void marcarEnDeposito(Long id){
-        DonacionSegmentada donacion = donacionRepository.findSegmentadaById(id)
+        DonacionSegmentada donacion = donacionRepository.findSegmentadaParaActualizar(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontrÃ³ la donaciÃ³n segmentada con ID: " + id));
         donacion.transicionarA(new EnDeposito(), "Retorna al deposito");
+        cobertura.actualizarRecepcion(donacion, "En Depósito", Necesidad.hoy());
         donacion.liberarAsignacionEnDeposito();
         donacionRepository.saveSegmentadaIndividual(donacion);
     }
 
     @Override
     public void replanificar(Long id) {
-        DonacionSegmentada donacion = donacionRepository.findSegmentadaById(id)
+        DonacionSegmentada donacion = donacionRepository.findSegmentadaParaActualizar(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontró la donación segmentada con ID: " + id));
         donacion.transicionarA(new Asignada(), "Se conserva la entidad asignada para replanificar la entrega");
         donacionRepository.saveSegmentadaIndividual(donacion);
@@ -268,7 +310,7 @@ public class DonacionServiceImp implements DonacionService {
 
     @Override
     public void marcarEntregaFallida(Long id){
-        DonacionSegmentada donacion = donacionRepository.findSegmentadaById(id)
+        DonacionSegmentada donacion = donacionRepository.findSegmentadaParaActualizar(id)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontrÃ³ la donaciÃ³n segmentada con ID: " + id));
         donacion.transicionarA(new EntregaFallida(), "No se pudo entregar");
         donacionRepository.saveSegmentadaIndividual(donacion);

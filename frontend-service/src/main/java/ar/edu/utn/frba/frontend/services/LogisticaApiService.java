@@ -31,8 +31,26 @@ public class LogisticaApiService {
         return orVacia(apiCaller.getList(logisticaServiceUrl + "/api/v1/entregas", EntregaDTO.class));
     }
 
+    public record EntregaSegmento(Long id, Long segmento, String estado, java.time.LocalDateTime fechaEntrega,
+                                  List<String> fotos, boolean fotosPublicas) {}
+
+    public List<EntregaSegmento> entregasPorSegmentos(List<Long> segmentos) {
+        if (segmentos.isEmpty()) return List.of();
+        var url = org.springframework.web.util.UriComponentsBuilder
+                .fromUriString(logisticaServiceUrl + "/api/v1/entregas/por-segmentos");
+        segmentos.forEach(id -> url.queryParam("segmento", id));
+        return orVacia(apiCaller.getList(url.build().toUri(), EntregaSegmento.class));
+    }
+
     public List<ar.edu.utn.frba.frontend.dto.ChoferDTO> obtenerChoferes() {
         return orVacia(apiCaller.getList(logisticaServiceUrl + "/api/v1/choferes", ar.edu.utn.frba.frontend.dto.ChoferDTO.class));
+    }
+
+    public ar.edu.utn.frba.frontend.dto.Pagina<ar.edu.utn.frba.frontend.dto.ChoferDTO> choferes(String buscar, int pagina) {
+        var url = WebApiCallerService.pagina(logisticaServiceUrl + "/api/v1/choferes/pagina",
+                pagina, ar.edu.utn.frba.frontend.dto.Pagina.TAMANIO).queryParam("buscar", "{buscar}")
+                .encode().buildAndExpand(buscar).toUri();
+        return apiCaller.getPagina(url, ar.edu.utn.frba.frontend.dto.ChoferDTO.class);
     }
 
     public void crearChofer(ar.edu.utn.frba.frontend.dto.ChoferForm form) {

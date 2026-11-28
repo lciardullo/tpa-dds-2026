@@ -967,3 +967,15 @@ input[type="file"]:focus-visible { outline: 3px solid var(--route); outline-offs
 .aviso-titulo { margin: 0 0 0.35rem; font-weight: 700; }
 .aviso-detalle { margin: 0; }
 .aviso-ayuda { margin: 0.6rem 0 0; font-size: 0.9rem; }
+.paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  margin-block: 16px;
+}
+.paginacion .btn { min-width: 44px; min-height: 44px; padding-inline: var(--sp-2); }
+.paginacion .paginacion-numero { font-variant-numeric: tabular-nums; }
+.paginacion [aria-current="page"] { cursor: default; }
+.paginacion-omision { min-width: 20px; text-align: center; }

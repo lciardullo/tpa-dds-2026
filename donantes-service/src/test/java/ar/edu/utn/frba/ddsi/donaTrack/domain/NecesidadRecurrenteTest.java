@@ -22,7 +22,7 @@ class NecesidadRecurrenteTest {
     @Test
     @DisplayName("TEST: Es posible reiniciar el periodo de la necesidad")
     public void reiniciarPeriodoDeLaNecesidad() {
-        NecesidadRecurrente unaNecesidaRecurrente = new NecesidadRecurrente(unaSubCategoria, "", 10.0, Frecuencia.SEMANAL);
+        NecesidadRecurrente unaNecesidaRecurrente = new NecesidadRecurrente(unaSubCategoria, "Necesidad de prueba", 10.0, Frecuencia.SEMANAL);
         unaNecesidaRecurrente.registrarCantRecibida(unBienDonado);
         unaNecesidaRecurrente.reiniciarCiclo();
 

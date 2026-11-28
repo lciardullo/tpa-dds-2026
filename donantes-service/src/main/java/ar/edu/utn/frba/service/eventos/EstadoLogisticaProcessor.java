@@ -1,5 +1,7 @@
 package ar.edu.utn.frba.service.eventos;
 
+import ar.edu.utn.frba.service.entidadService.imp.CoberturaNecesidadesService;
+
 import ar.edu.utn.frba.event.EstadoDonacionEvent;
 import ar.edu.utn.frba.domain.estadoDonaciones.EstadoDonacion;
 import ar.edu.utn.frba.repositories.donacion.Interface.DonacionRepository;
@@ -14,8 +16,12 @@ public class EstadoLogisticaProcessor {
     private static final Set<String> ESTADOS = Set.of("Lista Para Entregar", "En Traslado", "Entregada", "Entrega Fallida", "Asignada", "En Revisión", "En Depósito");
     private final DonacionRepository repository;
     private final NotificadorEstadosLogistica notificador;
-    public EstadoLogisticaProcessor(DonacionRepository repository, NotificadorEstadosLogistica notificador) {
-        this.repository = repository; this.notificador = notificador;
+    private final CoberturaNecesidadesService cobertura;
+    private final IncentivosEntregaService incentivos;
+    public EstadoLogisticaProcessor(DonacionRepository repository, NotificadorEstadosLogistica notificador,
+            CoberturaNecesidadesService cobertura, IncentivosEntregaService incentivos) {
+        this.repository = repository; this.notificador = notificador; this.cobertura = cobertura;
+        this.incentivos = incentivos;
     }
 
     @Transactional
@@ -38,9 +44,12 @@ public class EstadoLogisticaProcessor {
             segmento.transicionarA(EstadoDonacion.desdeNombre(e.estado()), e.detalleNotificacion());
             notificador.registrar(segmento, e);
         }
+        cobertura.actualizarRecepcion(segmento, e.estado(),
+                e.ocurridoEn().atZone(ar.edu.utn.frba.domain.entidad.Necesidad.ZONA).toLocalDate());
         if ("En Depósito".equals(e.estado())) {
             segmento.liberarAsignacionEnDeposito();
         }
+        incentivos.registrar(segmento, e.ocurridoEn().atZone(ar.edu.utn.frba.domain.entidad.Necesidad.ZONA).toLocalDateTime());
         segmento.setUltimaVersionLogistica(e.version());
         segmento.setUltimoEventoLogisticaId(e.eventoId());
         repository.saveSegmentadaIndividual(segmento);

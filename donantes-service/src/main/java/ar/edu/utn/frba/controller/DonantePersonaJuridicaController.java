@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.dtos.commonDto.MedioContactoRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaJuridicaCreateRequest;
 import ar.edu.utn.frba.dtos.donante.DonantePersonaJuridicaResponse;
@@ -37,18 +38,21 @@ public class DonantePersonaJuridicaController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('ADMIN') or hasRole('SERVICE') or hasAuthority('CREAR_DONANTES')")
+    @FlowLog(event = "donor.created", value = "Donante persona jurídica creado")
     public DonantePersonaJuridicaResponse create(@RequestBody DonantePersonaJuridicaCreateRequest donante) {
         return donantePersonaJuridicaService.crearDonante(donante);
     }
 
     @PutMapping
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('EDITAR_DONANTES')")
+    @FlowLog(event = "donor.updated", value = "Donante persona jurídica actualizado")
     public DonantePersonaJuridicaResponse update(@RequestBody DonantePersonaJuridicaUpdateRequest request) {
         return donantePersonaJuridicaService.update(request);
     }
 
     @PatchMapping("/{id}/mediopreferidos")
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('EDITAR_DONANTES')")
+    @FlowLog(event = "donor.contact.updated", value = "Medio de contacto del donante actualizado")
     public DonantePersonaJuridicaResponse actualizarMedioPreferido(@PathVariable UUID id,
                                                                    @RequestBody MedioContactoRequest request) {
         return donantePersonaJuridicaService.actualizarMedioPreferido(id, request);
@@ -57,6 +61,7 @@ public class DonantePersonaJuridicaController {
     @DeleteMapping({"/{id}"})
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasRole('ADMIN') or hasAuthority('ELIMINAR_DONANTES')")
+    @FlowLog(event = "donor.deleted", value = "Donante persona jurídica eliminado")
     public void delete(@PathVariable UUID id) {
         donantePersonaJuridicaService.deleteById(id);
     }

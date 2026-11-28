@@ -1,4 +1,110 @@
-# java-base-project
+# DonaTrack
+
+## Documentación del proyecto
+
+La [guía del proyecto](documentacion/README.md) describe la estructura, los flujos,
+las decisiones de diseño, la seguridad, el despliegue, las pruebas y los límites
+actuales. Incluye [diagramas de arquitectura, secuencia, datos y estados](documentacion/diagramas/README.md)
+y dos vistas interactivas que se pueden abrir en el navegador.
+
+Para leerla como una web con menú, buscador y diagramas:
+
+```powershell
+docker compose up -d --build docs
+```
+
+Abrir <http://localhost:8000>. También se incluye al levantar todo con
+`docker compose up -d --build`. MkDocs genera el sitio durante la construcción;
+en ejecución solo queda Nginx sirviendo archivos estáticos, con un límite de
+64 MiB. Para actualizar la web después de editar los Markdown, repetir el comando.
+El puerto se puede cambiar con `DOCS_PORT` en `.env`.
+
+## Observabilidad con OpenTelemetry
+
+Los seis servicios Java envían logs INFO/WARN/ERROR, métricas y trazas mediante
+OpenTelemetry. El Collector integra Loki, Tempo y Prometheus; Grafana incluye
+tableros para infraestructura, contenedores, bases de datos, servicios, negocio/login
+y planificación.
+Las outboxes y solicitudes diferidas conservan el contexto de las trazas.
+
+```powershell
+docker compose up -d --build
+```
+
+Grafana: <http://localhost:3000>, credenciales iniciales `admin`/`admin` salvo que
+se definan `GRAFANA_ADMIN_USER` y `GRAFANA_ADMIN_PASSWORD` antes del primer arranque.
+Prometheus: <http://localhost:9090>. Estos puertos y OTLP solo se publican en loopback.
+Los dashboards se encuentran en la carpeta **DonaTrack**.
+
+La recolección de recursos, estado y logs de infraestructura utiliza un proxy
+interno de solo lectura que requiere acceso autorizado al socket de Docker.
+El monitoreo adicional del host Linux está en `docker-compose.host-metrics.yml`.
+No se publican los puertos de esos componentes al exterior.
+
+Configuración, propagación de trazas, consultas, permisos, límites y pruebas:
+[guía de observabilidad](infra/observabilidad/README.md).
+
+## n8n y Discord con Docker
+
+`docker compose up -d --build --wait --wait-timeout 1200` levanta también n8n.
+Incentivos usa `http://n8n:5678/webhook/publicar-insignia`, el endpoint de
+producción dentro de la red Docker. No requiere abrir el editor ni pulsar
+"Listen for test event". El workflow se importa y publica antes de iniciar n8n;
+incentivos espera a que esté saludable.
+
+Agregar `DISCORD_WEBHOOK_URL` al `.env` de la raíz con la URL del webhook del
+canal de Discord (ver `n8n/.env.example`). Si falta o tiene formato inválido,
+n8n falla al arrancar con un mensaje de configuración. No guardar esa URL en Git.
+El valor se incorpora al workflow solamente dentro del contenedor. Si la URL
+anterior estuvo compartida o publicada, regenerarla en Discord y actualizar el
+`.env`; quitarla del archivo actual no la elimina del historial.
+
+El editor queda en `http://localhost:5678`, accesible solo desde el host.
+Crear la cuenta propietaria al abrirlo por primera vez. Los workflows, ejecuciones
+y clave de cifrado se conservan en `n8n-data`; respaldar ese volumen de forma
+privada. Cada arranque restaura el workflow versionado `n8n/n8nWebhook.json`:
+para cambios permanentes, modificar ese archivo. No editar en el editor esperando
+que los cambios sobrevivan al siguiente arranque. `docker compose down` conserva
+los datos; `down -v` y el script de reinicio de datos también borran n8n.
+
+Al completar una misión y obtener su insignia, Incentivos registra una publicación
+pendiente junto con el logro y la envía a Discord mediante n8n. Si el envío falla,
+se reintenta después de un minuto. Si se pierde la confirmación después de que
+Discord acepta el mensaje, un reintento puede duplicarlo.
+
+Para publicar manualmente, enviar `POST /publicaciones/insignia` a incentivos (puerto 8081),
+con autenticación ADMIN o token interno SERVICE y JSON
+`{"usuario":"Ana","insignia":"Solidario"}`. El endpoint confirma éxito después
+de que Discord acepta el mensaje (`wait=true`); devuelve 502 si n8n/Discord
+fallan y 400 si faltan datos. Los textos se serializan como JSON, se limitan a
+2000 caracteres y no generan menciones automáticas. El endpoint manual devuelve
+el resultado de cada solicitud sin programar reintentos.
+
+### Despliegue en la nube
+
+Copiar el proyecto y configurar el `.env` privado **en el servidor**, con Docker
+Engine/Compose y almacenamiento persistente. Ejecutar allí el mismo comando de
+arranque y habilitar el inicio automático de Docker. Los servicios tienen
+`restart: unless-stopped`. El servidor necesita salida HTTPS hacia Discord;
+Discord no necesita conectarse a la PC ni al puerto 5678. Con el conjunto
+ejecutándose en el servidor, apagar la PC no interrumpe las publicaciones.
+
+Para administrar n8n remoto, usar un túnel SSH al puerto 5678 o un proxy HTTPS
+con acceso restringido. Para HTTPS, configurar `N8N_SECURE_COOKIE=true` y las
+opciones de proxy/URL de n8n. No exponer bases, RabbitMQ ni APIs internas a
+Internet: el Compose actual publica sus puertos para desarrollo; restringirlos
+en el host/firewall al desplegar. Configurar también la URL pública de tracking
+(`LOGISTICA_TRACKING_BASE_URL`) y las opciones HTTPS/cookies del portal.
+
+Para una prueba real en PowerShell: `./scripts/probar-discord.ps1`. Envía un único
+mensaje al canal configurado usando el token interno del `.env`. Usar solamente
+cuando se quiera publicar ese mensaje de prueba.
+
+Diagnóstico: `docker compose ps`, `docker compose logs --tail=100 n8n incentivos-service`
+y la vista de ejecuciones de n8n. Un estado saludable comprueba
+el proceso; la prueba de entrega requiere invocar la publicación y verificar su
+respuesta. La configuración usa los comandos de
+[importación y publicación oficiales de n8n](https://docs.n8n.io/hosting/cli-commands/).
 
 ## Gestión administrativa
 
@@ -106,13 +212,14 @@ actualizados. Las importaciones CSV conservan su flujo exclusivo de donantes.
 
 ## Seguimiento GPS con Traccar en Docker
 
-Los avisos de una donación en traslado enlazan al mapa del portal en
-`http://localhost:8085/rutas/{id}/seguimiento`. El enlace pide iniciar sesión y
-abre el mapa correspondiente al rol activo, con las entregas autorizadas para
-esa cuenta. Para abrirlo desde otra computadora o un celular, configurar
-`LOGISTICA_TRACKING_BASE_URL` con la dirección accesible del frontend seguida de
-`/rutas` (por ejemplo, `https://donatrack.example/rutas`). Reiniciar Logística
-después de cambiar esa variable; los mails ya enviados conservan su enlace original.
+Los avisos de una donación en traslado enlazan a
+`https://donatrackutng23.com/rutas/{id}/seguimiento` por defecto. El enlace pide
+iniciar sesión y abre el mapa del rol activo con las entregas autorizadas para
+esa cuenta. Para otro entorno, configurar `DONATRACK_PUBLIC_URL` con la URL del
+portal sin barra final, por ejemplo `http://localhost:8085` en desarrollo.
+`LOGISTICA_TRACKING_BASE_URL` permite reemplazar esa base solo para seguimiento
+y debe incluir `/rutas`. Recrear el servicio de Logística después de cambiar la
+configuración de Compose. Los correos ya enviados conservan su enlace original.
 
 Traccar forma parte del `docker-compose.yml`, con una base MySQL independiente y
 volúmenes persistentes. Para iniciar solamente el servidor GPS y su base:
@@ -229,6 +336,11 @@ Esta es una plantilla de proyecto diseñada para:
   * [Entrada de Blog (en inglés)](https://www.baeldung.com/junit-5-migration)
   * [Entrada de Blog (en español)](https://www.paradigmadigital.com/dev/nos-espera-junit-5/)
 * Maven 3.9 o superior (recomendado)
+
+## Consumo de Docker
+
+Los valores de desarrollo local y sus ajustes de memoria, conexiones y
+observabilidad estan documentados en [infra/CONSUMO_DOCKER.md](infra/CONSUMO_DOCKER.md).
 
 ## Ejecutar tests
 

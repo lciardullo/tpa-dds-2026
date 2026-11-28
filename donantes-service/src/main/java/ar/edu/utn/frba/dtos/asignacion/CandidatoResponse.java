@@ -6,5 +6,8 @@ import java.math.BigDecimal;
 
 public record CandidatoResponse(
         EntidadBeneficiariaResponse entidad,
-        BigDecimal puntuacion
-) {}
+        BigDecimal puntuacion,
+        java.util.List<NecesidadCandidataResponse> necesidades
+) {
+    public record NecesidadCandidataResponse(Long id, String descripcion, double pendiente) {}
+}

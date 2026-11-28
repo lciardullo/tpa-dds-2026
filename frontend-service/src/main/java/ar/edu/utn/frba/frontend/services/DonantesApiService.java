@@ -24,6 +24,18 @@ import java.util.List;
 
 @Service
 public class DonantesApiService {
+    public record PerfilPortal(String id, String nombre, String email, String documento, String telefono) {}
+
+    public PerfilPortal perfilPortal(String recurso, String email) {
+        return apiCaller.postInterno(donantesServiceUrl + "/api/v1/perfiles-portal/" + recurso,
+                java.util.Map.of("email", email), PerfilPortal.class);
+    }
+
+    public <T> ar.edu.utn.frba.frontend.dto.Pagina<T> directorio(String recurso, String buscar, int pagina, Class<T> tipo) {
+        return apiCaller.getPagina(WebApiCallerService.pagina(donantesServiceUrl + "/api/v1/directorios/" + recurso,
+                pagina, ar.edu.utn.frba.frontend.dto.Pagina.TAMANIO).queryParam("buscar", "{buscar}")
+                .encode().buildAndExpand(buscar).toUri(), tipo);
+    }
 
     public ImportacionResultado importarDonante(ImportacionFila fila) {
         var respuesta = apiCaller.post(donantesServiceUrl + "/api/v1/donantes/importacion", fila, ImportacionResultado.class);
@@ -55,14 +67,42 @@ public class DonantesApiService {
         return response == null ? List.of() : response;
     }
 
+    public ar.edu.utn.frba.frontend.dto.Pagina<DonacionSegmentadaDTO> donacionesPagina(
+            java.util.UUID donante, Long entidad, String buscar, String estado, String categoria,
+            List<String> subcategorias, int pagina) {
+        var url = WebApiCallerService.pagina(donantesServiceUrl + "/api/v1/donaciones/segmentadas/pagina",
+                pagina, ar.edu.utn.frba.frontend.dto.Pagina.TAMANIO);
+        var parametros = new java.util.LinkedHashMap<String, Object>();
+        if (donante != null) url.queryParam("donanteId", donante);
+        if (entidad != null) url.queryParam("entidadId", entidad);
+        if (buscar != null && !buscar.isBlank()) {
+            url.queryParam("buscar", "{buscar}");
+            parametros.put("buscar", buscar);
+        }
+        if (estado != null && !estado.isBlank()) {
+            url.queryParam("estado", "{estado}");
+            parametros.put("estado", estado);
+        }
+        if (categoria != null && !categoria.isBlank()) {
+            url.queryParam("categoria", "{categoria}");
+            parametros.put("categoria", categoria);
+        }
+        for (String subcategoria : subcategorias) {
+            String clave = "subcategoria" + parametros.size();
+            url.queryParam("subcategoria", "{" + clave + "}");
+            parametros.put(clave, subcategoria);
+        }
+        return apiCaller.getPagina(url.encode().buildAndExpand(parametros).toUri(), DonacionSegmentadaDTO.class);
+    }
+
     public RankingAsignacionDTO rankingAsignacion(Long id) {
         return apiCaller.postSinBody(donantesServiceUrl + "/api/v1/asignaciones/donaciones-segmentadas/"
                 + id + "/ranking?algoritmo=TODOS", RankingAsignacionDTO.class);
     }
 
-    public void asignarDonacion(Long id, Long entidadId) {
+    public void asignarDonacion(Long id, Long entidadId, Long necesidadId) {
         apiCaller.postSinBody(donantesServiceUrl + "/api/v1/entidades-beneficiarias/" + entidadId
-                + "/donaciones-segmentadas/" + id, Void.class);
+                + "/donaciones-segmentadas/" + id + "?necesidadId=" + necesidadId, Void.class);
     }
 
     public void marcarDonacionVencida(Long id) {
@@ -175,6 +215,11 @@ public class DonantesApiService {
         apiCaller.postDelPortal(donantesServiceUrl + "/api/v1/necesidades/recurrentes", request, Void.class);
     }
 
+    public void eliminarNecesidad(Long entidadId, Long necesidadId) {
+        apiCaller.deleteDeEntidad(donantesServiceUrl + "/api/v1/entidades-beneficiarias/"
+                + entidadId + "/necesidades/" + necesidadId);
+    }
+
     public List<RubroDTO> obtenerRubros() {
         List<RubroDTO> response = apiCaller.getList(
                 donantesServiceUrl + "/api/v1/rubros",
@@ -191,8 +236,13 @@ public class DonantesApiService {
         apiCaller.post(donantesServiceUrl + "/api/v1/donantes/personas-juridicas", request, Void.class);
     }
 
-    public void crearEntidadBeneficiaria(EntidadBeneficiariaCreateDTO request) {
-        apiCaller.post(donantesServiceUrl + "/api/v1/entidades-beneficiarias", request, Void.class);
+    public EntidadBeneficiariaDTO crearEntidadBeneficiaria(EntidadBeneficiariaCreateDTO request) {
+        return apiCaller.post(donantesServiceUrl + "/api/v1/entidades-beneficiarias", request, EntidadBeneficiariaDTO.class);
+    }
+
+    public void enviarBienvenidaEntidad(Long entidadId, String email) {
+        apiCaller.post(donantesServiceUrl + "/api/v1/entidades-beneficiarias/" + entidadId + "/bienvenida",
+                java.util.Map.of("email", email), Void.class);
     }
 
     public List<DonantePersonaJuridicaDTO> obtenerPersonasJuridicas() {

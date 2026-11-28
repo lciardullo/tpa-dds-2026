@@ -31,10 +31,10 @@ public final class ErroresApi {
             return e.getMessage();
         }
         if (e instanceof WebClientResponseException respuesta) {
-            log.warn("{} respondió {}", servicio, respuesta.getStatusCode());
+            log.error("{} respondió {}", servicio, respuesta.getStatusCode());
             return "El servicio rechazó la operación (" + respuesta.getStatusCode().value() + "). Revisá los datos e intentá de nuevo.";
         }
-        log.warn("No se pudo llamar a {}: {}", servicio, e.getMessage());
+        log.error("No se pudo llamar a {}: {}", servicio, e.getMessage());
         return "No pudimos comunicarnos con " + servicio + ". Intentá nuevamente en unos minutos.";
     }
 

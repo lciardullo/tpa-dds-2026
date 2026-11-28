@@ -239,7 +239,7 @@ public class RutaServiceImp implements RutaService {
         entrega.setFechaEntrega(LocalDateTime.now());
         entrega.setMotivoFallida(null);
         entrega.setReplanificable(false);
-        entrega.registrarEstadoDonacion("Entregada", buildComprobanteDetalle(entrega, rutaPlanificada.getCamion(), request));
+        entrega.registrarEstadoDonacion("Entregada", buildComprobanteDetalle(entrega, rutaPlanificada.getCamion()));
         rutaRepository.saveRuta(rutaPlanificada);
         return toRutaResponse(rutaPlanificada);
     }
@@ -255,7 +255,7 @@ public class RutaServiceImp implements RutaService {
             entrega.setFechaEntrega(LocalDateTime.now());
             entrega.setMotivoFallida(null);
             entrega.setReplanificable(false);
-            entrega.registrarEstadoDonacion("Entregada", buildComprobanteDetalle(entrega, ruta.getCamion(), request));
+            entrega.registrarEstadoDonacion("Entregada", buildComprobanteDetalle(entrega, ruta.getCamion()));
         } else if (entrega.getEstado() == EstadoEntrega.ENTREGADA) {
             if (request.fotos() != null && !request.fotos().isEmpty()) aplicarComprobante(entrega, request);
         }
@@ -297,7 +297,7 @@ public class RutaServiceImp implements RutaService {
         entrega.setFechaEntrega(null);
         entrega.setMotivoFallida(request.motivo());
         entrega.setReplanificable(request.replanificable());
-        entrega.registrarEstadoDonacion("Entrega Fallida", "Motivo: " + request.motivo() + ". Replanificable: " + request.replanificable());
+        entrega.registrarEstadoDonacion("Entrega Fallida", "Motivo: " + request.motivo() + ".");
         rutaRepository.saveRuta(rutaPlanificada);
         return toRutaResponse(rutaPlanificada);
     }
@@ -482,8 +482,16 @@ public class RutaServiceImp implements RutaService {
             donacion = donacionesAdapterMapper.toDonacionResponse(
                     donacionesAdapter.obtenerDonacion(parseId(entrega.getIdDonacion(), "donacion"))
             );
+            if (entrega.getIdDonacionSegmentada() != null) {
+                var segmento = donacionesAdapter.obtenerDonacionSegmentada(
+                        parseId(entrega.getIdDonacionSegmentada(), "donacion segmentada")
+                );
+                if (segmento.bienDonado() != null && segmento.bienDonado().descripcion() != null) {
+                    donacion = new DonacionResponse(donacion.id(), segmento.bienDonado().descripcion(), donacion.donante());
+                }
+            }
         } catch (RuntimeException e) {
-            log.warn("No se pudieron completar los datos de Donaciones para la entrega {}", entrega.getId());
+            log.error("No se pudieron completar los datos de Donaciones para la entrega {}", entrega.getId());
             entidadBeneficiaria = new EntidadBeneficiariaResponse(parseId(entrega.getIdEntidadBeneficiaria(), "entidad"), "Entidad", null, List.of(), null);
             donacion = new DonacionResponse(parseId(entrega.getIdDonacion(), "donacion"), "Donación", null);
         }
@@ -549,12 +557,11 @@ public class RutaServiceImp implements RutaService {
                 : trackingBaseUrl + "/" + rutaId + "/seguimiento";
     }
 
-    private String buildComprobanteDetalle(Entrega entrega, Camion camion, EntregaExitosaRequest request) {
+    private String buildComprobanteDetalle(Entrega entrega, Camion camion) {
         String fechaHora = entrega.getFechaEntrega().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"));
-        String comprobante = request != null && request.comprobanteUrl() != null && !request.comprobanteUrl().isBlank()
-                ? " Comprobante: " + request.comprobanteUrl() + "."
-                : "";
-        return "Fecha y hora: " + fechaHora + ". Camion: " + camion.getPatente() + "." + comprobante;
+        String portal = trackingBaseUrl.replaceFirst("/rutas/?$", "");
+        String comprobante = portal + "/donante/donaciones#donacion-" + entrega.getIdDonacionSegmentada();
+        return "Fecha y hora: " + fechaHora + ". Camion: " + camion.getPatente() + ". Comprobante: " + comprobante;
     }
 
     private void validateRutaCreateRequest(RutaCreateRequest request) {

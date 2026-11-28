@@ -64,6 +64,7 @@
           <div th:if="${posiciones == null}">
             <p class="text-mist">El ranking de este mes todavía no se generó (o el servicio de incentivos no responde).</p>
           </div>
+          <nav th:replace="~{fragments/paginacion :: controles(${paginacionMensual}, '/admin/ranking#panel-actual', 'paginaMensual')}"></nav>
           <form method="post" th:action="@{/admin/ranking/generar}">
             <input type="hidden" name="mes" th:value="${mesSeleccionado}">
             <button type="submit" class="btn btn-primary">Generar ranking mensual de <span th:text="${tituloMes}">este mes</span></button>
@@ -91,6 +92,7 @@
             </table>
           </div>
           <p class="text-mist" th:if="${posicionesHistoricas == null}">El ranking histórico todavía no se generó (o el servicio de incentivos no responde).</p>
+          <nav th:replace="~{fragments/paginacion :: controles(${paginacionHistorica}, '/admin/ranking#panel-historico', 'paginaHistorica')}"></nav>
           <form method="post" th:action="@{/admin/ranking/generar-historico}">
             <input type="hidden" name="mes" th:value="${mesSeleccionado}">
             <button type="submit" class="btn btn-primary">Generar ranking histórico</button>

@@ -1,5 +1,6 @@
 package ar.edu.utn.frba.controller;
 
+import ar.edu.utn.frba.observability.FlowLog;
 import ar.edu.utn.frba.controller.dto.SolicitudPlanificacionManualResponse;
 import ar.edu.utn.frba.service.planificacion.PlanificacionRutasProgramadaService;
 import ar.edu.utn.frba.service.planificacion.ResultadoSolicitudPlanificacion;
@@ -22,6 +23,7 @@ public class PlanificacionManualController {
 
     @PostMapping("/solicitudes")
     @PreAuthorize("hasRole('ADMIN')")
+    @FlowLog(event = "planning.requested", value = "Planificación solicitada")
     public ResponseEntity<SolicitudPlanificacionManualResponse> solicitar() {
         ResultadoSolicitudPlanificacion resultado = planificacionRutasProgramadaService.solicitarPlanificacion();
         return ResponseEntity.status(HttpStatus.ACCEPTED)

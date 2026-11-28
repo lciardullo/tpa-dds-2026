@@ -21,9 +21,12 @@ public interface EntidadBeneficiariaService {
 
     EntidadBeneficiariaResponse asignarDonacion(Long entidadBeneficiariaId, Long donacionSegmentadaId);
 
+    EntidadBeneficiariaResponse asignarDonacion(Long entidadBeneficiariaId, Long donacionSegmentadaId, Long necesidadId);
+
     EntidadBeneficiaria getEntidadOrThrow(Long id);
 
     EntidadBeneficiariaResponse save(EntidadBeneficiaria entidadBeneficiaria);
 
     void deleteById(Long id);
+    boolean eliminarNecesidad(Long entidadId, Long necesidadId);
 }

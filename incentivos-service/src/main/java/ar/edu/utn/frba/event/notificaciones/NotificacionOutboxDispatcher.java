@@ -34,7 +34,7 @@ public class NotificacionOutboxDispatcher {
                 var pendientes = repository.pendientes(Instant.now(), PageRequest.of(0, 1));
                 if (pendientes.isEmpty()) return false;
                 var e = pendientes.getFirst();
-                try {
+                try (var observationScope = ar.edu.utn.frba.observability.TraceContext.restore(e.getTraceParent())) {
                     var props = new MessageProperties();
                     props.setMessageId(e.getId()); props.setContentType(MessageProperties.CONTENT_TYPE_JSON);
                     props.setDeliveryMode(MessageDeliveryMode.PERSISTENT);
@@ -43,12 +43,15 @@ public class NotificacionOutboxDispatcher {
                     if (!confirmacion.getFuture().get(5, TimeUnit.SECONDS).isAck() || confirmacion.getReturned() != null)
                         throw new IllegalStateException("Publicación sin cola de destino confirmada");
                     e.setEnviado(true); e.setUltimoError(null);
+                    ar.edu.utn.frba.observability.Telemetry.count("donatrack.outbox.deliveries", "notificaciones", "success", 1);
+                    log.info("Aviso de tipo {} enviado al servicio de Notificaciones (aviso {}, intento {})", e.getRoutingKey(), e.getId(), e.getIntentos());
                 } catch (Exception error) {
                     if (error instanceof InterruptedException) Thread.currentThread().interrupt();
                     e.setIntentos(e.getIntentos() + 1);
                     e.setProximoIntento(Instant.now().plusSeconds(Math.min(300, 2L << Math.min(e.getIntentos(), 7))));
                     e.setUltimoError(error.getClass().getSimpleName());
-                    log.warn("Notificación {} pendiente de publicación; intento {}", e.getId(), e.getIntentos());
+                    ar.edu.utn.frba.observability.Telemetry.count("donatrack.outbox.deliveries", "notificaciones", "retry", 1);
+                    log.error("No se pudo enviar el aviso de tipo {} a Notificaciones (aviso {}, intento {}, causa {}). Se reintentará", e.getRoutingKey(), e.getId(), e.getIntentos(), error.getClass().getSimpleName());
                 }
                 return true;
             });

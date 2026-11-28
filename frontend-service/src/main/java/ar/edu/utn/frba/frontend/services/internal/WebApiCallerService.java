@@ -64,6 +64,12 @@ public class WebApiCallerService {
                 .retrieve().bodyToMono(responseType).block(TIMEOUT);
     }
 
+    public void deleteDeEntidad(String url) {
+        exigirRolPortal(false);
+        webClient.delete().uri(url).headers(this::autenticarServicio)
+                .retrieve().toBodilessEntity().block(TIMEOUT);
+    }
+
     private void exigirRolPortal(boolean admiteDonante) {
         var auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !auth.isAuthenticated() || auth.getAuthorities().stream().noneMatch(a ->
@@ -107,6 +113,20 @@ public class WebApiCallerService {
     public <T> List<T> getList(java.net.URI uri, Class<T> responseType) {
         return webClient.get().uri(uri).headers(this::autenticarLectura)
                 .retrieve().bodyToFlux(responseType).collectList().block(TIMEOUT);
+    }
+
+    public <T> ar.edu.utn.frba.frontend.dto.Pagina<T> getPagina(java.net.URI uri, Class<T> itemType) {
+        var tipo = org.springframework.core.ResolvableType.forClassWithGenerics(
+                ar.edu.utn.frba.frontend.dto.Pagina.class, itemType);
+        org.springframework.core.ParameterizedTypeReference<ar.edu.utn.frba.frontend.dto.Pagina<T>> referencia =
+                org.springframework.core.ParameterizedTypeReference.forType(tipo.getType());
+        return webClient.get().uri(uri).headers(this::autenticarLectura)
+                .retrieve().bodyToMono(referencia).block(TIMEOUT);
+    }
+
+    public static org.springframework.web.util.UriComponentsBuilder pagina(String url, int numero, int tamanio) {
+        return org.springframework.web.util.UriComponentsBuilder.fromUriString(url)
+                .queryParam("pagina", Math.max(0, numero)).queryParam("tamanio", tamanio);
     }
 
     public <T> T post(String url, Object body, Class<T> responseType) {

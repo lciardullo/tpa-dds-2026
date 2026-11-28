@@ -45,7 +45,7 @@
         <div class="card">
           <h2>Tus misiones</h2>
           <div class="stack">
-            <div class="mission-card" th:each="m : ${vista.misiones()}"
+            <div class="mission-card" th:each="m : ${misiones}"
                  th:classappend="${m.estado() == 'completa' ? 'is-done' : (m.estado() == 'progreso' ? '' : 'is-locked')}">
               <div class="mission-icon">
                 <svg th:if="${m.estado() == 'completa'}" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
@@ -66,18 +66,20 @@
             </div>
             <p class="text-mist" th:if="${#lists.isEmpty(vista.misiones())}">Todavía no tenés misiones asignadas.</p>
           </div>
+          <nav th:replace="~{fragments/paginacion :: controles(${paginacionMisiones}, '/donante/incentivos', 'paginaMisiones')}"></nav>
         </div>
 
         <!-- Insignias -->
         <div class="card">
           <h2>Insignias obtenidas</h2>
           <div class="badge-grid">
-            <div class="badge-item" th:each="i : ${vista.insignias()}">
+            <div class="badge-item" th:each="i : ${insignias}">
               <div class="badge-icon"><img th:if="${i.imagenBaseUrl() != null}" class="foto-mini" th:src="${i.imagenBaseUrl()}" th:alt="${i.nombre()}"><svg th:unless="${i.imagenBaseUrl() != null}" class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.6 6.6L22 9l-5.4 4.6L18 21l-6-3.8L6 21l1.4-7.4L2 9l7.4-.4L12 2Z"/></svg></div>
               <span class="label" th:text="${i.nombre()}">Racha</span>
             </div>
           </div>
           <p class="text-mist" th:if="${#lists.isEmpty(vista.insignias())}">Todavía no obtuviste insignias.</p>
+          <nav th:replace="~{fragments/paginacion :: controles(${paginacionInsignias}, '/donante/incentivos', 'paginaInsignias')}"></nav>
           <p class="hint mt-6">Configurá cuáles insignias se muestran públicamente junto a tu nombre desde tu perfil.</p>
         </div>
       </div>
@@ -86,16 +88,15 @@
         <!-- Evolución de donaciones -->
         <div class="card">
           <h2>Tu evolución mensual</h2>
-          <!-- TODO: ningún servicio devuelve las donaciones por mes. Gráfico de ejemplo. -->
-          <div class="bar-chart" role="img" aria-label="Gráfico de ejemplo: donaciones por mes">
-            <div class="bar-col"><div class="bar" data-bar-value="35"></div><span class="bar-label">Abr</span></div>
-            <div class="bar-col"><div class="bar" data-bar-value="55"></div><span class="bar-label">May</span></div>
-            <div class="bar-col"><div class="bar" data-bar-value="40"></div><span class="bar-label">Jun</span></div>
-            <div class="bar-col"><div class="bar" data-bar-value="70"></div><span class="bar-label">Jul</span></div>
-            <div class="bar-col"><div class="bar is-peak" data-bar-value="100"></div><span class="bar-label">Ago</span></div>
-            <div class="bar-col"><div class="bar" data-bar-value="60"></div><span class="bar-label">Sep</span></div>
+          <p class="hint">Donaciones recibidas exitosamente por las entidades en los últimos seis meses.</p>
+          <div class="bar-chart historial-chart" role="group" th:if="${vista.historialDisponible()}" aria-label="Historial mensual de donaciones recibidas">
+            <div class="bar-col" th:each="m : ${vista.historial()}">
+              <strong th:text="${m.cantidad()}">0</strong>
+              <div class="historial-barra"><div class="bar" th:attr="data-bar-value=${m.altura()}" aria-hidden="true"></div></div>
+              <span class="bar-label" th:text="${m.mes()}">Mes</span>
+            </div>
           </div>
-          <p class="hint"><strong>Datos de ejemplo:</strong> todavía no hay un servicio que informe tus donaciones por mes.</p>
+          <p role="status" th:unless="${vista.historialDisponible()}">No pudimos consultar tu historial. Intentá nuevamente en unos minutos.</p>
         </div>
 
         <!-- Ranking -->

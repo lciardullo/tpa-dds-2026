@@ -21,18 +21,28 @@ public class AdminDonacionesController {
 
     private final AdminDonacionesService donaciones;
     private final ar.edu.utn.frba.frontend.services.imagenes.ImagenesService imagenes;
+    private final ar.edu.utn.frba.frontend.services.imagenes.FotosEntregasService fotosEntregas;
 
-    public AdminDonacionesController(AdminDonacionesService donaciones, ar.edu.utn.frba.frontend.services.imagenes.ImagenesService imagenes) {
+    public AdminDonacionesController(AdminDonacionesService donaciones,
+            ar.edu.utn.frba.frontend.services.imagenes.ImagenesService imagenes,
+            ar.edu.utn.frba.frontend.services.imagenes.FotosEntregasService fotosEntregas) {
         this.donaciones = donaciones;
         this.imagenes = imagenes;
+        this.fotosEntregas = fotosEntregas;
     }
 
     @GetMapping
-    public String listar(Model model) {
+    public String listar(Model model, @RequestParam(defaultValue = "") String buscar,
+            @RequestParam(defaultValue = "") String estado, @RequestParam(defaultValue = "0") int pagina) {
+        model.addAttribute("estados", AdminDonacionesService.ESTADOS);
+        model.addAttribute("fotosEntregas", java.util.Map.of());
         try {
-            model.addAttribute("filas", donaciones.filasAdmin());
+            var resultado = donaciones.pagina(null, buscar, estado, null, java.util.List.of(), pagina);
+            resultado.mostrar(model, "filas");
+            model.addAttribute("fotosEntregas", fotosEntregas.paraSegmentos(resultado.content().stream()
+                    .map(ar.edu.utn.frba.frontend.dto.AdminDonacionesVistas.DonacionFila::idSegmentada).toList()));
         } catch (RuntimeException e) {
-            model.addAttribute("filas", java.util.List.of());
+            ar.edu.utn.frba.frontend.dto.Pagina.vacia(pagina).mostrar(model, "filas");
             model.addAttribute("error", ErroresApi.mensaje(e, "el servicio de donantes"));
         }
         return "admin/donaciones";
@@ -50,9 +60,9 @@ public class AdminDonacionesController {
     }
 
     @PostMapping("/segmentadas/{id}/asignar")
-    public String asignar(@PathVariable Long id, @RequestParam Long entidadId, RedirectAttributes flash) {
+    public String asignar(@PathVariable Long id, @RequestParam Long entidadId, @RequestParam Long necesidadId, RedirectAttributes flash) {
         try {
-            donaciones.asignar(id, entidadId);
+            donaciones.asignar(id, entidadId, necesidadId);
             flash.addFlashAttribute("mensaje", "Donación asignada correctamente.");
         } catch (RuntimeException e) {
             flash.addFlashAttribute("error", ErroresApi.mensajeAsignacion(e));

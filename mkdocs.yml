@@ -1,0 +1,62 @@
+site_name: DonaTrack · Documentación
+site_description: Arquitectura, flujos, decisiones y operación de DonaTrack
+repo_url: https://github.com/dds-utn/2026-tpa-mi-no-grupo-23-1
+repo_name: DonaTrack
+docs_dir: documentacion
+site_dir: site
+use_directory_urls: false
+
+theme:
+  name: material
+  language: es
+  font: false
+  palette:
+    - scheme: default
+      primary: teal
+      toggle:
+        icon: material/weather-night
+        name: Cambiar a modo oscuro
+    - scheme: slate
+      primary: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Cambiar a modo claro
+  features:
+    - navigation.top
+    - search.highlight
+    - content.code.copy
+
+plugins:
+  - search:
+      lang: es
+
+hooks:
+  - infra/documentacion/source_links.py
+
+extra:
+  source_branch: ENTREGA_N6
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Inicio: README.md
+  - Arquitectura: 01-arquitectura.md
+  - Flujos funcionales: 02-flujos.md
+  - Decisiones de diseño: 03-decisiones.md
+  - Seguridad y APIs: 04-seguridad-y-apis.md
+  - Despliegue y operación: 05-despliegue.md
+  - Observabilidad: 06-observabilidad.md
+  - Pruebas y límites: 07-pruebas-y-limites.md
+  - Diagramas:
+      - Diagramas del sistema: diagramas/README.md
+      - Validación: diagramas/VALIDACION.md

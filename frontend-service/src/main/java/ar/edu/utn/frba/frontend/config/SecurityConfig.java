@@ -40,7 +40,7 @@ public class SecurityConfig {
                         .requestMatchers("/registro").permitAll()
                         .requestMatchers("/admin/donaciones/entregas/*/fotos").denyAll()
                         .requestMatchers("/", "/legal", "/login", "/cambiar-password", "/error", "/403",
-                                  "/css/**", "/js/**", "/imagenes/**", "/favicon.ico").permitAll()
+                                  "/404", "/css/**", "/js/**", "/imagenes/**", "/favicon.ico").permitAll()
                         .requestMatchers("/admin/**", "/donantes/**").hasRole(RolesProperties.ADMIN)
                         .requestMatchers("/donante/**").hasRole(RolesProperties.DONANTE)
                         .requestMatchers("/beneficiaria/**").hasRole(roles.rolEntidad().toUpperCase())
